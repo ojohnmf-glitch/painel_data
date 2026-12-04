@@ -1,0 +1,43 @@
+#!/usr/bin/env python3
+"""Pré-commit: bloqueia dado em claro (doc 01, higiene do repositório).
+Ativar uma vez por clone:  git config core.hooksPath scripts/hooks
+"""
+import subprocess
+import sys
+
+try:
+    sys.stdout.reconfigure(encoding="utf-8")
+except Exception:
+    pass
+
+arquivos = subprocess.run(["git", "diff", "--cached", "--name-only", "--diff-filter=ACMR"],
+                          capture_output=True, text=True, encoding="utf-8").stdout.split("\n")
+arquivos = [a for a in arquivos if a]
+PROIBIDO_EXT = (".xlsx", ".xls", ".xlsm", ".csv", ".pkl", ".parquet")
+PROIBIDO_PASTA = ("entrada/", "build/")
+PROIBIDO_NOME = {".senha_painel", "scripts/ancoras.json"}
+TERMOS = ("Vendas (KG)", "Distribuição Ponderada", "Vendas Valor")  # cabeçalhos de export NIQ
+LIVRES_DE_TERMOS = ("docs/", "scripts/", ".claude/", "setup/", "CLAUDE.md", "README.md", "PROMPT_INICIAL.md")
+
+erros = []
+for a in arquivos:
+    if a.lower().endswith(PROIBIDO_EXT) or a.startswith(PROIBIDO_PASTA) or a in PROIBIDO_NOME:
+        erros.append(f"{a}: arquivo de dado/segredo não pode ir para o Git")
+    elif a.startswith("site/data/") and not (a.endswith(".enc") or a.endswith(".gitkeep")):
+        erros.append(f"{a}: em site/data/ só vão arquivos .enc")
+    elif not a.startswith(LIVRES_DE_TERMOS) and not a.startswith("site/vendor/"):
+        try:
+            conteudo = subprocess.run(["git", "show", f":{a}"], capture_output=True).stdout.decode("utf-8", "ignore")
+        except Exception:
+            continue
+        for t in TERMOS:
+            if t in conteudo:
+                erros.append(f"{a}: contém '{t}' (parece dado NIQ em claro)")
+                break
+
+if erros:
+    print("COMMIT BLOQUEADO — possível dado NIQ em claro:")
+    for e in erros:
+        print("  -", e)
+    print("Se algo em claro já foi commitado antes, avise: apagar no commit seguinte não basta (o histórico guarda).")
+    sys.exit(1)
