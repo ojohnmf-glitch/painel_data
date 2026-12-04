@@ -70,6 +70,9 @@ referencias/        imagem do Power BI e prints do check
 - Paleta: Friboi 0070C0, Oderich ED7D31, Marfrig 00B050, Frisa 7030A0; Kitut FF0000, Bordon FFC000, Anglo 002060,
   Carioca FF66CC, Target 5B9BD5, Pampeano 00B050; ano anterior 7F7F7F, ano atual 1F3864. Cor fixa por marca em todo o painel.
 - Layout de cartões como o Power BI de referência, mas sem vermelho de alerta como cor de marca: verde/vermelho só para variação.
+- Estilo (atualizado em 04/12/2026 a pedido do John): visual moderno — fundo cinza-claro, cartões brancos com cantos arredondados,
+  abas e filtros em pílula, números grandes com indicador ▲▼ e mini-gráfico, barras arredondadas, linhas suaves. Cor de interface
+  (acento) 2F6FED; as cores de marca e de ano continuam as da paleta acima. Tokens em `site/css/style.css`, tema dos gráficos em `site/js/ui.js`.
 - Desktop primeiro (1366×768 sem rolagem horizontal), legível no celular.
 
 ## Convenções técnicas

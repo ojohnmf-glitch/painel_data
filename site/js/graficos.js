@@ -1,5 +1,5 @@
 // Gráficos reutilizáveis (ECharts). Formatação sempre pt-BR via fmtV.
-import { grafico, h } from "./ui.js";
+import { grafico, h, degrade } from "./ui.js";
 import { COR } from "./cores.js";
 
 const eixoCat = (dados, extra = {}) => ({ type: "category", data: dados, axisTick: { show: false }, axisLabel: { fontSize: 10, interval: 0, ...extra } });
@@ -19,6 +19,7 @@ export function linhas(el, xs, series, fmtV, opc = {}) {
     series: series.map(s => ({
       name: s.nome, type: "line", data: s.dados, connectNulls: false, symbolSize: 4,
       lineStyle: { width: s.largura ?? 2, color: s.cor, type: s.tracejado ? "dashed" : "solid" }, itemStyle: { color: s.cor },
+      areaStyle: s.area ? degrade(s.cor, 0.2) : undefined, showSymbol: !s.semPontos,
       label: s.rotuloFim ? { show: true, position: "right", fontSize: 10, formatter: p => (p.dataIndex === s.dados.length - 1 ? fmtV(p.value) : "") } : undefined,
     })),
   });

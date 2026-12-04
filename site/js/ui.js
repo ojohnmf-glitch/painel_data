@@ -16,12 +16,23 @@ export const botoes = (opcoes, valor, aoMudar) => h("div", { class: "botoes" }, 
   b.addEventListener("click", () => aoMudar(k));
   return b;
 }));
+const EIXO = { axisLine: { lineStyle: { color: "#E4E8EF" } }, axisTick: { show: false }, axisLabel: { color: "#7B8598" }, splitLine: { lineStyle: { color: "#EEF1F5" } } };
+echarts.registerTheme("painel", {
+  textStyle: { color: "#1D2433" },
+  categoryAxis: EIXO, valueAxis: EIXO,
+  legend: { icon: "circle", itemWidth: 8, itemHeight: 8, textStyle: { color: "#5B6478" } },
+  tooltip: { backgroundColor: "#fff", borderColor: "#E4E8EF", borderWidth: 1, textStyle: { color: "#1D2433", fontSize: 12 }, extraCssText: "border-radius:10px;box-shadow:0 8px 24px rgba(16,24,40,.12);" },
+  bar: { itemStyle: { borderRadius: [5, 5, 0, 0] } },
+  line: { smooth: 0.35, symbol: "circle" },
+});
 export const grafico = (el, opcao) => {
-  const ch = echarts.getInstanceByDom(el) || echarts.init(el, null, { renderer: "canvas" });
-  ch.setOption({ animation: false, textStyle: { fontFamily: "Segoe UI, system-ui, sans-serif" }, ...opcao }, true);
+  const ch = echarts.getInstanceByDom(el) || echarts.init(el, "painel", { renderer: "canvas" });
+  ch.setOption({ animation: false, textStyle: { fontFamily: "Inter, Segoe UI, system-ui, sans-serif" }, ...opcao }, true);
   return ch;
 };
 export const cartao = (titulo, sub, ...corpo) =>
   h("section", { class: "cartao bloco" }, h("header", {}, h("h2", {}, titulo), sub ? h("span", { class: "sub" }, sub) : null), ...corpo);
+/** Área em degradê sob uma linha. */
+export const degrade = (cor, a = 0.22) => ({ color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: cor + Math.round(a * 255).toString(16).padStart(2, "0") }, { offset: 1, color: cor + "00" }]) });
 export const div = (cls, estilo) => { const d = h("div", { class: cls }); if (estilo) d.style.cssText = estilo; return d; };
 export const vazio = txt => h("div", { class: "cartao vazio" }, txt);
