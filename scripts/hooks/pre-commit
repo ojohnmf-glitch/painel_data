@@ -23,9 +23,9 @@ erros = []
 for a in arquivos:
     if a.lower().endswith(PROIBIDO_EXT) or a.startswith(PROIBIDO_PASTA) or a in PROIBIDO_NOME:
         erros.append(f"{a}: arquivo de dado/segredo não pode ir para o Git")
-    elif a.startswith("site/data/") and not (a.endswith(".enc") or a.endswith(".gitkeep")):
-        erros.append(f"{a}: em site/data/ só vão arquivos .enc")
-    elif not a.startswith(LIVRES_DE_TERMOS) and not a.startswith("site/vendor/"):
+    elif a.startswith("site/data/") and not a.endswith((".enc", ".json", ".gitkeep")):
+        erros.append(f"{a}: em site/data/ só vão .json tratados (sem UPC) ou .enc")
+    elif not a.startswith(LIVRES_DE_TERMOS) and not a.startswith(("site/vendor/", "site/data/")):
         try:
             conteudo = subprocess.run(["git", "show", f":{a}"], capture_output=True).stdout.decode("utf-8", "ignore")
         except Exception:

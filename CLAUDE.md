@@ -22,7 +22,11 @@ Leia antes de qualquer tarefa:
 - **Hospedagem (decidida em 04/12/2026)**: GitHub Pages servindo a pasta `site/`, com **dados criptografados e senha
   única do time** (opção B do doc 01). O JSON tratado é cifrado em Python (AES-256-GCM, chave derivada da senha por
   PBKDF2-SHA256, 600.000 iterações, salt e IV aleatórios a cada publicação) e decifrado no navegador com WebCrypto.
-- **Regra de ouro: nada em claro no Git.** Só vão para o repositório os arquivos `site/data/*.enc`. `entrada/`, `.xlsx`,
+- **Decisão de 04/12/2026 (John): publicar os dados tratados ABERTOS, sem senha, por enquanto.** O John confirmou que a hospedagem é
+  permitida e vai pôr senha depois. Enquanto isso, `site/data/*.json` (tratados, sem UPC) vão para o Git e o site abre direto.
+  Ao ativar a senha: `python scripts/cifrar.py --nova-senha` (gera `.enc` e apaga os `.json`). Avisado: o que já foi publicado em
+  claro fica no histórico do Git e pode ter sido copiado; a senha protege só as publicações seguintes.
+- Regra anterior (vale de novo quando a senha for ativada): nada em claro no Git. Só vão para o repositório os arquivos `site/data/*.enc`. `entrada/`, `.xlsx`,
   `*.json` de dados em claro (`build/`) e a senha **nunca** são commitados. O repositório pode ser público (GitHub Free)
   ou privado (GitHub Pro); trate-o sempre como público.
 - A senha fica só na cabeça do John e num arquivo local fora do Git (`.senha_painel`, no `.gitignore`) ou na variável

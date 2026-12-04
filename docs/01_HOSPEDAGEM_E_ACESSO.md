@@ -1,5 +1,9 @@
 # Hospedagem e acesso
 
+## Atualização (04/12/2026, mais tarde): publicado ABERTO, sem senha, por decisão do John
+Hospedagem confirmada como permitida. Dados tratados (`site/data/*.json`, sem UPC) publicados em claro; senha (opção B, já
+implementada em `scripts/cifrar.py`) será ativada depois. Risco aceito: o publicado em claro fica no histórico do repositório público.
+
 ## Decisão (04/12/2026): opção B — GitHub Pages com dados criptografados e senha do time
 O John escolheu B entre as opções abaixo. A seção "Como implementar B" é a especificação que o Claude Code segue.
 
