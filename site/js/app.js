@@ -1,99 +1,169 @@
-// Esqueleto (fase 0): abas, barra de filtros e rodapé. Estado na URL (hash) para compartilhar a visão.
-// Regra de negócio fica no Python; aqui só navegação e, nas próximas fases, agregação do que já veio tratado.
+// Navegação, filtros globais (estado na URL) e carga dos dados.
+// Regra de negócio fica no Python; aqui só agregação do que já veio tratado.
+import { carregar } from "./dados.js";
+import { mes } from "./formato.js";
+import { REGIOES } from "./metricas.js";
+import { renderOverview } from "./telas/overview.js";
 
 const ABAS = [
-  { id: "overview", nome: "Overview" },
-  { id: "categorias", nome: "Categorias" },
-  { id: "regional", nome: "Regional" },
-  { id: "concorrencia", nome: "Concorrência" },
-  { id: "evolutivos", nome: "Evolutivos" },
-  { id: "sobre", nome: "Sobre os dados" },
+  { id: "overview", nome: "Overview", render: renderOverview },
+  { id: "categorias", nome: "Categorias", fase: 4 },
+  { id: "regional", nome: "Regional", fase: 4 },
+  { id: "concorrencia", nome: "Concorrência", fase: 5 },
+  { id: "evolutivos", nome: "Evolutivos", fase: 5 },
+  { id: "sobre", nome: "Sobre os dados", fase: 5 },
 ];
-// Nordeste e Metas entram só quando existir a base (doc 02 §6 e §7).
+const MODOS = ["Mês", "YTD", "Últimos 3 meses", "12 meses móveis"];
+const MEDIDAS = ["Volume (t)", "Valor (R$)"];
+const PADRAO_F = { mercado: "T.BR", corte: "", modo: "YTD", seg: [], marca: [], emb: [], item: "", medida: "Volume (t)" };
+const PADRAO_UI = { rk: "share_vol", evo: "mensal", evom: "nivel", det: "fab", detord: "val", detdir: "desc" };
+const LISTAS = new Set(["seg", "marca", "emb"]);
 
-const FILTROS = [
-  { id: "mercado", rotulo: "Mercado", tipo: "select", opcoes: ["T.BR"], padrao: "T.BR" },
-  { id: "corte", rotulo: "Mês de corte", tipo: "select", opcoes: [], padrao: "" },
-  { id: "modo", rotulo: "Período", tipo: "select", opcoes: ["Mês", "YTD", "Últimos 3 meses", "12 meses móveis"], padrao: "YTD" },
-  { id: "seg", rotulo: "Segmento", tipo: "select", opcoes: ["Todos", "Fiambre", "Salsicha", "Feijoada", "Carne", "Almôndegas"], padrao: "Todos" },
-  { id: "fab", rotulo: "Fabricante / Marca", tipo: "select", opcoes: ["Todos"], padrao: "Todos" },
-  { id: "emb", rotulo: "Embalagem", tipo: "select", opcoes: ["Todos"], padrao: "Todos" },
-  { id: "item", rotulo: "Item", tipo: "texto", padrao: "" },
-  { id: "medida", rotulo: "Medida", tipo: "select", opcoes: ["Volume (t)", "Valor (R$)"], padrao: "Volume (t)" },
-];
+let B = null;
+const est = { aba: "overview", f: { ...PADRAO_F }, ui: { ...PADRAO_UI } };
 
-const estado = { aba: "overview", filtros: {} };
-
+// ---------- URL ----------
 function lerHash() {
   const p = new URLSearchParams(location.hash.slice(1));
-  estado.aba = ABAS.some(a => a.id === p.get("aba")) ? p.get("aba") : "overview";
-  for (const f of FILTROS) estado.filtros[f.id] = p.get(f.id) ?? f.padrao;
+  est.aba = ABAS.some(a => a.id === p.get("aba")) ? p.get("aba") : "overview";
+  for (const [k, v] of Object.entries(PADRAO_F)) {
+    const x = p.get(k);
+    est.f[k] = x == null ? (Array.isArray(v) ? [] : v) : LISTAS.has(k) ? x.split(",").filter(Boolean) : x;
+  }
+  for (const [k, v] of Object.entries(PADRAO_UI)) est.ui[k] = p.get(k) ?? v;
 }
-
 function gravarHash() {
-  const p = new URLSearchParams({ aba: estado.aba });
-  for (const f of FILTROS) if (estado.filtros[f.id] !== f.padrao) p.set(f.id, estado.filtros[f.id]);
+  const p = new URLSearchParams({ aba: est.aba });
+  for (const [k, v] of Object.entries(PADRAO_F)) {
+    const x = est.f[k];
+    if (Array.isArray(x) ? x.length : x !== v) p.set(k, Array.isArray(x) ? x.join(",") : x);
+  }
+  for (const [k, v] of Object.entries(PADRAO_UI)) if (est.ui[k] !== v) p.set(k, est.ui[k]);
   history.replaceState(null, "", "#" + p.toString());
 }
 
+// ---------- DOM ----------
 function el(tag, attrs = {}, ...filhos) {
   const n = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
-  n.append(...filhos);
+  for (const [k, v] of Object.entries(attrs)) if (v != null) n.setAttribute(k, v);
+  n.append(...filhos.flat().filter(x => x != null));
   return n;
 }
 
 function montarAbas() {
-  const nav = document.getElementById("abas");
-  nav.replaceChildren(...ABAS.map(a => {
-    const link = el("a", { href: "#aba=" + a.id }, a.nome);
-    if (a.id === estado.aba) link.setAttribute("aria-current", "page");
-    link.addEventListener("click", ev => { ev.preventDefault(); estado.aba = a.id; gravarHash(); render(); });
+  document.getElementById("abas").replaceChildren(...ABAS.map(a => {
+    const link = el("a", { href: "#aba=" + a.id, "aria-current": a.id === est.aba ? "page" : null }, a.nome);
+    link.addEventListener("click", ev => { ev.preventDefault(); est.aba = a.id; gravarHash(); render(); });
     return link;
   }));
 }
 
-function montarFiltros() {
-  const box = document.getElementById("filtros");
-  const campos = FILTROS.map(f => {
-    let ctrl;
-    if (f.tipo === "select") {
-      ctrl = el("select", { id: "f-" + f.id });
-      const opcoes = f.opcoes.length ? f.opcoes : ["—"];
-      ctrl.append(...opcoes.map(o => el("option", { value: o }, o)));
-      ctrl.disabled = !f.opcoes.length;
-    } else {
-      ctrl = el("input", { id: "f-" + f.id, type: "search", placeholder: "buscar item" });
-    }
-    ctrl.value = estado.filtros[f.id] || ctrl.value;
-    ctrl.addEventListener("change", () => { estado.filtros[f.id] = ctrl.value; gravarHash(); render(); });
-    return el("label", { for: "f-" + f.id }, f.rotulo, ctrl);
-  });
-  const limpar = el("button", { type: "button" }, "Limpar filtros");
-  limpar.addEventListener("click", () => {
-    for (const f of FILTROS) estado.filtros[f.id] = f.padrao;
-    gravarHash(); montarFiltros(); render();
-  });
-  box.replaceChildren(...campos, limpar);
+function select(id, rotulo, opcoes, valor, aoMudar) {
+  const s = el("select", { id }, ...opcoes.map(([v, t]) => el("option", { value: v }, t)));
+  s.value = valor;
+  s.addEventListener("change", () => aoMudar(s.value));
+  return el("label", { for: id }, rotulo, s);
 }
 
-function montarRodape(corte = "—") {
-  document.getElementById("rodape").textContent =
-    `Fonte: NielsenIQ RMS, AS Mod + C&C · corte ${corte} · uso interno JBS — confidencial`;
+/** Seleção múltipla em lista suspensa; grupos = [{nome, itens:[[valor, texto]]}]. Vazio = Todos. */
+function multi(id, rotulo, grupos, selecionados, aoMudar) {
+  const todos = grupos.flatMap(g => g.itens.map(([v]) => v));
+  const sel = new Set(selecionados);
+  const resumo = () => (sel.size === 0 || sel.size === todos.length ? "Todos"
+    : sel.size === 1 ? grupos.flatMap(g => g.itens).find(([v]) => sel.has(v))[1] : `${sel.size} selecionados`);
+  const sum = el("summary", { id }, resumo());
+  const aplicar = () => { sum.textContent = resumo(); aoMudar(sel.size === todos.length ? [] : [...sel]); };
+  const caixa = (v, t) => {
+    const c = el("input", { type: "checkbox", value: v });
+    c.checked = sel.has(v);
+    c.addEventListener("change", () => { c.checked ? sel.add(v) : sel.delete(v); aplicar(); });
+    return el("label", { class: "op" }, c, t);
+  };
+  const painel = el("div", { class: "painel" }, ...grupos.map(g => {
+    if (!g.nome) return g.itens.map(([v, t]) => caixa(v, t));
+    const cg = el("input", { type: "checkbox" });
+    cg.checked = g.itens.every(([v]) => sel.has(v));
+    cg.indeterminate = !cg.checked && g.itens.some(([v]) => sel.has(v));
+    cg.addEventListener("change", () => { for (const [v] of g.itens) cg.checked ? sel.add(v) : sel.delete(v); aplicar(); });
+    return el("div", { class: "grupo" }, el("label", { class: "op grp" }, cg, g.nome), ...g.itens.map(([v, t]) => caixa(v, t)));
+  }));
+  const det = el("details", { class: "multi" }, sum, painel);
+  return el("div", { class: "campo" }, el("span", { class: "rot" }, rotulo), det);
+}
+
+function montarFiltros() {
+  const box = document.getElementById("filtros");
+  if (!B) { box.replaceChildren(); return; }
+  const D = B.dims, nomeSeg = s => B.meta.segmentos?.[s] ?? s;
+  const mercados = ["T.BR", ...REGIOES.filter(r => D.mercado.includes(r))];
+  const periodos = [...D.periodo].reverse();
+  const fabs = [...new Set(B.marcaFab.values())].sort((a, b) => (a === "FRIBOI" ? -1 : b === "FRIBOI" ? 1 : a.localeCompare(b)));
+  const mudar = (k, v) => { est.f[k] = v; gravarHash(); render(); };
+  const mudarERedesenhar = (k, v) => { mudar(k, v); };
+  const item = el("input", { id: "f-item", type: "search", placeholder: "buscar item", value: est.f.item });
+  let t;
+  item.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => mudar("item", item.value), 300); });
+  const limpar = el("button", { type: "button" }, "Limpar filtros");
+  limpar.addEventListener("click", () => { est.f = { ...PADRAO_F, seg: [], marca: [], emb: [] }; gravarHash(); montarFiltros(); render(); });
+  box.replaceChildren(
+    select("f-mercado", "Mercado", mercados.map(m => [m, m]), est.f.mercado, v => mudar("mercado", v)),
+    select("f-corte", "Mês de corte", periodos.map(p => [p, mes(p)]), est.f.corte || periodos[0], v => mudar("corte", v)),
+    select("f-modo", "Período", MODOS.map(m => [m, m]), est.f.modo, v => mudar("modo", v)),
+    multi("f-seg", "Segmento", [{ itens: D.seg.map(s => [s, nomeSeg(s)]) }], est.f.seg, v => mudarERedesenhar("seg", v)),
+    multi("f-marca", "Fabricante / Marca", fabs.map(f => ({
+      nome: f, itens: [...B.marcaFab].filter(([, fb]) => fb === f).map(([m]) => [m, m]).sort((a, b) => a[0].localeCompare(b[0])),
+    })), est.f.marca, v => mudar("marca", v)),
+    multi("f-emb", "Embalagem", [{ itens: [...D.emb].sort((a, b) => parseFloat(a) - parseFloat(b)).map(e => [e, e]) }], est.f.emb, v => mudar("emb", v)),
+    el("label", { for: "f-item" }, "Item", item),
+    select("f-medida", "Medida", MEDIDAS.map(m => [m, m]), est.f.medida, v => mudar("medida", v)),
+    limpar,
+  );
+}
+
+function montarRodape() {
+  const corte = B ? mes(B.meta.corte) : "—";
+  document.getElementById("rodape").textContent = `Fonte: NielsenIQ RMS, AS Mod + C&C · corte ${corte} · uso interno JBS — confidencial`;
 }
 
 function render() {
   montarAbas();
-  const aba = ABAS.find(a => a.id === estado.aba);
-  document.getElementById("conteudo").replaceChildren(
-    el("div", { class: "cartao vazio" }, `${aba.nome}: sem dados carregados (esqueleto da fase 0).`)
-  );
+  const raiz = document.getElementById("conteudo");
+  raiz.querySelectorAll("[_echarts_instance_]").forEach(n => echarts.getInstanceByDom(n)?.dispose());
+  const aba = ABAS.find(a => a.id === est.aba);
+  if (!B) return;
+  if (!aba.render) {
+    raiz.replaceChildren(el("div", { class: "cartao vazio" }, `${aba.nome}: em construção (fase ${aba.fase} do plano).`));
+    return;
+  }
+  aba.render(raiz, B, est, mudancas => { Object.assign(est.ui, mudancas); gravarHash(); render(); });
 }
 
-lerHash();
-gravarHash();
-montarFiltros();
-montarRodape();
-render();
+async function iniciar() {
+  lerHash();
+  montarAbas();
+  montarRodape();
+  const raiz = document.getElementById("conteudo");
+  raiz.replaceChildren(el("div", { class: "cartao vazio" }, "Carregando dados…"));
+  try {
+    B = await carregar();
+  } catch (e) {
+    raiz.replaceChildren(el("div", { class: "cartao vazio" },
+      "Dados não encontrados. Localmente: rode scripts/preparar_dados.py e depois scripts/servir_local.py. ", el("br"), el("small", {}, String(e.message))));
+    return;
+  }
+  gravarHash();
+  montarFiltros();
+  montarRodape();
+  render();
+}
+
 window.addEventListener("hashchange", () => { lerHash(); montarFiltros(); render(); });
-console.info("Painel: esqueleto carregado; ECharts", typeof echarts !== "undefined" ? echarts.version : "AUSENTE");
+let tm;
+window.addEventListener("resize", () => {
+  clearTimeout(tm);
+  tm = setTimeout(() => document.querySelectorAll("[_echarts_instance_]").forEach(n => echarts.getInstanceByDom(n)?.resize()), 150);
+});
+document.addEventListener("click", ev => {
+  for (const d of document.querySelectorAll("details.multi[open]")) if (!d.contains(ev.target)) d.open = false;
+});
+iniciar();
