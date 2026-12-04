@@ -12,3 +12,6 @@ site/data/*.json
 # prints de referência têm número NIQ real: ficam só locais
 referencias/*.png
 referencias/*.jpg
+
+# âncoras do check são números NIQ reais: só locais (modelo em ancoras.exemplo.json)
+scripts/ancoras.json

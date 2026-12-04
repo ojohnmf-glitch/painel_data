@@ -87,7 +87,11 @@ def validar(pasta=RAIZ / "build"):
         falhas.append(f"dados com {mb:.1f} MB (> 5 MB)")
 
     # âncoras com o check
-    anc = json.loads((RAIZ / "scripts" / "ancoras.json").read_text(encoding="utf-8"))
+    arq = RAIZ / "scripts" / "ancoras.json"
+    if not arq.exists():
+        arq = RAIZ / "scripts" / "ancoras.exemplo.json"
+        avisos.append("scripts/ancoras.json não existe: copie ancoras.exemplo.json e preencha com o deck do check")
+    anc = json.loads(arq.read_text(encoding="utf-8"))
     mm, aaaa = anc["corte"].split("/")
     calc = indicadores_ytd(df, corte)
     tol = anc["tolerancia"]
