@@ -1,0 +1,78 @@
+# Especificação das telas
+
+Premissa: "check de metas" = Check Nielsen mensal de enlatados (deck de categorias + regionais + Nordeste).
+Se existir meta formal (orçamento de volume/share por marca), ela entra pela aba Metas (seção 7); sem o arquivo, a aba some.
+
+Princípio de desenho: a aba Overview responde "como estamos" em 10 segundos (layout do Power BI); as abas seguintes
+respondem "onde e por quê" com as visões do check. Toda tela tem a mesma barra de filtros e o mesmo rodapé de fonte.
+
+## 0. Barra de filtros (global, persiste entre abas e vai na URL para compartilhar a visão)
+| Filtro | Valores | Padrão |
+|---|---|---|
+| Mercado | T.BR, 7 regionais (e mercados do NE quando houver a base NE) | T.BR |
+| Período | Mês de corte (lista) + modo: Mês · YTD · Últimos 3 meses · 12 meses móveis | último mês, YTD |
+| Segmento | Todos, Fiambre, Salsicha, Feijoada, Carne, Almôndegas (multi) | Todos |
+| Fabricante / Marca | árvore Fabricante → Marca (multi) | Todos |
+| Embalagem | conforme export (lata, sachê…) | Todos |
+| Item | busca por texto | Todos |
+| Medida | Volume (t) · Valor (R$) | Volume |
+
+Botão "Limpar filtros". Filtro que zera o recorte mostra "sem venda no recorte", nunca gráfico vazio sem explicação.
+
+## 1. Overview (layout do Power BI)
+Linha 1, da esquerda para a direita:
+- **Cartões Friboi** (dois: Valor e Toneladas). Nível do período filtrado + último mês, vs mês anterior, vs média 3 meses,
+  vs mesmo mês do ano anterior, pico da série (mês). Diferente do Power BI: mostrar também **share Friboi** do período e Δpp
+  vs ano anterior, porque é o número que o check acompanha.
+- **Ranking por fabricante**: barras horizontais, métrica escolhida em seletor (Share volume · Share valor · DN · DP).
+  Barra Friboi na cor Friboi, demais na cor do fabricante.
+- **Evolutivo** (13 meses): colunas da métrica escolhida, rótulo do nível e da variação vs mês anterior.
+  Botões: Mensal · Anual (3 anos YTD) · DP × Segmento · DP × Região.
+Linha 2:
+- **Ranking por item** (top 15, rolável): barra por item na cor da marca; métrica = a mesma do seletor do ranking.
+- **Detalhado** (tabela): agrupar por Fabricante / Marca / Segmento / Item / Região (seletor). Colunas: Vendas valor, %,
+  Vendas t, %, Preço R$/kg, DN, DP, Δ share pp vs ano anterior. Barras de dados nas células (como o Power BI).
+  Linha Total. Ordenável por coluna. Botão "Copiar tabela" (cola no Excel).
+
+## 2. Categorias (visões das abas 07–15 do check)
+Seletor de categoria no topo (Fiambre padrão). Para a categoria:
+- KPIs: volume YTD (t, Δ%), valor YTD (R$ mi, Δ%), preço R$/kg (Δ%), share Friboi (pp).
+- **Share por marca, 13 meses** (linhas, cor por marca, Friboi total em linha mais grossa).
+- **Share YTD por marca, 3 anos** (colunas agrupadas, ano anterior cinza, atual azul escuro).
+- **Preço médio YTD R$/kg** das 4 maiores marcas + total da categoria, 3 anos.
+- **DP e DN por marca**, 13 meses (duas linhas pequenas lado a lado; fonte = export Marca × Segmento).
+- **% do volume em promoção** por marca (YTD vs ano anterior).
+- Quadro "Sinais do mês" (motor de regras, ver doc 03 §5): até 4 frases descritivas, sem causa.
+
+## 3. Regional (mapa regional do check)
+- **Matriz região × categoria**: share Friboi YTD e Δpp, célula colorida por Δpp (escala divergente centrada em 0).
+- **Δ volume % × Δ share pp por região** (dispersão; tamanho da bolha = peso da região no volume das 7 regionais).
+- Tabela por região: peso no volume, Δ% volume mercado, share Friboi, Δpp, concorrente que mais ganha.
+- Nota fixa: "Norte não é lido por região; pesos sobre a soma das 7 regionais".
+
+## 4. Concorrência
+- Friboi × Oderich × Marfrig × Frisa: share volume e valor YTD (3 anos), Δpp.
+- **Índice de preço** vs Friboi = 100, por categoria (tabela + barras). Convenção única: Friboi = 100.
+- % promo por fabricante. DP das marcas líderes de cada fabricante.
+- **Decomposição do Δ valor** (efeito volume, preço, mix) mercado e Friboi, YTD — waterfall.
+
+## 5. Evolutivos (aba "Evolutivos" do Power BI)
+Série longa (todo o histórico do export) da métrica e recorte escolhidos, com linha do ano anterior sobreposta.
+Útil para sazonalidade. Opção de exportar o gráfico em PNG (ECharts tem nativo).
+
+## 6. Nordeste (fase 3, só se a base NE estiver no export)
+Canal (C&C × AS), formatos de AS, UFs e RMs: share Friboi e Δpp por segmento × mercado; itens que mais ganham/perdem
+por canal; linha do tempo de 25 meses por item (volume, preço, DP, DN).
+
+## 7. Metas (opcional)
+Só aparece se existir `site/data/metas.json`. Realizado × meta de volume (t) e share por marca × segmento × mês,
+farol (≥100% verde, 95–99,9% amarelo, < 95% vermelho), acumulado do ano. Meta vem de planilha que o John mantém
+(`entrada/metas.xlsx`, colunas: ano, mes, marca, segmento, meta_t, meta_share_pct).
+
+## 8. Sobre os dados
+Corte, data da atualização, fonte, regras de exclusão, de-para de fabricante, avisos (reprocessamento NIQ, Norte),
+glossário (DN, DP, share, pp, YTD). Gerado a partir de `site/data/meta.json`.
+
+## Fora do escopo da v1
+- Aba "Dinâmico" (tabela dinâmica livre do Power BI): fase 4, se o time pedir depois de usar.
+- Login por perfil, comentários, exportação de PPT (já existe o Gerador Check Nielsen para isso).
