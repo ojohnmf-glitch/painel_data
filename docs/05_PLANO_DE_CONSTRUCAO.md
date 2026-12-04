@@ -6,7 +6,7 @@ Atualize o "Status" ao fim de cada fase (o Claude Code faz isso se você pedir "
 | Fase | Entrega | Pronto quando | Status |
 |---|---|---|---|
 | 0. Esqueleto | repo, .gitignore, pastas, ECharts em `site/vendor/`, página vazia com filtros e rodapé | `python -m http.server` abre a página sem erro no console | ✓ 04/12/2026 |
-| 1. Dados | `preparar_dados.py`, `regras.py`, `validar_dados.py` lendo o export real de nov/26 | JSON gerado; 3 âncoras batem com o check do corte | ◐ JSON ok (corte out/26); âncoras pendentes; falta export Marca × Segmento |
+| 1. Dados | `preparar_dados.py`, `regras.py`, `validar_dados.py` lendo o export real de nov/26 | JSON gerado; 3 âncoras batem com o check do corte | ◐ JSON ok (corte nov/26, UPC + Marca × Segmento); âncoras pendentes |
 | 2. Overview | aba 1 completa (cartões, rankings, evolutivo, detalhado) + filtros globais | número de share Friboi YTD na tela = deck do check; filtros mudam tudo coerente | ○ |
 | 3. Publicação | `cifrar.py` + tela de senha + GitHub Pages (doc 01, opção B) | janela anônima: sem senha não aparece número nenhum; `/data/fatos.enc` baixado é ilegível; `git log --all` não tem nenhum .json/.xlsx de dado | ○ |
 | 4. Categorias + Regional | abas 2 e 3, sinais do mês | 5 categorias × números iguais aos slides de categoria do check | ○ |
