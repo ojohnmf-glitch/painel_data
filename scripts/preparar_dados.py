@@ -1,0 +1,225 @@
+"""Lê os exports NIQ em entrada/, aplica regras.py e grava JSON colunar em build/ (fora do Git).
+
+Uso: python scripts/preparar_dados.py [--corte MM/AAAA] [--entrada entrada] [--saida build]
+Grava primeiro em build/_novo/, valida (validar_dados.py) e só então substitui build/.
+"""
+import argparse
+import datetime as dt
+import json
+import shutil
+import sys
+from pathlib import Path
+
+import pandas as pd
+
+sys.stdout.reconfigure(encoding="utf-8")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import regras  # noqa: E402
+from niq import ler_tabelas, tipo_tabela  # noqa: E402
+
+RAIZ = Path(__file__).resolve().parent.parent
+
+COLS_UPC = {  # nome no export -> nome interno
+    "Markets": "mercado", "Periods": "periodo_txt", "FABRICANTE": "fab_export", "MARCA": "marca",
+    "SEGMENTO": "seg", "PESO/VOLUMEN": "peso", "ITEM": "item", "UPC": "upc",
+    "Vendas (KG)": "kg", "Vendas Valor": "val",
+    "Vendas (KG) Qualquer Promo": "kg_promo", "Vendas Valor Qualquer Promo": "val_promo",
+    "Distribuição Numerica": "dn", "Distribuição Ponderada": "dp", "Distribuição Ponderada TDP": "tdp",
+}
+COLS_MARCA_SEG = {"Markets": "mercado", "Periods": "periodo_txt", "MARCA": "marca", "SEGMENTO": "seg",
+                  "Vendas (KG)": "kg", "Vendas Valor": "val",
+                  "Distribuição Numerica": "dn", "Distribuição Ponderada": "dp"}
+NUM = ["kg", "val", "kg_promo", "val_promo", "dn", "dp", "tdp"]
+
+
+def normalizar(df, mapa, avisos, nome):
+    faltando = [c for c in mapa if c not in df.columns]
+    obrig = {"Markets", "Periods", "MARCA", "SEGMENTO", "Vendas (KG)", "Vendas Valor"}
+    if faltando:
+        if obrig & set(faltando):
+            sys.exit(f"ERRO: {nome} sem colunas obrigatórias: {sorted(obrig & set(faltando))}")
+        avisos.append(f"{nome}: colunas ausentes {faltando} (métricas correspondentes ficam vazias)")
+    df = df[[c for c in mapa if c in df.columns]].rename(columns=mapa).copy()
+    for c in NUM:
+        if c in df.columns:
+            df[c] = pd.to_numeric(df[c], errors="coerce")
+    for c in ("fab_export", "marca", "seg", "item"):
+        if c in df.columns:
+            df[c] = df[c].astype(str).str.strip().str.upper()
+    df["mercado"] = df["mercado"].astype(str).map(regras.mercado)
+    periodos = {}
+    for t in df["periodo_txt"].unique():
+        try:
+            periodos[t] = regras.periodo(t)
+        except ValueError as e:
+            sys.exit(f"ERRO em {nome}: {e}. Ajuste regras.MESES; não vou adivinhar.")
+    df["periodo"] = df["periodo_txt"].map(periodos)
+    return df.drop(columns="periodo_txt")
+
+
+def colunar(df, dims_cols, valores, casas):
+    dims, linhas = {}, {}
+    for c in dims_cols:
+        cat = pd.Categorical(df[c])
+        dims[c] = [str(x) for x in cat.categories]
+        linhas[c] = cat.codes.tolist()
+    for c in valores:
+        s = df[c].round(casas.get(c, 2))
+        linhas[c] = [None if pd.isna(x) else (int(x) if float(x).is_integer() else float(x)) for x in s]
+    return dims, linhas
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--corte", help="MM/AAAA esperado (padrão: último mês do export)")
+    ap.add_argument("--entrada", default=str(RAIZ / "entrada"))
+    ap.add_argument("--saida", default=str(RAIZ / "build"))
+    a = ap.parse_args()
+
+    entrada, saida = Path(a.entrada), Path(a.saida)
+    avisos, tabelas = [], {"UPC": [], "MARCA_SEG": [], "NE": []}
+    arquivos = sorted(p for p in entrada.glob("*.xlsx") if not p.name.startswith("~$"))
+    if not arquivos:
+        sys.exit(f"ERRO: nenhum .xlsx em {entrada}")
+    print("== Arquivos lidos")
+    for arq in arquivos:
+        for aba, df in ler_tabelas(arq):
+            t = tipo_tabela(df)
+            print(f"  {arq.name} [{aba}]: {len(df):,} linhas, tipo {t or 'não reconhecido'}")
+            if t:
+                tabelas[t].append(df)
+            if t == "UPC":
+                print("    colunas:", ", ".join(df.columns))
+    if not tabelas["UPC"]:
+        sys.exit("ERRO: export UPC (BASE CHECK, com T.BR) não encontrado.")
+    if not tabelas["MARCA_SEG"]:
+        avisos.append("Export Marca × Segmento ausente: DN/DP por marca indisponível (só DN/DP de item).")
+    if tabelas["NE"]:
+        avisos.append("Base Nordeste detalhada encontrada mas ainda não tratada (fase 7).")
+
+    # ---------- UPC ----------
+    bruto = normalizar(pd.concat(tabelas["UPC"], ignore_index=True), COLS_UPC, avisos, "export UPC")
+    dup = bruto.duplicated(["mercado", "periodo", "upc"]).sum()
+    if dup:
+        sys.exit(f"ERRO: {dup} linhas duplicadas mercado × mês × UPC.")
+    bruto["fab"] = [regras.fabricante(f, m) for f, m in zip(bruto.fab_export, bruto.marca)]
+    novas = sorted(set(bruto.loc[bruto.fab_export.isin(regras.FABRICANTES_FRIBOI), "marca"]) - regras.MARCAS_FRIBOI)
+    if novas:
+        avisos.append(f"Marca nova de fabricante JBS fora da lista Friboi: {novas} (tratada como FRIBOI; confirmar).")
+    bruto["motivo"] = [regras.motivo_exclusao(m, i, k) for m, i, k in zip(bruto.marca, bruto.item, bruto.kg)]
+    excl = bruto[bruto.motivo.notna()]
+    exclusoes = {
+        "linhas": int(len(excl)),
+        "kg": round(float(excl.kg.clip(lower=0).sum()), 1),
+        "por_motivo": {m: {"linhas": int(len(g)), "kg": round(float(g.kg.clip(lower=0).sum()), 1)}
+                       for m, g in excl.groupby("motivo")},
+    }
+    base = bruto[bruto.motivo.isna()].copy()
+
+    corte = base.periodo.max()
+    if a.corte:
+        mm, aaaa = a.corte.split("/")
+        esperado = f"{aaaa}-{int(mm):02d}"
+        if esperado != corte:
+            sys.exit(f"ERRO: corte informado {esperado}, mas o último mês do export é {corte}.")
+
+    # UPC -> item (DN/DP = máximo entre UPCs, aproximado; TDP soma, pois é aditivo)
+    n_upc = base.groupby("item").upc.nunique()
+    multi = sorted(n_upc[n_upc > 1].index)
+    base["emb"] = base.peso.astype(str).str.strip() + " g"
+    attr_cols = ["fab", "marca", "seg", "emb"]
+    conflito = base.groupby("item")[attr_cols].nunique().max(axis=1)
+    if (conflito > 1).any():
+        avisos.append(f"Itens com atributos diferentes entre UPCs (usado o mais frequente): {list(conflito[conflito > 1].index)}")
+    agg = {"kg": "sum", "val": "sum", "kg_promo": "sum", "val_promo": "sum", "dn": "max", "dp": "max", "tdp": "sum"}
+    agg = {k: v for k, v in agg.items() if k in base.columns}
+    fatos = base.groupby(["mercado", "periodo", "item"], as_index=False).agg(agg)
+    attrs = base.groupby("item")[attr_cols].agg(lambda s: s.mode().iat[0])
+
+    # ---------- Marca × Segmento ----------
+    distrib = None
+    if tabelas["MARCA_SEG"]:
+        d = normalizar(pd.concat(tabelas["MARCA_SEG"], ignore_index=True), COLS_MARCA_SEG, avisos, "export Marca × Segmento")
+        d = d[~d.marca.isin(regras.MARCAS_EXCLUIDAS)]
+        distrib = d
+
+    # ---------- avisos de cobertura e reprocessamento ----------
+    reg = fatos[fatos.mercado != regras.MERCADO_TOTAL].groupby("periodo").kg.sum()
+    tbr = fatos[fatos.mercado == regras.MERCADO_TOTAL].groupby("periodo").kg.sum()
+    cobertura = (reg / tbr * 100).round(1)
+    regioes_lidas = sorted(set(fatos.mercado) - {regras.MERCADO_TOTAL})
+    ant = saida / "fatos.json"
+    if ant.exists():
+        try:
+            j = json.loads(ant.read_text(encoding="utf-8"))
+            dm, L = j["dims"], j["linhas"]
+            old = pd.DataFrame({"mercado": [dm["mercado"][i] for i in L["mercado"]],
+                                "periodo": [dm["periodo"][i] for i in L["periodo"]], "kg": L["kg"]})
+            old = old[old.mercado == regras.MERCADO_TOTAL].groupby("periodo").kg.sum()
+            dif = ((tbr.reindex(old.index) / old - 1) * 100).dropna()
+            dif = dif[dif.abs() > 0.5]
+            if len(dif):
+                avisos.append("Reprocessamento NIQ > 0,5% no volume T.BR: " +
+                              ", ".join(f"{p} {v:+.1f}%" for p, v in dif.items()))
+        except Exception as e:  # noqa: BLE001
+            avisos.append(f"Não consegui comparar com o fatos.json anterior: {e}")
+
+    # ---------- gravação ----------
+    novo = saida / "_novo"
+    if novo.exists():
+        shutil.rmtree(novo)
+    novo.mkdir(parents=True)
+    casas = {"kg": 3, "val": 2, "kg_promo": 3, "val_promo": 2, "dn": 2, "dp": 2, "tdp": 2}
+
+    dims, linhas = colunar(fatos, ["mercado", "periodo", "item"], list(agg), casas)
+    attrs = attrs.reindex(dims["item"])
+    item_attr = {}
+    for c in attr_cols:
+        cats = sorted(attrs[c].unique())
+        dims[c] = cats
+        item_attr[c] = [cats.index(v) for v in attrs[c]]
+    item_attr["multi_upc"] = [1 if i in multi else 0 for i in dims["item"]]
+    gravar(novo / "fatos.json", {"dims": dims, "item_attr": item_attr, "linhas": linhas})
+
+    if distrib is not None:
+        dd, dl = colunar(distrib, ["mercado", "periodo", "marca", "seg"], ["kg", "val", "dn", "dp"], casas)
+        gravar(novo / "distrib.json", {"dims": dd, "linhas": dl})
+
+    meta = {
+        "corte": corte, "atualizado_em": dt.date.today().isoformat(),
+        "fonte": "NielsenIQ RMS, AS Mod + C&C",
+        "periodos": sorted(fatos.periodo.unique()),
+        "exclusoes": exclusoes, "avisos": avisos, "regioes_lidas": regioes_lidas,
+        "cobertura_regional_pct": {p: float(v) for p, v in cobertura.items()},
+        "itens_multi_upc": len(multi),
+        "segmentos": regras.SEGMENTOS,
+        "versao_dados": 1,
+    }
+    gravar(novo / "meta.json", meta)
+
+    print(f"\n== Base: corte {corte}; {len(meta['periodos'])} meses ({meta['periodos'][0]} a {corte}); "
+          f"{len(regioes_lidas)} regionais + T.BR; {len(dims['item'])} itens ({len(multi)} com mais de um UPC)")
+    print(f"   linhas de fato: {len(fatos):,}; excluídas: {exclusoes['linhas']:,} linhas / {exclusoes['kg']/1000:,.1f} t")
+    for m, v in exclusoes["por_motivo"].items():
+        print(f"     - {m}: {v['linhas']:,} linhas, {v['kg']/1000:,.1f} t")
+    for av in avisos:
+        print("   AVISO:", av)
+
+    import validar_dados
+    status = validar_dados.validar(novo)
+    if status == "falha":
+        print("\nValidação FALHOU: build/ não foi alterado.")
+        sys.exit(1)
+    for f in novo.iterdir():
+        shutil.move(str(f), saida / f.name)
+    novo.rmdir()
+    print(f"\nGravado em {saida}/ ({sum(f.stat().st_size for f in saida.glob('*.json'))/1e6:.2f} MB).")
+    sys.exit(0 if status == "ok" else 2)
+
+
+def gravar(caminho, obj):
+    caminho.write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
