@@ -4,6 +4,7 @@ import * as fmt from "../formato.js";
 import { corMarca, COR } from "../cores.js";
 import { h, botoes, cartao, div } from "../ui.js";
 import { linhas, agrupadas } from "../graficos.js";
+import { blocoEvolutivo } from "./evolutivos.js";
 
 export const ORDEM_SEG = ["FIAMBRE", "SALSICHA", "FEIJOADA", "CARNE", "ALMONDEGAS"];
 const COR_ANOS = ["#BFBFBF", COR.anoAnt, COR.anoAtual];
@@ -35,6 +36,7 @@ export function renderCategorias(raiz, B, est, setUI) {
 
   const gShare = div("grafico"), gAnos = div("grafico"), gPreco = div("grafico"), gDP = div("grafico g-meia"), gDN = div("grafico g-meia"), gPromo = div("grafico");
   const sinais = B.sinais?.categorias?.[cat] ?? [];
+  const evo = blocoEvolutivo(B, { ...est.f, seg: [cat], emb: [], item: "" }, est.ui, setUI, nome(cat));
   raiz.replaceChildren(
     h("div", { class: "barra-topo" }, botoes(Object.fromEntries(segs.map(s => [s, nome(s)])), cat, v => setUI({ cat: v })),
       h("span", { class: "sub" }, `${c.mercado} · YTD jan–${fmt.mes(c.corte)} · filtro de segmento, marca, embalagem e item não se aplica nesta aba`)),
@@ -51,8 +53,10 @@ export function renderCategorias(raiz, B, est, setUI) {
       cartao("DP e DN por marca — 13 meses", "export Marca × Segmento; não se somam entre marcas", h("div", { class: "lado" }, gDP, gDN)),
       cartao("Sinais do mês", `T.BR · ${fmt.mes(c.corte)} · sinais associados, não causa`,
         sinais.length ? h("ul", { class: "sinais" }, ...sinais.map(s => h("li", {}, s))) : h("p", { class: "nota" }, "Nenhum sinal acima dos limiares do check."),
-        h("p", { class: "nota" }, "Limiares: DP ±3 pts, DN ±2, preço ±8% vs categoria, promo ±5 pp, share mensal ±1,5 pp, share YTD ±1 pp. Qualquer causa = [hipótese a validar com comercial/supply]."))),
+        h("p", { class: "nota" }, "Limiares: DP ±3 pts, DN ±2, preço ±8% vs categoria, promo ±5 pp, share mensal ±1,5 pp, share YTD ±1 pp. Qualquer causa = [hipótese a validar com comercial/supply].")),
+      evo.secao),
   );
+  evo.desenhar();
 
   // share 13 meses
   const meses13 = janela13(B, c.corte);

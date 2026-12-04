@@ -8,22 +8,24 @@ import { renderOverview } from "./telas/overview.js";
 import { renderCategorias } from "./telas/categorias.js";
 import { renderRegional } from "./telas/regional.js";
 import { renderConcorrencia } from "./telas/concorrencia.js";
-import { renderEvolutivos } from "./telas/evolutivos.js";
+import { renderItens } from "./telas/itens.js";
+import { renderPreco } from "./telas/preco.js";
 import { renderSobre } from "./telas/sobre.js";
 
 const ABAS = [
   { id: "resumo", nome: "Resumo", render: renderResumo },
   { id: "overview", nome: "Visão geral", render: renderOverview },
+  { id: "regional", nome: "Onde agir", render: renderRegional },
+  { id: "itens", nome: "Itens", render: renderItens },
+  { id: "preco", nome: "Preço", render: renderPreco },
   { id: "categorias", nome: "Categorias", render: renderCategorias },
-  { id: "regional", nome: "Regional", render: renderRegional },
   { id: "concorrencia", nome: "Concorrência", render: renderConcorrencia },
-  { id: "evolutivos", nome: "Evolutivos", render: renderEvolutivos },
   { id: "sobre", nome: "Sobre os dados", render: renderSobre },
 ];
 const MODOS = ["Mês", "YTD", "Últimos 3 meses", "12 meses móveis"];
 const MEDIDAS = ["Volume (t)", "Valor (R$)"];
 const PADRAO_F = { mercado: "T.BR", corte: "", modo: "YTD", seg: [], marca: [], emb: [], item: "", medida: "Volume (t)" };
-const PADRAO_UI = { rk: "share_vol", evo: "mensal", evom: "nivel", det: "fab", detord: "val", detdir: "desc", cat: "FIAMBRE", evm: "nivel" };
+const PADRAO_UI = { rk: "share_vol", evo: "mensal", evom: "nivel", det: "fab", detord: "val", detdir: "desc", cat: "FIAMBRE", evm: "nivel", reg: "", ito: "queda" };
 const LISTAS = new Set(["seg", "marca", "emb"]);
 
 let B = null;
@@ -34,7 +36,8 @@ const est = { aba: "resumo", f: { ...PADRAO_F }, ui: { ...PADRAO_UI } };
 // ---------- URL ----------
 function lerHash() {
   const p = new URLSearchParams(location.hash.slice(1));
-  est.aba = ABAS.some(a => a.id === p.get("aba")) ? p.get("aba") : "resumo";
+  const pedida = p.get("aba") === "evolutivos" ? "categorias" : p.get("aba"); // Evolutivos foi incorporada a Categorias
+  est.aba = ABAS.some(a => a.id === pedida) ? pedida : "resumo";
   for (const [k, v] of Object.entries(PADRAO_F)) {
     const x = p.get(k);
     est.f[k] = x == null ? (Array.isArray(v) ? [] : v) : LISTAS.has(k) ? x.split(",").filter(Boolean) : x;

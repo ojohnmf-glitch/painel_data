@@ -30,6 +30,29 @@ Objetivo: responder em 10 segundos "como estamos vendendo, onde e contra quem", 
 - Barra de filtros simplificada: Região, Mês, Período e Categoria; Fabricante/Marca, Embalagem, Item e Medida ficam em "Mais filtros".
 - A antiga Overview passou a se chamar "Visão geral".
 
+## 0c. Telas por pergunta do comercial — incluídas em 04/12/2026 a pedido do John
+Ordem das abas: Resumo · Visão geral · Onde agir · Itens · Preço · Categorias · Concorrência · Sobre os dados.
+Fórmulas em `site/js/metricas.js` (`efeitos`, `ponteCategorias`, `diagItem`, `precoKg`, `indice`). Tudo descritivo: nenhuma tela afirma causa.
+
+- **Resumo — placar e ponte de share.** A lista "Por categoria" ganhou a coluna Mercado (Δ% da categoria): bolinha verde = cresce acima
+  do mercado. Dois gráficos em cascata explicam a variação de share do foco: por marca (Δ pp de cada marca; soma = Δ total) e por
+  categoria (desempenho = peso da categoria no ano anterior × Δ share dentro dela; mix = share atual × Δ peso; soma exata).
+- **Onde agir (substitui a aba Regional).** Responde "qual regional, em qual categoria". Efeito do share = mercado atual × Δ share;
+  efeito do mercado = share anterior × Δ mercado; os dois somam a variação do foco (identidade exata). Tabela por região e ranking
+  região × categoria ordenados pelo efeito do share; índice de preço vs categoria na região; DP da marca do foco com mais volume ali
+  (mês de corte vs mesmo mês do ano anterior). Raio-X da região: share, preço e DP contra o Brasil, e "se tivesse o share do Brasil"
+  = (share Brasil − share região) × mercado da região — referência de tamanho, não meta. Sempre as 7 regionais (filtro de Região só
+  escolhe a região do raio-X).
+- **Itens.** Responde "qual SKU não performa". Respeita todos os filtros; foco = Friboi ou as marcas filtradas. Por item: volume,
+  Δ t, Δ %, share na categoria do item, preço, índice vs categoria, DP (≈ quando há mais de um UPC) e venda por ponto de DP (kg do mês ÷ DP).
+  Leitura: "perdeu distribuição" = volume cai ≥ 2% e DP cai ≥ 3 pontos (limiar do check); "cai com DP estável" = volume cai sem essa perda.
+  Volume, share e preço são do período; DP e venda por ponto são do mês de corte contra o mesmo mês do ano anterior.
+- **Preço.** Responde "o preço está bom / diferença para a concorrência e o mercado". Uma categoria por vez. Régua de R$/kg por marca
+  com a média da categoria; índice contra a categoria e contra o maior concorrente (marca fora do foco com mais volume); 13 meses;
+  diferença de preço × share; tabela por embalagem (mesma gramatura, para não misturar mix) e por região. A base não traz margem
+  nem política de preço: a tela mostra posição e tendência, não julga.
+- **Evolutivos** deixou de ser aba: a série longa aparece no fim de Categorias, para a categoria escolhida.
+
 ## 1. Overview (layout do Power BI)
 Linha 1, da esquerda para a direita:
 - **Cartões Friboi** (dois: Valor e Toneladas). Nível do período filtrado + último mês, vs mês anterior, vs média 3 meses,
