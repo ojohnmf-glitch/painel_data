@@ -141,6 +141,15 @@ def main():
     if tabelas["MARCA_SEG"]:
         d = normalizar(pd.concat(tabelas["MARCA_SEG"], ignore_index=True), COLS_MARCA_SEG, avisos, "export Marca × Segmento")
         d = d[~d.marca.isin(regras.MARCAS_EXCLUIDAS)]
+        sem_item = sorted(set(d.marca) - set(base.marca))
+        if sem_item:
+            avisos.append(f"Marcas sem nenhum item válido no export UPC retiradas do DN/DP: {sem_item}")
+            d = d[~d.marca.isin(sem_item)]
+        ult = d.periodo.max()
+        if ult != corte:
+            avisos.append(f"Export Marca × Segmento vai até {ult} e o UPC até {corte}: corte = {min(ult, corte)}; "
+                          "meses fora da faixa do UPC descartados.")
+        d = d[(d.periodo >= base.periodo.min()) & (d.periodo <= corte)]
         distrib = d
 
     # ---------- avisos de cobertura e reprocessamento ----------
@@ -192,6 +201,7 @@ def main():
         "exclusoes": exclusoes, "avisos": avisos, "regioes_lidas": regioes_lidas,
         "cobertura_regional_pct": {p: float(v) for p, v in cobertura.items()},
         "itens_multi_upc": len(multi),
+        "marcas_com_item_excluido": sorted(set(bruto.loc[bruto.item.isin(regras.ITENS_EXCLUIDOS), "marca"])),
         "segmentos": regras.SEGMENTOS,
         "versao_dados": 1,
     }

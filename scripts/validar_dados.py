@@ -76,6 +76,7 @@ def validar(pasta=RAIZ / "build"):
         f = df.assign(**{c: df[c].astype(str) for c in ("mercado", "periodo", "marca", "seg")})
         f = f.groupby(["mercado", "periodo", "marca", "seg"], as_index=False).kg.sum()
         cmp = f.merge(ds, how="inner")
+        cmp = cmp[~cmp.marca.isin(meta.get("marcas_com_item_excluido", []))]  # diferença esperada
         dif = ((cmp.kg / cmp.kg_ms - 1).abs() > 0.005).sum()
         if dif:
             avisos.append(f"{dif} combinações marca × segmento × mercado × mês com KG UPC ≠ Marca × Segmento (> 0,5%)")
