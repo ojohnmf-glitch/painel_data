@@ -168,3 +168,36 @@ table.matriz td small { color: #3A4254; }
   .tile-num { font-size: 24px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* ---------- Resumo (comercial) ---------- */
+.filtros > button.sec { background: var(--cartao); color: var(--texto); border-color: var(--borda); box-shadow: var(--sombra); }
+.abertura { margin-bottom: 14px; }
+.manchete { margin: 6px 0 0; font-size: 19px; line-height: 1.5; letter-spacing: -.01em; max-width: 1000px; }
+.manchete b { font-weight: 700; }
+.tile-dica { margin-top: 8px; font-size: 12px; color: var(--suave); }
+.farol { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; background: #C9CFDA; vertical-align: baseline; }
+.farol.bom { background: var(--sobe); }
+.farol.ruim { background: var(--desce); }
+table.resumo { font-size: 13.5px; }
+table.resumo td { padding: 9px 8px; background: none; }
+table.resumo td.barra { background: linear-gradient(90deg, rgba(47, 111, 237, .13) var(--barra, 0%), transparent var(--barra, 0%)); font-weight: 600; }
+table.resumo tr.clicavel { cursor: pointer; }
+table.resumo tr.clicavel:hover td { background-color: var(--acento-suave); }
+.movers { list-style: none; margin: 0; padding: 0; counter-reset: n; display: flex; flex-direction: column; gap: 6px; }
+.movers li { counter-increment: n; display: grid; grid-template-columns: 22px minmax(0, 1fr) auto 86px; gap: 8px; align-items: baseline; padding: 8px 10px; background: var(--painel); border-radius: 10px; font-size: 13px; }
+.movers li::before { content: counter(n); color: var(--suave); font-weight: 600; }
+.movers .nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.movers small { color: var(--suave); text-align: right; white-space: nowrap; }
+.sinais small { color: var(--acento); font-weight: 600; }
+.legenda { margin-top: 14px; }
+.legenda .farol { margin: 0 4px 0 10px; }
+@media (max-width: 700px) { .manchete { font-size: 16px; } .movers li { grid-template-columns: 18px minmax(0, 1fr) auto; } .movers small { display: none; } }
+.tile { min-width: 0; }
+@media (max-width: 700px) {
+  .abas { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+  .abas a { white-space: nowrap; }
+  .tile { padding: 14px; }
+  .tile .chip { white-space: normal; }
+  .cartao { padding: 14px; }
+  table.resumo th:nth-child(3), table.resumo td:nth-child(3) { display: none; }
+}
