@@ -3,6 +3,7 @@
 import { carregar, sair } from "./dados.js";
 import { mes } from "./formato.js";
 import { REGIOES } from "./metricas.js";
+import { renderResumo } from "./telas/resumo.js";
 import { renderOverview } from "./telas/overview.js";
 import { renderCategorias } from "./telas/categorias.js";
 import { renderRegional } from "./telas/regional.js";
@@ -11,7 +12,8 @@ import { renderEvolutivos } from "./telas/evolutivos.js";
 import { renderSobre } from "./telas/sobre.js";
 
 const ABAS = [
-  { id: "overview", nome: "Overview", render: renderOverview },
+  { id: "resumo", nome: "Resumo", render: renderResumo },
+  { id: "overview", nome: "Visão geral", render: renderOverview },
   { id: "categorias", nome: "Categorias", render: renderCategorias },
   { id: "regional", nome: "Regional", render: renderRegional },
   { id: "concorrencia", nome: "Concorrência", render: renderConcorrencia },
@@ -25,12 +27,14 @@ const PADRAO_UI = { rk: "share_vol", evo: "mensal", evom: "nivel", det: "fab", d
 const LISTAS = new Set(["seg", "marca", "emb"]);
 
 let B = null;
-const est = { aba: "overview", f: { ...PADRAO_F }, ui: { ...PADRAO_UI } };
+let maisFiltros = false;
+const ROT_MODO = { "Mês": "Só o mês", "YTD": "Acumulado do ano (YTD)", "Últimos 3 meses": "Últimos 3 meses", "12 meses móveis": "Últimos 12 meses" };
+const est = { aba: "resumo", f: { ...PADRAO_F }, ui: { ...PADRAO_UI } };
 
 // ---------- URL ----------
 function lerHash() {
   const p = new URLSearchParams(location.hash.slice(1));
-  est.aba = ABAS.some(a => a.id === p.get("aba")) ? p.get("aba") : "overview";
+  est.aba = ABAS.some(a => a.id === p.get("aba")) ? p.get("aba") : "resumo";
   for (const [k, v] of Object.entries(PADRAO_F)) {
     const x = p.get(k);
     est.f[k] = x == null ? (Array.isArray(v) ? [] : v) : LISTAS.has(k) ? x.split(",").filter(Boolean) : x;
@@ -109,19 +113,26 @@ function montarFiltros() {
   let t;
   item.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => mudar("item", item.value), 300); });
   const limpar = el("button", { type: "button" }, "Limpar filtros");
-  limpar.addEventListener("click", () => { est.f = { ...PADRAO_F, seg: [], marca: [], emb: [] }; gravarHash(); montarFiltros(); render(); });
-  box.replaceChildren(
-    select("f-mercado", "Mercado", mercados.map(m => [m, m]), est.f.mercado, v => mudar("mercado", v)),
-    select("f-corte", "Mês de corte", periodos.map(p => [p, mes(p)]), est.f.corte || periodos[0], v => mudar("corte", v)),
-    select("f-modo", "Período", MODOS.map(m => [m, m]), est.f.modo, v => mudar("modo", v)),
-    multi("f-seg", "Segmento", [{ itens: D.seg.map(s => [s, nomeSeg(s)]) }], est.f.seg, v => mudarERedesenhar("seg", v)),
+  limpar.addEventListener("click", () => { est.f = { ...PADRAO_F, seg: [], marca: [], emb: [] }; maisFiltros = false; gravarHash(); montarFiltros(); render(); });
+  const avancados = [
     multi("f-marca", "Fabricante / Marca", fabs.map(f => ({
       nome: f, itens: [...B.marcaFab].filter(([, fb]) => fb === f).map(([m]) => [m, m]).sort((a, b) => a[0].localeCompare(b[0])),
     })), est.f.marca, v => mudar("marca", v)),
     multi("f-emb", "Embalagem", [{ itens: [...D.emb].sort((a, b) => parseFloat(a) - parseFloat(b)).map(e => [e, e]) }], est.f.emb, v => mudar("emb", v)),
     el("label", { for: "f-item" }, "Item", item),
     select("f-medida", "Medida", MEDIDAS.map(m => [m, m]), est.f.medida, v => mudar("medida", v)),
-    limpar,
+  ];
+  const nAtivos = (est.f.marca.length ? 1 : 0) + (est.f.emb.length ? 1 : 0) + (est.f.item ? 1 : 0) + (est.f.medida !== PADRAO_F.medida ? 1 : 0);
+  if (nAtivos) maisFiltros = true;
+  const mais = el("button", { type: "button", class: "sec", "aria-expanded": String(maisFiltros) }, maisFiltros ? "Menos filtros" : `Mais filtros${nAtivos ? ` (${nAtivos})` : ""}`);
+  mais.addEventListener("click", () => { maisFiltros = !maisFiltros; montarFiltros(); });
+  box.replaceChildren(
+    select("f-mercado", "Região", mercados.map(m => [m, m === "T.BR" ? "Brasil (T.BR)" : m]), est.f.mercado, v => mudar("mercado", v)),
+    select("f-corte", "Mês", periodos.map(p => [p, mes(p)]), est.f.corte || periodos[0], v => mudar("corte", v)),
+    select("f-modo", "Período", MODOS.map(m => [m, ROT_MODO[m]]), est.f.modo, v => mudar("modo", v)),
+    multi("f-seg", "Categoria", [{ itens: D.seg.map(s => [s, nomeSeg(s)]) }], est.f.seg, v => mudarERedesenhar("seg", v)),
+    ...(maisFiltros ? avancados : []),
+    mais, limpar,
   );
 }
 
@@ -140,7 +151,8 @@ function render() {
     raiz.replaceChildren(el("div", { class: "cartao vazio" }, `${aba.nome}: em construção (fase ${aba.fase} do plano).`));
     return;
   }
-  aba.render(raiz, B, est, mudancas => { Object.assign(est.ui, mudancas); gravarHash(); render(); });
+  aba.render(raiz, B, est, mudancas => { Object.assign(est.ui, mudancas); gravarHash(); render(); },
+    mudancas => { Object.assign(est.f, mudancas); gravarHash(); montarFiltros(); render(); window.scrollTo({ top: 0 }); });
 }
 
 /** Tela de senha: devolve a senha digitada (nunca guardada; só a chave derivada, se pedido). */

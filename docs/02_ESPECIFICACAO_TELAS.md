@@ -19,6 +19,17 @@ respondem "onde e por quê" com as visões do check. Toda tela tem a mesma barra
 
 Botão "Limpar filtros". Filtro que zera o recorte mostra "sem venda no recorte", nunca gráfico vazio sem explicação.
 
+## 0b. Resumo (aba inicial, para o comercial) — incluída em 04/12/2026 a pedido do John
+Objetivo: responder em 10 segundos "como estamos vendendo, onde e contra quem", sem jargão.
+- Frase de abertura gerada dos números (vendas do foco, variação vs ano passado, share "de cada 100 kg", mercado). Só descreve.
+- 4 números: vendas do foco (t), share, preço médio, mercado total — cada um com ▲▼ vs ano passado.
+- Listas com semáforo (verde = ganhou ≥ 1 pp de share; vermelho = perdeu ≥ 1 pp; cinza = estável; mesmo limiar do check):
+  por categoria e por região (clicar na linha aplica o filtro), marcas do foco, concorrentes (5 maiores).
+- Vendas mês a mês (13 meses) com a linha do ano passado; itens que mais cresceram e mais caíram em toneladas vs ano passado.
+- Destaques do mês: 1 sinal por categoria (ou até 4 se houver uma categoria filtrada), do `sinais.json`.
+- Barra de filtros simplificada: Região, Mês, Período e Categoria; Fabricante/Marca, Embalagem, Item e Medida ficam em "Mais filtros".
+- A antiga Overview passou a se chamar "Visão geral".
+
 ## 1. Overview (layout do Power BI)
 Linha 1, da esquerda para a direita:
 - **Cartões Friboi** (dois: Valor e Toneladas). Nível do período filtrado + último mês, vs mês anterior, vs média 3 meses,
