@@ -2,29 +2,12 @@
 import * as M from "../metricas.js";
 import * as fmt from "../formato.js";
 import { corFab, corMarca, COR } from "../cores.js";
+import { h, seletor, grafico } from "../ui.js";
 
 const RK = { share_vol: "Share volume", share_val: "Share valor", dn: "DN", dp: "DP" };
 const EVO = { mensal: "Mensal", anual: "Anual", dp_seg: "DP × Segmento", dp_reg: "DP × Região" };
 const EVOM = { nivel: "Nível", share: "Share", preco: "Preço R$/kg" };
 const DET = { fab: "Fabricante", marca: "Marca", seg: "Segmento", item: "Item", reg: "Região" };
-
-const h = (tag, attrs = {}, ...filhos) => {
-  const n = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) if (v != null) n.setAttribute(k, v);
-  n.append(...filhos.flat().filter(x => x != null));
-  return n;
-};
-const seletor = (opcoes, valor, aoMudar, rotulo) => {
-  const s = h("select", { "aria-label": rotulo }, ...Object.entries(opcoes).map(([k, v]) => h("option", { value: k }, v)));
-  s.value = valor;
-  s.addEventListener("change", () => aoMudar(s.value));
-  return s;
-};
-const grafico = (el, opcao) => {
-  const ch = echarts.getInstanceByDom(el) || echarts.init(el, null, { renderer: "canvas" });
-  ch.setOption({ animation: false, textStyle: { fontFamily: "Segoe UI, system-ui, sans-serif" }, ...opcao }, true);
-  return ch;
-};
 
 export function renderOverview(raiz, B, est, setUI) {
   const ui = est.ui;

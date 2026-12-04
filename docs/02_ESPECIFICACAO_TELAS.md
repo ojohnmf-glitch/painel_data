@@ -54,17 +54,25 @@ Seletor de categoria no topo (Fiambre padrão). Para a categoria:
 - **% do volume em promoção** por marca (YTD vs ano anterior).
 - Quadro "Sinais do mês" (motor de regras, ver doc 03 §5): até 4 frases descritivas, sem causa.
 
+Implementação: categoria escolhida nos botões do topo; a aba usa Mercado, Mês de corte e Medida dos filtros globais e sempre YTD
+(os filtros de segmento, marca, embalagem e item não se aplicam aqui). Marcas mostradas = share ≥ 1% no YTD. Sinais calculados no T.BR.
+
 ## 3. Regional (mapa regional do check)
 - **Matriz região × categoria**: share Friboi YTD e Δpp, célula colorida por Δpp (escala divergente centrada em 0).
 - **Δ volume % × Δ share pp por região** (dispersão; tamanho da bolha = peso da região no volume das 7 regionais).
 - Tabela por região: peso no volume, Δ% volume mercado, share Friboi, Δpp, concorrente que mais ganha.
 - Nota fixa: "Norte não é lido por região; pesos sobre a soma das 7 regionais".
 
+Implementação: respeita período, segmento, marca (foco; sem filtro = Friboi), embalagem, item e medida; o filtro de Mercado não se aplica.
+
 ## 4. Concorrência
 - Friboi × Oderich × Marfrig × Frisa: share volume e valor YTD (3 anos), Δpp.
 - **Índice de preço** vs Friboi = 100, por categoria (tabela + barras). Convenção única: Friboi = 100.
 - % promo por fabricante. DP das marcas líderes de cada fabricante.
 - **Decomposição do Δ valor** (efeito volume, preço, mix) mercado e Friboi, YTD — waterfall.
+
+Implementação: respeita mercado, período (3 anos = o mesmo período deslocado 12 e 24 meses), segmento e embalagem; ignora marca e item.
+Decomposição pela fórmula do doc 03 §4, conferida com o deck de ago/26.
 
 ## 5. Evolutivos (aba "Evolutivos" do Power BI)
 Série longa (todo o histórico do export) da métrica e recorte escolhidos, com linha do ano anterior sobreposta.

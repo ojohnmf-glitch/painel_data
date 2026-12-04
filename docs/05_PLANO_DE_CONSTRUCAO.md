@@ -9,8 +9,8 @@ Atualize o "Status" ao fim de cada fase (o Claude Code faz isso se você pedir "
 | 1. Dados | `preparar_dados.py`, `regras.py`, `validar_dados.py` lendo o export real de nov/26 | JSON gerado; 3 âncoras batem com o check do corte | ✓ 04/12/2026 (corte nov/26; 3 âncoras ok) |
 | 2. Overview | aba 1 completa (cartões, rankings, evolutivo, detalhado) + filtros globais | número de share Friboi YTD na tela = deck do check; filtros mudam tudo coerente | ✓ 04/12/2026 (5 números conferidos com o check de nov/26) |
 | 3. Publicação | `cifrar.py` + tela de senha + GitHub Pages (doc 01, opção B) | janela anônima: sem senha não aparece número nenhum; `/data/fatos.enc` baixado é ilegível; `git log --all` não tem nenhum .json/.xlsx de dado | ◐ publicado ABERTO em 04/12/2026 (https://ojohnmf-glitch.github.io/painel_data/); senha pendente (decisão do John) |
-| 4. Categorias + Regional | abas 2 e 3, sinais do mês | 5 categorias × números iguais aos slides de categoria do check | ○ |
-| 5. Concorrência + Evolutivos + Sobre | abas 4, 5 e 8 | decomposição do Δ valor bate com o deck | ○ |
+| 4. Categorias + Regional | abas 2 e 3, sinais do mês | 5 categorias × números iguais aos slides de categoria do check | ◐ construído em 04/12/2026 (sinais.py escrito da especificação, sem o leitura.py do check-code); falta o John conferir contra os slides |
+| 5. Concorrência + Evolutivos + Sobre | abas 4, 5 e 8 | decomposição do Δ valor bate com o deck | ◐ construído em 04/12/2026; decomposição conferida com o deck de ago/26 (vol −10,5 × −10,6; preço +11,8; mix −0,7) |
 | 6. Rotina | `/atualizar-painel` rodado de ponta a ponta com o mês seguinte | publicado sem editar código | ○ |
 | 7. Opcionais | Nordeste, Metas, Dinâmico | a pedido | ○ |
 

@@ -1,0 +1,37 @@
+// Aba 5 — Evolutivos (doc 02 §5): série longa da métrica e do recorte, com o ano anterior sobreposto.
+import * as M from "../metricas.js";
+import * as fmt from "../formato.js";
+import { COR } from "../cores.js";
+import { h, seletor, cartao, div } from "../ui.js";
+import { linhas } from "../graficos.js";
+
+const METRICAS = { nivel: "Nível (volume ou valor)", share: "Share", preco: "Preço R$/kg", promo: "% volume em promoção" };
+
+export function renderEvolutivos(raiz, B, est, setUI) {
+  const c = M.contexto(B, est.f);
+  const m = METRICAS[est.ui.evm] ? est.ui.evm : "nivel";
+  const campo = c.campo;
+  const periodos = B.dims.periodo;
+  const chave = r => periodos[B.periodo[r]];
+  const foco = M.agregar(B, { ...c.foco, meses: periodos }, chave), cat = M.agregar(B, { ...c.cat, meses: periodos }, chave);
+  const valor = p => {
+    const a = foco.get(p);
+    if (!a || a.kg <= 0) return null;
+    if (m === "share") return M.razao(a[campo], M.total(cat, p)[campo]);
+    if (m === "preco") return a.kg >= 1000 ? a.val / a.kg : null;
+    if (m === "promo") return (a.kgp / a.kg) * 100;
+    return campo === "val" ? a.val / 1e6 : a.kg / 1000;
+  };
+  const unidade = m === "share" ? `share ${campo === "val" ? "valor" : "volume"} (%)` : m === "preco" ? "R$/kg" : m === "promo" ? "% do volume" : campo === "val" ? "R$ mi" : "t";
+  const casas = m === "preco" ? 2 : m === "nivel" && campo === "kg" ? 0 : 1;
+  const g = div("grafico g-alta2");
+  raiz.replaceChildren(h("section", { class: "cartao bloco" },
+    h("header", {}, h("h2", {}, `Evolutivo — ${c.focoNome}`), h("span", { class: "sub" }, `${c.mercado} · ${unidade} · ${fmt.mes(periodos[0])}–${fmt.mes(periodos.at(-1))}`),
+      seletor(METRICAS, m, v => setUI({ evm: v }), "Métrica")),
+    g,
+    h("p", { class: "nota" }, "Linha cinza tracejada = mesmo mês do ano anterior (útil para sazonalidade). Respeita todos os filtros; sem filtro de marca, o foco é Friboi. Arraste a barra para aproximar; ícone no canto exporta PNG.")));
+  linhas(g, periodos.map(fmt.mes), [
+    { nome: "Ano anterior (mesmo mês)", cor: COR.anoAnt, tracejado: true, largura: 1.5, dados: periodos.map(p => valor(M.anoAnt(p))) },
+    { nome: c.focoNome, cor: COR.anoAtual, largura: 3, dados: periodos.map(valor) },
+  ], v => fmt.num(v, casas), { zoom: true, png: `evolutivo_${c.focoNome}_${m}`.toLowerCase(), zero: m === "nivel" });
+}

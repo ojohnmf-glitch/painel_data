@@ -4,19 +4,24 @@ import { carregar, sair } from "./dados.js";
 import { mes } from "./formato.js";
 import { REGIOES } from "./metricas.js";
 import { renderOverview } from "./telas/overview.js";
+import { renderCategorias } from "./telas/categorias.js";
+import { renderRegional } from "./telas/regional.js";
+import { renderConcorrencia } from "./telas/concorrencia.js";
+import { renderEvolutivos } from "./telas/evolutivos.js";
+import { renderSobre } from "./telas/sobre.js";
 
 const ABAS = [
   { id: "overview", nome: "Overview", render: renderOverview },
-  { id: "categorias", nome: "Categorias", fase: 4 },
-  { id: "regional", nome: "Regional", fase: 4 },
-  { id: "concorrencia", nome: "Concorrência", fase: 5 },
-  { id: "evolutivos", nome: "Evolutivos", fase: 5 },
-  { id: "sobre", nome: "Sobre os dados", fase: 5 },
+  { id: "categorias", nome: "Categorias", render: renderCategorias },
+  { id: "regional", nome: "Regional", render: renderRegional },
+  { id: "concorrencia", nome: "Concorrência", render: renderConcorrencia },
+  { id: "evolutivos", nome: "Evolutivos", render: renderEvolutivos },
+  { id: "sobre", nome: "Sobre os dados", render: renderSobre },
 ];
 const MODOS = ["Mês", "YTD", "Últimos 3 meses", "12 meses móveis"];
 const MEDIDAS = ["Volume (t)", "Valor (R$)"];
 const PADRAO_F = { mercado: "T.BR", corte: "", modo: "YTD", seg: [], marca: [], emb: [], item: "", medida: "Volume (t)" };
-const PADRAO_UI = { rk: "share_vol", evo: "mensal", evom: "nivel", det: "fab", detord: "val", detdir: "desc" };
+const PADRAO_UI = { rk: "share_vol", evo: "mensal", evom: "nivel", det: "fab", detord: "val", detdir: "desc", cat: "FIAMBRE", evm: "nivel" };
 const LISTAS = new Set(["seg", "marca", "emb"]);
 
 let B = null;

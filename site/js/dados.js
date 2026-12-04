@@ -61,8 +61,9 @@ export async function carregar(pedirSenha, aoAbrir = () => {}) {
   let check = null;
   try { check = await baixar("check", "enc"); } catch { /* sem .enc: modo local em claro */ }
   if (!check) {
-    const [meta, fatos, distrib] = await Promise.all([baixar("meta", "json"), baixar("fatos", "json"), baixar("distrib", "json").catch(() => null)]);
-    return { B: montar(meta, fatos, distrib), cifrado: false };
+    const [meta, fatos, distrib, sinais] = await Promise.all([baixar("meta", "json"), baixar("fatos", "json"),
+      baixar("distrib", "json").catch(() => null), baixar("sinais", "json").catch(() => null)]);
+    return { B: montar(meta, fatos, distrib, sinais), cifrado: false };
   }
   let chave = await chaveGuardada(check);
   let erro = "";
@@ -74,14 +75,14 @@ export async function carregar(pedirSenha, aoAbrir = () => {}) {
   }
   aoAbrir();
   const ler = async nome => JSON.parse(await abrir(chave, await baixar(nome, "enc")));
-  const [meta, fatos, distrib] = await Promise.all([ler("meta"), ler("fatos"), ler("distrib").catch(() => null)]);
-  return { B: montar(meta, fatos, distrib), cifrado: true };
+  const [meta, fatos, distrib, sinais] = await Promise.all([ler("meta"), ler("fatos"), ler("distrib").catch(() => null), ler("sinais").catch(() => null)]);
+  return { B: montar(meta, fatos, distrib, sinais), cifrado: true };
 }
 
-export function montar(meta, fatos, distrib) {
+export function montar(meta, fatos, distrib, sinais = null) {
   const d = fatos.dims, L = fatos.linhas, A = fatos.item_attr;
   const B = {
-    meta, dims: d, n: L.kg.length,
+    meta, sinais, dims: d, n: L.kg.length,
     mercado: L.mercado, periodo: L.periodo, item: L.item,
     kg: L.kg, val: L.val, kgp: L.kg_promo, valp: L.val_promo, dn: L.dn, dp: L.dp,
     itemFab: A.fab, itemMarca: A.marca, itemSeg: A.seg, itemEmb: A.emb, itemMulti: A.multi_upc,

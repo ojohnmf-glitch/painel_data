@@ -143,7 +143,7 @@ def main():
         d = d[~d.marca.isin(regras.MARCAS_EXCLUIDAS)]
         sem_item = sorted(set(d.marca) - set(base.marca))
         if sem_item:
-            avisos.append(f"Marcas sem nenhum item válido no export UPC retiradas do DN/DP: {sem_item}")
+            avisos.append(f"Marcas sem nenhum item válido no export UPC retiradas do DN/DP: {", ".join(sem_item)}.")
             d = d[~d.marca.isin(sem_item)]
         ult = d.periodo.max()
         if ult != corte:
@@ -203,6 +203,11 @@ def main():
         "itens_multi_upc": len(multi),
         "marcas_com_item_excluido": sorted(set(bruto.loc[bruto.item.isin(regras.ITENS_EXCLUIDOS), "marca"])),
         "segmentos": regras.SEGMENTOS,
+        "regras": {
+            "marcas_friboi": sorted(regras.MARCAS_FRIBOI), "fabricantes_friboi": sorted(regras.FABRICANTES_FRIBOI),
+            "marcas_excluidas": sorted(regras.MARCAS_EXCLUIDAS), "itens_excluidos": sorted(regras.ITENS_EXCLUIDOS),
+        },
+        "marcas_por_fabricante": {f: sorted(g.marca.unique()) for f, g in base.groupby("fab")},
         "versao_dados": 1,
     }
     gravar(novo / "meta.json", meta)
@@ -215,6 +220,8 @@ def main():
     for av in avisos:
         print("   AVISO:", av)
 
+    import sinais
+    sinais.gerar(novo)
     import validar_dados
     status = validar_dados.validar(novo)
     if status == "falha":
