@@ -39,3 +39,68 @@ body {
 @media (max-width: 700px) {
   .topo, .filtros, .conteudo, .rodape { padding-left: 10px; padding-right: 10px; }
 }
+
+/* ---------- filtros: seleção múltipla ---------- */
+.filtros .campo { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--suave); position: relative; }
+details.multi { position: relative; }
+details.multi summary {
+  list-style: none; cursor: pointer; padding: 5px 24px 5px 8px; border: 1px solid var(--borda); border-radius: 4px;
+  background: #fff; color: var(--texto); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+details.multi summary::-webkit-details-marker { display: none; }
+details.multi summary::after { content: "▾"; position: absolute; right: 8px; color: var(--suave); }
+details.multi .painel {
+  position: absolute; z-index: 20; top: 100%; left: 0; min-width: 100%; max-height: 320px; overflow: auto;
+  background: #fff; border: 1px solid var(--borda); border-radius: 4px; box-shadow: 0 4px 12px rgba(0,0,0,.12); padding: 6px;
+}
+.painel .op { display: flex; gap: 6px; align-items: center; padding: 2px 4px; color: var(--texto); font-size: 13px; white-space: nowrap; cursor: pointer; }
+.painel .grupo .op:not(.grp) { padding-left: 22px; }
+.painel .op.grp { font-weight: 600; }
+
+/* ---------- Overview ---------- */
+.ov { display: grid; gap: 12px; grid-template-columns: minmax(0, 1.3fr) minmax(0, .8fr) minmax(0, 1.65fr); }
+.ov > section { display: flex; flex-direction: column; min-width: 0; padding: 12px 14px; }
+.ov-rkitem { grid-column: 1; }
+.ov-det { grid-column: 2 / 4; }
+.ov header { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.ov h2 { margin: 0; font-size: 15px; text-transform: uppercase; letter-spacing: .02em; color: var(--texto); margin-right: auto; }
+.ov .sub { font-size: 12px; color: var(--suave); }
+.ov select, .ov button { font: inherit; font-size: 12px; padding: 3px 8px; border: 1px solid var(--borda); border-radius: 4px; background: #fff; cursor: pointer; }
+.botoes { display: flex; gap: 4px; flex-wrap: wrap; }
+.botoes button[aria-pressed="true"] { background: var(--friboi); border-color: var(--friboi); color: #fff; }
+.grafico { height: 270px; width: 100%; }
+.nota { margin: 6px 0 0; font-size: 11px; color: var(--suave); }
+.rolavel { height: 330px; overflow-y: auto; }
+
+.kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.kpi { border-top: 4px solid var(--friboi); background: #FAFAFA; border-radius: 4px; padding: 10px; }
+.kpi-num { font-size: 21px; font-weight: 700; text-align: center; white-space: nowrap; }
+.kpi-rot { font-size: 12px; color: var(--suave); text-align: center; margin-bottom: 6px; }
+.kpi-share { font-size: 12px; text-align: center; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--borda); }
+.kpi-lista { list-style: none; margin: 0; padding: 0; font-size: 11.5px; }
+.kpi-lista li { display: flex; justify-content: space-between; gap: 6px; padding: 2px 0; }
+.kpi-lista span { color: var(--suave); white-space: nowrap; }
+.kpi-lista b { text-align: right; white-space: nowrap; }
+.kpi-lista small { font-weight: 400; }
+.sobe { color: var(--sobe); }
+.desce { color: var(--desce); }
+
+.tabela-wrap { overflow: auto; max-height: 330px; }
+table.det { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+table.det th { position: sticky; top: 0; background: #fff; text-align: right; font-weight: 600; padding: 4px 5px; border-bottom: 1px solid var(--borda); cursor: pointer; white-space: nowrap; }
+table.det td { text-align: right; padding: 3px 5px; white-space: nowrap;
+  background: linear-gradient(90deg, rgba(0,112,192,.16) var(--barra, 0%), transparent var(--barra, 0%)); }
+table.det .txt { text-align: left; max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
+table.det tbody tr:nth-child(even) { background-color: #F7F7F7; }
+table.det tfoot td { position: sticky; bottom: 0; background: #fff; font-weight: 700; border-top: 1px solid #999; }
+.btn-sec { margin-left: 4px; }
+
+@media (max-width: 1100px) {
+  .ov { grid-template-columns: 1fr 1fr; }
+  .ov-evo, .ov-det { grid-column: 1 / -1; }
+  .ov-rkitem { grid-column: auto; }
+}
+@media (max-width: 700px) {
+  .ov { grid-template-columns: 1fr; }
+  .ov > section { grid-column: 1 / -1 !important; }
+}

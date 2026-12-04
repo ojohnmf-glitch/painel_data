@@ -34,6 +34,16 @@ Linha 2:
   Vendas t, %, Preço R$/kg, DN, DP, Δ share pp vs ano anterior. Barras de dados nas células (como o Power BI).
   Linha Total. Ordenável por coluna. Botão "Copiar tabela" (cola no Excel).
 
+### Decisões de implementação (fase 2, 04/12/2026)
+- **Foco** dos cartões e do evolutivo = seleção do filtro Fabricante/Marca; sem filtro, Friboi. O título vira "Overview <foco>".
+- Rankings e Detalhado mostram todos os fabricantes/itens do recorte (o ranking por fabricante ignora o filtro de marca).
+- **DN/DP**: não há export por fabricante, então o ranking em DN/DP vira "Ranking por marca". Como o export é marca × segmento
+  e DN/DP não se soma, com mais de um segmento no filtro usa-se o maior segmento do foco (indicado no título). Mês = corte.
+- **Embalagem** = gramatura (`PESO/VOLUMEN`): o material é sempre alumínio no export atual.
+- Evolutivo Mensal/Anual tem seletor Nível · Share · Preço; rótulo de variação vs mês anterior (mensal) ou ano anterior (anual).
+- Cartões: "vs média 3m" = mês de corte vs média dos 3 meses anteriores; "Período vs AA" = período filtrado vs mesmo período do ano anterior.
+- Escala: só T.BR (o Power BI de referência somava T.BR + regionais, dobrando o volume).
+
 ## 2. Categorias (visões das abas 07–15 do check)
 Seletor de categoria no topo (Fiambre padrão). Para a categoria:
 - KPIs: volume YTD (t, Δ%), valor YTD (R$ mi, Δ%), preço R$/kg (Δ%), share Friboi (pp).

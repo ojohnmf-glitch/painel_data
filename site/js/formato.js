@@ -1,0 +1,28 @@
+// Formatação pt-BR (vírgula decimal). 1 casa em % e pp; volume em t; valor em R$ mi.
+const cache = new Map();
+const nf = d => {
+  if (!cache.has(d)) cache.set(d, new Intl.NumberFormat("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d }));
+  return cache.get(d);
+};
+const ok = x => x != null && Number.isFinite(x);
+const MES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+
+export const num = (x, d = 0) => (ok(x) ? nf(d).format(x) : "—");
+export const casasT = v => (Math.abs(v) < 100 ? 1 : 0);
+export const t = kg => (ok(kg) ? num(kg / 1000, casasT(kg / 1000)) + " t" : "—");
+export const mi = val => (ok(val) ? "R$ " + num(val / 1e6, 1) + " mi" : "—");
+export const pct = x => (ok(x) ? num(x, 1) + "%" : "—");
+export const sinal = (x, d = 1) => {
+  if (!ok(x)) return "—";
+  const r = Number(x.toFixed(d));
+  return (r > 0 ? "+" : r < 0 ? "−" : "±") + num(Math.abs(r), d);
+};
+export const pp = x => (ok(x) ? sinal(x) + " pp" : "—");
+export const varPct = x => (ok(x) ? sinal(x) + "%" : "—");
+export const preco = (val, kg) => (kg >= 1000 ? "R$ " + num(val / kg, 2) : "");
+export const mes = p => `${MES[+p.slice(5) - 1]}/${p.slice(2, 4)}`;
+export const classeVar = (x, d = 1) => (!ok(x) ? "" : Number(x.toFixed(d)) > 0 ? "sobe" : Number(x.toFixed(d)) < 0 ? "desce" : "");
+// valor de uma medida: kg -> t, val -> R$ mi
+export const medida = (campo, v) => (campo === "val" ? mi(v) : t(v));
+export const deltaMedida = (campo, d) =>
+  !ok(d) ? "—" : campo === "val" ? sinal(d / 1e6, 1) + " mi" : sinal(d / 1000, casasT(d / 1000)) + " t";
