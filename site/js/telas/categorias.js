@@ -1,0 +1,91 @@
+// Aba 2 — Categorias (doc 02 §2): visões das abas de categoria do check.
+import * as M from "../metricas.js";
+import * as fmt from "../formato.js";
+import { corMarca, COR } from "../cores.js";
+import { h, botoes, cartao, div } from "../ui.js";
+import { linhas, agrupadas } from "../graficos.js";
+
+export const ORDEM_SEG = ["FIAMBRE", "SALSICHA", "FEIJOADA", "CARNE", "ALMONDEGAS"];
+const COR_ANOS = ["#BFBFBF", COR.anoAnt, COR.anoAtual];
+
+export const mesesAno = (ano, mm) => Array.from({ length: mm }, (_, k) => `${ano}-${String(k + 1).padStart(2, "0")}`);
+export const janela13 = (B, corte) => Array.from({ length: 13 }, (_, k) => M.deslocar(corte, k - 12)).filter(p => B.idx.periodo.has(p));
+
+export function renderCategorias(raiz, B, est, setUI) {
+  const segs = ORDEM_SEG.filter(s => B.dims.seg.includes(s));
+  const cat = segs.includes(est.ui.cat) ? est.ui.cat : segs[0];
+  const nome = s => B.meta.segmentos?.[s] ?? s;
+  const c = M.contexto(B, { ...est.f, seg: [cat], marca: [], emb: [], item: "", modo: "YTD" });
+  const campo = c.campo, rotMed = campo === "val" ? "valor" : "volume";
+  const ano = +c.corte.slice(0, 4), mm = +c.corte.slice(5);
+  const anos = [ano - 2, ano - 1, ano].filter(a => M.temTodos(B, mesesAno(a, mm)));
+  const G = c.cat, porMarca = (meses) => M.agregar(B, { ...G, meses }, (r, i) => B.dims.marca[B.itemMarca[i]]);
+  const t1 = M.total(M.agregar(B, G)), t0 = c.temLY ? M.total(M.agregar(B, { ...G, meses: c.mesesLY })) : null;
+  if (t1.kg <= 0) { raiz.replaceChildren(h("div", { class: "cartao vazio" }, "Sem venda no recorte.")); return; }
+  const f1 = M.total(M.agregar(B, c.foco)), f0 = c.temLY ? M.total(M.agregar(B, { ...c.foco, meses: c.mesesLY })) : null;
+  const var_ = (a, b) => (b > 0 ? (a / b - 1) * 100 : null);
+
+  // marcas relevantes: share >= 1% no YTD, ordenadas por volume
+  const mAtual = porMarca(c.meses);
+  const marcas = [...mAtual].filter(([, a]) => a[campo] / t1[campo] >= 0.01).sort((a, b) => b[1][campo] - a[1][campo]).map(x => x[0]);
+
+  const kpi = (rot, v, d, unidD) => h("div", { class: "tile" }, h("div", { class: "tile-rot" }, rot), h("div", { class: "tile-num" }, v),
+    h("div", { class: "tile-var " + fmt.classeVar(d) }, d == null ? "—" : `${unidD === "pp" ? fmt.pp(d) : fmt.varPct(d)} vs AA`));
+  const sh1 = M.razao(f1[campo], t1[campo]), sh0 = f0 ? M.razao(f0[campo], t0[campo]) : null;
+
+  const gShare = div("grafico"), gAnos = div("grafico"), gPreco = div("grafico"), gDP = div("grafico g-meia"), gDN = div("grafico g-meia"), gPromo = div("grafico");
+  const sinais = B.sinais?.categorias?.[cat] ?? [];
+  raiz.replaceChildren(
+    h("div", { class: "barra-topo" }, botoes(Object.fromEntries(segs.map(s => [s, nome(s)])), cat, v => setUI({ cat: v })),
+      h("span", { class: "sub" }, `${c.mercado} · YTD jan–${fmt.mes(c.corte)} · filtro de segmento, marca, embalagem e item não se aplica nesta aba`)),
+    h("div", { class: "tiles" },
+      kpi(`Volume YTD ${nome(cat)}`, fmt.t(t1.kg), t0 ? var_(t1.kg, t0.kg) : null),
+      kpi("Valor YTD", fmt.mi(t1.val), t0 ? var_(t1.val, t0.val) : null),
+      kpi("Preço médio R$/kg", fmt.preco(t1.val, t1.kg) || "—", t0 ? var_(t1.val / t1.kg, t0.val / t0.kg) : null),
+      kpi(`Share ${rotMed} Friboi`, fmt.pct(sh1), sh1 != null && sh0 != null ? sh1 - sh0 : null, "pp")),
+    h("div", { class: "grade2" },
+      cartao(`Share ${rotMed} por marca — 13 meses`, "Friboi total em linha grossa", gShare),
+      cartao(`Share ${rotMed} YTD por marca — 3 anos`, `jan–${fmt.mes(c.corte).slice(0, 3)} de cada ano`, gAnos),
+      cartao("Preço médio YTD R$/kg — 4 maiores marcas e categoria", "3 anos", gPreco),
+      cartao("% do volume em promoção por marca", "YTD vs ano anterior", gPromo),
+      cartao("DP e DN por marca — 13 meses", "export Marca × Segmento; não se somam entre marcas", h("div", { class: "lado" }, gDP, gDN)),
+      cartao("Sinais do mês", `T.BR · ${fmt.mes(c.corte)} · sinais associados, não causa`,
+        sinais.length ? h("ul", { class: "sinais" }, ...sinais.map(s => h("li", {}, s))) : h("p", { class: "nota" }, "Nenhum sinal acima dos limiares do check."),
+        h("p", { class: "nota" }, "Limiares: DP ±3 pts, DN ±2, preço ±8% vs categoria, promo ±5 pp, share mensal ±1,5 pp, share YTD ±1 pp. Qualquer causa = [hipótese a validar com comercial/supply]."))),
+  );
+
+  // share 13 meses
+  const meses13 = janela13(B, c.corte);
+  const porMesMarca = M.agregar(B, { ...G, meses: meses13 }, (r, i) => `${B.dims.periodo[B.periodo[r]]}|${B.dims.marca[B.itemMarca[i]]}`);
+  const totMes = M.agregar(B, { ...G, meses: meses13 }, r => B.dims.periodo[B.periodo[r]]);
+  const focMes = M.agregar(B, { ...c.foco, meses: meses13 }, r => B.dims.periodo[B.periodo[r]]);
+  const sh = (a, p) => M.razao(a?.[campo] ?? 0, M.total(totMes, p)[campo]);
+  linhas(gShare, meses13.map(fmt.mes), [
+    { nome: "FRIBOI (total)", cor: "#0070C0", largura: 4, dados: meses13.map(p => sh(focMes.get(p), p)), rotuloFim: true },
+    ...marcas.slice(0, 8).map(m => ({ nome: m, cor: corMarca(m), dados: meses13.map(p => sh(porMesMarca.get(`${p}|${m}`), p)) })),
+  ], v => fmt.num(v, 1));
+
+  // share YTD 3 anos e preço 3 anos
+  const porAno = anos.map(a => ({ a, m: porMarca(mesesAno(a, mm)), t: M.total(M.agregar(B, { ...G, meses: mesesAno(a, mm) })) }));
+  const top8 = marcas.slice(0, 8);
+  agrupadas(gAnos, top8, porAno.map((x, k) => ({ nome: `YTD ${String(x.a).slice(2)}`, cor: COR_ANOS[k + 3 - porAno.length],
+    dados: top8.map(m => M.razao(x.m.get(m)?.[campo] ?? 0, x.t[campo])) })), v => fmt.num(v, 1), { rotacao: top8.length > 5 ? 30 : 0 });
+  const top4 = marcas.slice(0, 4);
+  agrupadas(gPreco, [...top4, "Categoria"], porAno.map((x, k) => ({ nome: `YTD ${String(x.a).slice(2)}`, cor: COR_ANOS[k + 3 - porAno.length],
+    dados: [...top4.map(m => { const a = x.m.get(m); return a && a.kg >= 1000 ? a.val / a.kg : null; }), x.t.val / x.t.kg] })), v => fmt.num(v, 2), { vertical: true });
+
+  // promo
+  const mAnt = c.temLY ? porMarca(c.mesesLY) : new Map();
+  agrupadas(gPromo, top8, [
+    ...(c.temLY ? [{ nome: "Ano anterior", cor: COR.anoAnt, dados: top8.map(m => { const a = mAnt.get(m); return a?.kg ? (a.kgp / a.kg) * 100 : null; }) }] : []),
+    { nome: "Ano atual", cor: COR.anoAtual, dados: top8.map(m => { const a = mAtual.get(m); return a?.kg ? (a.kgp / a.kg) * 100 : null; }) },
+  ], v => fmt.num(v, 1), { rotacao: top8.length > 5 ? 30 : 0 });
+
+  // DP e DN
+  const top6 = marcas.slice(0, 6);
+  for (const [el, k] of [[gDP, "dp"], [gDN, "dn"]]) {
+    linhas(el, meses13.map(fmt.mes), top6.map(m => ({ nome: m, cor: corMarca(m), dados: meses13.map(p => M.distMarca(B, c.mercado, p, m, cat)?.[k] ?? null) }))
+      .filter(s => s.dados.some(v => v != null)), v => fmt.num(v, 0), { zero: true });
+    echarts.getInstanceByDom(el)?.setOption({ title: { text: k.toUpperCase(), left: "center", top: 14, textStyle: { fontSize: 11 } }, grid: { top: 48 } });
+  }
+}
