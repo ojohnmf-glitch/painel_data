@@ -2,11 +2,12 @@
 import * as M from "../metricas.js";
 import * as fmt from "../formato.js";
 import { corFab, corMarca, COR } from "../cores.js";
-import { h, seletor, grafico } from "../ui.js";
+import { h, seletor, grafico, botoes, degrade } from "../ui.js";
 
 const RK = { share_vol: "Share volume", share_val: "Share valor", dn: "DN", dp: "DP" };
 const EVO = { mensal: "Mensal", anual: "Anual", dp_seg: "DP × Segmento", dp_reg: "DP × Região" };
 const EVOM = { nivel: "Nível", share: "Share", preco: "Preço R$/kg" };
+const COR_UI = "#2F6FED";
 const DET = { fab: "Fabricante", marca: "Marca", seg: "Segmento", item: "Item", reg: "Região" };
 
 export function renderOverview(raiz, B, est, setUI) {
@@ -25,11 +26,7 @@ export function renderOverview(raiz, B, est, setUI) {
   const kpiVal = h("div", { class: "kpi" }), kpiT = h("div", { class: "kpi" });
   const rkTit = h("h2"), evoNota = h("p", { class: "nota" }), itemNota = h("p", { class: "nota" });
   const tabela = h("table", { class: "det" }), detNota = h("p", { class: "nota" });
-  const botoesEvo = h("div", { class: "botoes" }, ...Object.entries(EVO).map(([k, v]) => {
-    const b = h("button", { type: "button", "aria-pressed": String(ui.evo === k) }, v);
-    b.addEventListener("click", () => setUI({ evo: k }));
-    return b;
-  }));
+  const botoesEvo = botoes(EVO, ui.evo, k => setUI({ evo: k }));
   const copiar = h("button", { type: "button", class: "btn-sec" }, "Copiar tabela");
 
   raiz.replaceChildren(h("div", { class: "ov" },
@@ -55,7 +52,7 @@ export function renderOverview(raiz, B, est, setUI) {
   const focoTot = M.total(M.agregar(B, c.foco));
   const focoLY = c.temLY ? M.total(M.agregar(B, { ...c.foco, meses: c.mesesLY })) : null;
   const catLY = c.temLY ? M.total(M.agregar(B, { ...c.cat, meses: c.mesesLY })) : null;
-  for (const [el, campo, rotulo] of [[kpiVal, "val", "Vendas valor"], [kpiT, "kg", "Vendas em toneladas"]]) {
+  for (const [el, campo, rotulo] of [[kpiVal, "val", "Vendas valor"], [kpiT, "kg", "Vendas volume"]]) {
     if (focoTot.kg <= 0) { el.replaceChildren(h("p", { class: "vazio" }, `${c.focoNome}: sem venda no recorte.`)); continue; }
     const v = p => serieFoco.get(p)?.[campo] ?? 0;
     const tem = p => B.idx.periodo.has(p);
@@ -73,11 +70,15 @@ export function renderOverview(raiz, B, est, setUI) {
     const varPer = c.temLY && focoLY[campo] > 0 ? (focoTot[campo] / focoLY[campo] - 1) * 100 : null;
     let pico = null;
     for (const [p, a] of serieFoco) if (!pico || a[campo] > pico[1]) pico = [p, a[campo]];
+    const spark = h("div", { class: "spark", role: "img", "aria-label": "Tendência dos últimos 13 meses" });
+    const dsh = shareLY != null ? share - shareLY : null;
     el.replaceChildren(
+      h("div", { class: "kpi-rot" }, rotulo),
       h("div", { class: "kpi-num" }, fmt.medida(campo, focoTot[campo])),
-      h("div", { class: "kpi-rot" }, `${rotulo} (período filtrado)`),
-      h("div", { class: "kpi-share" }, `Share ${campo === "val" ? "valor" : "volume"}: `, h("b", {}, fmt.pct(share)),
-        " ", h("span", { class: fmt.classeVar(share - shareLY) }, shareLY != null ? `${fmt.pp(share - shareLY)} vs AA` : "")),
+      h("div", { class: "kpi-linha" },
+        h("div", { class: "kpi-share" }, h("span", {}, `Share ${campo === "val" ? "valor" : "volume"} `, h("b", {}, fmt.pct(share))),
+          dsh != null ? h("span", { class: "chip " + fmt.classeVar(dsh) }, `${fmt.pp(dsh)} vs AA`) : null),
+        spark),
       h("ul", { class: "kpi-lista" },
         h("li", {}, h("span", {}, `Últ. mês (${fmt.mes(c.corte)})`), h("b", {}, fmt.medida(campo, ult))),
         tem(ant) ? linha("vs mês ant.", ult - v(ant), v(ant)) : null,
@@ -86,6 +87,10 @@ export function renderOverview(raiz, B, est, setUI) {
         varPer != null ? h("li", {}, h("span", {}, "Período vs AA"), h("b", { class: fmt.classeVar(varPer) }, fmt.varPct(varPer))) : null,
         pico ? h("li", {}, h("span", {}, "Pico"), h("b", {}, `${fmt.medida(campo, pico[1])} (${fmt.mes(pico[0])})`)) : null,
       ));
+    const m13 = Array.from({ length: 13 }, (_, k) => M.deslocar(c.corte, k - 12)).filter(tem);
+    grafico(spark, { grid: { left: 2, right: 2, top: 4, bottom: 2 }, xAxis: { type: "category", show: false, data: m13, boundaryGap: false },
+      yAxis: { type: "value", show: false, scale: true }, tooltip: { show: false },
+      series: [{ type: "line", data: m13.map(v), symbol: "none", lineStyle: { width: 2, color: COR_UI }, areaStyle: degrade(COR_UI, 0.25) }] });
   }
 
   // ---------- ranking por fabricante (DN/DP: por marca, pois não há export por fabricante) ----------
@@ -114,7 +119,7 @@ export function renderOverview(raiz, B, est, setUI) {
     if (ui.evo === "mensal") {
       const meses = Array.from({ length: 13 }, (_, k) => M.deslocar(c.corte, k - 12)).filter(p => B.idx.periodo.has(p));
       const catSerie = M.agregar(B, { ...c.cat, meses }, r => B.dims.periodo[B.periodo[r]]);
-      pontos = meses.map(p => ({ x: fmt.mes(p), v: valorEvo(serieFoco.get(p) ?? { kg: 0, val: 0 }, M.total(catSerie, p)), cor: COR.anoAtual }));
+      pontos = meses.map(p => ({ x: fmt.mes(p), v: valorEvo(serieFoco.get(p) ?? { kg: 0, val: 0 }, M.total(catSerie, p)), cor: p === c.corte ? COR_UI : "#A9C3F7" }));
     } else {
       const ano = +c.corte.slice(0, 4), mm = +c.corte.slice(5);
       pontos = [ano - 2, ano - 1, ano].map(a => {
@@ -184,9 +189,9 @@ function barrasH(el, dados, fmtV, larguraRot = 90) {
     grid: { left: larguraRot, right: 48, top: 6, bottom: 6 },
     xAxis: { type: "value", show: false, max: v => v.max * 1.05 },
     yAxis: { type: "category", inverse: true, data: dados.map(d => d.n), axisTick: { show: false }, axisLine: { show: false },
-      axisLabel: { fontSize: 11, width: larguraRot - 8, overflow: "truncate", color: "#333" } },
+      axisLabel: { fontSize: 11, width: larguraRot - 8, overflow: "truncate", color: "#3A4254" } },
     tooltip: { trigger: "item", formatter: p => `${p.name}<br><b>${fmtV(p.value)}</b>` },
-    series: [{ type: "bar", barMaxWidth: 22, data: dados.map(d => ({ value: d.v, itemStyle: { color: d.cor } })),
+    series: [{ type: "bar", barMaxWidth: 16, data: dados.map(d => ({ value: d.v, itemStyle: { color: d.cor, borderRadius: [0, 6, 6, 0] } })),
       label: { show: true, position: "right", fontSize: 11, formatter: p => fmtV(p.value) } }],
   });
 }

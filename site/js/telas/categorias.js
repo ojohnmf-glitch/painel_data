@@ -30,7 +30,7 @@ export function renderCategorias(raiz, B, est, setUI) {
   const marcas = [...mAtual].filter(([, a]) => a[campo] / t1[campo] >= 0.01).sort((a, b) => b[1][campo] - a[1][campo]).map(x => x[0]);
 
   const kpi = (rot, v, d, unidD) => h("div", { class: "tile" }, h("div", { class: "tile-rot" }, rot), h("div", { class: "tile-num" }, v),
-    h("div", { class: "tile-var " + fmt.classeVar(d) }, d == null ? "—" : `${unidD === "pp" ? fmt.pp(d) : fmt.varPct(d)} vs AA`));
+    h("span", { class: "chip " + fmt.classeVar(d) }, d == null ? "—" : `${unidD === "pp" ? fmt.pp(d) : fmt.varPct(d)} vs AA`));
   const sh1 = M.razao(f1[campo], t1[campo]), sh0 = f0 ? M.razao(f0[campo], t0[campo]) : null;
 
   const gShare = div("grafico"), gAnos = div("grafico"), gPreco = div("grafico"), gDP = div("grafico g-meia"), gDN = div("grafico g-meia"), gPromo = div("grafico");
@@ -61,7 +61,7 @@ export function renderCategorias(raiz, B, est, setUI) {
   const focMes = M.agregar(B, { ...c.foco, meses: meses13 }, r => B.dims.periodo[B.periodo[r]]);
   const sh = (a, p) => M.razao(a?.[campo] ?? 0, M.total(totMes, p)[campo]);
   linhas(gShare, meses13.map(fmt.mes), [
-    { nome: "FRIBOI (total)", cor: "#0070C0", largura: 4, dados: meses13.map(p => sh(focMes.get(p), p)), rotuloFim: true },
+    { nome: "FRIBOI (total)", cor: "#0070C0", largura: 4, area: true, dados: meses13.map(p => sh(focMes.get(p), p)), rotuloFim: true },
     ...marcas.slice(0, 8).map(m => ({ nome: m, cor: corMarca(m), dados: meses13.map(p => sh(porMesMarca.get(`${p}|${m}`), p)) })),
   ], v => fmt.num(v, 1));
 

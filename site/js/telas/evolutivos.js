@@ -31,7 +31,7 @@ export function renderEvolutivos(raiz, B, est, setUI) {
     g,
     h("p", { class: "nota" }, "Linha cinza tracejada = mesmo mês do ano anterior (útil para sazonalidade). Respeita todos os filtros; sem filtro de marca, o foco é Friboi. Arraste a barra para aproximar; ícone no canto exporta PNG.")));
   linhas(g, periodos.map(fmt.mes), [
-    { nome: "Ano anterior (mesmo mês)", cor: COR.anoAnt, tracejado: true, largura: 1.5, dados: periodos.map(p => valor(M.anoAnt(p))) },
-    { nome: c.focoNome, cor: COR.anoAtual, largura: 3, dados: periodos.map(valor) },
+    { nome: "Ano anterior (mesmo mês)", cor: COR.anoAnt, tracejado: true, largura: 1.5, semPontos: true, dados: periodos.map(p => valor(M.anoAnt(p))) },
+    { nome: c.focoNome, cor: "#2F6FED", largura: 3, area: true, dados: periodos.map(valor) },
   ], v => fmt.num(v, casas), { zoom: true, png: `evolutivo_${c.focoNome}_${m}`.toLowerCase(), zero: m === "nivel" });
 }
