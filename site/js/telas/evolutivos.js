@@ -1,4 +1,4 @@
-// Aba 5 — Evolutivos (doc 02 §5): série longa da métrica e do recorte, com o ano anterior sobreposto.
+// Bloco Evolutivo (doc 02 §5), mostrado dentro da aba Categorias: série longa com o ano anterior sobreposto.
 import * as M from "../metricas.js";
 import * as fmt from "../formato.js";
 import { COR } from "../cores.js";
@@ -7,9 +7,10 @@ import { linhas } from "../graficos.js";
 
 const METRICAS = { nivel: "Nível (volume ou valor)", share: "Share", preco: "Preço R$/kg", promo: "% volume em promoção" };
 
-export function renderEvolutivos(raiz, B, est, setUI) {
-  const c = M.contexto(B, est.f);
-  const m = METRICAS[est.ui.evm] ? est.ui.evm : "nivel";
+/** Devolve { secao, desenhar }: anexar a seção ao DOM e só então chamar desenhar(). */
+export function blocoEvolutivo(B, f, ui, setUI, rotulo = "") {
+  const c = M.contexto(B, f);
+  const m = METRICAS[ui.evm] ? ui.evm : "nivel";
   const campo = c.campo;
   const periodos = B.dims.periodo;
   const chave = r => periodos[B.periodo[r]];
@@ -25,13 +26,14 @@ export function renderEvolutivos(raiz, B, est, setUI) {
   const unidade = m === "share" ? `share ${campo === "val" ? "valor" : "volume"} (%)` : m === "preco" ? "R$/kg" : m === "promo" ? "% do volume" : campo === "val" ? "R$ mi" : "t";
   const casas = m === "preco" ? 2 : m === "nivel" && campo === "kg" ? 0 : 1;
   const g = div("grafico g-alta2");
-  raiz.replaceChildren(h("section", { class: "cartao bloco" },
-    h("header", {}, h("h2", {}, `Evolutivo — ${c.focoNome}`), h("span", { class: "sub" }, `${c.mercado} · ${unidade} · ${fmt.mes(periodos[0])}–${fmt.mes(periodos.at(-1))}`),
+  const secao = h("section", { class: "cartao bloco larga" },
+    h("header", {}, h("h2", {}, `Série longa — ${c.focoNome}${rotulo ? " em " + rotulo : ""}`), h("span", { class: "sub" }, `${c.mercado} · ${unidade} · ${fmt.mes(periodos[0])}–${fmt.mes(periodos.at(-1))}`),
       seletor(METRICAS, m, v => setUI({ evm: v }), "Métrica")),
     g,
-    h("p", { class: "nota" }, "Linha cinza tracejada = mesmo mês do ano anterior (útil para sazonalidade). Respeita todos os filtros; sem filtro de marca, o foco é Friboi. Arraste a barra para aproximar; ícone no canto exporta PNG.")));
-  linhas(g, periodos.map(fmt.mes), [
+    h("p", { class: "nota" }, "Linha cinza tracejada = mesmo mês do ano anterior (útil para sazonalidade). Sem filtro de marca, o foco é Friboi. Arraste a barra para aproximar; ícone no canto exporta PNG."));
+  const desenhar = () => linhas(g, periodos.map(fmt.mes), [
     { nome: "Ano anterior (mesmo mês)", cor: COR.anoAnt, tracejado: true, largura: 1.5, semPontos: true, dados: periodos.map(p => valor(M.anoAnt(p))) },
     { nome: c.focoNome, cor: "#2F6FED", largura: 3, area: true, dados: periodos.map(valor) },
   ], v => fmt.num(v, casas), { zoom: true, png: `evolutivo_${c.focoNome}_${m}`.toLowerCase(), zero: m === "nivel" });
+  return { secao, desenhar };
 }

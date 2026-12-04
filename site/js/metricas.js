@@ -91,3 +91,41 @@ export function distItem(B, mercado, periodo, i) {
   const r = B.linhaDe.get(chaveLinha(B.idx.mercado.get(mercado), B.idx.periodo.get(periodo), i));
   return r === undefined ? null : { dn: B.dn[r], dp: B.dp[r], aprox: !!B.itemMulti[i] };
 }
+
+// ---------- leituras derivadas (abas Onde agir, Itens, Preço e ponte de share) ----------
+export const varP = (a, b) => (b > 0 ? (a / b - 1) * 100 : null);
+/** Preço R$/kg do agregado; nulo se < 1 t (regra do check). */
+export const precoKg = a => (a && a.kg >= 1000 ? a.val / a.kg : null);
+export const indice = (p, base) => (p != null && base ? (p / base) * 100 : null);
+
+/** Δ do foco = efeito mercado + efeito share (identidade exata): f1 − f0 = s0·(c1 − c0) + c1·(s1 − s0). */
+export function efeitos(f1, f0, c1, c0) {
+  if (!(c1 > 0) || !(c0 > 0)) return null;
+  const s1 = f1 / c1, s0 = f0 / c0;
+  return { share: s1 * 100, dshare: (s1 - s0) * 100, dmerc: (c1 / c0 - 1) * 100, porMercado: s0 * (c1 - c0), porShare: c1 * (s1 - s0) };
+}
+
+/** Ponte de share entre categorias: Δ share total = Σ peso0·Δshare da categoria (desempenho) + Σ share1·Δpeso (mix). Exata.
+ *  linhas: [{k, f1, f0, c1, c0}] */
+export function ponteCategorias(linhas) {
+  const T1 = linhas.reduce((s, l) => s + l.c1, 0), T0 = linhas.reduce((s, l) => s + l.c0, 0);
+  if (!(T1 > 0) || !(T0 > 0)) return null;
+  let mix = 0;
+  const perf = linhas.map(l => {
+    const w1 = l.c1 / T1, w0 = l.c0 / T0, s1 = l.c1 > 0 ? l.f1 / l.c1 : 0, s0 = l.c0 > 0 ? l.f0 / l.c0 : 0;
+    mix += s1 * (w1 - w0) * 100;
+    return { k: l.k, v: w0 * (s1 - s0) * 100 };
+  });
+  return { perf, mix, s0: (linhas.reduce((s, l) => s + l.f0, 0) / T0) * 100, s1: (linhas.reduce((s, l) => s + l.f1, 0) / T1) * 100 };
+}
+
+/** Diagnóstico descritivo do item (não é causa): limiar de DP do check (±3 pontos), volume estável dentro de ±2%. */
+export const LIM_DP = 3;
+export function diagItem(kg1, kg0, ddp) {
+  if (!(kg0 > 0)) return "novo";
+  if (!(kg1 > 0)) return "saiu";
+  const d = (kg1 / kg0 - 1) * 100;
+  if (d >= 2) return "cresce";
+  if (d > -2) return "estavel";
+  return ddp == null ? "semdp" : Math.round(ddp) <= -LIM_DP ? "distribuicao" : "giro";
+}

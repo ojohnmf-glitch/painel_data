@@ -42,7 +42,7 @@ export function agrupadas(el, cats, series, fmtV, opc = {}) {
 }
 
 /** Cascata: inicio, passos [{nome, v}], fim. */
-export function cascata(el, inicio, passos, fim, fmtV) {
+export function cascata(el, inicio, passos, fim, fmtV, opc = {}) {
   const cats = [inicio.nome, ...passos.map(p => p.nome), fim.nome];
   const base = [], pos = [], neg = [];
   let acc = inicio.v;
@@ -56,10 +56,10 @@ export function cascata(el, inicio, passos, fim, fmtV) {
   const valorReal = i => (i === 0 ? inicio.v : i === cats.length - 1 ? fim.v : passos[i - 1].v);
   const lo = Math.min(inicio.v, fim.v, ...base.slice(1, -1));
   grafico(el, {
-    grid: { left: 8, right: 8, top: 18, bottom: 24 },
+    grid: { left: 8, right: 8, top: 18, bottom: opc.rotacao ? 46 : 24 },
     tooltip: { trigger: "axis", formatter: ps => `${ps[0].name}<br><b>${fmtV(valorReal(ps[0].dataIndex), !ehTotal(ps[0].dataIndex))}</b>` },
-    xAxis: eixoCat(cats),
-    yAxis: { type: "value", show: false, min: Math.max(0, lo * 0.9) },
+    xAxis: eixoCat(cats, { rotate: opc.rotacao ?? 0 }),
+    yAxis: { type: "value", show: false, min: opc.min ?? Math.max(0, lo * 0.9) },
     series: [
       { type: "bar", stack: "c", data: base, itemStyle: { color: "transparent" }, silent: true },
       { type: "bar", stack: "c", barMaxWidth: 42, data: pos.map((v, i) => (v == null ? null : { value: v, itemStyle: { color: ehTotal(i) ? (i === 0 ? COR.anoAnt : COR.anoAtual) : COR.sobe } })),

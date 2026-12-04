@@ -201,3 +201,14 @@ table.resumo tr.clicavel:hover td { background-color: var(--acento-suave); }
   .cartao { padding: 14px; }
   table.resumo th:nth-child(3), table.resumo td:nth-child(3) { display: none; }
 }
+
+/* ---------- abas Onde agir, Itens e Preço ---------- */
+table.det tr.sel td { background-color: var(--acento-suave); }
+table.det td small { color: var(--suave); font-weight: 400; }
+table.det td small.sobe { color: var(--sobe); }
+table.det td small.desce { color: var(--desce); }
+table.itens .txt { max-width: 270px; }
+table.itens td { padding: 8px; }
+.tabela-wrap.longa { max-height: 560px; }
+.manchete .sobe { color: var(--sobe); }
+.manchete .desce { color: var(--desce); }
