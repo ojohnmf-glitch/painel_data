@@ -1,15 +1,81 @@
-// Carrega os dados tratados (Python) e monta índices para filtrar rápido no navegador.
-// Fase 3 troca getJSON por leitura de .enc decifrado com WebCrypto.
+// Carrega os dados tratados e monta índices para filtrar rápido no navegador.
+// Publicado: data/*.enc (AES-256-GCM, chave PBKDF2-SHA256 600.000 it.), decifrado aqui com WebCrypto.
+// Local (scripts/servir_local.py): data/*.json em claro, nunca versionados.
 
-async function getJSON(nome) {
-  const r = await fetch(`data/${nome}.json`, { cache: "no-store" });
-  if (!r.ok) throw new Error(`data/${nome}.json (${r.status})`);
-  return r.json();
+const MAGICO = [80, 78, 76, 49]; // "PNL1"
+const ITERACOES = 600000;
+const TEXTO_CHECK = "PAINEL-NIELSEN-OK";
+const CHAVE_STORAGE = "painel_nielsen_chave";
+
+async function baixar(nome, ext) {
+  const r = await fetch(`data/${nome}.${ext}`, { cache: "no-store" });
+  if (!r.ok) throw new Error(`data/${nome}.${ext} (${r.status})`);
+  return ext === "json" ? r.json() : new Uint8Array(await r.arrayBuffer());
+}
+function partes(b) {
+  if (!MAGICO.every((x, i) => b[i] === x)) throw new Error("formato .enc desconhecido");
+  return { salt: b.slice(4, 20), iv: b.slice(20, 32), ct: b.slice(32) };
+}
+const b64 = u8 => btoa(String.fromCharCode(...u8));
+const deB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+
+async function derivar(senha, salt) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(senha), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: ITERACOES, hash: "SHA-256" },
+    base, { name: "AES-GCM", length: 256 }, true, ["decrypt"]);
+}
+async function abrir(chave, blob) {
+  const { iv, ct } = partes(blob);
+  const gz = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, chave, ct);
+  const fluxo = new Blob([gz]).stream().pipeThrough(new DecompressionStream("gzip"));
+  return new TextDecoder().decode(await new Response(fluxo).arrayBuffer());
+}
+async function confere(chave, check) {
+  try { return (await abrir(chave, check)) === TEXTO_CHECK; } catch { return false; }
 }
 
-export async function carregar() {
-  const [meta, fatos, distrib] = await Promise.all([getJSON("meta"), getJSON("fatos"), getJSON("distrib").catch(() => null)]);
-  return montar(meta, fatos, distrib);
+/** Chave guardada (nunca a senha): sessionStorage por padrão; localStorage só se a pessoa marcar "lembrar". */
+async function chaveGuardada(check) {
+  const salvo = sessionStorage.getItem(CHAVE_STORAGE) ?? localStorage.getItem(CHAVE_STORAGE);
+  if (!salvo) return null;
+  try {
+    const { salt, chave } = JSON.parse(salvo);
+    if (salt !== b64(partes(check).salt)) return null; // publicação nova: salt mudou
+    const k = await crypto.subtle.importKey("raw", deB64(chave), "AES-GCM", true, ["decrypt"]);
+    return (await confere(k, check)) ? k : null;
+  } catch { return null; }
+}
+async function guardar(chave, check, lembrar) {
+  const raw = new Uint8Array(await crypto.subtle.exportKey("raw", chave));
+  const v = JSON.stringify({ salt: b64(partes(check).salt), chave: b64(raw) });
+  sessionStorage.setItem(CHAVE_STORAGE, v);
+  if (lembrar) localStorage.setItem(CHAVE_STORAGE, v);
+}
+export function sair() {
+  sessionStorage.removeItem(CHAVE_STORAGE);
+  localStorage.removeItem(CHAVE_STORAGE);
+}
+
+/** pedirSenha(erro) -> Promise<{senha, lembrar}>; aoAbrir() avisa que a senha foi aceita. */
+export async function carregar(pedirSenha, aoAbrir = () => {}) {
+  let check = null;
+  try { check = await baixar("check", "enc"); } catch { /* sem .enc: modo local em claro */ }
+  if (!check) {
+    const [meta, fatos, distrib] = await Promise.all([baixar("meta", "json"), baixar("fatos", "json"), baixar("distrib", "json").catch(() => null)]);
+    return { B: montar(meta, fatos, distrib), cifrado: false };
+  }
+  let chave = await chaveGuardada(check);
+  let erro = "";
+  while (!chave) {
+    const { senha, lembrar } = await pedirSenha(erro);
+    const k = await derivar(senha, partes(check).salt);
+    if (await confere(k, check)) { chave = k; await guardar(k, check, lembrar); }
+    else erro = "Senha incorreta.";
+  }
+  aoAbrir();
+  const ler = async nome => JSON.parse(await abrir(chave, await baixar(nome, "enc")));
+  const [meta, fatos, distrib] = await Promise.all([ler("meta"), ler("fatos"), ler("distrib").catch(() => null)]);
+  return { B: montar(meta, fatos, distrib), cifrado: true };
 }
 
 export function montar(meta, fatos, distrib) {

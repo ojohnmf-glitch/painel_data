@@ -1,6 +1,6 @@
 // Navegação, filtros globais (estado na URL) e carga dos dados.
 // Regra de negócio fica no Python; aqui só agregação do que já veio tratado.
-import { carregar } from "./dados.js";
+import { carregar, sair } from "./dados.js";
 import { mes } from "./formato.js";
 import { REGIOES } from "./metricas.js";
 import { renderOverview } from "./telas/overview.js";
@@ -138,18 +138,48 @@ function render() {
   aba.render(raiz, B, est, mudancas => { Object.assign(est.ui, mudancas); gravarHash(); render(); });
 }
 
+/** Tela de senha: devolve a senha digitada (nunca guardada; só a chave derivada, se pedido). */
+function pedirSenha(erro) {
+  return new Promise(resolve => {
+    const senha = el("input", { id: "senha", type: "password", autocomplete: "current-password", required: "", minlength: "14" });
+    const lembrar = el("input", { id: "lembrar", type: "checkbox" });
+    const msg = el("p", { class: "erro", role: "alert" }, erro);
+    const botao = el("button", { type: "submit" }, "Entrar");
+    const form = el("form", { class: "cartao login" },
+      el("h2", {}, "Acesso restrito"),
+      el("p", { class: "nota" }, "Dados NielsenIQ licenciados — uso interno JBS. Digite a senha do time."),
+      el("label", { for: "senha" }, "Senha", senha),
+      el("label", { class: "chk", for: "lembrar" }, lembrar, "Lembrar neste computador"),
+      msg, botao);
+    form.addEventListener("submit", ev => {
+      ev.preventDefault();
+      botao.disabled = true; botao.textContent = "Abrindo…"; msg.textContent = "";
+      resolve({ senha: senha.value, lembrar: lembrar.checked });
+    });
+    document.getElementById("conteudo").replaceChildren(form);
+    senha.focus();
+  });
+}
+
 async function iniciar() {
   lerHash();
   montarAbas();
   montarRodape();
   const raiz = document.getElementById("conteudo");
-  raiz.replaceChildren(el("div", { class: "cartao vazio" }, "Carregando dados…"));
+  raiz.replaceChildren(el("div", { class: "cartao vazio" }, "Carregando…"));
+  let r;
   try {
-    B = await carregar();
+    r = await carregar(pedirSenha, () => raiz.replaceChildren(el("div", { class: "cartao vazio" }, "Abrindo dados…")));
   } catch (e) {
     raiz.replaceChildren(el("div", { class: "cartao vazio" },
       "Dados não encontrados. Localmente: rode scripts/preparar_dados.py e depois scripts/servir_local.py. ", el("br"), el("small", {}, String(e.message))));
     return;
+  }
+  B = r.B;
+  if (r.cifrado) {
+    const bSair = el("button", { type: "button", class: "sair", title: "Apaga a chave guardada neste navegador" }, "Sair");
+    bSair.addEventListener("click", () => { sair(); location.reload(); });
+    document.querySelector(".topo").append(bSair);
   }
   gravarHash();
   montarFiltros();
