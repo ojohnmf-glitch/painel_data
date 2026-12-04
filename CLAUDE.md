@@ -1,0 +1,79 @@
+# Painel Nielsen Enlatados ALP MI — contexto do projeto
+
+Painel web para o time de Marketing JBS (Alimentos Preparados, mercado interno) visualizar os dados NielsenIQ
+de enlatados (Fiambre, Salsicha, Feijoada, Carne, Almôndegas). Mistura o layout do Power BI "Visão Geral"
+(`referencias/powerbi_visao_geral.png`) com as visões do Check Nielsen mensal. Base atualizada todo mês.
+Responda sempre em português do Brasil, conclusão primeiro.
+
+Leia antes de qualquer tarefa:
+- `docs/01_HOSPEDAGEM_E_ACESSO.md` — onde o site roda e quem acessa (dado NIQ é licenciado e confidencial)
+- `docs/02_ESPECIFICACAO_TELAS.md` — o que cada aba mostra
+- `docs/03_DADOS_E_METRICAS.md` — de onde vem cada número e como calcular
+- `docs/04_ROTINA_MENSAL.md` — o fluxo de atualização
+- `docs/05_PLANO_DE_CONSTRUCAO.md` — fases, critérios de pronto e onde estamos
+
+## Arquitetura (decidida, não mudar sem perguntar)
+- **Site estático**, sem servidor e sem etapa de build: `site/index.html` + `site/js/*.js` (JavaScript puro, módulos ES)
+  + `site/css/style.css` + Apache ECharts **copiado para `site/vendor/`** (não usar CDN: rede corporativa pode bloquear).
+- **Sem Node/npm** (máquina corporativa com restrição de TI). Python 3.11+ com pandas e openpyxl para o tratamento.
+- **Dados**: `scripts/preparar_dados.py` lê o(s) export(s) NIQ em `entrada/`, grava JSON compactos em `build/` (fora do Git)
+  e `scripts/cifrar.py` gera `site/data/*.enc`.
+  O navegador só agrega o que já veio tratado; regra de negócio fica no Python, não no JS.
+- **Hospedagem (decidida em 04/12/2026)**: GitHub Pages servindo a pasta `site/`, com **dados criptografados e senha
+  única do time** (opção B do doc 01). O JSON tratado é cifrado em Python (AES-256-GCM, chave derivada da senha por
+  PBKDF2-SHA256, 600.000 iterações, salt e IV aleatórios a cada publicação) e decifrado no navegador com WebCrypto.
+- **Regra de ouro: nada em claro no Git.** Só vão para o repositório os arquivos `site/data/*.enc`. `entrada/`, `.xlsx`,
+  `*.json` de dados em claro (`build/`) e a senha **nunca** são commitados. O repositório pode ser público (GitHub Free)
+  ou privado (GitHub Pro); trate-o sempre como público.
+- A senha fica só na cabeça do John e num arquivo local fora do Git (`.senha_painel`, no `.gitignore`) ou na variável
+  de ambiente `PAINEL_SENHA`. Nunca imprimir a senha em log, commit ou mensagem.
+
+## Estrutura de pastas
+```
+entrada/            exports NIQ do mês (fora do Git)
+scripts/            preparar_dados.py, validar_dados.py, regras.py (de-para, exclusões), cifrar.py
+build/              JSON em claro, só local (fora do Git)
+site/               o que é publicado (index.html, js/, css/, vendor/, data/*.enc)
+docs/               especificação (fonte da verdade do projeto)
+referencias/        imagem do Power BI e prints do check
+.claude/skills/     /atualizar-painel e /nova-tela
+```
+
+## Regras de dado (iguais às do Check Nielsen — não divergir)
+- Fonte: NielsenIQ RMS (Scantrack), AS Mod + C&C. T.BR inclui o Norte, que não é lido por região: soma das 7 regionais ≈ 83% do T.BR.
+  Pesos regionais usam a soma das 7 regionais, nunca o T.BR.
+- Fabricante Friboi = marcas BORDON, KITUT, ANGLO, TARGET, CARIOCA, SWIFT, BERTIN, FLUMINENSE, HEREFORD (e JBS/ANGLO como fabricante → FRIBOI).
+  Seara e Confiança **não** entram. Concorrentes: Oderich, Marfrig (marca Pampeano), Frisa, Superbom, Mikitos e outros.
+- Exclusões: marca PL (private label); itens FRISA SALSICHA LATA 180GX24 e SX FIAMBRE LATA 320G; linhas com KG vazio ou ≤ 0.
+  Exclusões e de-para ficam em `scripts/regras.py`, nunca espalhados no código.
+- Mês lido do texto de `Periods` ("agosto 26 - até s4 23/08/26"), não da data final (há período que termina no mês seguinte).
+- **Distribuição (DN/DP) não se soma nem se tira média entre UPCs.** DN/DP de marca × segmento vem do export Marca × Segmento.
+  DN/DP de item = valor do UPC (item com vários UPCs: máximo, com aviso "tendência, não nível exato").
+  DN/DP de fabricante só se houver export nesse nível; se não houver, a tela mostra por marca.
+- Preço = Valor ÷ KG (R$/kg), sempre recalculado do agregado, nunca média de preços. Célula de preço em branco se KG < 1 t no recorte.
+- Share = KG (ou Valor) do recorte ÷ total da categoria no mesmo mercado e período. Δ de share em pp; Δ de volume/valor em %.
+- YTD = jan até o mês de corte, comparado com o mesmo intervalo do ano anterior. Janela mensal = 13 meses terminando no corte.
+- A NIQ reprocessa meses anteriores: a cada atualização o histórico inteiro é substituído pelo export novo (não acumular).
+
+## Regras de texto na tela
+- Só números da base. Preço, promoção, DP e DN são sinais associados ao volume; o dado NIQ não prova causa.
+  Qualquer causa = "[hipótese a validar com comercial/supply]".
+- Léxico: share, DP, DN, YTD, pp; volume em toneladas; 1 casa decimal em % e pp; R$ mi com 1 casa; separador decimal vírgula.
+- Marcas não são intercambiáveis. "Shopper" no PDV, "consumidor" em B2C.
+- Rodapé fixo em toda tela: "Fonte: NielsenIQ RMS, AS Mod + C&C · corte <mês/aa> · uso interno JBS — confidencial".
+
+## Visual
+- Paleta: Friboi 0070C0, Oderich ED7D31, Marfrig 00B050, Frisa 7030A0; Kitut FF0000, Bordon FFC000, Anglo 002060,
+  Carioca FF66CC, Target 5B9BD5, Pampeano 00B050; ano anterior 7F7F7F, ano atual 1F3864. Cor fixa por marca em todo o painel.
+- Layout de cartões como o Power BI de referência, mas sem vermelho de alerta como cor de marca: verde/vermelho só para variação.
+- Desktop primeiro (1366×768 sem rolagem horizontal), legível no celular.
+
+## Convenções técnicas
+- Ler exports NIQ: cabeçalho é a linha cuja coluna A == "Markets"; dados até a linha em branco antes do rodapé "Exportado:".
+  O styles.xml da NIQ tem `<u val="dash"/>`, que o openpyxl rejeita: corrigir em memória antes de abrir
+  (há uma função `abrir_tolerante()` pronta no projeto check-code — reaproveitar).
+- `sys.stdout.reconfigure(encoding="utf-8")` no início de todo script (console Windows em cp1252).
+- Toda mudança em `preparar_dados.py` roda `validar_dados.py` antes de commit. Validar contra um número conhecido
+  do deck do check do mesmo mês (ex.: share volume Friboi YTD, volume do mercado).
+- Testar o site localmente com `python -m http.server 8000 --directory site` antes de push.
+- Commits pequenos, em português, um por tela ou mudança.

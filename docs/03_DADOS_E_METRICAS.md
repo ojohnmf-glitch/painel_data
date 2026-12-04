@@ -1,0 +1,87 @@
+# Dados e métricas
+
+## 1. Entradas (pasta `entrada/`, fora do Git)
+Os mesmos exports NIQ do Check Nielsen. O script identifica cada tabela pelo cabeçalho (mesma lógica do app/check-code):
+
+| Export | Como reconhecer | Uso no painel | Obrigatório |
+|---|---|---|---|
+| **UPC** (o "BASE CHECK") | tem UPC e mercado T.BR | Overview, Categorias, Regional, Concorrência, Evolutivos | sim |
+| **Marca × Segmento** | tem DN/DP e não tem UPC | DN/DP por marca (Categorias, ranking por DN/DP) | sim |
+| **Nordeste detalhado** | tem UPC e não tem T.BR | aba Nordeste | não (fase 3) |
+| **Metas** (`metas.xlsx`, do John) | ano, mes, marca, segmento, meta_t, meta_share_pct | aba Metas | não |
+
+Colunas esperadas no export UPC [confirmar na primeira rodada; o script deve listar as colunas que encontrou]:
+Markets, Periods, FABRICANTE, MARCA, SEGMENTO, ITEM, UPC, EMBALAGEM (ou EMBALAGEM/FATIADO), Vendas (KG), Vendas Valor,
+Vendas (KG) Qualquer Promo, Vendas Valor Qualquer Promo, Distribuição Numerica, Distribuição Ponderada.
+O layout novo da NIQ **não traz** "Vendas Valor Sem Promo": preço lista = (Valor − Valor Qualquer Promo) ÷ (KG − KG Qualquer Promo).
+
+Leitura: cabeçalho na linha em que A == "Markets"; dados até a linha em branco antes de "Exportado:".
+Mês pelo texto de Periods: primeira palavra (jan, fev, março, abril, maio, junho, julho, agosto, set, out, nov, dez) + ano de 2 dígitos.
+Grafia de mês não reconhecida = **abortar** com a linha problemática (não adivinhar).
+
+## 2. Tratamento (`scripts/preparar_dados.py`, regras em `scripts/regras.py`)
+1. Ler exports, normalizar texto (strip, maiúsculas em MARCA/FABRICANTE/SEGMENTO).
+2. FAB = de-para (JBS e ANGLO → FRIBOI; marcas Friboi da lista do CLAUDE.md → FRIBOI). Marca nova de fabricante JBS fora da lista → aviso.
+3. Excluir PL, os 2 itens da lista e KG vazio/≤ 0. Registrar quantas linhas e quantos kg saíram (vai para meta.json).
+4. Agregar UPC → item (soma KG, Valor, KG promo, Valor promo; DN/DP = máximo entre UPCs do item, marcado como aproximado).
+5. Gravar JSON em `site/data/` (formato colunar abaixo). Sem UPC/EAN no JSON publicado.
+6. Rodar `validar_dados.py`; se falhar, não gravar nada (gravar em pasta temporária e mover no fim).
+
+## 3. Saída (`site/data/`)
+Formato colunar com dicionários, para ficar pequeno (meta: < 3 MB no total) e rápido de filtrar no navegador:
+
+```json
+// fatos.json — grão: mercado × mês × item
+{ "dims": { "mercado": ["T.BR", "AS+C&C NE", ...], "periodo": ["2023-09", ...],
+            "fab": [...], "marca": [...], "seg": [...], "emb": [...], "item": [...] },
+  "item_attr": { "marca": [i...], "fab": [i...], "seg": [i...], "emb": [i...] },   // atributos fixos por item (índices)
+  "linhas": { "mercado": [i...], "periodo": [i...], "item": [i...],
+              "kg": [...], "val": [...], "kg_promo": [...], "val_promo": [...], "dn": [...], "dp": [...] } }
+
+// distrib.json — grão: mercado × mês × marca × segmento (do export Marca × Segmento)
+{ "dims": {...}, "linhas": { "mercado": [], "periodo": [], "marca": [], "seg": [], "kg": [], "val": [], "dn": [], "dp": [] } }
+
+// meta.json
+{ "corte": "2026-11", "atualizado_em": "2026-12-05", "fonte": "NielsenIQ RMS, AS Mod + C&C",
+  "exclusoes": { "linhas": 0, "kg": 0 }, "avisos": ["..."], "regioes_lidas": [...], "versao_dados": 12 }
+
+// metas.json (opcional) e ne.json (fase 3) seguem a mesma lógica
+```
+
+## 4. Métricas (calcular sempre do agregado do recorte)
+| Métrica | Fórmula | Observação |
+|---|---|---|
+| Volume (t) | Σ kg ÷ 1000 | |
+| Valor (R$ mi) | Σ val ÷ 1e6 | |
+| Preço R$/kg | Σ val ÷ Σ kg | em branco se Σ kg < 1.000 |
+| Preço lista R$/kg | (Σ val − Σ val_promo) ÷ (Σ kg − Σ kg_promo) | |
+| % promo | Σ kg_promo ÷ Σ kg | em pp na variação |
+| Share volume | Σ kg recorte ÷ Σ kg da categoria (mesmo mercado, período, segmentos filtrados) | o denominador ignora filtro de marca/fabricante/item |
+| Share valor | idem com val | |
+| Δ share | share atual − share comparável, em pp | |
+| Índice de preço | preço marca ÷ preço Friboi × 100 | Friboi = 100, sempre |
+| DN, DP | valor do export; **nunca somar nem tirar média** | marca × segmento do distrib.json; fabricante só se houver export |
+| Decomposição Δ valor | por segmento s: efeito volume = (Σkg1 − Σkg0) × p0 total; efeito preço = Σs (p1s − p0s) × kg1s; mix = Δ valor − volume − preço | **validar contra a decomposição do deck do check** (ago/26 mercado: volume −10,6; preço +11,8; mix −0,7 R$ mi); se não bater, adotar a fórmula do check-code |
+| Peso regional | kg região ÷ Σ kg das 7 regionais | nunca ÷ T.BR |
+
+Comparações: mês vs mês anterior; mês vs mesmo mês ano anterior; YTD vs YTD anterior; média 3 meses; 12 meses móveis.
+
+## 5. Sinais do mês (motor de regras, mesmos limiares do check)
+Gerar no Python (`scripts/sinais.py`) e gravar em `site/data/sinais.json`; o JS só exibe.
+Limiares: DP ±3 pontos, DN ±2, preço ±8% vs categoria, promo ±5 pp, share mensal ±1,5 pp, share YTD ±1 pp.
+Padrões (frases descritivas, nunca causais): "ganha share com expansão de distribuição", "perde share com repasse acima
+da categoria", troca interna entre marcas Friboi ("compensada por"), "mercado em alta e Friboi perdendo share",
+região pior/melhor, máximo/mínimo da janela. Sempre com o rótulo "sinais associados, não causa".
+Se existir o `scripts/leitura.py` do check-code, **portar de lá** em vez de reescrever.
+
+## 6. Validação (`scripts/validar_dados.py`, roda antes de todo push)
+Falha = não publica.
+- Corte do export = mês informado no comando; todos os exports com o mesmo último período.
+- Nenhum mês faltando na janela de 13 meses; nenhuma linha duplicada (mercado × mês × UPC).
+- Sem KG/valor negativo; DN e DP entre 0 e 100.
+- Soma das 7 regionais entre 75% e 90% do T.BR em cada mês (hoje ≈ 83%); fora disso, aviso.
+- KG do export UPC por marca × segmento × mercado × mês = KG do export Marca × Segmento (tolerância 0,5%, por causa dos itens excluídos).
+- **Âncora com o check**: share volume Friboi YTD, volume do mercado YTD e preço médio YTD do T.BR iguais aos do deck do
+  check do mesmo mês (tolerância 0,05 pp / 0,1%). Os valores de referência ficam em `scripts/ancoras.json`, preenchidos pelo John
+  a cada mês (3 números) — é o que prova que o painel e o check contam a mesma história.
+- Tamanho total de `site/data/` < 5 MB.

@@ -1,0 +1,8 @@
+{
+  "_instrucao": "Preencher a cada mês com os números do deck do Check Nielsen do mesmo corte (T.BR, YTD). Usados por validar_dados.py.",
+  "corte": "11/2026",
+  "share_volume_friboi_ytd_pct": null,
+  "volume_mercado_ytd_t": null,
+  "preco_medio_ytd_rs_kg": null,
+  "tolerancia": { "share_pp": 0.05, "volume_pct": 0.1, "preco_pct": 0.1 }
+}

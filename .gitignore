@@ -1,0 +1,14 @@
+entrada/
+*.xlsx
+*.xls
+~$*
+__pycache__/
+.venv/
+*.tmp
+build/
+.senha_painel
+site/data/*.json
+
+# prints de referência têm número NIQ real: ficam só locais
+referencias/*.png
+referencias/*.jpg
