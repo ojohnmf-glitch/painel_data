@@ -1,4 +1,4 @@
-// Aba "Regionais" (doc 02 §3): overview das 7 regionais e detalhamento da regional escolhida.
+// Aba "Regionais" (doc 02 §3): detalhamento da regional escolhida (share, preço, DN e DP).
 // Pesos sempre sobre a soma das 7 regionais (Norte não é lido por região). Só descreve; não explica causa.
 import * as M from "../metricas.js";
 import * as fmt from "../formato.js";
@@ -51,57 +51,15 @@ export function cartaoMatriz(B, c) {
 export function renderRegional(raiz, B, est, setUI) {
   const c = M.contexto(B, est.f);
   const nome = s => B.meta.segmentos?.[s] ?? s;
-  const campo = c.campo, rotMed = campo === "val" ? "valor" : "volume";
   const regioes = M.REGIOES.filter(r => B.idx.mercado.has(r));
   const cats = catsDe(B, c);
   if (!c.temLY) { raiz.replaceChildren(h("div", { class: "cartao vazio" }, "Sem base do ano anterior para o período escolhido.")); return; }
   const celula = base(B, c, regioes);
 
-  // ---------- overview das regionais ----------
-  const pares = regioes.flatMap(reg => cats.map(seg => ({ reg, seg, ...celula(reg, [seg]) })).filter(x => x.e && x.f1 + x.f0 > 0)).sort((x, y) => x.e.porShare - y.e.porShare);
-  const porReg = regioes.map(reg => ({ reg, ...celula(reg, cats), pior: pares.find(p => p.reg === reg) })).filter(l => l.e).sort((x, y) => x.e.porShare - y.e.porShare);
+  // regional do detalhamento: escolhida na aba, senão a do filtro de Região, senão a que mais perde share
+  const porReg = regioes.map(reg => ({ reg, e: celula(reg, cats).e })).filter(l => l.e).sort((x, y) => x.e.porShare - y.e.porShare);
   if (!porReg.length) { raiz.replaceChildren(h("div", { class: "cartao vazio" }, "Sem venda no recorte. Ajuste ou limpe os filtros.")); return; }
-  const totReg = porReg.reduce((s, l) => s + l.c1, 0);
   const sel = regioes.includes(est.ui.reg) ? est.ui.reg : regioes.includes(est.f.mercado) ? est.f.mercado : porReg[0].reg;
-
-  const pior = pares[0], melhor = pares.at(-1), regPior = porReg[0];
-  const frase = h("p", { class: "manchete" },
-    regPior.e.porShare < 0
-      ? [`A regional que mais pede atenção é `, h("b", {}, regPior.reg), `: perdeu `, h("b", { class: "desce" }, fmt.pp(regPior.e.dshare)), ` de share, o equivalente a `,
-        h("b", { class: "desce" }, fmt.deltaMedida(campo, regPior.e.porShare)), `. `]
-      : [`Nenhuma regional perde share no recorte. `],
-    pior && pior.e.porShare < 0 ? [`A maior perda está em `, h("b", {}, `${pior.reg} · ${nome(pior.seg)}`), ` (`, h("b", { class: "desce" }, fmt.deltaMedida(campo, pior.e.porShare)), `). `] : null,
-    melhor && melhor.e.porShare > 0 ? [`O maior ganho está em `, h("b", {}, `${melhor.reg} · ${nome(melhor.seg)}`), ` (`, h("b", { class: "sobe" }, fmt.deltaMedida(campo, melhor.e.porShare)), `).`] : null);
-
-  const fabChave = (r, i) => `${B.dims.mercado[B.mercado[r]]}|${B.dims.fab[B.itemFab[i]]}`;
-  const Gcat7 = { ...c.cat, mercados: regioes };
-  const fab1 = M.agregar(B, Gcat7, fabChave), fab0 = M.agregar(B, { ...Gcat7, meses: c.mesesLY }, fabChave);
-  const fabsFoco = new Set([...c.focoMarcas].map(m => B.marcaFab.get(m)));
-  const concorrente = l => {
-    let melhorF = null;
-    for (const f of B.dims.fab) {
-      if (fabsFoco.has(f)) continue;
-      const s1 = M.razao(fab1.get(`${l.reg}|${f}`)?.[campo] ?? 0, l.c1), s0 = M.razao(fab0.get(`${l.reg}|${f}`)?.[campo] ?? 0, l.c0);
-      if (s1 != null && s0 != null && (!melhorF || s1 - s0 > melhorF.d)) melhorF = { f, d: s1 - s0 };
-    }
-    return melhorF && melhorF.d > 0.05 ? `${melhorF.f} (${fmt.pp(melhorF.d)})` : "nenhum ganha share";
-  };
-  const tabReg = h("table", { class: "det simples resumo" },
-    cab(["Região", "Peso", "Share", "Share vs AA", "Efeito do share", "Categoria que mais pesa", "Concorrente que mais ganha"], [0, 5, 6]),
-    h("tbody", {}, ...porReg.map(l => {
-      const tr = h("tr", { class: "clicavel" + (l.reg === sel ? " sel" : ""), tabindex: "0", title: `Ver o detalhamento de ${l.reg}` },
-        h("td", { class: "txt" }, h("span", { class: "farol " + (l.e.dshare >= 1 ? "bom" : l.e.dshare <= -1 ? "ruim" : "") }), l.reg),
-        h("td", {}, fmt.pct(M.razao(l.c1, totReg))),
-        h("td", {}, fmt.pct(l.e.share)),
-        h("td", {}, chip(fmt.pp(l.e.dshare), l.e.dshare)),
-        h("td", {}, chip(fmt.deltaMedida(campo, l.e.porShare), l.e.porShare)),
-        h("td", { class: "txt" }, l.pior && l.pior.e.porShare < 0 ? `${nome(l.pior.seg)} (${fmt.deltaMedida(campo, l.pior.e.porShare)})` : "nenhuma perde"),
-        h("td", { class: "txt" }, concorrente(l)));
-      const ir = () => setUI({ reg: l.reg });
-      tr.addEventListener("click", ir);
-      tr.addEventListener("keydown", ev => { if (ev.key === "Enter") ir(); });
-      return tr;
-    })));
 
   // ---------- detalhamento da regional ----------
   const porMarca = (r, i) => B.dims.marca[B.itemMarca[i]], porSeg = (r, i) => B.dims.seg[B.itemSeg[i]], porMes = r => B.dims.periodo[B.periodo[r]];
@@ -179,10 +137,6 @@ export function renderRegional(raiz, B, est, setUI) {
   const gShare = div("grafico");
   const marcasOp = { "": `${c.focoNome} (total)`, ...Object.fromEntries(marcasFoco.map(m => [m, m])) };
   raiz.replaceChildren(
-    h("section", { class: "cartao abertura" }, h("div", { class: "sub" }, `Regionais · ${c.focoNome} · ${per} vs ano anterior${c.segs ? " · " + cats.map(nome).join(", ") : " · todas as categorias"} · em ${rotMed}`), frase),
-    h("section", { class: "cartao bloco" }, h("header", {}, h("h2", {}, "Overview Regionais"), h("span", { class: "sub" }, `${per} vs ano anterior · da maior perda por share para o maior ganho · clique na regional para detalhar`)),
-      h("div", { class: "tabela-wrap alta" }, tabReg),
-      h("p", { class: "nota" }, `Efeito do share = variação de share × tamanho atual do mercado da região: quanto ${c.focoNome} vendeu a menos (ou a mais) por ter mudado de participação. Norte não é lido por região; pesos sobre a soma das 7 regionais (≈ 83% do T.BR).`)),
     h("section", { class: "cartao bloco secao" }, h("header", {}, h("h2", {}, "Performance Regionais | Detalhamento"), h("span", { class: "sub" }, `${sel} · ${nomeSel} · ${per}`)),
       h("div", { class: "controles" }, h("span", { class: "rot" }, "Regional"), botoes(Object.fromEntries(regioes.map(r => [r, r])), sel, v => setUI({ reg: v })),
         h("span", { class: "rot" }, "Marca"), seletor(marcasOp, marca, v => setUI({ rmarca: v }), "Marca"))),

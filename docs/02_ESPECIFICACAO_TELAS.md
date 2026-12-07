@@ -62,6 +62,8 @@ Fórmulas em `site/js/metricas.js` (`efeitos`, `ponteCategorias`, `diagItem`, `p
   por marca (clique filtra); tabela por categoria com share volume/valor, preço médio R$/kg, preço da categoria, índice e % em promoção;
   DN e DP por marca × categoria no mês de corte, com variação em pontos vs mesmo mês do ano anterior (marcas do foco e os 3 maiores
   concorrentes da região). DN/DP vêm do export Marca × Segmento e nunca são somados.
+- Ainda em 07/12/2026 o John pediu para retirar a frase de abertura e o bloco **Overview Regionais**: a aba ficou só com o
+  detalhamento. Sem escolha, abre na regional do filtro de Região ou, se o filtro for Brasil, na que mais perde share.
 - A matriz "Share por região × categoria" foi para a **Visão geral** (entre os cartões de share e a tabela Detalhado).
 
 ## 1. Overview (layout do Power BI)
