@@ -79,6 +79,10 @@ de Medida não muda este bloco. As marcas são escolhidas pelo volume.
 Acima dessas faixas, caixas de share do foco (07/12/2026): share valor e share volume com Δ pp vs ano anterior
 (empilhadas, sem mini-gráfico nem texto de vendas), e o share volume por categoria (com o share valor em letra menor), todos com a variação em pp.
 
+**Retirados em 07/12/2026 a pedido do John:** os cartões "Overview Friboi" (vendas valor e volume), o ranking por fabricante,
+o evolutivo e o ranking por item. A aba ficou com as caixas de share, os dois cartões de share (fabricante e marca) e a tabela
+Detalhado. O que este documento descreve abaixo sobre esses quatro blocos fica como histórico.
+
 ### Decisões de implementação (fase 2, 04/12/2026)
 - **Foco** dos cartões e do evolutivo = seleção do filtro Fabricante/Marca; sem filtro, Friboi. O título vira "Overview <foco>".
 - Rankings e Detalhado mostram todos os fabricantes/itens do recorte (o ranking por fabricante ignora o filtro de marca).
