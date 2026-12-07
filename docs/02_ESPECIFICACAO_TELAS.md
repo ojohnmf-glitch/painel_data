@@ -47,6 +47,18 @@ Categorias), itens que mais cresceram/caíram (aba Itens) e destaques do mês (S
 Período: títulos usam `fmt.rotPeriodo` — "YTD jan–nov/26" só no acumulado do ano; "nov/26", "últimos 3 meses, set–nov/26" e
 "últimos 12 meses, dez/25–nov/26" nos demais. Na Visão geral a grafia é "p.p." (`fmt.ppt`).
 
+## 0a-3. Regionais — regras atuais (07/12/2026)
+- **Uma só fonte de verdade para a região**: o filtro Região do topo. Com uma regional no filtro, a aba abre nela. Com Brasil, o
+  detalhamento abre na regional que mais perde share, o seletor chama-se "Regional em análise", o nome da região vai no título do bloco
+  e um aviso explica a escolha; clicar em outra regional muda o próprio filtro do topo.
+- **Matriz região × categoria** (voltou da Visão geral para cá; `cartaoMatriz` em `regional.js`), duas leituras (`ui.mx`):
+  "Share e Δ share (p.p.)" — share atual + Δ em p.p., cor satura em ±5 p.p.; e "Δ volume Friboi (t)" (ou Δ valor em R$ mi com
+  Medida = Valor) — Δ do foco + volume atual, cor satura no maior movimento de uma célula de categoria. Legenda com zero como
+  referência; sinais sempre visíveis. Título, unidade, legenda e escala mudam com a leitura.
+- **Clique na célula** abre Itens com região e categoria aplicadas (período já é o do filtro). A troca empilha no histórico: o botão
+  "← Voltar para Regionais" (ou o Voltar do navegador) devolve o recorte anterior.
+- **Preço**: cartão "Preço ponderado <foco> (R$/kg)" = valor ÷ volume; variação de preço sempre em cor neutra.
+
 ## 0b. Resumo (aba inicial, para o comercial) — HISTÓRICO, aba removida em 07/12/2026 — incluída em 04/12/2026 a pedido do John
 Objetivo: responder em 10 segundos "como estamos vendendo, onde e contra quem", sem jargão.
 - Frase de abertura gerada dos números (vendas do foco, variação vs ano passado, share "de cada 100 kg", mercado). Só descreve.

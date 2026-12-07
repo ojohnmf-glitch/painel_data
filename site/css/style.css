@@ -229,3 +229,16 @@ table.dist tr.rival td.txt { font-weight: 400; }
   .mov-painel { padding: 14px 0 0; border-left: 0; border-top: 1px dashed var(--borda); }
   .mov-painel:first-child { padding-top: 0; border-top: 0; }
 }
+
+/* ---------- Regionais: matriz com duas leituras ---------- */
+table.matriz.clicavel td[role=button] { cursor: pointer; }
+table.matriz.clicavel td[role=button]:hover, table.matriz.clicavel td[role=button]:focus-visible { outline: 2px solid var(--acento); outline-offset: -2px; }
+table.matriz tr.sel th[scope=row] { color: var(--acento); }
+table.matriz tr.sel th[scope=row]::after { content: " ●"; font-size: 9px; }
+.mx-leg { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; color: var(--suave); margin-top: 10px; }
+.mx-leg i { width: 90px; height: 10px; border-radius: 5px 0 0 5px; background: linear-gradient(90deg, rgba(192,57,43,.66), rgba(192,57,43,.06)); }
+.mx-leg i.pos { border-radius: 0 5px 5px 0; background: linear-gradient(90deg, rgba(46,139,87,.06), rgba(46,139,87,.66)); }
+.mx-leg .zero { font-weight: 700; color: var(--texto); }
+.mx-leg-txt { margin-left: 10px; }
+.aviso { margin: 0 0 12px; padding: 9px 12px; border-radius: 10px; background: var(--acento-suave); font-size: 13px; }
+.barra-voltar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }

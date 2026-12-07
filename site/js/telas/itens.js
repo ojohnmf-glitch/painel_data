@@ -89,7 +89,10 @@ export function renderItens(raiz, B, est, setUI) {
 
   const gDisp = div("grafico g-alta");
   const per = `${fmt.regiao(c.mercado)} · ${est.f.modo} ${c.meses.length > 1 ? fmt.mes(c.meses[0]) + "–" : ""}${fmt.mes(c.corte)} vs ano passado`;
+  const voltar = est.ui.de === "regional" ? h("button", { type: "button", class: "btn-sec voltar" }, "← Voltar para Regionais") : null;
+  voltar?.addEventListener("click", () => history.back());
   raiz.replaceChildren(
+    voltar ? h("div", { class: "barra-voltar" }, voltar, h("span", { class: "sub" }, `Itens de ${fmt.regiao(c.mercado)}${c.segs ? " · " + [...c.segs].map(nomeSeg).join(", ") : ""} — recorte vindo da matriz de Regionais`)) : "",
     tiles,
     h("div", { class: "grade2" },
       h("section", { class: "cartao bloco larga" }, h("header", {}, h("h2", {}, `Itens ${c.focoNome} — peso no volume × variação`), h("span", { class: "sub" }, `${per} · bolha = toneladas ganhas ou perdidas`)), gDisp,

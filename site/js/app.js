@@ -21,7 +21,7 @@ const ABAS = [
 const MODOS = ["Mês", "YTD", "Últimos 3 meses", "12 meses móveis"];
 const MEDIDAS = ["Volume (t)", "Valor (R$)"];
 const PADRAO_F = { mercado: "T.BR", corte: "", modo: "YTD", seg: [], marca: [], emb: [], item: "", medida: "Volume (t)" };
-const PADRAO_UI = { det: "fab", detord: "val", detdir: "desc", cat: "FIAMBRE", evm: "nivel", rmarca: "", ito: "volume", shv: "fab", shm: "" };
+const PADRAO_UI = { det: "fab", detord: "val", detdir: "desc", cat: "FIAMBRE", evm: "nivel", rmarca: "", ito: "volume", shv: "fab", shm: "", mx: "share", de: "" };
 const LISTAS = new Set(["seg", "marca", "emb"]);
 
 let B = null;
@@ -42,14 +42,14 @@ function lerHash() {
   // link antigo: a regional do detalhamento era um parâmetro próprio; hoje é o filtro de Região
   if (p.get("reg") && !p.get("mercado")) est.f.mercado = p.get("reg");
 }
-function gravarHash() {
+function gravarHash(empilhar = false) {
   const p = new URLSearchParams({ aba: est.aba });
   for (const [k, v] of Object.entries(PADRAO_F)) {
     const x = est.f[k];
     if (Array.isArray(x) ? x.length : x !== v) p.set(k, Array.isArray(x) ? x.join(",") : x);
   }
   for (const [k, v] of Object.entries(PADRAO_UI)) if (est.ui[k] !== v) p.set(k, est.ui[k]);
-  history.replaceState(null, "", "#" + p.toString());
+  history[empilhar ? "pushState" : "replaceState"](null, "", "#" + p.toString());
 }
 
 // ---------- DOM ----------
@@ -63,7 +63,7 @@ function el(tag, attrs = {}, ...filhos) {
 function montarAbas() {
   document.getElementById("abas").replaceChildren(...ABAS.map(a => {
     const link = el("a", { href: "#aba=" + a.id, "aria-current": a.id === est.aba ? "page" : null }, a.nome);
-    link.addEventListener("click", ev => { ev.preventDefault(); est.aba = a.id; gravarHash(); render(); });
+    link.addEventListener("click", ev => { ev.preventDefault(); est.aba = a.id; est.ui.de = ""; gravarHash(); render(); });
     return link;
   }));
 }
@@ -148,7 +148,11 @@ function render() {
   const aba = ABAS.find(a => a.id === est.aba);
   if (!B) return;
   aba.render(raiz, B, est, mudancas => { Object.assign(est.ui, mudancas); gravarHash(); render(); },
-    mudancas => { Object.assign(est.f, mudancas); gravarHash(); montarFiltros(); render(); window.scrollTo({ top: 0 }); });
+    // setF: muda filtros; com { aba } também troca de aba, empilhando no histórico para o botão Voltar do navegador devolver o recorte anterior
+    ({ aba: destino, de, ...mudancas }) => {
+      if (destino) { gravarHash(); est.ui.de = de ?? ""; est.aba = destino; }
+      Object.assign(est.f, mudancas); gravarHash(!!destino); montarFiltros(); render(); window.scrollTo({ top: 0 });
+    });
 }
 
 /** Tela de senha: devolve a senha digitada (nunca guardada; só a chave derivada, se pedido). */
@@ -200,7 +204,9 @@ async function iniciar() {
   render();
 }
 
-window.addEventListener("hashchange", () => { lerHash(); montarFiltros(); render(); });
+const aoNavegar = () => { lerHash(); montarFiltros(); render(); };
+window.addEventListener("hashchange", aoNavegar);
+window.addEventListener("popstate", aoNavegar);
 let tm;
 window.addEventListener("resize", () => {
   clearTimeout(tm);

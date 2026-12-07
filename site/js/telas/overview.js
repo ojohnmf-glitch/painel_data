@@ -4,7 +4,6 @@ import * as fmt from "../formato.js";
 import { h, seletor } from "../ui.js";
 import { blocoShare, caixasShare } from "./shareTopo.js";
 import { ORDEM_SEG } from "./categorias.js";
-import { cartaoMatriz } from "./regional.js";
 import { blocoMovimento } from "./movimento.js";
 
 const DET = { fab: "Fabricante", marca: "Marca", seg: "Segmento", item: "Item", reg: "Região" };
@@ -23,7 +22,7 @@ export function renderOverview(raiz, B, est, setUI) {
 
   const topo = blocoShare(B, c, est, setUI);
   const mov = blocoMovimento(B, c, est.f.modo);
-  raiz.replaceChildren(caixasShare(B, c, ORDEM_SEG, est.f.modo), ...(mov?.els ?? []), ...topo.els, cartaoMatriz(B, c) ?? "",
+  raiz.replaceChildren(caixasShare(B, c, ORDEM_SEG, est.f.modo), ...(mov?.els ?? []), ...topo.els,
     h("section", { class: "cartao bloco" },
       h("header", {}, h("h2", {}, "Detalhado"), h("span", { class: "sub" }, subtit), seletor(DET, ui.det, v => setUI({ det: v, detord: "val" }), "Agrupar por"), copiar),
       h("div", { class: "tabela-wrap longa" }, tabela), detNota));
