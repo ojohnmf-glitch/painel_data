@@ -1,28 +1,26 @@
-// Aba "Preço": o preço está bom? Diferença para a concorrência e para a média da categoria.
+// Bloco "Preço" da aba Categorias: o preço está bom? Diferença para a concorrência e para a média da categoria.
 // Uma categoria por vez (R$/kg entre categorias mistura mix). Preço sempre valor ÷ kg do agregado; em branco se < 1 t.
 import * as M from "../metricas.js";
 import * as fmt from "../formato.js";
 import { corMarca, COR } from "../cores.js";
-import { h, cartao, div, grafico, botoes } from "../ui.js";
+import { h, cartao, div, grafico } from "../ui.js";
 import { linhas } from "../graficos.js";
-import { ORDEM_SEG, janela13 } from "./categorias.js";
+import { janela13 } from "./categorias.js";
 
 const ACENTO = "#2F6FED";
 
-export function renderPreco(raiz, B, est, setUI) {
-  const segs = ORDEM_SEG.filter(s => B.dims.seg.includes(s));
-  const fixa = est.f.seg.length === 1 && segs.includes(est.f.seg[0]);
-  const cat = fixa ? est.f.seg[0] : segs.includes(est.ui.cat) ? est.ui.cat : segs[0];
+/** Bloco de preço da aba Categorias: devolve { els, desenhar } para a categoria escolhida (f = filtros já ajustados pela aba). */
+export function blocoPreco(B, f, cat) {
   const nome = s => B.meta.segmentos?.[s] ?? s;
-  const c = M.contexto(B, { ...est.f, seg: [cat], item: "" });
-  const G = { ...c.base, marcas: null, itens: null }; // categoria no recorte de região, período e embalagem
+  const c = M.contexto(B, { ...f, seg: [cat], item: "" });
+  const G = { ...c.base, marcas: null, itens: null }; // categoria no recorte de região e período
   const Gf = { ...G, marcas: c.focoMarcas };
   const porMarca = (r, i) => B.dims.marca[B.itemMarca[i]];
   const tot = (Gx, meses) => M.total(M.agregar(B, { ...Gx, meses }));
   const t1 = tot(G, c.meses), f1 = tot(Gf, c.meses);
-  const barra = h("div", { class: "barra-topo" }, fixa ? null : botoes(Object.fromEntries(segs.map(s => [s, nome(s)])), cat, v => setUI({ cat: v })),
-    h("span", { class: "sub" }, `${c.mercado === "T.BR" ? "Brasil" : c.mercado} · ${est.f.modo} ${c.meses.length > 1 ? fmt.mes(c.meses[0]) + "–" : ""}${fmt.mes(c.corte)}${c.embs ? " · embalagem: " + [...c.embs].join(", ") : ""} · uma categoria por vez`));
-  if (t1.kg <= 0 || f1.kg <= 0) { raiz.replaceChildren(barra, h("div", { class: "cartao vazio" }, "Sem venda no recorte. Ajuste ou limpe os filtros.")); return; }
+  const titulo = h("div", { class: "titulo-secao" }, h("h2", {}, `Preço — ${nome(cat)}`),
+    h("span", { class: "sub" }, `${c.mercado === "T.BR" ? "Brasil" : c.mercado} · ${f.modo} ${c.meses.length > 1 ? fmt.mes(c.meses[0]) + "–" : ""}${fmt.mes(c.corte)} · R$/kg = valor ÷ volume`));
+  if (t1.kg <= 0 || f1.kg <= 0) return { els: [titulo, h("div", { class: "cartao vazio" }, "Sem venda no recorte.")], desenhar: () => {} };
   const LY = c.temLY, t0 = LY ? tot(G, c.mesesLY) : null, f0 = LY ? tot(Gf, c.mesesLY) : null;
   const m1 = M.agregar(B, G, porMarca), m0 = LY ? M.agregar(B, { ...G, meses: c.mesesLY }, porMarca) : new Map();
 
@@ -79,8 +77,7 @@ export function renderPreco(raiz, B, est, setUI) {
     })));
 
   const gRegua = div("grafico g-alta"), gEvo = div("grafico g-alta"), gGap = div("grafico");
-  raiz.replaceChildren(barra, tiles,
-    h("div", { class: "grade2" },
+  const grade = h("div", { class: "grade2" },
       cartao(`Régua de preço — ${nome(cat)}`, "R$/kg por marca · linha tracejada = média da categoria", gRegua,
         h("p", { class: "nota" }, "Marcas com 1 t ou mais no recorte. O número entre parênteses é o índice contra a categoria (100 = média).")),
       cartao("Preço mês a mês", "R$/kg · 13 meses", gEvo),
@@ -90,7 +87,8 @@ export function renderPreco(raiz, B, est, setUI) {
         h("p", { class: "nota" }, "Outros = todas as marcas fora do foco, somadas (= 100 no índice). Índice acima de 100 = foco mais caro por kg. Número pequeno = variação do índice vs ano passado. Em branco se < 1 t.")),
       h("section", { class: "cartao bloco larga" }, h("header", {}, h("h2", {}, "Preço por região"), h("span", { class: "sub" }, `${nome(cat)} · mesmo período`)),
         h("div", { class: "tabela-wrap alta" }, tabReg),
-        h("p", { class: "nota" }, "A base mostra posição e tendência de preço ao shopper (valor ÷ volume vendido). Não traz margem, custo nem política comercial: se o preço está \"bom\" é decisão do time. Norte não é lido por região."))));
+        h("p", { class: "nota" }, "A base mostra posição e tendência de preço ao shopper (valor ÷ volume vendido). Não traz margem, custo nem política comercial: se o preço está \"bom\" é decisão do time. Norte não é lido por região.")));
+  const desenhar = () => {
 
   // régua
   const marcas = [...m1].filter(([, a]) => a.kg >= 1000).map(([m, a]) => ({ m, p: a.val / a.kg, cor: corMarca(m) }));
@@ -134,4 +132,6 @@ export function renderPreco(raiz, B, est, setUI) {
       { name: `Share ${c.focoNome} (%)`, type: "line", yAxisIndex: 1, data: share, lineStyle: { color: COR.anoAtual, width: 2.5 }, itemStyle: { color: COR.anoAtual }, symbolSize: 5, tooltip: { valueFormatter: v => (v == null ? "—" : fmt.pct(v)) } },
     ],
   });
+  };
+  return { els: [titulo, tiles, grade], desenhar };
 }
