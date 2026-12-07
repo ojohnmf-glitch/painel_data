@@ -232,3 +232,6 @@ table.dist tr.rival td.txt { font-weight: 400; }
 /* título de seção dentro de uma aba (ex.: Preço em Categorias) */
 .titulo-secao { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 26px 2px 12px; padding-top: 18px; border-top: 1px solid var(--borda); }
 .titulo-secao h2 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
+
+/* ---------- Concorrência ---------- */
+.ponto { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
