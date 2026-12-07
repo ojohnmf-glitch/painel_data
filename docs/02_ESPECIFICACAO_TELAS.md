@@ -132,6 +132,16 @@ Implementação: categoria escolhida nos botões do topo; a aba usa Mercado, Mê
 Implementação: respeita período, segmento, marca (foco; sem filtro = Friboi), embalagem, item e medida; o filtro de Mercado não se aplica.
 
 ## 4. Concorrência
+**Versão atual (07/12/2026)** — cenário dos concorrentes, sem repetir o que a Visão geral já mostra (o share por fabricante em 3 anos saiu daqui):
+- Placar: share de Oderich, Marfrig, Frisa e de todos os concorrentes somados, com Δpp e vendas. Segue o filtro Medida (volume ou valor).
+- Share mensal dos concorrentes (13 meses), só os três, com rótulo em caixa — escala própria, sem Friboi.
+- Onde avançam — por categoria e por região: matriz concorrente × linha, share e Δpp; cor = Δpp do concorrente (verde ganhou, vermelho perdeu).
+  A matriz por região mostra sempre as 7 regionais e a linha "Fora das 7 regionais" (Brasil − soma das regionais; na prática o Norte).
+- Maiores avanços: 10 combinações concorrente × região × categoria com maior ganho por share (= mercado atual × Δ share).
+- Mantidos: índice de preço (Friboi = 100), % do volume em promoção, DP das marcas líderes.
+- A decomposição do Δ valor virou uma tabela (mercado e cada fabricante: efeito volume, preço e mix), no lugar das duas cascatas.
+
+Especificação original:
 - Friboi × Oderich × Marfrig × Frisa: share volume e valor YTD (3 anos), Δpp.
 - **Índice de preço** vs Friboi = 100, por categoria (tabela + barras). Convenção única: Friboi = 100.
 - % promo por fabricante. DP das marcas líderes de cada fabricante.
