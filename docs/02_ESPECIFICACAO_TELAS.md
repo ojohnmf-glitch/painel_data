@@ -19,7 +19,19 @@ respondem "onde e por quê" com as visões do check. Toda tela tem a mesma barra
 
 Botão "Limpar filtros". Filtro que zera o recorte mostra "sem venda no recorte", nunca gráfico vazio sem explicação.
 
-## 0b. Resumo (aba inicial, para o comercial) — incluída em 04/12/2026 a pedido do John
+## 0a. Mudança de 07/12/2026 — Resumo incorporado à Visão geral
+A aba Resumo saiu (propósito sobreposto ao da Visão geral); links antigos `aba=resumo` abrem a Visão geral, que passou a ser a aba inicial.
+Ordem das abas: Visão geral · Regionais · Itens · Categorias · Concorrência · Sobre os dados.
+A Visão geral ganhou, logo abaixo das caixas de share (`site/js/telas/movimento.js`):
+- **Quem ganha e quem perde** — três painéis de barras horizontais: Δ por fabricante (mercado, foco e concorrentes);
+  Δ por categoria, mercado × foco, com Δ share em pp no rótulo; Δ por região, mercado × foco, com peso nas 7 regionais e Δ share.
+  Segue o filtro Medida (t ou R$ mi). Regiões: sempre as 7 regionais.
+- **O que explica a variação de share** — barras em pp por marca (soma = variação total) e por categoria (desempenho + mix,
+  `M.ponteCategorias`). Some quando o recorte tem uma marca e uma categoria só.
+Não migraram: frase de abertura, listas por categoria/região/marca (estão na tabela Detalhado), vendas mês a mês (série longa em
+Categorias), itens que mais cresceram/caíram (aba Itens) e destaques do mês (Sinais do mês em Categorias).
+
+## 0b. Resumo (aba inicial, para o comercial) — HISTÓRICO, aba removida em 07/12/2026 — incluída em 04/12/2026 a pedido do John
 Objetivo: responder em 10 segundos "como estamos vendendo, onde e contra quem", sem jargão.
 - Frase de abertura gerada dos números (vendas do foco, variação vs ano passado, share "de cada 100 kg", mercado). Só descreve.
 - 4 números: vendas do foco (t), share, preço médio, mercado total — cada um com ▲▼ vs ano passado.
