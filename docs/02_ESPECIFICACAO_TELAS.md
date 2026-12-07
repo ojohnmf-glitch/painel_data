@@ -61,7 +61,7 @@ Fórmulas em `site/js/metricas.js` (`efeitos`, `ponteCategorias`, `diagItem`, `p
 - Nome da aba: **Regionais**. Primeiro bloco: **Overview Regionais** (tabela das 7 regionais: peso, share, Δ share, efeito do share,
   categoria que mais pesa, concorrente que mais ganha). Clique na regional abre o detalhamento.
 - Saíram: o ranking região × categoria e o raio-X contra o Brasil.
-- **Performance Regionais | Detalhamento**: botões de regional e seletor de marca (total do foco ou uma marca dele). Mostra, para a
+- **Performance Regionais | Detalhamento**: botões de regional e seletor de marca (total do foco ou uma marca dele). Os botões de regional mudam o próprio filtro global de Região (uma só fonte de verdade); com Brasil no filtro, abre na regional que mais perde share. Mostra, para a
   regional escolhida: share volume e share valor com Δ pp, vendas e preço médio; share mensal (volume e valor) de 13 meses; tabela
   por marca (clique filtra); tabela por categoria com share volume/valor, preço médio R$/kg, preço da categoria, índice e % em promoção;
   DN e DP por marca × categoria no mês de corte, com variação em pontos vs mesmo mês do ano anterior (marcas do foco e os 3 maiores
@@ -160,3 +160,10 @@ glossário (DN, DP, share, pp, YTD). Gerado a partir de `site/data/meta.json`.
 ## Fora do escopo da v1
 - Aba "Dinâmico" (tabela dinâmica livre do Power BI): fase 4, se o time pedir depois de usar.
 - Login por perfil, comentários, exportação de PPT (já existe o Gerador Check Nielsen para isso).
+
+
+## Convenções de texto e formato (revisão de 07/12/2026)
+- Mercado `T.BR` aparece sempre como "Brasil" (`fmt.regiao`).
+- Comparação com o ano anterior: "vs ano passado" em cartões, legendas e subtítulos; "vs AA" só em cabeçalho de tabela (está no glossário).
+- Volume abaixo de 100 kg aparece em kg e valor abaixo de R$ 100 mil em "R$ mil" (evita "0,0 t" e "R$ 0,0 mi").
+- Na aba Categorias, nenhum bloco usa o filtro de marca (inclusive a série longa).

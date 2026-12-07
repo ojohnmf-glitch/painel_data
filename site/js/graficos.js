@@ -9,7 +9,7 @@ const semDado = el => { echarts.getInstanceByDom(el)?.dispose(); el.replaceChild
 export function linhas(el, xs, series, fmtV, opc = {}) {
   if (!series.length) return semDado(el);
   grafico(el, {
-    grid: { left: 44, right: 14, top: 34, bottom: opc.zoom ? 56 : 24 },
+    grid: { left: 44, right: series.some(s => s.rotuloFim) ? 50 : 14, top: 34, bottom: opc.zoom ? 56 : 24 },
     legend: { top: 0, type: "scroll", itemWidth: 14, itemHeight: 8, textStyle: { fontSize: 12 } },
     tooltip: { trigger: "axis", valueFormatter: v => (v == null ? "—" : fmtV(v)) },
     xAxis: { ...eixoCat(xs, { interval: "auto" }), boundaryGap: false },

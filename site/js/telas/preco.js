@@ -19,7 +19,7 @@ export function blocoPreco(B, f, cat) {
   const tot = (Gx, meses) => M.total(M.agregar(B, { ...Gx, meses }));
   const t1 = tot(G, c.meses), f1 = tot(Gf, c.meses);
   const titulo = h("div", { class: "titulo-secao" }, h("h2", {}, `Preço — ${nome(cat)}`),
-    h("span", { class: "sub" }, `${c.mercado === "T.BR" ? "Brasil" : c.mercado} · ${f.modo} ${c.meses.length > 1 ? fmt.mes(c.meses[0]) + "–" : ""}${fmt.mes(c.corte)} · R$/kg = valor ÷ volume`));
+    h("span", { class: "sub" }, `${fmt.regiao(c.mercado)} · ${f.modo} ${c.meses.length > 1 ? fmt.mes(c.meses[0]) + "–" : ""}${fmt.mes(c.corte)} · R$/kg = valor ÷ volume`));
   if (t1.kg <= 0 || f1.kg <= 0) return { els: [titulo, h("div", { class: "cartao vazio" }, "Sem venda no recorte.")], desenhar: () => {} };
   const LY = c.temLY, t0 = LY ? tot(G, c.mesesLY) : null, f0 = LY ? tot(Gf, c.mesesLY) : null;
   const m1 = M.agregar(B, G, porMarca), m0 = LY ? M.agregar(B, { ...G, meses: c.mesesLY }, porMarca) : new Map();
@@ -71,7 +71,7 @@ export function blocoPreco(B, f, cat) {
     cab(["Região", `Preço ${c.focoNome}`, "Preço da categoria", "Índice (categoria = 100)", rival ? `Preço ${rival}` : "Concorrente", rival ? `Índice (${rival} = 100)` : "Índice"]),
     h("tbody", {}, ...regs.map(reg => {
       const a = rg.f.get(reg), k = rg.c.get(reg), b = rg.r.get(reg);
-      return h("tr", { class: reg === c.mercado ? "sel" : null }, h("td", { class: "txt" }, reg === "T.BR" ? "Brasil" : reg), h("td", {}, fmt.preco(a?.val, a?.kg)), h("td", {}, fmt.preco(k?.val, k?.kg)),
+      return h("tr", { class: reg === c.mercado ? "sel" : null }, h("td", { class: "txt" }, fmt.regiao(reg)), h("td", {}, fmt.preco(a?.val, a?.kg)), h("td", {}, fmt.preco(k?.val, k?.kg)),
         celIdx(M.indice(M.precoKg(a), M.precoKg(k)), M.indice(M.precoKg(rg.f0.get(reg)), M.precoKg(rg.c0.get(reg)))),
         h("td", {}, fmt.preco(b?.val, b?.kg)), celIdx(M.indice(M.precoKg(a), M.precoKg(b)), null));
     })));

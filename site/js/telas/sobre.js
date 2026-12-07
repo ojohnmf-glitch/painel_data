@@ -34,7 +34,7 @@ export function renderSobre(raiz, B) {
       ["Share", "Participação do recorte no total da categoria (volume ou valor)."], ["pp", "Pontos percentuais: diferença entre dois shares."],
       ["DN", "Distribuição numérica: % das lojas que vendem o produto."], ["DP", "Distribuição ponderada: % do faturamento da categoria nas lojas que vendem o produto."],
       ["YTD", "Acumulado do ano até o mês de corte."], ["AA", "Mesmo período do ano anterior."],
-      ["Índice de preço", "Preço do concorrente ÷ preço Friboi × 100 (Friboi = 100)."]])),
+      ["Índice de preço", "Preço de um ÷ preço da referência × 100. A referência (= 100) vem escrita na coluna: a média da categoria, o concorrente ou Friboi. Acima de 100 = mais caro por kg."]])),
     h("section", { class: "cartao bloco larga" }, h("header", {}, h("h2", {}, "Marcas por fabricante")),
       dl(Object.entries(m.marcas_por_fabricante ?? {}).map(([f, ms]) => [f, ms.join(", ")]))),
   ));

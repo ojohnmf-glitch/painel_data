@@ -16,7 +16,7 @@ export function renderOverview(raiz, B, est, setUI) {
     raiz.replaceChildren(h("div", { class: "cartao vazio" }, "Sem venda no recorte. Ajuste ou limpe os filtros."));
     return;
   }
-  const subtit = `${est.f.mercado} · ${est.f.modo} ${c.meses.length > 1 ? fmt.mes(c.meses[0]) + "–" : ""}${fmt.mes(c.corte)}`;
+  const subtit = `${fmt.regiao(est.f.mercado)} · ${est.f.modo} ${c.meses.length > 1 ? fmt.mes(c.meses[0]) + "–" : ""}${fmt.mes(c.corte)}`;
   const tabela = h("table", { class: "det" }), detNota = h("p", { class: "nota" });
   const copiar = h("button", { type: "button", class: "btn-sec" }, "Copiar tabela");
 
@@ -32,7 +32,7 @@ export function renderOverview(raiz, B, est, setUI) {
   const det = detalhado(B, c, ui);
   montarTabela(tabela, det, ui, setUI);
   detNota.textContent = "%: participação na categoria (mesmo mercado, período e segmentos). Δ share: " +
-    `${campo === "val" ? "valor" : "volume"} vs mesmo período do ano anterior. DN/DP: ${fmt.mes(c.corte)}; por marca só com 1 segmento no filtro; ` +
+    `${campo === "val" ? "valor" : "volume"} vs mesmo período do ano passado. DN/DP: ${fmt.mes(c.corte)}; por marca só com 1 segmento no filtro; ` +
     "≈ = item com vários UPCs (máximo). Preço em branco se < 1 t.";
   copiar.addEventListener("click", async () => {
     const tsv = [det.colunas.map(x => x.rot), ...det.linhas.concat([det.total]).map(l => det.colunas.map(x => x.txt(l)))]

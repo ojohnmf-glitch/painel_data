@@ -44,11 +44,11 @@ export function cartaoMatriz(B, c) {
       td.style.background = corDelta(e?.dshare);
       return td;
     })))));
-  return h("section", { class: "cartao bloco" }, h("header", {}, h("h2", {}, `Share ${rotMed} ${c.focoNome} por região × categoria`), h("span", { class: "sub" }, "cor = variação em pp vs ano anterior · Norte não é lido por região")),
+  return h("section", { class: "cartao bloco" }, h("header", {}, h("h2", {}, `Share ${rotMed} ${c.focoNome} por região × categoria`), h("span", { class: "sub" }, "cor = variação em pp vs ano passado · Norte não é lido por região")),
     h("div", { class: "tabela-wrap alta" }, matriz));
 }
 
-export function renderRegional(raiz, B, est, setUI) {
+export function renderRegional(raiz, B, est, setUI, setF) {
   const c = M.contexto(B, est.f);
   const nome = s => B.meta.segmentos?.[s] ?? s;
   const regioes = M.REGIOES.filter(r => B.idx.mercado.has(r));
@@ -56,10 +56,10 @@ export function renderRegional(raiz, B, est, setUI) {
   if (!c.temLY) { raiz.replaceChildren(h("div", { class: "cartao vazio" }, "Sem base do ano anterior para o período escolhido.")); return; }
   const celula = base(B, c, regioes);
 
-  // regional do detalhamento: escolhida na aba, senão a do filtro de Região, senão a que mais perde share
+  // regional do detalhamento: a do filtro de Região (os botões da aba mudam esse mesmo filtro); com Brasil, a que mais perde share
   const porReg = regioes.map(reg => ({ reg, e: celula(reg, cats).e })).filter(l => l.e).sort((x, y) => x.e.porShare - y.e.porShare);
   if (!porReg.length) { raiz.replaceChildren(h("div", { class: "cartao vazio" }, "Sem venda no recorte. Ajuste ou limpe os filtros.")); return; }
-  const sel = regioes.includes(est.ui.reg) ? est.ui.reg : regioes.includes(est.f.mercado) ? est.f.mercado : porReg[0].reg;
+  const sel = regioes.includes(est.f.mercado) ? est.f.mercado : porReg[0].reg;
 
   // ---------- detalhamento da regional ----------
   const porMarca = (r, i) => B.dims.marca[B.itemMarca[i]], porSeg = (r, i) => B.dims.seg[B.itemSeg[i]], porMes = r => B.dims.periodo[B.periodo[r]];
@@ -88,7 +88,7 @@ export function renderRegional(raiz, B, est, setUI) {
   // por marca (clique filtra)
   const tabMarca = h("table", { class: "det simples resumo" },
     cab(["Marca", "Vendas", "Share volume", "vs AA", "Share valor", "vs AA", "Preço R$/kg"]),
-    h("tbody", {}, ...[["", s => s], ...marcasFoco.map(m => [m])].map(([m]) => {
+    h("tbody", {}, ...["", ...marcasFoco].map(m => {
       const a1 = m ? m1.get(m) : tot(Gf), a0 = m ? m0.get(m) : tot(LYde(Gf));
       const dv = dif(sh(a1, k1, "kg"), sh(a0 ?? { kg: 0, val: 0 }, k0, "kg")), dr = dif(sh(a1, k1, "val"), sh(a0 ?? { kg: 0, val: 0 }, k0, "val"));
       const tr = h("tr", { class: "clicavel" + (m === marca ? " sel" : "") + (m ? "" : " total"), tabindex: "0", title: m ? `Ver só ${m}` : "Ver o total" },
@@ -138,13 +138,13 @@ export function renderRegional(raiz, B, est, setUI) {
   const marcasOp = { "": `${c.focoNome} (total)`, ...Object.fromEntries(marcasFoco.map(m => [m, m])) };
   raiz.replaceChildren(
     h("section", { class: "cartao bloco secao" }, h("header", {}, h("h2", {}, "Performance Regionais | Detalhamento"), h("span", { class: "sub" }, `${sel} · ${nomeSel} · ${per}`)),
-      h("div", { class: "controles" }, h("span", { class: "rot" }, "Regional"), botoes(Object.fromEntries(regioes.map(r => [r, r])), sel, v => setUI({ reg: v })),
+      h("div", { class: "controles" }, h("span", { class: "rot" }, "Regional"), botoes(Object.fromEntries(regioes.map(r => [r, r])), sel, v => setF({ mercado: v })),
         h("span", { class: "rot" }, "Marca"), seletor(marcasOp, marca, v => setUI({ rmarca: v }), "Marca"))),
     tiles,
     h("div", { class: "grade2" },
       cartao(`Share mensal de ${nomeSel} em ${sel}`, "volume e valor · 13 meses", gShare),
       cartao(`Marcas em ${sel}`, "clique na marca para ver só ela", h("div", { class: "tabela-wrap alta" }, tabMarca)),
-      h("section", { class: "cartao bloco larga" }, h("header", {}, h("h2", {}, `Share e preço médio por categoria — ${nomeSel} em ${sel}`), h("span", { class: "sub" }, `${per} vs ano anterior`)),
+      h("section", { class: "cartao bloco larga" }, h("header", {}, h("h2", {}, `Share e preço médio por categoria — ${nomeSel} em ${sel}`), h("span", { class: "sub" }, `${per} vs ano passado`)),
         h("div", { class: "tabela-wrap alta" }, tabCat),
         h("p", { class: "nota" }, "Preço = valor ÷ volume (R$/kg) do recorte; em branco se < 1 t. Índice acima de 100 = mais caro que a média da categoria na região.")),
       cartao(`Distribuição numérica (DN) em ${sel}`, `${fmt.mes(c.corte)} · variação em pontos vs ${fmt.mes(M.anoAnt(c.corte))}`, h("div", { class: "tabela-wrap alta" }, tabDist("dn"))),

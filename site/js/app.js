@@ -23,7 +23,7 @@ const ABAS = [
 const MODOS = ["Mês", "YTD", "Últimos 3 meses", "12 meses móveis"];
 const MEDIDAS = ["Volume (t)", "Valor (R$)"];
 const PADRAO_F = { mercado: "T.BR", corte: "", modo: "YTD", seg: [], marca: [], emb: [], item: "", medida: "Volume (t)" };
-const PADRAO_UI = { det: "fab", detord: "val", detdir: "desc", cat: "FIAMBRE", evm: "nivel", reg: "", rmarca: "", ito: "volume" };
+const PADRAO_UI = { det: "fab", detord: "val", detdir: "desc", cat: "FIAMBRE", evm: "nivel", rmarca: "", ito: "volume" };
 const LISTAS = new Set(["seg", "marca", "emb"]);
 
 let B = null;
@@ -41,6 +41,8 @@ function lerHash() {
     est.f[k] = x == null ? (Array.isArray(v) ? [] : v) : LISTAS.has(k) ? x.split(",").filter(Boolean) : x;
   }
   for (const [k, v] of Object.entries(PADRAO_UI)) est.ui[k] = p.get(k) ?? v;
+  // link antigo: a regional do detalhamento era um parâmetro próprio; hoje é o filtro de Região
+  if (p.get("reg") && !p.get("mercado")) est.f.mercado = p.get("reg");
 }
 function gravarHash() {
   const p = new URLSearchParams({ aba: est.aba });
@@ -109,7 +111,6 @@ function montarFiltros() {
   const periodos = [...D.periodo].reverse();
   const fabs = [...new Set(B.marcaFab.values())].sort((a, b) => (a === "FRIBOI" ? -1 : b === "FRIBOI" ? 1 : a.localeCompare(b)));
   const mudar = (k, v) => { est.f[k] = v; gravarHash(); render(); };
-  const mudarERedesenhar = (k, v) => { mudar(k, v); };
   const item = el("input", { id: "f-item", type: "search", placeholder: "buscar item", value: est.f.item });
   let t;
   item.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => mudar("item", item.value), 300); });
@@ -131,7 +132,7 @@ function montarFiltros() {
     select("f-mercado", "Região", mercados.map(m => [m, m === "T.BR" ? "Brasil (T.BR)" : m]), est.f.mercado, v => mudar("mercado", v)),
     select("f-corte", "Mês", periodos.map(p => [p, mes(p)]), est.f.corte || periodos[0], v => mudar("corte", v)),
     select("f-modo", "Período", MODOS.map(m => [m, ROT_MODO[m]]), est.f.modo, v => mudar("modo", v)),
-    multi("f-seg", "Categoria", [{ itens: D.seg.map(s => [s, nomeSeg(s)]) }], est.f.seg, v => mudarERedesenhar("seg", v)),
+    multi("f-seg", "Categoria", [{ itens: D.seg.map(s => [s, nomeSeg(s)]) }], est.f.seg, v => mudar("seg", v)),
     ...(maisFiltros ? avancados : []),
     mais, limpar,
   );
@@ -148,10 +149,6 @@ function render() {
   raiz.querySelectorAll("[_echarts_instance_]").forEach(n => echarts.getInstanceByDom(n)?.dispose());
   const aba = ABAS.find(a => a.id === est.aba);
   if (!B) return;
-  if (!aba.render) {
-    raiz.replaceChildren(el("div", { class: "cartao vazio" }, `${aba.nome}: em construção (fase ${aba.fase} do plano).`));
-    return;
-  }
   aba.render(raiz, B, est, mudancas => { Object.assign(est.ui, mudancas); gravarHash(); render(); },
     mudancas => { Object.assign(est.f, mudancas); gravarHash(); montarFiltros(); render(); window.scrollTo({ top: 0 }); });
 }
