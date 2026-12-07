@@ -92,7 +92,7 @@ export function distItem(B, mercado, periodo, i) {
   return r === undefined ? null : { dn: B.dn[r], dp: B.dp[r], aprox: !!B.itemMulti[i] };
 }
 
-// ---------- leituras derivadas (abas Onde agir, Itens, Preço e ponte de share) ----------
+// ---------- leituras derivadas (abas Regionais, Itens, Preço e ponte de share) ----------
 export const varP = (a, b) => (b > 0 ? (a / b - 1) * 100 : null);
 /** Preço R$/kg do agregado; nulo se < 1 t (regra do check). */
 export const precoKg = a => (a && a.kg >= 1000 ? a.val / a.kg : null);

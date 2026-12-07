@@ -53,6 +53,17 @@ Fórmulas em `site/js/metricas.js` (`efeitos`, `ponteCategorias`, `diagItem`, `p
   nem política de preço: a tela mostra posição e tendência, não julga.
 - **Evolutivos** deixou de ser aba: a série longa aparece no fim de Categorias, para a categoria escolhida.
 
+## 0d. Aba Regionais — redesenho de 07/12/2026 a pedido do John (substitui o "Onde agir" do §0c)
+- Nome da aba: **Regionais**. Primeiro bloco: **Overview Regionais** (tabela das 7 regionais: peso, share, Δ share, efeito do share,
+  categoria que mais pesa, concorrente que mais ganha). Clique na regional abre o detalhamento.
+- Saíram: o ranking região × categoria e o raio-X contra o Brasil.
+- **Performance Regionais | Detalhamento**: botões de regional e seletor de marca (total do foco ou uma marca dele). Mostra, para a
+  regional escolhida: share volume e share valor com Δ pp, vendas e preço médio; share mensal (volume e valor) de 13 meses; tabela
+  por marca (clique filtra); tabela por categoria com share volume/valor, preço médio R$/kg, preço da categoria, índice e % em promoção;
+  DN e DP por marca × categoria no mês de corte, com variação em pontos vs mesmo mês do ano anterior (marcas do foco e os 3 maiores
+  concorrentes da região). DN/DP vêm do export Marca × Segmento e nunca são somados.
+- A matriz "Share por região × categoria" foi para a **Visão geral** (entre os cartões de share e a tabela Detalhado).
+
 ## 1. Overview (layout do Power BI)
 Linha 1, da esquerda para a direita:
 - **Cartões Friboi** (dois: Valor e Toneladas). Nível do período filtrado + último mês, vs mês anterior, vs média 3 meses,
