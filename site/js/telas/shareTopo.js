@@ -22,7 +22,7 @@ export function blocoShare(B, c, est) {
   const porMes = r => B.dims.periodo[B.periodo[r]];
   const totMes = M.agregar(B, { ...G, meses }, porMes);
 
-  // uma faixa = volume (barras + linha) e, ao lado, valor (barras + linha); legenda única para os quatro gráficos
+  // um cartão = volume (barras + linha) e, ao lado, valor (barras + linha); legenda única para os quatro gráficos
   const montar = (rotulo, chave, nomes, cor, nLinhas) => {
     const grupo = k => (nomes.includes(k) ? k : OUTROS);
     const ano = anos.map(ms => ({ ms, m: M.agregar(B, { ...G, meses: ms }, (r, i) => grupo(chave(r, i))), t: M.total(M.agregar(B, { ...G, meses: ms })) }));
@@ -33,7 +33,7 @@ export function blocoShare(B, c, est) {
     const legenda = h("div", { class: "leg" }, ...series.map(k => { const b = h("i"); b.style.background = cor(k); return h("span", {}, b, k); }),
       linhas.length < series.length ? h("small", {}, `linha mensal: ${nLinhas} maiores e Outros`) : null);
     const el = h("section", { class: "cartao share-topo" },
-      h("div", { class: "faixa" }, rotulo), legenda,
+      h("div", { class: "cab" }, h("span", { class: "visao" }, rotulo), legenda),
       ...lados.flatMap(l => [
         h("div", { class: "bloco" }, h("header", {}, h("h2", {}, `Share ${l.rot} · ${rotPer}`)), l.gBar),
         h("div", { class: "bloco" }, h("header", {}, h("h2", {}, `Share ${l.rot} mensal (%)`), h("span", { class: "sub" }, "13 meses")), l.gLin)]));
