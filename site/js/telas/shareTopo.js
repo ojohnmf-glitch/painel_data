@@ -70,3 +70,55 @@ export function blocoShare(B, c, est) {
     montar("Marca", porMarca, top, k => (k === OUTROS ? COR.neutro : corMarca(k)), 5)];
   return { els: blocos.map(b => b.el), desenhar: () => blocos.forEach(b => b.desenhar()) };
 }
+
+/** Caixas no topo da Visão geral: share valor e share volume do foco (com variação e mini-gráfico de 13 meses) e share por categoria. */
+export function caixasShare(B, c, ordemSeg) {
+  const nomeSeg = s => B.meta.segmentos?.[s] ?? s;
+  const tot = G => M.total(M.agregar(B, G));
+  const f1 = tot(c.foco), k1 = tot(c.cat);
+  const f0 = c.temLY ? tot({ ...c.foco, meses: c.mesesLY }) : null, k0 = c.temLY ? tot({ ...c.cat, meses: c.mesesLY }) : null;
+  const sh = (a, b, campo) => (a && b ? M.razao(a[campo], b[campo]) : null);
+  const dif = (x, y) => (x != null && y != null ? x - y : null);
+  const chip = d => (d == null ? h("span", { class: "chip" }, "sem base do ano anterior")
+    : h("span", { class: "chip " + fmt.classeVar(d) }, `${fmt.pp(d)} vs ano passado`));
+  const verbo = d => (d == null ? "" : fmt.classeVar(d) === "sobe" ? "subiu" : fmt.classeVar(d) === "desce" ? "caiu" : "estável");
+
+  // mini-gráfico: share mês a mês, 13 meses
+  const meses = janela13(B, c.corte), porMes = r => B.dims.periodo[B.periodo[r]];
+  const fm = M.agregar(B, { ...c.foco, meses }, porMes), km = M.agregar(B, { ...c.cat, meses }, porMes);
+  const mini = campo => {
+    const v = meses.map(p => sh(fm.get(p), km.get(p), campo)).filter(x => x != null);
+    if (v.length < 2) return null;
+    const lo = Math.min(...v), hi = Math.max(...v), W = 120, H = 36;
+    const pts = v.map((x, i) => `${((i / (v.length - 1)) * W).toFixed(1)},${(H - 3 - ((x - lo) / (hi - lo || 1)) * (H - 6)).toFixed(1)}`).join(" ");
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("class", "mini"); svg.setAttribute("aria-hidden", "true");
+    const l = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+    l.setAttribute("points", pts); l.setAttribute("fill", "none"); l.setAttribute("stroke", "#2F6FED"); l.setAttribute("stroke-width", "2.2");
+    l.setAttribute("stroke-linejoin", "round"); l.setAttribute("stroke-linecap", "round");
+    svg.append(l);
+    return svg;
+  };
+  const grande = (rot, campo, venda) => {
+    const s1 = sh(f1, k1, campo), d = dif(s1, sh(f0, k0, campo));
+    return h("div", { class: "tile" }, h("div", { class: "tile-rot" }, `${rot} ${c.focoNome}`),
+      h("div", { class: "tile-linha" }, h("div", { class: "tile-num" }, fmt.pct(s1)), mini(campo)),
+      chip(d), h("div", { class: "tile-dica" }, `${d == null ? "" : verbo(d) + " · "}vendas ${venda}`));
+  };
+
+  // share por categoria
+  const porSeg = (r, i) => B.dims.seg[B.itemSeg[i]];
+  const a = { f1: M.agregar(B, c.foco, porSeg), k1: M.agregar(B, c.cat, porSeg),
+    f0: c.temLY ? M.agregar(B, { ...c.foco, meses: c.mesesLY }, porSeg) : new Map(), k0: c.temLY ? M.agregar(B, { ...c.cat, meses: c.mesesLY }, porSeg) : new Map() };
+  const cats = ordemSeg.filter(s => (a.k1.get(s)?.kg ?? 0) > 0).map(s => {
+    const vol = sh(a.f1.get(s) ?? { kg: 0, val: 0 }, a.k1.get(s), "kg"), val = sh(a.f1.get(s) ?? { kg: 0, val: 0 }, a.k1.get(s), "val");
+    const z = { kg: 0, val: 0 };
+    const dvol = c.temLY && a.k0.get(s) ? dif(vol, sh(a.f0.get(s) ?? z, a.k0.get(s), "kg")) : null, dval = c.temLY && a.k0.get(s) ? dif(val, sh(a.f0.get(s) ?? z, a.k0.get(s), "val")) : null;
+    return h("div", { class: "tile menor" }, h("div", { class: "tile-rot" }, nomeSeg(s)), h("div", { class: "tile-num" }, fmt.pct(vol)),
+      dvol == null ? h("span", { class: "chip" }, "sem base") : h("span", { class: "chip " + fmt.classeVar(dvol) }, fmt.pp(dvol)),
+      h("div", { class: "tile-dica" }, "em valor ", h("b", {}, fmt.pct(val)), dval == null ? null : h("span", { class: fmt.classeVar(dval) }, ` ${fmt.pp(dval)}`)));
+  });
+  return h("div", { class: "caixas-share" },
+    grande("Share valor", "val", fmt.mi(f1.val)), grande("Share volume", "kg", fmt.t(f1.kg)),
+    h("div", { class: "cats" }, h("div", { class: "cats-rot" }, `Share volume ${c.focoNome} por categoria · variação vs ano passado`), h("div", { class: "cats-grade" }, ...cats)));
+}

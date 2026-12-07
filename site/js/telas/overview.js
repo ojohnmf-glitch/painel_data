@@ -3,7 +3,8 @@ import * as M from "../metricas.js";
 import * as fmt from "../formato.js";
 import { corFab, corMarca, COR } from "../cores.js";
 import { h, seletor, grafico, botoes, degrade } from "../ui.js";
-import { blocoShare } from "./shareTopo.js";
+import { blocoShare, caixasShare } from "./shareTopo.js";
+import { ORDEM_SEG } from "./categorias.js";
 
 const RK = { share_vol: "Share volume", share_val: "Share valor", dn: "DN", dp: "DP" };
 const EVO = { mensal: "Mensal", anual: "Anual", dp_seg: "DP × Segmento", dp_reg: "DP × Região" };
@@ -31,7 +32,7 @@ export function renderOverview(raiz, B, est, setUI) {
   const copiar = h("button", { type: "button", class: "btn-sec" }, "Copiar tabela");
 
   const topo = blocoShare(B, c, est);
-  raiz.replaceChildren(...topo.els, h("div", { class: "ov" },
+  raiz.replaceChildren(caixasShare(B, c, ORDEM_SEG), ...topo.els, h("div", { class: "ov" },
     h("section", { class: "cartao ov-cards" },
       h("header", {}, h("h2", {}, `Overview ${c.focoNome}`), h("span", { class: "sub" }, subtit)),
       h("div", { class: "kpis" }, kpiVal, kpiT)),
