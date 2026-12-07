@@ -99,11 +99,11 @@ export function renderPreco(raiz, B, est, setUI) {
   grafico(gRegua, {
     grid: { left: 8, right: 96, top: 24, bottom: 24, containLabel: true },
     tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, valueFormatter: v => "R$ " + fmt.num(v, 2) + "/kg" },
-    xAxis: { type: "value", scale: true, min: v => Math.floor(v.min * 0.85), axisLabel: { fontSize: 10, formatter: v => fmt.num(v, 0) } },
-    yAxis: { type: "category", inverse: true, data: marcas.map(x => x.m), axisLabel: { fontSize: 11 } },
+    xAxis: { type: "value", scale: true, min: v => Math.floor(v.min * 0.85), axisLabel: { fontSize: 12, formatter: v => fmt.num(v, 0) } },
+    yAxis: { type: "category", inverse: true, data: marcas.map(x => x.m), axisLabel: { fontSize: 12.5 } },
     series: [{ type: "bar", barMaxWidth: 16, data: marcas.map(x => ({ value: x.p, itemStyle: { color: x.cor, borderRadius: [0, 5, 5, 0] } })),
-      label: { show: true, position: "right", fontSize: 11, formatter: p => `R$ ${fmt.num(p.value, 2)} (${fmt.num((p.value / pc) * 100, 0)})` },
-      markLine: pc ? { silent: true, symbol: "none", lineStyle: { color: COR.anoAnt, type: "dashed" }, label: { formatter: "categoria", position: "start", fontSize: 10, color: COR.anoAnt }, data: [{ xAxis: pc }] } : undefined }],
+      label: { show: true, position: "right", fontSize: 12.5, formatter: p => `R$ ${fmt.num(p.value, 2)} (${fmt.num((p.value / pc) * 100, 0)})` },
+      markLine: pc ? { silent: true, symbol: "none", lineStyle: { color: COR.anoAnt, type: "dashed" }, label: { formatter: "categoria", position: "start", fontSize: 12, color: COR.anoAnt }, data: [{ xAxis: pc }] } : undefined }],
   });
 
   // 13 meses
@@ -123,14 +123,14 @@ export function renderPreco(raiz, B, est, setUI) {
   const share = meses.map(p => M.razao(sFoco.get(p)?.kg ?? 0, sCat.get(p)?.kg ?? 0));
   grafico(gGap, {
     grid: { left: 44, right: 44, top: 34, bottom: 24 },
-    legend: { top: 0, textStyle: { fontSize: 11 } },
+    legend: { top: 0, textStyle: { fontSize: 12.5 } },
     tooltip: { trigger: "axis" },
-    xAxis: { type: "category", data: meses.map(fmt.mes), axisLabel: { fontSize: 10 } },
-    yAxis: [{ type: "value", axisLabel: { fontSize: 10, formatter: v => fmt.num(v, 0) + "%" } },
-      { type: "value", scale: true, splitLine: { show: false }, axisLabel: { fontSize: 10, formatter: v => fmt.num(v, 0) } }],
+    xAxis: { type: "category", data: meses.map(fmt.mes), axisLabel: { fontSize: 12 } },
+    yAxis: [{ type: "value", axisLabel: { fontSize: 12, formatter: v => fmt.num(v, 0) + "%" } },
+      { type: "value", scale: true, splitLine: { show: false }, axisLabel: { fontSize: 12, formatter: v => fmt.num(v, 0) } }],
     series: [
       { name: `Preço vs ${rival} (%)`, type: "bar", barMaxWidth: 22, data: gap, itemStyle: { color: "#A9C3F7" }, tooltip: { valueFormatter: v => (v == null ? "—" : fmt.varPct(v)) },
-        label: { show: true, position: "top", fontSize: 9, formatter: p => (p.value == null ? "" : fmt.sinal(p.value, 0)) } },
+        label: { show: true, position: "top", fontSize: 11.5, formatter: p => (p.value == null ? "" : fmt.sinal(p.value, 0)) } },
       { name: `Share ${c.focoNome} (%)`, type: "line", yAxisIndex: 1, data: share, lineStyle: { color: COR.anoAtual, width: 2.5 }, itemStyle: { color: COR.anoAtual }, symbolSize: 5, tooltip: { valueFormatter: v => (v == null ? "—" : fmt.pct(v)) } },
     ],
   });
