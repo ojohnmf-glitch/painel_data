@@ -74,6 +74,9 @@ Duas faixas no topo da aba, cada uma com barras empilhadas de 3 anos (mesmo per�
 nas barras; as 5 maiores e Outros na linha. Respeita Região, Mês, Período, Categoria e Medida; ignora o filtro de marca, embalagem e
 item (é a composição do mercado). Código em `site/js/telas/shareTopo.js`.
 
+Acima dessas faixas, caixas de share do foco (07/12/2026): share valor e share volume com Δ pp vs ano anterior e mini-gráfico de
+13 meses, e o share volume por categoria (com o share valor em letra menor), todos com a variação em pp.
+
 ### Decisões de implementação (fase 2, 04/12/2026)
 - **Foco** dos cartões e do evolutivo = seleção do filtro Fabricante/Marca; sem filtro, Friboi. O título vira "Overview <foco>".
 - Rankings e Detalhado mostram todos os fabricantes/itens do recorte (o ranking por fabricante ignora o filtro de marca).
