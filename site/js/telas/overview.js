@@ -17,13 +17,13 @@ export function renderOverview(raiz, B, est, setUI) {
     raiz.replaceChildren(h("div", { class: "cartao vazio" }, "Sem venda no recorte. Ajuste ou limpe os filtros."));
     return;
   }
-  const subtit = `${fmt.regiao(est.f.mercado)} · ${est.f.modo} ${c.meses.length > 1 ? fmt.mes(c.meses[0]) + "–" : ""}${fmt.mes(c.corte)}`;
+  const subtit = `${fmt.regiao(est.f.mercado)} · ${fmt.rotPeriodo(est.f.modo, c.meses)}`;
   const tabela = h("table", { class: "det" }), detNota = h("p", { class: "nota" });
   const copiar = h("button", { type: "button", class: "btn-sec" }, "Copiar tabela");
 
-  const topo = blocoShare(B, c, est);
-  const mov = blocoMovimento(B, c);
-  raiz.replaceChildren(caixasShare(B, c, ORDEM_SEG), ...(mov?.els ?? []), ...topo.els, cartaoMatriz(B, c) ?? "",
+  const topo = blocoShare(B, c, est, setUI);
+  const mov = blocoMovimento(B, c, est.f.modo);
+  raiz.replaceChildren(caixasShare(B, c, ORDEM_SEG, est.f.modo), ...(mov?.els ?? []), ...topo.els, cartaoMatriz(B, c) ?? "",
     h("section", { class: "cartao bloco" },
       h("header", {}, h("h2", {}, "Detalhado"), h("span", { class: "sub" }, subtit), seletor(DET, ui.det, v => setUI({ det: v, detord: "val" }), "Agrupar por"), copiar),
       h("div", { class: "tabela-wrap longa" }, tabela), detNota));

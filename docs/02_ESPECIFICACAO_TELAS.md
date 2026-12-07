@@ -31,6 +31,22 @@ A Visão geral ganhou, logo abaixo das caixas de share (`site/js/telas/movimento
 Não migraram: frase de abertura, listas por categoria/região/marca (estão na tabela Detalhado), vendas mês a mês (série longa em
 Categorias), itens que mais cresceram/caíram (aba Itens) e destaques do mês (Sinais do mês em Categorias).
 
+## 0a-2. Visão geral — ordem e regras atuais (07/12/2026, substitui o que 0a descreve em toneladas)
+1. **Caixas de share** (`caixasShare`): Share volume e Share valor do foco, nível em % e variação "−2,0 p.p. vs. jan–nov/25";
+   ao lado, "Variação do share dentro da categoria" (share do foco em cada categoria e Δ em p.p.).
+2. **Foco × mercado — variação de volume (%)** (`movimento.js`): duas barras horizontais (mercado monitorado e foco), mesma escala,
+   origem em zero, cada taxa sobre o valor anterior da própria série; frase dizendo se o foco foi melhor ou pior que o mercado.
+   Mesma leitura por categoria e por região. Toneladas e R$ só no tooltip — nenhum título abre com toneladas perdidas.
+3. **Contribuição para a variação do share total**: por marca (soma = Δ total) e por categoria (peso da categoria no período
+   anterior × Δ share dentro dela) com o **efeito de mix em barra separada**. Cada painel mostra a linha "Fechamento" (soma × Δ total, ✓ ou ⚠).
+   Tooltip da categoria traz as duas medidas lado a lado para não confundir "variação dentro da categoria" com "contribuição para o total".
+4. **Share por fabricante ou marca** (`blocoShare`): um cartão só, com seletores Fabricante / Marca (`ui.shv`) e Volume / Valor (`ui.shm`;
+   sem escolha, segue o filtro Medida). Barras horizontais = participação no período escolhido, com Δ p.p.; linha = 13 meses, com o nome
+   da série no fim da linha quando há largura. Saíram as barras empilhadas de 3 anos.
+5. Matriz região × categoria e tabela Detalhado (inalteradas).
+Período: títulos usam `fmt.rotPeriodo` — "YTD jan–nov/26" só no acumulado do ano; "nov/26", "últimos 3 meses, set–nov/26" e
+"últimos 12 meses, dez/25–nov/26" nos demais. Na Visão geral a grafia é "p.p." (`fmt.ppt`).
+
 ## 0b. Resumo (aba inicial, para o comercial) — HISTÓRICO, aba removida em 07/12/2026 — incluída em 04/12/2026 a pedido do John
 Objetivo: responder em 10 segundos "como estamos vendendo, onde e contra quem", sem jargão.
 - Frase de abertura gerada dos números (vendas do foco, variação vs ano passado, share "de cada 100 kg", mercado). Só descreve.
