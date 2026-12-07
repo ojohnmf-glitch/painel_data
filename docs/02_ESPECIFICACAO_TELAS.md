@@ -53,6 +53,8 @@ Fórmulas em `site/js/metricas.js` (`efeitos`, `ponteCategorias`, `diagItem`, `p
   com a média da categoria; índice contra a categoria e contra o maior concorrente (marca fora do foco com mais volume); 13 meses;
   diferença de preço × share; tabela por embalagem (mesma gramatura, para não misturar mix) e por região. A base não traz margem
   nem política de preço: a tela mostra posição e tendência, não julga.
+- Em 07/12/2026, a pedido do John, **Preço deixou de ser aba**: o conteúdo virou a seção "Preço" dentro de Categorias, para a
+  categoria escolhida nos botões da aba (YTD, sem filtro de marca e de embalagem, como o resto de Categorias).
 - **Evolutivos** deixou de ser aba: a série longa aparece no fim de Categorias, para a categoria escolhida.
 
 ## 0d. Aba Regionais — redesenho de 07/12/2026 a pedido do John (substitui o "Onde agir" do §0c)

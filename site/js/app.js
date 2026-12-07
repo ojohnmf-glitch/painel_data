@@ -9,7 +9,6 @@ import { renderCategorias } from "./telas/categorias.js";
 import { renderRegional } from "./telas/regional.js";
 import { renderConcorrencia } from "./telas/concorrencia.js";
 import { renderItens } from "./telas/itens.js";
-import { renderPreco } from "./telas/preco.js";
 import { renderSobre } from "./telas/sobre.js";
 
 const ABAS = [
@@ -17,7 +16,6 @@ const ABAS = [
   { id: "overview", nome: "Visão geral", render: renderOverview },
   { id: "regional", nome: "Regionais", render: renderRegional },
   { id: "itens", nome: "Itens", render: renderItens },
-  { id: "preco", nome: "Preço", render: renderPreco },
   { id: "categorias", nome: "Categorias", render: renderCategorias },
   { id: "concorrencia", nome: "Concorrência", render: renderConcorrencia },
   { id: "sobre", nome: "Sobre os dados", render: renderSobre },
@@ -36,7 +34,7 @@ const est = { aba: "resumo", f: { ...PADRAO_F }, ui: { ...PADRAO_UI } };
 // ---------- URL ----------
 function lerHash() {
   const p = new URLSearchParams(location.hash.slice(1));
-  const pedida = p.get("aba") === "evolutivos" ? "categorias" : p.get("aba"); // Evolutivos foi incorporada a Categorias
+  const pedida = ["evolutivos", "preco"].includes(p.get("aba")) ? "categorias" : p.get("aba"); // Evolutivos e Preço foram incorporadas a Categorias
   est.aba = ABAS.some(a => a.id === pedida) ? pedida : "resumo";
   for (const [k, v] of Object.entries(PADRAO_F)) {
     const x = p.get(k);
