@@ -26,7 +26,7 @@ export function renderConcorrencia(raiz, B, est) {
   const fabs = FABS.filter(f => B.dims.fab.includes(f));
   const cats = ORDEM_SEG.filter(s => B.dims.seg.includes(s) && (!c.segs || c.segs.has(s)));
   const porFab = (r, i) => B.dims.fab[B.itemFab[i]], porSeg = (r, i) => B.dims.seg[B.itemSeg[i]];
-  const per = `${c.mercado} · ${est.f.modo} ${c.meses.length > 1 ? fmt.mes(c.meses[0]) + "–" : ""}${fmt.mes(c.corte)}`;
+  const per = `${fmt.regiao(c.mercado)} · ${est.f.modo} ${c.meses.length > 1 ? fmt.mes(c.meses[0]) + "–" : ""}${fmt.mes(c.corte)}`;
   const G = { ...c.base, marcas: null };
   const anos = [-24, -12, 0].map(k => c.meses.map(p => M.deslocar(p, k))).filter(ms => M.temTodos(B, ms));
   const rotAno = ms => `${est.f.modo === "YTD" ? "YTD " : ms.length > 1 ? "até " : ""}${fmt.mes(ms.at(-1))}`;
@@ -65,10 +65,10 @@ export function renderConcorrencia(raiz, B, est) {
     cartao("Share valor por fabricante", `${per} · 3 anos`, gVal),
     cartao("Índice de preço (Friboi = 100)", per, h("div", { class: "tabela-wrap" }, tabIdx),
       h("p", { class: "nota" }, "Preço = valor ÷ kg do recorte. Acima de 100 = mais caro que Friboi. Em branco se < 1 t.")),
-    cartao("% do volume em promoção por fabricante", `${per} vs ano anterior`, gPromo),
-    cartao("Decomposição do Δ valor — mercado", `${per} vs ano anterior · R$ mi`, gCasM),
-    cartao(`Decomposição do Δ valor — Friboi`, `${per} vs ano anterior · R$ mi`, gCasF),
-    h("section", { class: "cartao bloco larga" }, h("header", {}, h("h2", {}, "DP das marcas líderes de cada fabricante"), h("span", { class: "sub" }, `${c.mercado} · ${fmt.mes(c.corte)} · variação em pontos vs ${fmt.mes(M.anoAnt(c.corte))}`)),
+    cartao("% do volume em promoção por fabricante", `${per} vs ano passado`, gPromo),
+    cartao("Decomposição do Δ valor — mercado", `${per} vs ano passado · R$ mi`, gCasM),
+    cartao(`Decomposição do Δ valor — Friboi`, `${per} vs ano passado · R$ mi`, gCasF),
+    h("section", { class: "cartao bloco larga" }, h("header", {}, h("h2", {}, "DP das marcas líderes de cada fabricante"), h("span", { class: "sub" }, `${fmt.regiao(c.mercado)} · ${fmt.mes(c.corte)} · variação em pontos vs ${fmt.mes(M.anoAnt(c.corte))}`)),
       h("div", { class: "tabela-wrap" }, tabDP),
       h("p", { class: "nota" }, "DP por marca × segmento (export Marca × Segmento). DP não se soma entre marcas nem entre segmentos."))));
 
@@ -77,13 +77,13 @@ export function renderConcorrencia(raiz, B, est) {
   }
   const promo = x => fabs.map(f => { const a = x?.fab.get(f); return a?.kg ? (a.kgp / a.kg) * 100 : null; });
   agrupadas(gPromo, fabs, [
-    ...(dadosAno.length > 1 ? [{ nome: "Ano anterior", cor: COR.anoAnt, dados: promo(dadosAno.at(-2)) }] : []),
+    ...(dadosAno.length > 1 ? [{ nome: "Ano passado", cor: COR.anoAnt, dados: promo(dadosAno.at(-2)) }] : []),
     { nome: "Ano atual", cor: COR.anoAtual, dados: promo(dadosAno.at(-1)) }], v => fmt.num(v, 1));
 
   const fmtMi = (v, delta) => (delta ? fmt.sinal(v / 1e6, 1) : fmt.num(v / 1e6, 1));
   for (const [el, Gx] of [[gCasM, c.cat], [gCasF, { ...c.base, marcas: new Set([...B.marcaFab].filter(([, f]) => f === "FRIBOI").map(([m]) => m)) }]]) {
     const d = c.temLY ? decompor(M.agregar(B, Gx, porSeg), M.agregar(B, { ...Gx, meses: c.mesesLY }, porSeg)) : null;
     if (!d) { el.replaceChildren(h("p", { class: "vazio" }, "Sem base do ano anterior.")); continue; }
-    cascata(el, { nome: "Ano anterior", v: d.v0 }, [{ nome: "Volume", v: d.volume }, { nome: "Preço", v: d.preco }, { nome: "Mix", v: d.mix }], { nome: "Ano atual", v: d.v1 }, fmtMi);
+    cascata(el, { nome: "Ano passado", v: d.v0 }, [{ nome: "Volume", v: d.volume }, { nome: "Preço", v: d.preco }, { nome: "Mix", v: d.mix }], { nome: "Ano atual", v: d.v1 }, fmtMi);
   }
 }

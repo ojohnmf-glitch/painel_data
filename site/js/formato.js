@@ -9,8 +9,11 @@ const MES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out
 
 export const num = (x, d = 0) => (ok(x) ? nf(d).format(x) : "—");
 export const casasT = v => (Math.abs(v) < 100 ? 1 : 0);
-export const t = kg => (ok(kg) ? num(kg / 1000, casasT(kg / 1000)) + " t" : "—");
-export const mi = val => (ok(val) ? "R$ " + num(val / 1e6, 1) + " mi" : "—");
+// abaixo de 100 kg a tonelada com 1 casa viraria "0,0 t": mostra em kg
+const miudo = kg => kg !== 0 && Math.abs(kg) < 100;
+export const t = kg => (!ok(kg) ? "—" : miudo(kg) ? num(kg, 0) + " kg" : num(kg / 1000, casasT(kg / 1000)) + " t");
+const pouco = val => val !== 0 && Math.abs(val) < 1e5;
+export const mi = val => (!ok(val) ? "—" : pouco(val) ? "R$ " + num(val / 1000, 0) + " mil" : "R$ " + num(val / 1e6, 1) + " mi");
 export const pct = x => (ok(x) ? num(x, 1) + "%" : "—");
 export const sinal = (x, d = 1) => {
   if (!ok(x)) return "—";
@@ -25,4 +28,7 @@ export const classeVar = (x, d = 1) => (!ok(x) ? "" : Number(x.toFixed(d)) > 0 ?
 // valor de uma medida: kg -> t, val -> R$ mi
 export const medida = (campo, v) => (campo === "val" ? mi(v) : t(v));
 export const deltaMedida = (campo, d) =>
-  !ok(d) ? "—" : campo === "val" ? sinal(d / 1e6, 1) + " mi" : sinal(d / 1000, casasT(d / 1000)) + " t";
+  !ok(d) ? "—" : campo === "val" ? (pouco(d) ? sinal(d / 1000, 0) + " mil" : sinal(d / 1e6, 1) + " mi")
+    : d === 0 ? "±0 t" : miudo(d) ? sinal(d, 0) + " kg" : sinal(d / 1000, casasT(d / 1000)) + " t";
+/** Nome do mercado na tela: o código NIQ "T.BR" aparece como "Brasil". */
+export const regiao = m => (m === "T.BR" ? "Brasil" : m);

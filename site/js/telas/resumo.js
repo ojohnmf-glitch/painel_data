@@ -23,7 +23,7 @@ export function renderResumo(raiz, B, est, setUI, setF) {
   const dVol = LY ? varP(foco1.kg, foco0.kg) : null, dMerc = LY ? varP(cat1.kg, cat0.kg) : null;
   const p1 = foco1.val / foco1.kg, p0 = LY && foco0.kg > 0 ? foco0.val / foco0.kg : null;
   const periodo = c.meses.length > 1 ? `${fmt.mes(c.meses[0]).slice(0, 3)}–${fmt.mes(c.corte)}` : fmt.mes(c.corte);
-  const onde = est.f.mercado === "T.BR" ? "Brasil" : est.f.mercado;
+  const onde = fmt.regiao(est.f.mercado);
 
   // ---------- frase de abertura ----------
   const verbo = d => (d == null ? "" : Math.abs(d) < 0.05 ? "estável" : d > 0 ? `${fmt.num(d, 1)}% acima` : `${fmt.num(-d, 1)}% abaixo`);
@@ -127,7 +127,7 @@ export function renderResumo(raiz, B, est, setUI, setF) {
       LY ? listaItens("Itens que mais cresceram", ganham, "sobe") : null,
       LY ? listaItens("Itens que mais caíram", perdem, "desce") : null,
       lista("Concorrentes", "os 5 maiores no recorte", conc, null, "Fabricante"),
-      cartao("Destaques do mês", "T.BR · sinais associados, não causa",
+      cartao("Destaques do mês", "Brasil · sinais associados, não causa",
         sinais.length ? h("ul", { class: "sinais" }, ...sinais.slice(0, 5).map(([s, t]) => h("li", {}, h("small", {}, s), h("br"), t))) : h("p", { class: "nota" }, "Nenhum destaque acima dos limiares do check."),
         h("p", { class: "nota" }, "O dado mostra o que aconteceu, não o porquê. Qualquer causa = [hipótese a validar com comercial/supply]."))),
     h("p", { class: "nota legenda" }, h("span", { class: "farol bom" }), " ganhou 1 pp ou mais de share ", h("span", { class: "farol ruim" }), " perdeu 1 pp ou mais ",

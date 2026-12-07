@@ -32,16 +32,16 @@ export function renderCategorias(raiz, B, est, setUI) {
   const marcas = [...mAtual].filter(([, a]) => a[campo] / t1[campo] >= 0.01).sort((a, b) => b[1][campo] - a[1][campo]).map(x => x[0]);
 
   const kpi = (rot, v, d, unidD) => h("div", { class: "tile" }, h("div", { class: "tile-rot" }, rot), h("div", { class: "tile-num" }, v),
-    h("span", { class: "chip " + fmt.classeVar(d) }, d == null ? "—" : `${unidD === "pp" ? fmt.pp(d) : fmt.varPct(d)} vs AA`));
+    h("span", { class: "chip " + fmt.classeVar(d) }, d == null ? "—" : `${unidD === "pp" ? fmt.pp(d) : fmt.varPct(d)} vs ano passado`));
   const sh1 = M.razao(f1[campo], t1[campo]), sh0 = f0 ? M.razao(f0[campo], t0[campo]) : null;
 
   const gShare = div("grafico"), gAnos = div("grafico"), gPreco = div("grafico"), gDP = div("grafico g-meia"), gDN = div("grafico g-meia"), gPromo = div("grafico");
   const sinais = B.sinais?.categorias?.[cat] ?? [];
   const prc = blocoPreco(B, { ...est.f, marca: [], emb: [], modo: "YTD" }, cat);
-  const evo = blocoEvolutivo(B, { ...est.f, seg: [cat], emb: [], item: "" }, est.ui, setUI, nome(cat));
+  const evo = blocoEvolutivo(B, { ...est.f, seg: [cat], marca: [], emb: [], item: "" }, est.ui, setUI, nome(cat));
   raiz.replaceChildren(
     h("div", { class: "barra-topo" }, botoes(Object.fromEntries(segs.map(s => [s, nome(s)])), cat, v => setUI({ cat: v })),
-      h("span", { class: "sub" }, `${c.mercado} · YTD jan–${fmt.mes(c.corte)} · filtro de segmento, marca, embalagem e item não se aplica nesta aba`)),
+      h("span", { class: "sub" }, `${fmt.regiao(c.mercado)} · YTD jan–${fmt.mes(c.corte)} · filtro de segmento, marca, embalagem e item não se aplica nesta aba`)),
     h("div", { class: "tiles" },
       kpi(`Volume YTD ${nome(cat)}`, fmt.t(t1.kg), t0 ? var_(t1.kg, t0.kg) : null),
       kpi("Valor YTD", fmt.mi(t1.val), t0 ? var_(t1.val, t0.val) : null),
@@ -51,9 +51,9 @@ export function renderCategorias(raiz, B, est, setUI) {
       cartao(`Share ${rotMed} por marca — 13 meses`, "Friboi total em linha grossa", gShare),
       cartao(`Share ${rotMed} YTD por marca — 3 anos`, `jan–${fmt.mes(c.corte).slice(0, 3)} de cada ano`, gAnos),
       cartao("Preço médio YTD R$/kg — 4 maiores marcas e categoria", "3 anos", gPreco),
-      cartao("% do volume em promoção por marca", "YTD vs ano anterior", gPromo),
+      cartao("% do volume em promoção por marca", "YTD vs ano passado", gPromo),
       cartao("DP e DN por marca — 13 meses", "export Marca × Segmento; não se somam entre marcas", h("div", { class: "lado" }, gDP, gDN)),
-      cartao("Sinais do mês", `T.BR · ${fmt.mes(c.corte)} · sinais associados, não causa`,
+      cartao("Sinais do mês", `Brasil · ${fmt.mes(c.corte)} · sinais associados, não causa`,
         sinais.length ? h("ul", { class: "sinais" }, ...sinais.map(s => h("li", {}, s))) : h("p", { class: "nota" }, "Nenhum sinal acima dos limiares do check."),
         h("p", { class: "nota" }, "Limiares: DP ±3 pts, DN ±2, preço ±8% vs categoria, promo ±5 pp, share mensal ±1,5 pp, share YTD ±1 pp. Qualquer causa = [hipótese a validar com comercial/supply]."))),
     ...prc.els,
@@ -86,7 +86,7 @@ export function renderCategorias(raiz, B, est, setUI) {
   // promo
   const mAnt = c.temLY ? porMarca(c.mesesLY) : new Map();
   agrupadas(gPromo, top8, [
-    ...(c.temLY ? [{ nome: "Ano anterior", cor: COR.anoAnt, dados: top8.map(m => { const a = mAnt.get(m); return a?.kg ? (a.kgp / a.kg) * 100 : null; }) }] : []),
+    ...(c.temLY ? [{ nome: "Ano passado", cor: COR.anoAnt, dados: top8.map(m => { const a = mAnt.get(m); return a?.kg ? (a.kgp / a.kg) * 100 : null; }) }] : []),
     { nome: "Ano atual", cor: COR.anoAtual, dados: top8.map(m => { const a = mAtual.get(m); return a?.kg ? (a.kgp / a.kg) * 100 : null; }) },
   ], v => fmt.num(v, 1), { rotacao: top8.length > 5 ? 30 : 0 });
 

@@ -88,7 +88,7 @@ export function renderItens(raiz, B, est, setUI) {
   });
 
   const gDisp = div("grafico g-alta");
-  const per = `${c.mercado === "T.BR" ? "Brasil" : c.mercado} · ${est.f.modo} ${c.meses.length > 1 ? fmt.mes(c.meses[0]) + "–" : ""}${fmt.mes(c.corte)} vs ano anterior`;
+  const per = `${fmt.regiao(c.mercado)} · ${est.f.modo} ${c.meses.length > 1 ? fmt.mes(c.meses[0]) + "–" : ""}${fmt.mes(c.corte)} vs ano passado`;
   raiz.replaceChildren(
     tiles,
     h("div", { class: "grade2" },
@@ -105,10 +105,10 @@ export function renderItens(raiz, B, est, setUI) {
   const maiores = new Set([...pts].sort((x, y) => Math.abs(y.d) - Math.abs(x.d)).slice(0, 8).map(x => x.i));
   const maxD = Math.max(...pts.map(x => Math.abs(x.d)), 1);
   grafico(gDisp, {
-    grid: { left: 52, right: 150, top: 52, bottom: 42 },
+    grid: { left: 58, right: 150, top: 58, bottom: 42 },
     legend: { top: 0, textStyle: { fontSize: 12.5 } },
     xAxis: { type: "value", min: 0, name: `Peso no volume de ${c.focoNome} (%)`, nameLocation: "middle", nameGap: 26, nameTextStyle: { fontSize: 12.5 }, axisLabel: { fontSize: 12, formatter: v => fmt.num(v, 0) } },
-    yAxis: { type: "value", min: -100, max: 100, name: "vs ano passado (%)", nameTextStyle: { fontSize: 12.5 }, axisLabel: { fontSize: 12, formatter: v => fmt.num(v, 0) } },
+    yAxis: { type: "value", min: -100, max: 100, name: "vs ano passado (%)", nameLocation: "middle", nameGap: 40, nameTextStyle: { fontSize: 12.5 }, axisLabel: { fontSize: 12, formatter: v => fmt.num(v, 0) } },
     tooltip: { formatter: p => `${p.data.x.nome}<br>Vendas: ${fmt.t(p.data.x.kg1)} (${fmt.varPct(p.data.x.dv)}, ${fmt.deltaMedida("kg", p.data.x.d)})<br>Peso: ${fmt.pct(p.data.x.peso)}<br>${DIAG[p.data.x.diag].rot}` },
     series: ["distribuicao", "giro", "semdp", "estavel", "cresce"].filter(k => pts.some(x => x.diag === k)).map((k, n) => ({
       name: DIAG[k].rot, type: "scatter", itemStyle: { color: DIAG[k].cor, opacity: 0.8 },

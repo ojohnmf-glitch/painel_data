@@ -24,16 +24,18 @@ export function blocoEvolutivo(B, f, ui, setUI, rotulo = "") {
     return campo === "val" ? a.val / 1e6 : a.kg / 1000;
   };
   const unidade = m === "share" ? `share ${campo === "val" ? "valor" : "volume"} (%)` : m === "preco" ? "R$/kg" : m === "promo" ? "% do volume" : campo === "val" ? "R$ mi" : "t";
-  const casas = m === "preco" ? 2 : m === "nivel" && campo === "kg" ? 0 : 1;
+  const serie = periodos.map(valor), topo = Math.max(0, ...serie.filter(v => v != null));
+  // série pequena (regional ou categoria menor): sem casa decimal o eixo repetiria o mesmo número
+  const casas = m === "preco" ? 2 : m === "nivel" && campo === "kg" && topo >= 20 ? 0 : 1;
   const g = div("grafico g-alta2");
   const secao = h("section", { class: "cartao bloco larga" },
-    h("header", {}, h("h2", {}, `Série longa — ${c.focoNome}${rotulo ? " em " + rotulo : ""}`), h("span", { class: "sub" }, `${c.mercado} · ${unidade} · ${fmt.mes(periodos[0])}–${fmt.mes(periodos.at(-1))}`),
+    h("header", {}, h("h2", {}, `Série longa — ${c.focoNome}${rotulo ? " em " + rotulo : ""}`), h("span", { class: "sub" }, `${fmt.regiao(c.mercado)} · ${unidade} · ${fmt.mes(periodos[0])}–${fmt.mes(periodos.at(-1))}`),
       seletor(METRICAS, m, v => setUI({ evm: v }), "Métrica")),
     g,
-    h("p", { class: "nota" }, "Linha cinza tracejada = mesmo mês do ano anterior (útil para sazonalidade). Sem filtro de marca, o foco é Friboi. Arraste a barra para aproximar; ícone no canto exporta PNG."));
+    h("p", { class: "nota" }, "Linha cinza tracejada = mesmo mês do ano passado (útil para sazonalidade). Arraste a barra para aproximar; ícone no canto exporta PNG."));
   const desenhar = () => linhas(g, periodos.map(fmt.mes), [
-    { nome: "Ano anterior (mesmo mês)", cor: COR.anoAnt, tracejado: true, largura: 1.5, semPontos: true, dados: periodos.map(p => valor(M.anoAnt(p))) },
-    { nome: c.focoNome, cor: "#2F6FED", largura: 3, area: true, dados: periodos.map(valor) },
+    { nome: "Ano passado (mesmo mês)", cor: COR.anoAnt, tracejado: true, largura: 1.5, semPontos: true, dados: periodos.map(p => valor(M.anoAnt(p))) },
+    { nome: c.focoNome, cor: "#2F6FED", largura: 3, area: true, dados: serie },
   ], v => fmt.num(v, casas), { zoom: true, png: `evolutivo_${c.focoNome}_${m}`.toLowerCase(), zero: m === "nivel" });
   return { secao, desenhar };
 }
