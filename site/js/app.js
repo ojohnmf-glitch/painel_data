@@ -25,7 +25,7 @@ const ABAS = [
 const MODOS = ["Mês", "YTD", "Últimos 3 meses", "12 meses móveis"];
 const MEDIDAS = ["Volume (t)", "Valor (R$)"];
 const PADRAO_F = { mercado: "T.BR", corte: "", modo: "YTD", seg: [], marca: [], emb: [], item: "", medida: "Volume (t)" };
-const PADRAO_UI = { det: "fab", detord: "val", detdir: "desc", cat: "FIAMBRE", evm: "nivel", reg: "", rmarca: "", ito: "queda" };
+const PADRAO_UI = { det: "fab", detord: "val", detdir: "desc", cat: "FIAMBRE", evm: "nivel", reg: "", rmarca: "", ito: "volume" };
 const LISTAS = new Set(["seg", "marca", "emb"]);
 
 let B = null;

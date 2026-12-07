@@ -47,6 +47,8 @@ Fórmulas em `site/js/metricas.js` (`efeitos`, `ponteCategorias`, `diagItem`, `p
   Δ t, Δ %, share na categoria do item, preço, índice vs categoria, DP (≈ quando há mais de um UPC) e venda por ponto de DP (kg do mês ÷ DP).
   Leitura: "perdeu distribuição" = volume cai ≥ 2% e DP cai ≥ 3 pontos (limiar do check); "cai com DP estável" = volume cai sem essa perda.
   Volume, share e preço são do período; DP e venda por ponto são do mês de corte contra o mesmo mês do ano anterior.
+  Desde 07/12/2026 a tabela tem campo de busca (item, marca ou categoria) e a ordem das visões é Maior volume (padrão),
+  Maiores altas, Maiores quedas.
 - **Preço.** Responde "o preço está bom / diferença para a concorrência e o mercado". Uma categoria por vez. Régua de R$/kg por marca
   com a média da categoria; índice contra a categoria e contra o maior concorrente (marca fora do foco com mais volume); 13 meses;
   diferença de preço × share; tabela por embalagem (mesma gramatura, para não misturar mix) e por região. A base não traz margem

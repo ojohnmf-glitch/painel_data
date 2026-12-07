@@ -250,3 +250,8 @@ table.itens td { padding: 8px; }
 table.dist td { background: linear-gradient(90deg, rgba(47, 111, 237, .11) var(--barra, 0%), transparent var(--barra, 0%)); }
 table.dist tr.rival td { color: var(--suave); }
 table.dist tr.rival td.txt { font-weight: 400; }
+
+/* busca na tabela de itens */
+.barra-topo .busca { height: 34px; min-width: 260px; padding: 0 12px; border: 1px solid var(--borda); border-radius: 999px; background: var(--cartao); font: inherit; font-size: 13px; color: var(--texto); }
+.barra-topo .busca:focus { outline: 2px solid var(--acento); outline-offset: 1px; }
+@media (max-width: 700px) { .barra-topo .busca { min-width: 0; width: 100%; } }
