@@ -14,7 +14,7 @@ const DIAG = {
   cresce: { rot: "cresce", cls: "sobe", cor: "#2E8B57" },
   novo: { rot: "novo", cls: "sobe", cor: "#2F6FED" },
 };
-const ORDENS = { queda: "Maiores quedas", alta: "Maiores altas", volume: "Maior volume" };
+const ORDENS = { volume: "Maior volume", alta: "Maiores altas", queda: "Maiores quedas" };
 const EM_QUEDA = new Set(["distribuicao", "giro", "semdp", "saiu"]);
 
 export function renderItens(raiz, B, est, setUI) {
@@ -39,7 +39,7 @@ export function renderItens(raiz, B, est, setUI) {
       sh1, dsh: sh1 != null && sh0 != null ? sh1 - sh0 : null, preco: M.precoKg(a1), idx: M.indice(M.precoKg(a1), M.precoKg(seg1.get(s))),
       dp: d1?.dp ?? null, ddp, aprox: !!B.itemMulti[i], g1, dg: g1 != null && g0 != null ? M.varP(g1, g0) : null, diag: M.diagItem(kg1, kg0, ddp) };
   });
-  const ordem = ORDENS[est.ui.ito] ? est.ui.ito : "queda";
+  const ordem = ORDENS[est.ui.ito] ? est.ui.ito : "volume";
   itens.sort(ordem === "queda" ? (x, y) => x.d - y.d : ordem === "alta" ? (x, y) => y.d - x.d : (x, y) => y.kg1 - x.kg1);
 
   // ---------- números principais ----------
@@ -61,7 +61,7 @@ export function renderItens(raiz, B, est, setUI) {
   const tabela = h("table", { class: "det simples itens" },
     h("thead", {}, h("tr", {}, ...["Item", "Vendas", "vs ano passado (t)", "vs ano passado (%)", "Share na categoria", "Preço R$/kg", "Preço vs categoria", "DP", "Venda por ponto de DP", "Leitura"]
       .map((t, k) => h("th", { class: k === 0 || k === 9 ? "txt" : null }, t)))),
-    h("tbody", {}, ...itens.map(x => h("tr", {},
+    h("tbody", {}, ...itens.map(x => h("tr", { "data-nome": `${x.nome} ${nomeSeg(x.seg)}`.toUpperCase() },
       h("td", { class: "txt", title: `${x.nome} · ${nomeSeg(x.seg)}` }, x.nome),
       h("td", {}, fmt.t(x.kg1)),
       h("td", {}, chip(fmt.deltaMedida("kg", x.d), x.d)),
@@ -73,6 +73,20 @@ export function renderItens(raiz, B, est, setUI) {
       h("td", {}, x.g1 == null ? "—" : fmt.num(x.g1, 0) + " kg", x.dg == null ? null : h("small", { class: fmt.classeVar(x.dg) }, ` ${fmt.varPct(x.dg)}`)),
       h("td", { class: "txt" }, h("span", { class: "chip " + DIAG[x.diag].cls }, DIAG[x.diag].rot))))));
 
+  // busca na tabela: filtra as linhas na hora, sem redesenhar a aba (aceita mais de uma palavra, em qualquer ordem)
+  const busca = h("input", { type: "search", class: "busca", placeholder: "Buscar item, marca ou categoria", "aria-label": "Buscar item na tabela" });
+  const contagem = h("span", { class: "sub" }, `${itens.length} itens`);
+  busca.addEventListener("input", () => {
+    const termos = busca.value.toUpperCase().split(/\s+/).filter(Boolean);
+    let n = 0;
+    for (const tr of tabela.tBodies[0].rows) {
+      const ok = termos.every(t => tr.dataset.nome.includes(t));
+      tr.hidden = !ok;
+      if (ok) n++;
+    }
+    contagem.textContent = termos.length ? `${n} de ${itens.length} itens` : `${itens.length} itens`;
+  });
+
   const gDisp = div("grafico g-alta");
   const per = `${c.mercado === "T.BR" ? "Brasil" : c.mercado} · ${est.f.modo} ${c.meses.length > 1 ? fmt.mes(c.meses[0]) + "–" : ""}${fmt.mes(c.corte)} vs ano anterior`;
   raiz.replaceChildren(
@@ -81,7 +95,7 @@ export function renderItens(raiz, B, est, setUI) {
       h("section", { class: "cartao bloco larga" }, h("header", {}, h("h2", {}, `Itens ${c.focoNome} — peso no volume × variação`), h("span", { class: "sub" }, `${per} · bolha = toneladas ganhas ou perdidas`)), gDisp,
         h("p", { class: "nota" }, "À direita e abaixo de zero = item grande em queda (prioridade). Variação limitada a ±100% no gráfico; itens novos ou sem venda aparecem só na tabela.")),
       h("section", { class: "cartao bloco larga" }, h("header", {}, h("h2", {}, `Todos os itens ${c.focoNome}`), h("span", { class: "sub" }, per)),
-        h("div", { class: "barra-topo" }, botoes(ORDENS, ordem, v => setUI({ ito: v }))),
+        h("div", { class: "barra-topo" }, botoes(ORDENS, ordem, v => setUI({ ito: v })), busca, contagem),
         h("div", { class: "tabela-wrap longa" }, tabela),
         h("p", { class: "nota" }, `Leitura: "perdeu distribuição" = volume caiu e o DP caiu ${M.LIM_DP} pontos ou mais; "cai com DP estável" = volume caiu sem perda relevante de DP. Volume, share e preço são do período; DP e venda por ponto de DP são do mês de ${fmt.mes(c.corte)} contra ${fmt.mes(M.anoAnt(c.corte))}. ` +
           `"≈" = item com mais de um código de barras: o DP é o maior entre eles (tendência, não nível exato). Share na categoria = volume do item ÷ volume da categoria dele. Preço vs categoria: 100 = média da categoria. ` +
