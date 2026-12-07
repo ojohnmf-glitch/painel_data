@@ -20,6 +20,25 @@
   <footer class="rodape" id="rodape"></footer>
 
   <script src="vendor/echarts.min.js"></script>
-  <script type="module" src="js/app.js"></script>
+  <script type="module">
+    // O GitHub Pages deixa o navegador guardar cada arquivo por 10 minutos. Para uma publicação nova aparecer sem Ctrl+F5,
+    // revalida o CSS e todos os módulos (pergunta ao servidor se mudaram; resposta curta quando não mudaram) antes de abrir o painel.
+    const vistos = new Set();
+    async function revalidar(url) {
+      if (vistos.has(url)) return;
+      vistos.add(url);
+      const txt = await (await fetch(url, { cache: "no-cache" })).text();
+      await Promise.all([...txt.matchAll(/from\s+"(\.[^"]+)"/g)].map(m => revalidar(new URL(m[1], url).href)));
+    }
+    try {
+      await Promise.all([revalidar(new URL("js/app.js", location.href).href),
+        fetch("css/style.css", { cache: "no-cache" }).then(() => {
+          const antigo = document.querySelector('link[rel="stylesheet"]'), novo = antigo.cloneNode();
+          novo.addEventListener("load", () => antigo.remove());
+          antigo.after(novo);
+        })]);
+    } catch { /* sem rede: segue com o que estiver guardado */ }
+    await import("./js/app.js");
+  </script>
 </body>
 </html>
