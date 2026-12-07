@@ -146,13 +146,13 @@ export function renderResumo(raiz, B, est, setUI, setF) {
   const v = p => (serie.get(p) ? serie.get(p).kg / 1000 : null);
   grafico(gMes, {
     grid: { left: 8, right: 12, top: 28, bottom: 24 },
-    legend: { top: 0, textStyle: { fontSize: 11 } },
+    legend: { top: 0, textStyle: { fontSize: 12.5 } },
     tooltip: { trigger: "axis", valueFormatter: x => (x == null ? "—" : fmt.num(x, fmt.casasT(x)) + " t") },
-    xAxis: { type: "category", data: meses.map(fmt.mes), axisLabel: { fontSize: 10 } },
+    xAxis: { type: "category", data: meses.map(fmt.mes), axisLabel: { fontSize: 12 } },
     yAxis: { type: "value", show: false },
     series: [
       { name: "Este ano", type: "bar", barMaxWidth: 30, data: meses.map(p => ({ value: v(p), itemStyle: { color: p === c.corte ? "#2F6FED" : "#A9C3F7" } })),
-        label: { show: true, position: "top", fontSize: 10, fontWeight: 600, formatter: p => fmt.num(p.value, fmt.casasT(p.value)) } },
+        label: { show: true, position: "top", fontSize: 12, fontWeight: 600, formatter: p => fmt.num(p.value, fmt.casasT(p.value)) } },
       { name: "Ano passado", type: "line", data: meses.map(p => v(M.anoAnt(p))), symbol: "none", lineStyle: { color: COR.anoAnt, width: 2, type: "dashed" }, itemStyle: { color: COR.anoAnt } },
     ],
   });

@@ -35,27 +35,27 @@ export function blocoShare(B, c, est) {
     const desenhar = () => {
       grafico(gBar, {
         grid: { left: 8, right: 8, top: 50, bottom: 24 },
-        legend: { top: 0, itemGap: 7, textStyle: { fontSize: 9.5 } },
+        legend: { top: 0, itemGap: 7, textStyle: { fontSize: 12 } },
         tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, valueFormatter: v => fmt.pct(v) },
-        xAxis: { type: "category", data: ano.map(x => rotAno(x.ms)), axisLabel: { fontSize: 11, fontWeight: 600 } },
+        xAxis: { type: "category", data: ano.map(x => rotAno(x.ms)), axisLabel: { fontSize: 12.5, fontWeight: 600 } },
         yAxis: { type: "value", show: false, max: 100 },
         series: series.map(k => ({
           name: k, type: "bar", stack: "s", barWidth: "62%", itemStyle: { color: cor(k), borderRadius: 0 },
-          data: ano.map(x => M.razao(x.m.get(k)?.[campo] ?? 0, x.t[campo])),
-          label: { show: true, fontSize: 10, fontWeight: 600, color: textoSobre(cor(k)), formatter: p => (p.value >= 2.5 ? fmt.pct(p.value) : "") },
+          data: ano.map(x => { const v = M.razao(x.m.get(k)?.[campo] ?? 0, x.t[campo]); return { value: v, label: { fontSize: v < 6 ? 10.5 : 12.5 } }; }),
+          label: { show: true, fontSize: 12, fontWeight: 600, color: textoSobre(cor(k)), formatter: p => (p.value >= 3 ? fmt.pct(p.value) : "") },
         })),
       });
       const linhas = series.filter(k => k === OUTROS || nomes.indexOf(k) < nLinhas);
       grafico(gLin, {
         grid: { left: 18, right: 22, top: 34, bottom: 24 },
-        legend: { top: 0, textStyle: { fontSize: 10 } },
+        legend: { top: 0, textStyle: { fontSize: 12 } },
         tooltip: { trigger: "axis", valueFormatter: v => (v == null ? "—" : fmt.pct(v)) },
-        xAxis: { type: "category", data: meses.map(fmt.mes), boundaryGap: false, axisLabel: { fontSize: 10 } },
+        xAxis: { type: "category", data: meses.map(fmt.mes), boundaryGap: false, axisLabel: { fontSize: 12 } },
         yAxis: { type: "value", show: false, scale: true },
         series: linhas.map(k => ({
           name: k, type: "line", smooth: false, symbolSize: 4, lineStyle: { width: 2.5, color: cor(k) }, itemStyle: { color: cor(k) },
           data: meses.map(p => { const a = mes.get(`${p}|${k}`); return a ? M.razao(a[campo], M.total(totMes, p)[campo]) : null; }),
-          label: { show: true, position: "inside", fontSize: 9.5, fontWeight: 600, color: textoSobre(cor(k)), backgroundColor: cor(k), padding: [2, 4], borderRadius: 3, formatter: p => fmt.num(p.value, 1) },
+          label: { show: true, position: "inside", fontSize: 12, fontWeight: 600, color: textoSobre(cor(k)), backgroundColor: cor(k), padding: [2, 4], borderRadius: 3, formatter: p => fmt.num(p.value, 1) },
           labelLayout: { hideOverlap: true },
         })),
       });

@@ -92,15 +92,15 @@ export function renderItens(raiz, B, est, setUI) {
   const maxD = Math.max(...pts.map(x => Math.abs(x.d)), 1);
   grafico(gDisp, {
     grid: { left: 52, right: 150, top: 52, bottom: 42 },
-    legend: { top: 0, textStyle: { fontSize: 11 } },
-    xAxis: { type: "value", min: 0, name: `Peso no volume de ${c.focoNome} (%)`, nameLocation: "middle", nameGap: 26, nameTextStyle: { fontSize: 11 }, axisLabel: { fontSize: 10, formatter: v => fmt.num(v, 0) } },
-    yAxis: { type: "value", min: -100, max: 100, name: "vs ano passado (%)", nameTextStyle: { fontSize: 11 }, axisLabel: { fontSize: 10, formatter: v => fmt.num(v, 0) } },
+    legend: { top: 0, textStyle: { fontSize: 12.5 } },
+    xAxis: { type: "value", min: 0, name: `Peso no volume de ${c.focoNome} (%)`, nameLocation: "middle", nameGap: 26, nameTextStyle: { fontSize: 12.5 }, axisLabel: { fontSize: 12, formatter: v => fmt.num(v, 0) } },
+    yAxis: { type: "value", min: -100, max: 100, name: "vs ano passado (%)", nameTextStyle: { fontSize: 12.5 }, axisLabel: { fontSize: 12, formatter: v => fmt.num(v, 0) } },
     tooltip: { formatter: p => `${p.data.x.nome}<br>Vendas: ${fmt.t(p.data.x.kg1)} (${fmt.varPct(p.data.x.dv)}, ${fmt.deltaMedida("kg", p.data.x.d)})<br>Peso: ${fmt.pct(p.data.x.peso)}<br>${DIAG[p.data.x.diag].rot}` },
     series: ["distribuicao", "giro", "semdp", "estavel", "cresce"].filter(k => pts.some(x => x.diag === k)).map((k, n) => ({
       name: DIAG[k].rot, type: "scatter", itemStyle: { color: DIAG[k].cor, opacity: 0.8 },
       data: pts.filter(x => x.diag === k).map(x => ({ value: [x.peso, Math.max(-100, Math.min(100, x.dv))], x })),
       symbolSize: (v, p) => 8 + Math.sqrt(Math.abs(p.data.x.d) / maxD) * 34,
-      label: { show: true, position: "right", fontSize: 10, color: "#3A4254", formatter: p => (maiores.has(p.data.x.i) ? p.data.x.nome.replace(/ LATA/, "").slice(0, 28) : "") },
+      label: { show: true, position: "right", fontSize: 12, color: "#3A4254", formatter: p => (maiores.has(p.data.x.i) ? p.data.x.nome.replace(/ LATA/, "").slice(0, 28) : "") },
       labelLayout: { hideOverlap: true },
       markLine: n === 0 ? { silent: true, symbol: "none", lineStyle: { color: COR.neutro, type: "dashed" }, label: { show: false }, data: [{ yAxis: 0 }] } : undefined,
     })),

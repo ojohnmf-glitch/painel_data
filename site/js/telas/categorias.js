@@ -90,6 +90,6 @@ export function renderCategorias(raiz, B, est, setUI) {
   for (const [el, k] of [[gDP, "dp"], [gDN, "dn"]]) {
     linhas(el, meses13.map(fmt.mes), top6.map(m => ({ nome: m, cor: corMarca(m), dados: meses13.map(p => M.distMarca(B, c.mercado, p, m, cat)?.[k] ?? null) }))
       .filter(s => s.dados.some(v => v != null)), v => fmt.num(v, 0), { zero: true });
-    echarts.getInstanceByDom(el)?.setOption({ title: { text: k.toUpperCase(), left: "center", top: 14, textStyle: { fontSize: 11 } }, grid: { top: 48 } });
+    echarts.getInstanceByDom(el)?.setOption({ title: { text: k.toUpperCase(), left: "center", top: 24, textStyle: { fontSize: 12.5 } }, grid: { top: 58 } });
   }
 }

@@ -135,7 +135,7 @@ export function renderOverview(raiz, B, est, setUI) {
     }
     pontos.forEach((p, k) => { p.d = k && p.v != null && pontos[k - 1].v != null ? (ui.evom === "share" ? p.v - pontos[k - 1].v : (p.v / pontos[k - 1].v - 1) * 100) : null; });
     colunas(gEvo, pontos, fmtEvo, ui.evom === "share" ? "pp" : "%");
-    evoNota.textContent = `${c.focoNome} · ${est.f.mercado} · ${unidadeEvo}. Rótulo: nível e variação vs ${ui.evo === "mensal" ? "mês anterior" : "ano anterior"}.`;
+    evoNota.textContent = `${c.focoNome} · ${est.f.mercado} · ${unidadeEvo}. Rótulo: nível e, abaixo do mês, variação vs ${ui.evo === "mensal" ? "mês anterior" : "ano anterior"} (${ui.evom === "share" ? "pp" : "%"}).`;
   } else {
     const porMarca = M.agregar(B, c.foco, (r, i) => B.dims.marca[B.itemMarca[i]]);
     const marcas = [...porMarca].sort((a, b) => b[1].kg - a[1].kg).slice(0, 4).map(x => x[0]);
@@ -193,28 +193,28 @@ function barrasH(el, dados, fmtV, larguraRot = 90) {
     grid: { left: larguraRot, right: 48, top: 6, bottom: 6 },
     xAxis: { type: "value", show: false, max: v => v.max * 1.05 },
     yAxis: { type: "category", inverse: true, data: dados.map(d => d.n), axisTick: { show: false }, axisLine: { show: false },
-      axisLabel: { fontSize: 11, width: larguraRot - 8, overflow: "truncate", color: "#3A4254" } },
+      axisLabel: { fontSize: 12.5, width: larguraRot - 8, overflow: "truncate", color: "#3A4254" } },
     tooltip: { trigger: "item", formatter: p => `${p.name}<br><b>${fmtV(p.value)}</b>` },
     series: [{ type: "bar", barMaxWidth: 16, data: dados.map(d => ({ value: d.v, itemStyle: { color: d.cor, borderRadius: [0, 6, 6, 0] } })),
-      label: { show: true, position: "right", fontSize: 11, formatter: p => fmtV(p.value) } }],
+      label: { show: true, position: "right", fontSize: 12.5, formatter: p => fmtV(p.value) } }],
   });
 }
 
 function colunas(el, pontos, fmtV, unidDelta) {
   // nível no topo da coluna; variação embaixo do mês, colorida (evita sobreposição com 13 colunas)
-  const rot = p => p.d == null ? `{m|${p.x}}` : `{m|${p.x}}\n{${p.d > 0 ? "up" : p.d < 0 ? "dn" : "eq"}|${fmt.sinal(p.d)}${unidDelta === "pp" ? " pp" : "%"}}`;
+  const rot = p => p.d == null ? `{m|${p.x}}` : `{m|${p.x}}\n{${p.d > 0 ? "up" : p.d < 0 ? "dn" : "eq"}|${fmt.sinal(p.d)}}`;
   grafico(el, {
     grid: { left: 4, right: 4, top: 22, bottom: 38 },
     xAxis: { type: "category", data: pontos.map(rot), axisTick: { show: false },
-      axisLabel: { interval: 0, fontSize: 10, lineHeight: 14, formatter: v => v,
-        rich: { m: { fontSize: 10, color: "#444" }, up: { color: COR.sobe, fontSize: 9.5, fontWeight: 600 },
-          dn: { color: COR.desce, fontSize: 9.5, fontWeight: 600 }, eq: { color: "#888", fontSize: 9.5 } } } },
+      axisLabel: { interval: 0, fontSize: 12, lineHeight: 14, formatter: v => v,
+        rich: { m: { fontSize: 11, color: "#444" }, up: { color: COR.sobe, fontSize: 11, fontWeight: 600 },
+          dn: { color: COR.desce, fontSize: 11, fontWeight: 600 }, eq: { color: "#888", fontSize: 11 } } } },
     yAxis: { type: "value", show: false, min: 0 },
     tooltip: { trigger: "axis", formatter: ps => `${pontos[ps[0].dataIndex].x}<br><b>${fmtV(ps[0].value)}</b>` },
     series: [{
       type: "bar", barMaxWidth: 46, barCategoryGap: "25%",
       data: pontos.map(p => ({ value: p.v, itemStyle: { color: p.cor } })),
-      label: { show: true, position: "top", fontSize: 11, fontWeight: 600, color: "#222", formatter: p => fmtV(p.value) },
+      label: { show: true, position: "top", fontSize: 12.5, fontWeight: 600, color: "#222", formatter: p => fmtV(p.value) },
     }],
   });
 }
@@ -222,12 +222,12 @@ function colunas(el, pontos, fmtV, unidDelta) {
 function agrupadas(el, categorias, series) {
   grafico(el, {
     grid: { left: 30, right: 8, top: 30, bottom: 24 },
-    legend: { top: 0, itemWidth: 10, itemHeight: 10, textStyle: { fontSize: 11 } },
-    xAxis: { type: "category", data: categorias, axisTick: { show: false }, axisLabel: { fontSize: 10, interval: 0 } },
-    yAxis: { type: "value", max: 100, axisLabel: { fontSize: 10 }, splitLine: { lineStyle: { color: "#eee" } } },
+    legend: { top: 0, itemWidth: 10, itemHeight: 10, textStyle: { fontSize: 12.5 } },
+    xAxis: { type: "category", data: categorias, axisTick: { show: false }, axisLabel: { fontSize: 12, interval: 0 } },
+    yAxis: { type: "value", max: 100, axisLabel: { fontSize: 12 }, splitLine: { lineStyle: { color: "#eee" } } },
     tooltip: { trigger: "axis", valueFormatter: v => fmt.num(v, 1) },
     series: series.map(s => ({ name: s.nome, type: "bar", data: s.dados, itemStyle: { color: s.cor }, barMaxWidth: 14,
-      label: { show: series.length <= 2, position: "top", fontSize: 10, formatter: p => fmt.num(p.value, 0) } })),
+      label: { show: series.length <= 2, position: "top", fontSize: 12, formatter: p => fmt.num(p.value, 0) } })),
   });
 }
 

@@ -2,15 +2,15 @@
 import { grafico, h, degrade } from "./ui.js";
 import { COR } from "./cores.js";
 
-const eixoCat = (dados, extra = {}) => ({ type: "category", data: dados, axisTick: { show: false }, axisLabel: { fontSize: 10, interval: 0, ...extra } });
-const eixoVal = (fmtV, extra = {}) => ({ type: "value", axisLabel: { fontSize: 10, formatter: v => fmtV(v) }, splitLine: { lineStyle: { color: "#eee" } }, ...extra });
+const eixoCat = (dados, extra = {}) => ({ type: "category", data: dados, axisTick: { show: false }, axisLabel: { fontSize: 12, interval: 0, ...extra } });
+const eixoVal = (fmtV, extra = {}) => ({ type: "value", axisLabel: { fontSize: 12, formatter: v => fmtV(v) }, splitLine: { lineStyle: { color: "#eee" } }, ...extra });
 const semDado = el => { echarts.getInstanceByDom(el)?.dispose(); el.replaceChildren(h("p", { class: "vazio" }, "Sem dado no recorte.")); };
 
 export function linhas(el, xs, series, fmtV, opc = {}) {
   if (!series.length) return semDado(el);
   grafico(el, {
     grid: { left: 44, right: 14, top: 34, bottom: opc.zoom ? 56 : 24 },
-    legend: { top: 0, type: "scroll", itemWidth: 14, itemHeight: 8, textStyle: { fontSize: 10 } },
+    legend: { top: 0, type: "scroll", itemWidth: 14, itemHeight: 8, textStyle: { fontSize: 12 } },
     tooltip: { trigger: "axis", valueFormatter: v => (v == null ? "—" : fmtV(v)) },
     xAxis: { ...eixoCat(xs, { interval: "auto" }), boundaryGap: false },
     yAxis: eixoVal(fmtV, { scale: !opc.zero, min: opc.min, max: opc.max }),
@@ -20,22 +20,24 @@ export function linhas(el, xs, series, fmtV, opc = {}) {
       name: s.nome, type: "line", data: s.dados, connectNulls: false, symbolSize: 4,
       lineStyle: { width: s.largura ?? 2, color: s.cor, type: s.tracejado ? "dashed" : "solid" }, itemStyle: { color: s.cor },
       areaStyle: s.area ? degrade(s.cor, 0.2) : undefined, showSymbol: !s.semPontos,
-      label: s.rotuloFim ? { show: true, position: "right", fontSize: 10, formatter: p => (p.dataIndex === s.dados.length - 1 ? fmtV(p.value) : "") } : undefined,
+      label: s.rotuloFim ? { show: true, position: "right", fontSize: 12, formatter: p => (p.dataIndex === s.dados.length - 1 ? fmtV(p.value) : "") } : undefined,
     })),
   });
 }
 
 export function agrupadas(el, cats, series, fmtV, opc = {}) {
   if (!cats.length || !series.length) return semDado(el);
+  // muitas barras lado a lado: rótulo na vertical para caber com fonte maior
+  if (opc.vertical == null && cats.length * series.length > 10) opc = { ...opc, vertical: true };
   grafico(el, {
     grid: { left: opc.semEixo ? 8 : 40, right: 8, top: 30, bottom: opc.rotacao ? 46 : 24 },
-    legend: { top: 0, itemWidth: 10, itemHeight: 10, textStyle: { fontSize: 10 } },
+    legend: { top: 0, itemWidth: 10, itemHeight: 10, textStyle: { fontSize: 12 } },
     tooltip: { trigger: "axis", valueFormatter: v => (v == null ? "—" : fmtV(v)) },
     xAxis: eixoCat(cats, { rotate: opc.rotacao ?? 0 }),
     yAxis: { ...eixoVal(fmtV, { max: opc.max ?? (opc.vertical ? v => v.max * 1.22 : undefined) }), show: !opc.semEixo },
     series: series.map(s => ({
-      name: s.nome, type: "bar", data: s.dados, barMaxWidth: 18, itemStyle: { color: s.cor },
-      label: { show: opc.rotulos !== false, position: "top", fontSize: 9, formatter: p => (p.value == null ? "" : fmtV(p.value)),
+      name: s.nome, type: "bar", data: s.dados, barMaxWidth: 26, barGap: "12%", itemStyle: { color: s.cor },
+      label: { show: opc.rotulos !== false, position: "top", fontSize: 11.5, formatter: p => (p.value == null ? "" : fmtV(p.value)),
         ...(opc.vertical ? { rotate: 90, align: "left", verticalAlign: "middle", distance: 4 } : {}) },
     })),
   });
@@ -63,9 +65,9 @@ export function cascata(el, inicio, passos, fim, fmtV, opc = {}) {
     series: [
       { type: "bar", stack: "c", data: base, itemStyle: { color: "transparent" }, silent: true },
       { type: "bar", stack: "c", barMaxWidth: 42, data: pos.map((v, i) => (v == null ? null : { value: v, itemStyle: { color: ehTotal(i) ? (i === 0 ? COR.anoAnt : COR.anoAtual) : COR.sobe } })),
-        label: { show: true, position: "top", fontSize: 10, formatter: p => fmtV(valorReal(p.dataIndex), !ehTotal(p.dataIndex)) } },
+        label: { show: true, position: "top", fontSize: 12, formatter: p => fmtV(valorReal(p.dataIndex), !ehTotal(p.dataIndex)) } },
       { type: "bar", stack: "c", barMaxWidth: 42, data: neg, itemStyle: { color: COR.desce },
-        label: { show: true, position: "bottom", fontSize: 10, formatter: p => fmtV(valorReal(p.dataIndex), true) } },
+        label: { show: true, position: "bottom", fontSize: 12, formatter: p => fmtV(valorReal(p.dataIndex), true) } },
     ],
   });
 }
