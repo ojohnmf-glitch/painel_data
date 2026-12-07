@@ -3,7 +3,6 @@
 import { carregar, sair } from "./dados.js";
 import { mes } from "./formato.js";
 import { REGIOES } from "./metricas.js";
-import { renderResumo } from "./telas/resumo.js";
 import { renderOverview } from "./telas/overview.js";
 import { renderCategorias } from "./telas/categorias.js";
 import { renderRegional } from "./telas/regional.js";
@@ -12,7 +11,6 @@ import { renderItens } from "./telas/itens.js";
 import { renderSobre } from "./telas/sobre.js";
 
 const ABAS = [
-  { id: "resumo", nome: "Resumo", render: renderResumo },
   { id: "overview", nome: "Visão geral", render: renderOverview },
   { id: "regional", nome: "Regionais", render: renderRegional },
   { id: "itens", nome: "Itens", render: renderItens },
@@ -29,13 +27,13 @@ const LISTAS = new Set(["seg", "marca", "emb"]);
 let B = null;
 let maisFiltros = false;
 const ROT_MODO = { "Mês": "Só o mês", "YTD": "Acumulado do ano (YTD)", "Últimos 3 meses": "Últimos 3 meses", "12 meses móveis": "Últimos 12 meses" };
-const est = { aba: "resumo", f: { ...PADRAO_F }, ui: { ...PADRAO_UI } };
+const est = { aba: "overview", f: { ...PADRAO_F }, ui: { ...PADRAO_UI } };
 
 // ---------- URL ----------
 function lerHash() {
   const p = new URLSearchParams(location.hash.slice(1));
   const pedida = ["evolutivos", "preco"].includes(p.get("aba")) ? "categorias" : p.get("aba"); // Evolutivos e Preço foram incorporadas a Categorias
-  est.aba = ABAS.some(a => a.id === pedida) ? pedida : "resumo";
+  est.aba = ABAS.some(a => a.id === pedida) ? pedida : "overview"; // a antiga aba Resumo foi incorporada à Visão geral
   for (const [k, v] of Object.entries(PADRAO_F)) {
     const x = p.get(k);
     est.f[k] = x == null ? (Array.isArray(v) ? [] : v) : LISTAS.has(k) ? x.split(",").filter(Boolean) : x;

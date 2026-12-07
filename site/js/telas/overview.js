@@ -1,10 +1,11 @@
-// Aba 1 — Visão geral (doc 02 §1): caixas de share, share por fabricante e por marca, e a tabela detalhada.
+// Aba inicial — Visão geral (doc 02 §1): caixas de share, quem ganha e quem perde, share por fabricante e por marca, matriz e tabela detalhada.
 import * as M from "../metricas.js";
 import * as fmt from "../formato.js";
 import { h, seletor } from "../ui.js";
 import { blocoShare, caixasShare } from "./shareTopo.js";
 import { ORDEM_SEG } from "./categorias.js";
 import { cartaoMatriz } from "./regional.js";
+import { blocoMovimento } from "./movimento.js";
 
 const DET = { fab: "Fabricante", marca: "Marca", seg: "Segmento", item: "Item", reg: "Região" };
 
@@ -21,11 +22,13 @@ export function renderOverview(raiz, B, est, setUI) {
   const copiar = h("button", { type: "button", class: "btn-sec" }, "Copiar tabela");
 
   const topo = blocoShare(B, c, est);
-  raiz.replaceChildren(caixasShare(B, c, ORDEM_SEG), ...topo.els, cartaoMatriz(B, c) ?? "",
+  const mov = blocoMovimento(B, c);
+  raiz.replaceChildren(caixasShare(B, c, ORDEM_SEG), ...(mov?.els ?? []), ...topo.els, cartaoMatriz(B, c) ?? "",
     h("section", { class: "cartao bloco" },
       h("header", {}, h("h2", {}, "Detalhado"), h("span", { class: "sub" }, subtit), seletor(DET, ui.det, v => setUI({ det: v, detord: "val" }), "Agrupar por"), copiar),
       h("div", { class: "tabela-wrap longa" }, tabela), detNota));
   topo.desenhar();
+  mov?.desenhar();
 
 
   // ---------- detalhado ----------
