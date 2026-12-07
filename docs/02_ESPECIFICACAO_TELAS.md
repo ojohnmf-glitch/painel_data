@@ -68,6 +68,12 @@ Linha 2:
   Vendas t, %, Preço R$/kg, DN, DP, Δ share pp vs ano anterior. Barras de dados nas células (como o Power BI).
   Linha Total. Ordenável por coluna. Botão "Copiar tabela" (cola no Excel).
 
+### Topo: share por fabricante e por marca (07/12/2026, a pedido do John — slide de share do check)
+Duas faixas no topo da aba, cada uma com barras empilhadas de 3 anos (mesmo período do filtro; YTD por padrão) e linha mensal de
+13 meses com rótulo em todos os pontos. Fabricante: Friboi, Oderich, Marfrig, Frisa e Outros. Marca: as 7 maiores do recorte e Outros
+nas barras; as 5 maiores e Outros na linha. Respeita Região, Mês, Período, Categoria e Medida; ignora o filtro de marca, embalagem e
+item (é a composição do mercado). Código em `site/js/telas/shareTopo.js`.
+
 ### Decisões de implementação (fase 2, 04/12/2026)
 - **Foco** dos cartões e do evolutivo = seleção do filtro Fabricante/Marca; sem filtro, Friboi. O título vira "Overview <foco>".
 - Rankings e Detalhado mostram todos os fabricantes/itens do recorte (o ranking por fabricante ignora o filtro de marca).

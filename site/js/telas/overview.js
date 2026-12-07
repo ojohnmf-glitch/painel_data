@@ -3,6 +3,7 @@ import * as M from "../metricas.js";
 import * as fmt from "../formato.js";
 import { corFab, corMarca, COR } from "../cores.js";
 import { h, seletor, grafico, botoes, degrade } from "../ui.js";
+import { blocoShare } from "./shareTopo.js";
 
 const RK = { share_vol: "Share volume", share_val: "Share valor", dn: "DN", dp: "DP" };
 const EVO = { mensal: "Mensal", anual: "Anual", dp_seg: "DP × Segmento", dp_reg: "DP × Região" };
@@ -29,7 +30,8 @@ export function renderOverview(raiz, B, est, setUI) {
   const botoesEvo = botoes(EVO, ui.evo, k => setUI({ evo: k }));
   const copiar = h("button", { type: "button", class: "btn-sec" }, "Copiar tabela");
 
-  raiz.replaceChildren(h("div", { class: "ov" },
+  const topo = blocoShare(B, c, est);
+  raiz.replaceChildren(...topo.els, h("div", { class: "ov" },
     h("section", { class: "cartao ov-cards" },
       h("header", {}, h("h2", {}, `Overview ${c.focoNome}`), h("span", { class: "sub" }, subtit)),
       h("div", { class: "kpis" }, kpiVal, kpiT)),
@@ -46,6 +48,7 @@ export function renderOverview(raiz, B, est, setUI) {
       h("header", {}, h("h2", {}, "Detalhado"), seletor(DET, ui.det, v => setUI({ det: v, detord: "val" }), "Agrupar por"), copiar),
       h("div", { class: "tabela-wrap" }, tabela), detNota),
   ));
+  topo.desenhar();
 
   // ---------- cartões ----------
   const serieFoco = M.agregar(B, { ...c.foco, meses: B.dims.periodo }, r => B.dims.periodo[B.periodo[r]]);
