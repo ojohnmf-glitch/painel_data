@@ -71,7 +71,7 @@ export function blocoShare(B, c, est) {
   return { els: blocos.map(b => b.el), desenhar: () => blocos.forEach(b => b.desenhar()) };
 }
 
-/** Caixas no topo da Visão geral: share valor e share volume do foco (com variação e mini-gráfico de 13 meses) e share por categoria. */
+/** Caixas no topo da Visão geral: share valor e share volume do foco (com variação) e share por categoria. */
 export function caixasShare(B, c, ordemSeg) {
   const nomeSeg = s => B.meta.segmentos?.[s] ?? s;
   const tot = G => M.total(M.agregar(B, G));
@@ -81,29 +81,11 @@ export function caixasShare(B, c, ordemSeg) {
   const dif = (x, y) => (x != null && y != null ? x - y : null);
   const chip = d => (d == null ? h("span", { class: "chip" }, "sem base do ano anterior")
     : h("span", { class: "chip " + fmt.classeVar(d) }, `${fmt.pp(d)} vs ano passado`));
-  const verbo = d => (d == null ? "" : fmt.classeVar(d) === "sobe" ? "subiu" : fmt.classeVar(d) === "desce" ? "caiu" : "estável");
 
-  // mini-gráfico: share mês a mês, 13 meses
-  const meses = janela13(B, c.corte), porMes = r => B.dims.periodo[B.periodo[r]];
-  const fm = M.agregar(B, { ...c.foco, meses }, porMes), km = M.agregar(B, { ...c.cat, meses }, porMes);
-  const mini = campo => {
-    const v = meses.map(p => sh(fm.get(p), km.get(p), campo)).filter(x => x != null);
-    if (v.length < 2) return null;
-    const lo = Math.min(...v), hi = Math.max(...v), W = 120, H = 36;
-    const pts = v.map((x, i) => `${((i / (v.length - 1)) * W).toFixed(1)},${(H - 3 - ((x - lo) / (hi - lo || 1)) * (H - 6)).toFixed(1)}`).join(" ");
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("class", "mini"); svg.setAttribute("aria-hidden", "true");
-    const l = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
-    l.setAttribute("points", pts); l.setAttribute("fill", "none"); l.setAttribute("stroke", "#2F6FED"); l.setAttribute("stroke-width", "2.2");
-    l.setAttribute("stroke-linejoin", "round"); l.setAttribute("stroke-linecap", "round");
-    svg.append(l);
-    return svg;
-  };
-  const grande = (rot, campo, venda) => {
+  const grande = (rot, campo) => {
     const s1 = sh(f1, k1, campo), d = dif(s1, sh(f0, k0, campo));
     return h("div", { class: "tile" }, h("div", { class: "tile-rot" }, `${rot} ${c.focoNome}`),
-      h("div", { class: "tile-linha" }, h("div", { class: "tile-num" }, fmt.pct(s1)), mini(campo)),
-      chip(d), h("div", { class: "tile-dica" }, `${d == null ? "" : verbo(d) + " · "}vendas ${venda}`));
+      h("div", { class: "tile-linha" }, h("div", { class: "tile-num" }, fmt.pct(s1)), chip(d)));
   };
 
   // share por categoria
@@ -119,6 +101,6 @@ export function caixasShare(B, c, ordemSeg) {
       h("div", { class: "tile-dica" }, "em valor ", h("b", {}, fmt.pct(val)), dval == null ? null : h("span", { class: fmt.classeVar(dval) }, ` ${fmt.pp(dval)}`)));
   });
   return h("div", { class: "caixas-share" },
-    grande("Share valor", "val", fmt.mi(f1.val)), grande("Share volume", "kg", fmt.t(f1.kg)),
+    h("div", { class: "pilha" }, grande("Share valor", "val"), grande("Share volume", "kg")),
     h("div", { class: "cats" }, h("div", { class: "cats-rot" }, `Share volume ${c.focoNome} por categoria · variação vs ano passado`), h("div", { class: "cats-grade" }, ...cats)));
 }
