@@ -73,6 +73,8 @@ Duas faixas no topo da aba, cada uma com barras empilhadas de 3 anos (mesmo per�
 13 meses com rótulo em todos os pontos. Fabricante: Friboi, Oderich, Marfrig, Frisa e Outros. Marca: as 7 maiores do recorte e Outros
 nas barras; as 5 maiores e Outros na linha. Respeita Região, Mês, Período, Categoria e Medida; ignora o filtro de marca, embalagem e
 item (é a composição do mercado). Código em `site/js/telas/shareTopo.js`.
+Desde 07/12/2026 cada faixa mostra volume e valor lado a lado (barras + linha de cada um), com uma legenda única; por isso o filtro
+de Medida não muda este bloco. As marcas são escolhidas pelo volume.
 
 Acima dessas faixas, caixas de share do foco (07/12/2026): share valor e share volume com Δ pp vs ano anterior
 (empilhadas, sem mini-gráfico nem texto de vendas), e o share volume por categoria (com o share valor em letra menor), todos com a variação em pp.
