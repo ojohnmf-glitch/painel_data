@@ -21,7 +21,7 @@ const ABAS = [
 const MODOS = ["Mês", "YTD", "Últimos 3 meses", "12 meses móveis"];
 const MEDIDAS = ["Volume (t)", "Valor (R$)"];
 const PADRAO_F = { mercado: "T.BR", corte: "", modo: "YTD", seg: [], marca: [], emb: [], item: "", medida: "Volume (t)" };
-const PADRAO_UI = { det: "fab", detord: "val", detdir: "desc", cat: "FIAMBRE", evm: "nivel", rmarca: "", ito: "volume" };
+const PADRAO_UI = { det: "fab", detord: "val", detdir: "desc", cat: "FIAMBRE", evm: "nivel", rmarca: "", ito: "volume", shv: "fab", shm: "" };
 const LISTAS = new Set(["seg", "marca", "emb"]);
 
 let B = null;
@@ -204,7 +204,7 @@ window.addEventListener("hashchange", () => { lerHash(); montarFiltros(); render
 let tm;
 window.addEventListener("resize", () => {
   clearTimeout(tm);
-  tm = setTimeout(() => document.querySelectorAll("[_echarts_instance_]").forEach(n => echarts.getInstanceByDom(n)?.resize()), 150);
+  tm = setTimeout(() => { if (B) render(); }, 200); // redesenha: há gráficos que escolhem rótulos e folgas pela largura
 });
 document.addEventListener("click", ev => {
   for (const d of document.querySelectorAll("details.multi[open]")) if (!d.contains(ev.target)) d.open = false;

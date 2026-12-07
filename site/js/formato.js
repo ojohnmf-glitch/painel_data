@@ -21,9 +21,15 @@ export const sinal = (x, d = 1) => {
   return (r > 0 ? "+" : r < 0 ? "−" : "±") + num(Math.abs(r), d);
 };
 export const pp = x => (ok(x) ? sinal(x) + " pp" : "—");
+export const ppt = x => (ok(x) ? sinal(x) + " p.p." : "—"); // grafia usada na Visão geral
 export const varPct = x => (ok(x) ? sinal(x) + "%" : "—");
 export const preco = (val, kg) => (kg >= 1000 ? "R$ " + num(val / kg, 2) : "");
 export const mes = p => `${MES[+p.slice(5) - 1]}/${p.slice(2, 4)}`;
+/** Intervalo de meses por extenso: "nov/26", "jan–nov/26" ou "dez/25–nov/26". */
+export const periodo = ms => (!ms?.length ? "—" : ms.length === 1 ? mes(ms[0])
+  : ms[0].slice(0, 4) === ms.at(-1).slice(0, 4) ? `${MES[+ms[0].slice(5) - 1]}–${mes(ms.at(-1))}` : `${mes(ms[0])}–${mes(ms.at(-1))}`);
+/** Rótulo do período escolhido. "YTD" só para o acumulado do ano. */
+export const rotPeriodo = (modo, ms) => (modo === "YTD" ? "YTD " : modo === "Últimos 3 meses" ? "últimos 3 meses, " : modo === "12 meses móveis" ? "últimos 12 meses, " : "") + periodo(ms);
 export const classeVar = (x, d = 1) => (!ok(x) ? "" : Number(x.toFixed(d)) > 0 ? "sobe" : Number(x.toFixed(d)) < 0 ? "desce" : "");
 // valor de uma medida: kg -> t, val -> R$ mi
 export const medida = (campo, v) => (campo === "val" ? mi(v) : t(v));
