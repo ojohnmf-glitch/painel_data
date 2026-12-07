@@ -241,3 +241,12 @@ table.itens td { padding: 8px; }
 @media (max-width: 1100px) { .caixas-share { grid-template-columns: 1fr; } .caixas-share .pilha { grid-template-rows: none; grid-template-columns: 1fr 1fr; } }
 @media (max-width: 700px) { .caixas-share { grid-template-columns: 1fr; } }
 .caixas-share .tile.menor .tile-dica span { white-space: nowrap; }
+
+/* ---------- aba Regionais ---------- */
+.conteudo > .bloco { margin-bottom: 14px; }
+.controles { display: flex; align-items: center; gap: 10px 12px; flex-wrap: wrap; }
+.controles .rot { font-size: 12px; color: var(--suave); font-weight: 500; }
+.controles select { height: 34px; }
+table.dist td { background: linear-gradient(90deg, rgba(47, 111, 237, .11) var(--barra, 0%), transparent var(--barra, 0%)); }
+table.dist tr.rival td { color: var(--suave); }
+table.dist tr.rival td.txt { font-weight: 400; }
