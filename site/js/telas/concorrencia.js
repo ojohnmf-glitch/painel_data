@@ -82,11 +82,13 @@ export function renderConcorrencia(raiz, B, est, setUI, setF) {
   const somaReg = (mapa, pre) => regioes.reduce((t, r) => { const a = mapa.get(pre + r); return a ? { kg: t.kg + a.kg, val: t.val + a.val } : t; }, { kg: 0, val: 0 });
   const resto = (br, reg) => (br ? { kg: Math.max(0, br.kg - reg.kg), val: Math.max(0, br.val - reg.val) } : null);
   const totBR = mapa => [...mapa.values()].reduce((t, a) => ({ kg: t.kg + a.kg, val: t.val + a.val }), { kg: 0, val: 0 });
-  const matReg = matriz("Região", [...regioes.map(r => [r, r]), [FORA, FORA]], (f, r) => r === FORA
+  const matReg = matriz("Região", [...regioes.map(r => [r, fmt.regiao(r)]), [FORA, FORA]], (f, r) => r === FORA
     ? celula(resto(b1.get(f), somaReg(fr1, f + "|")), resto(b0.get(f), somaReg(fr0, f + "|")), resto(totBR(b1), somaReg(r1, "")), r0 ? resto(totBR(b0), somaReg(r0, "")) : null)
     : celula(fr1.get(`${f}|${r}`), fr0.get(`${f}|${r}`), r1.get(r), r0?.get(r)));
 
   // ---------- maiores avanços: concorrente × região × categoria ----------
+  // gerente com regional escolhida vê só os avanços da regional dele; em Brasil, as 7
+  const naRegiao = regioes.includes(c.mercado), regAv = naRegiao ? [c.mercado] : regioes;
   let tabAv = null, nAv = 0;
   const ORD_AV = { share: "Ordenar por Δ share (p.p.)", vol: "Ordenar por Δ volume (t)" }, ordAv = ORD_AV[est.ui.avo] ? est.ui.avo : "share";
   const perLY = c.temLY ? fmt.periodo(c.mesesLY) : "", perA = fmt.periodo(c.meses);
@@ -94,7 +96,7 @@ export function renderConcorrencia(raiz, B, est, setUI, setF) {
     const ch3 = (r, i) => `${porFab(r, i)}|${porReg(r)}|${porSeg(r, i)}`, ch2 = (r, i) => `${porReg(r)}|${porSeg(r, i)}`;
     const a1 = M.agregar(B, Gr, ch3), a0 = M.agregar(B, LY(Gr), ch3), k1 = M.agregar(B, Gr, ch2), k0 = M.agregar(B, LY(Gr), ch2);
     const linhas = [];
-    for (const f of rivais) for (const r of regioes) for (const s of cats) {
+    for (const f of rivais) for (const r of regAv) for (const s of cats) {
       const x1 = a1.get(`${f}|${r}|${s}`), x0 = a0.get(`${f}|${r}|${s}`), m1 = k1.get(`${r}|${s}`), m0 = k0.get(`${r}|${s}`);
       const sh1 = sh(x1, m1), sh0 = sh(x0, m0), d = dif(sh1, sh0), kg1 = x1?.kg ?? 0, kg0 = x0?.kg ?? 0;
       // avanço = share maior que no ano anterior; corte de 1 t para não ordenar por célula sem volume
@@ -106,13 +108,13 @@ export function renderConcorrencia(raiz, B, est, setUI, setF) {
     const abrir = l => setF({ aba: "itens", de: "concorrencia", mercado: l.r, seg: [l.s], marca: marcasDoFab(l.f) });
     const th = (t, k, dica) => h("th", { class: k < 3 ? "txt" : null, title: dica ?? null }, t);
     tabAv = h("table", { class: "det simples resumo avancos" },
-      h("thead", {}, h("tr", {}, th("Concorrente", 0), th("Região", 1), th("Categoria", 2),
+      h("thead", {}, h("tr", {}, th("Concorrente", 0), naRegiao ? null : th("Região", 1), th("Categoria", 2),
         th(`Share ${rotMed} (%)`, 3, `Share do concorrente na região e categoria em ${perA}`),
         th("Δ share (p.p.)", 4, `Share em ${perA} menos share em ${perLY}`), th("Δ volume (t)", 5, `Toneladas em ${perA} menos toneladas em ${perLY}`),
         th("Volume (t)", 6, `Toneladas do concorrente em ${perA}`), th("", 7))),
       h("tbody", {}, ...linhas.slice(0, 12).map(l => {
-        const tr = h("tr", { class: "clicavel", tabindex: "0", role: "link", title: `Abrir os SKUs de ${l.f} em ${l.r} · ${nome(l.s)}` },
-          h("td", { class: "txt" }, h("span", { class: "ponto", style: `background:${corFab(l.f)}` }), l.f), h("td", { class: "txt" }, l.r), h("td", { class: "txt" }, nome(l.s)),
+        const tr = h("tr", { class: "clicavel", tabindex: "0", role: "link", title: `Abrir os SKUs de ${l.f} em ${fmt.regiao(l.r)} · ${nome(l.s)}` },
+          h("td", { class: "txt" }, h("span", { class: "ponto", style: `background:${corFab(l.f)}` }), l.f), naRegiao ? null : h("td", { class: "txt" }, fmt.regiao(l.r)), h("td", { class: "txt" }, nome(l.s)),
           h("td", {}, fmt.pct(l.sh1)), h("td", {}, h("span", { class: "chip " + fmt.classeVar(l.d) }, fmt.pp(l.d))),
           h("td", {}, h("span", { class: "chip " + fmt.classeVar(l.dkg) }, fmt.deltaMedida("kg", l.dkg))),
           h("td", {}, fmt.t(l.kg1)), h("td", { class: "ir" }, "ver SKUs →"));
@@ -166,11 +168,11 @@ export function renderConcorrencia(raiz, B, est, setUI, setF) {
   const leitura = "verde = o share do concorrente subiu naquele mercado · vermelho = caiu · variação em p.p. vs ano passado";
   const semTransf = "A base de varejo mostra o avanço observado em cada mercado; não demonstra transferência direta de compradores ou de vendas entre duas marcas.";
   raiz.replaceChildren(tiles, h("div", { class: "grade2" },
-    larga("Maiores avanços — concorrente × região × categoria", `${fmt.rotPeriodo(est.f.modo, c.meses)}${c.temLY ? ` vs. ${perLY}` : ""} · ${nAv > 12 ? `12 maiores de ${nAv}` : `${nAv} ${nAv === 1 ? "avanço" : "avanços"}`} · clique na linha para abrir os SKUs`,
+    larga(naRegiao ? `Maiores avanços em ${onde} — concorrente × categoria` : "Maiores avanços — concorrente × região × categoria", `${fmt.rotPeriodo(est.f.modo, c.meses)}${c.temLY ? ` vs. ${perLY}` : ""} · ${nAv > 12 ? `12 maiores de ${nAv}` : `${nAv} ${nAv === 1 ? "avanço" : "avanços"}`} · clique na linha para abrir os SKUs`,
       c.temLY ? h("div", { class: "barra-topo" }, botoes(ORD_AV, ordAv, v => setUI({ avo: v }))) : null,
       tabAv ? h("div", { class: "tabela-wrap alta" }, tabAv) : h("p", { class: "vazio" }, "Sem base do ano anterior."),
       h("p", { class: "nota" }, `Avanço = o share ${rotMed} do concorrente naquela região e categoria está acima do mesmo período do ano anterior. Δ share em p.p. e Δ volume em toneladas, lado a lado: ` +
-        `um avanço grande em p.p. pode ser pequeno em toneladas, e o contrário. Só células em que o concorrente vende 1 t ou mais; só as 7 regionais lidas (o Norte fica fora). ${semTransf} ` +
+        `um avanço grande em p.p. pode ser pequeno em toneladas, e o contrário. Só células em que o concorrente vende 1 t ou mais; ${naRegiao ? `só ${onde} (escolha Brasil no topo para ver as 7 regionais)` : "só as 7 regionais lidas (o Norte fica fora)"}. ${semTransf} ` +
         `O dado mostra onde, não o porquê. Qualquer causa = [hipótese a validar com comercial/supply].`)),
     larga(`Share ${rotMed} mensal dos concorrentes (%)`, `${onde} · ${meses.length ? fmt.mes(meses[0]) + " a " + fmt.mes(meses.at(-1)) : ""} · % da categoria`, gMes),
     cartao(`Onde avançam — por categoria`, `${per} · share ${rotMed} (%) e variação em p.p.`, h("div", { class: "tabela-wrap alta" }, matCat), h("p", { class: "nota" }, leitura)),

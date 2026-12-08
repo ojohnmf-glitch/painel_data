@@ -61,7 +61,7 @@ export function renderCategorias(raiz, B, est, setUI, setF) {
       cartao("Preço ponderado YTD (R$/kg) — 4 maiores marcas e categoria", "3 anos · valor ÷ volume", gPreco),
       cartao("Volume em promoção por marca (% do volume da marca)", "YTD vs ano passado", gPromo),
       cartao("DP e DN por marca (pontos) — 13 meses", "export Marca × Segmento; não se somam entre marcas", h("div", { class: "lado" }, gDP, gDN)),
-      cartao("Sinais do mês", `Brasil · ${fmt.mes(c.corte)} · sinais associados, não causa`,
+      cartao("Sinais do mês — Brasil", `${c.mercado === "T.BR" ? "" : `Brasil inteiro, não só ${fmt.regiao(c.mercado)} · `}${fmt.mes(c.corte)} · sinais associados, não causa`,
         sinais.length ? h("ul", { class: "sinais" }, ...sinais.map(s => h("li", {}, s.replace(/(\d) pp\b/g, "$1 p.p.")))) : h("p", { class: "nota" }, "Nenhum sinal acima dos limiares do check."),
         h("p", { class: "nota" }, "Limiares: DP ±3 pts, DN ±2, preço ±8% vs categoria, promo ±5 p.p., share mensal ±1,5 p.p., share YTD ±1 p.p. Qualquer causa = [hipótese a validar com comercial/supply]."))),
     ...prc.els,

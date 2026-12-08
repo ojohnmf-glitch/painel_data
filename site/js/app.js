@@ -1,7 +1,7 @@
 // Navegação, filtros globais (estado na URL) e carga dos dados.
 // Regra de negócio fica no Python; aqui só agregação do que já veio tratado.
 import { carregar, sair } from "./dados.js";
-import { mes } from "./formato.js";
+import { mes, regiao } from "./formato.js";
 import { REGIOES } from "./metricas.js";
 import { renderOverview } from "./telas/overview.js";
 import { renderCategorias } from "./telas/categorias.js";
@@ -60,6 +60,11 @@ function el(tag, attrs = {}, ...filhos) {
   return n;
 }
 
+// Regional preferida: guardada só neste navegador (nome da regional, nenhum dado). Vale quando o painel é aberto sem recorte no link.
+const CHAVE_REG = "painel.regiao";
+function lembrarRegiao(m) { try { localStorage.setItem(CHAVE_REG, m); } catch { /* navegador sem armazenamento: segue sem lembrar */ } }
+function regiaoLembrada() { try { return localStorage.getItem(CHAVE_REG); } catch { return null; } }
+
 function montarAbas() {
   document.getElementById("abas").replaceChildren(...ABAS.map(a => {
     const link = el("a", { href: "#aba=" + a.id, "aria-current": a.id === est.aba ? "page" : null }, a.nome);
@@ -103,17 +108,24 @@ function multi(id, rotulo, grupos, selecionados, aoMudar) {
 
 function montarFiltros() {
   const box = document.getElementById("filtros");
-  if (!B) { box.replaceChildren(); return; }
+  if (!B) { box.replaceChildren(); document.getElementById("regionais").replaceChildren(); return; }
   const D = B.dims, nomeSeg = s => B.meta.segmentos?.[s] ?? s;
   const mercados = ["T.BR", ...REGIOES.filter(r => D.mercado.includes(r))];
   const periodos = [...D.periodo].reverse();
   const fabs = [...new Set(B.marcaFab.values())].sort((a, b) => (a === "FRIBOI" ? -1 : b === "FRIBOI" ? 1 : a.localeCompare(b)));
-  const mudar = (k, v) => { est.f[k] = v; gravarHash(); render(); };
+  const mudar = (k, v) => { est.f[k] = v; if (k === "mercado") { lembrarRegiao(v); montarFiltros(); } gravarHash(); render(); };
+  // a regional é a entrada do painel para o gerente comercial: fica em botões, sempre visível, e o navegador lembra a escolha
+  document.getElementById("regionais").replaceChildren(el("span", { class: "rot" }, "Regional"),
+    ...mercados.map(m => {
+      const b = el("button", { type: "button", "aria-pressed": String(est.f.mercado === m) }, regiao(m));
+      b.addEventListener("click", () => mudar("mercado", m));
+      return b;
+    }), el("small", {}, "o painel abre na última regional escolhida neste navegador"));
   const item = el("input", { id: "f-item", type: "search", placeholder: "buscar item", value: est.f.item });
   let t;
   item.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => mudar("item", item.value), 300); });
   const limpar = el("button", { type: "button" }, "Limpar filtros");
-  limpar.addEventListener("click", () => { est.f = { ...PADRAO_F, seg: [], marca: [], emb: [] }; maisFiltros = false; gravarHash(); montarFiltros(); render(); });
+  limpar.addEventListener("click", () => { est.f = { ...PADRAO_F, mercado: est.f.mercado, seg: [], marca: [], emb: [] }; maisFiltros = false; /* a regional não é "filtro": continua a escolhida */ gravarHash(); montarFiltros(); render(); });
   const avancados = [
     multi("f-marca", "Fabricante / Marca", fabs.map(f => ({
       nome: f, itens: [...B.marcaFab].filter(([, fb]) => fb === f).map(([m]) => [m, m]).sort((a, b) => a[0].localeCompare(b[0])),
@@ -127,7 +139,6 @@ function montarFiltros() {
   const mais = el("button", { type: "button", class: "sec", "aria-expanded": String(maisFiltros) }, maisFiltros ? "Menos filtros" : `Mais filtros${nAtivos ? ` (${nAtivos})` : ""}`);
   mais.addEventListener("click", () => { maisFiltros = !maisFiltros; montarFiltros(); });
   box.replaceChildren(
-    select("f-mercado", "Região", mercados.map(m => [m, m === "T.BR" ? "Brasil (T.BR)" : m]), est.f.mercado, v => mudar("mercado", v)),
     select("f-corte", "Mês", periodos.map(p => [p, mes(p)]), est.f.corte || periodos[0], v => mudar("corte", v)),
     select("f-modo", "Período", MODOS.map(m => [m, ROT_MODO[m]]), est.f.modo, v => mudar("modo", v)),
     multi("f-seg", "Categoria", [{ itens: D.seg.map(s => [s, nomeSeg(s)]) }], est.f.seg, v => mudar("seg", v)),
@@ -152,7 +163,7 @@ function render() {
     ({ aba: destino, de, ui, ...mudancas }) => {
       if (destino) { gravarHash(); est.ui.de = de ?? ""; est.aba = destino; }
       if (ui) Object.assign(est.ui, ui);
-      Object.assign(est.f, mudancas); gravarHash(!!destino); montarFiltros(); render(); window.scrollTo({ top: 0 });
+      Object.assign(est.f, mudancas); if (mudancas.mercado) lembrarRegiao(mudancas.mercado); gravarHash(!!destino); montarFiltros(); render(); window.scrollTo({ top: 0 });
     });
 }
 
@@ -180,6 +191,7 @@ function pedirSenha(erro) {
 }
 
 async function iniciar() {
+  const semRecorte = location.hash.length <= 1; // link "limpo": abre na regional lembrada; link com recorte é respeitado como veio
   lerHash();
   montarAbas();
   montarRodape();
@@ -194,6 +206,7 @@ async function iniciar() {
     return;
   }
   B = r.B;
+  if (semRecorte) { const m = regiaoLembrada(); if (m && B.dims.mercado.includes(m)) est.f.mercado = m; }
   if (r.cifrado) {
     const bSair = el("button", { type: "button", class: "sair", title: "Apaga a chave guardada neste navegador" }, "Sair");
     bSair.addEventListener("click", () => { sair(); location.reload(); });

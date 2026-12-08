@@ -9,6 +9,8 @@ import { ORDEM_SEG } from "./categorias.js";
 
 const COR_MERC = COR.mercado, COR_FOCO = COR.friboi, COR_MIX = "#8E7CC3";
 
+let aberto = false; // o bloco de contribuição abre recolhido; se o usuário abrir, continua aberto ao trocar filtros
+
 /** Devolve { els, desenhar } ou null se não houver base do ano anterior. */
 export function blocoMovimento(B, c, modo, setF) {
   if (!c.temLY) return null;
@@ -39,7 +41,7 @@ export function blocoMovimento(B, c, modo, setF) {
   const regioes = M.REGIOES.filter(r => B.idx.mercado.has(r));
   const deReg = par(porReg, { ...c.cat, mercados: regioes }, { ...c.foco, mercados: regioes });
   const regs = regioes.map(r => deReg(r, r)).filter(l => l.c1 > 0 || l.c0 > 0), somaReg = regs.reduce((s, l) => s + l.c1, 0);
-  const linReg = regs.sort((x, y) => y.c1 - x.c1).map(l => ({ ...l, rot: `${l.k} (${fmt.num(M.razao(l.c1, somaReg), 0)}%)` }));
+  const linReg = regs.sort((x, y) => y.c1 - x.c1).map(l => ({ ...l, rot: `${l.k === c.mercado ? "● " : ""}${fmt.regiao(l.k)} (${fmt.num(M.razao(l.c1, somaReg), 0)}%)` }));
 
   // veredito: o foco foi melhor ou pior que o mercado no mesmo recorte?
   const dif = total.vf != null && total.vm != null ? total.vf - total.vm : null;
@@ -73,9 +75,9 @@ export function blocoMovimento(B, c, modo, setF) {
     h("div", { class: "mov" },
       painel("Total do recorte", "mesma escala, origem em zero", gTot, h("p", { class: "nota" }, "Mercado monitorado = todas as marcas lidas pela NIQ no recorte. Passe o mouse para ver toneladas e R$.")),
       painel("Por categoria", ["variação % · ", leg()], gCat, h("p", { class: "nota" }, "Clique numa barra para abrir a categoria.")),
-      painel("Por região", ["variação % · entre parênteses, o peso da região no mercado das 7 regionais · ", leg()], gReg, h("p", { class: "nota" }, "Sempre as 7 regionais; o Norte não é lido por região. Clique numa barra para abrir a regional."))));
-  const s2 = h("section", { class: "cartao bloco" },
-    h("header", {}, h("h2", {}, `Contribuição para a variação do share total de ${c.focoNome}`), h("span", { class: "sub" }, `share ${rotMed} ${fmt.pct(sh0)} → ${fmt.pct(sh1)} (${fmt.ppt(dsh)}) · ${per} vs. ${perLY} · em p.p.`)),
+      painel("Por região", [`variação % · entre parênteses, o peso da região no mercado das 7 regionais${M.REGIOES.includes(c.mercado) ? " · ● = regional escolhida" : ""} · `, leg()], gReg, h("p", { class: "nota" }, "Sempre as 7 regionais; o Norte não é lido por região. Clique numa barra para abrir a regional."))));
+  const s2 = h("details", { class: "cartao bloco recolhe" },
+    h("summary", {}, h("h2", {}, `Análise detalhada — contribuição para a variação do share total de ${c.focoNome}`), h("span", { class: "sub" }, `share ${rotMed} ${fmt.pct(sh0)} → ${fmt.pct(sh1)} (${fmt.ppt(dsh)}) · ${per} vs. ${perLY} · por marca e por categoria, em p.p.`)),
     h("div", { class: "mov dois" },
       painel("Por marca", "p.p. do share total que cada marca somou ou tirou", gPM, fecha(pMarca, "soma das marcas")),
       gPC ? painel("Por categoria", "parcela da variação do share total atribuída a cada categoria + efeito de mix", gPC, fecha(pCat, "categorias + mix")) : null),
@@ -113,12 +115,14 @@ export function blocoMovimento(B, c, modo, setF) {
       series: [{ type: "bar", barMaxWidth: 26, data: [{ ...lado(total.vm), itemStyle: { color: COR_MERC, borderRadius: 3 } }, { ...lado(total.vf), itemStyle: { color: COR_FOCO, borderRadius: 3 } }],
         label: { ...rotulo(fmt.varPct), fontWeight: 700, fontSize: 14 }, markLine: zero }],
     });
-    const cCat = duplo(gCat, linCat, 110), cReg = duplo(gReg, linReg, 150);
+    const cCat = duplo(gCat, linCat, 110), cReg = duplo(gReg, linReg, 175);
     if (setF) {
       cCat.on("click", p => setF({ aba: "categorias", ui: { cat: linCat[p.dataIndex].k } }));
       cReg.on("click", p => setF({ aba: "regional", mercado: linReg[p.dataIndex].k }));
     }
     if (trivial) return;
+    s2.open = aberto;
+    const pontes = () => {
     const corPP = l => (l.tot ? COR.anoAtual : l.mix ? COR_MIX : Number(l.d.toFixed(1)) < 0 ? COR.desce : Number(l.d.toFixed(1)) > 0 ? COR.sobe : COR.neutro);
     const comTotal = p => [{ nome: "Variação do share total", d: dsh, tot: true }, ...p];
     const cab = l => `<b>${l.nome}</b><br>`;
@@ -126,7 +130,10 @@ export function blocoMovimento(B, c, modo, setF) {
       : `Contribuição para a variação do share total: <b>${fmt.ppt(l.d)}</b>` + (l.s1 == null ? "" : `<br>Share da marca na categoria: ${fmt.pct(l.s0)} → ${fmt.pct(l.s1)}`)));
     if (gPC) simples(gPC, comTotal(pCat), corPP, l => cab(l) + (l.tot ? `Share ${rotMed}: ${fmt.pct(sh0)} → ${fmt.pct(sh1)} (${fmt.ppt(dsh)})`
       : l.mix ? `Contribuição para a variação do share total: <b>${fmt.ppt(l.d)}</b><br>Vem da mudança de peso das categorias no mercado, não do desempenho dentro delas.`
-      : `Contribuição para a variação do share total: <b>${fmt.ppt(l.d)}</b><br>Variação do share dentro da categoria: ${fmt.ppt(l.dentro)}<br>Peso da categoria no mercado em ${perLY}: ${fmt.pct(l.peso0)}`));
+      : `Contribuição para a variação do share total: <b>${fmt.ppt(l.d)}</b><br>Variação do share dentro da categoria: ${fmt.ppt(l.dentro)}<br>Peso da categoria no mercado em ${perLY}: ${fmt.pct(l.peso0)}`));    };
+    // os gráficos só são desenhados com o bloco aberto (recolhido, não têm largura)
+    if (aberto) pontes();
+    s2.addEventListener("toggle", () => { aberto = s2.open; if (aberto) pontes(); });
   };
   return { els: trivial ? [s1] : [s1, s2], desenhar };
 }
