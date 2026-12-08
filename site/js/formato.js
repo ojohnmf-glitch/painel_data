@@ -20,7 +20,7 @@ export const sinal = (x, d = 1) => {
   const r = Number(x.toFixed(d));
   return (r > 0 ? "+" : r < 0 ? "−" : "±") + num(Math.abs(r), d);
 };
-export const pp = x => (ok(x) ? sinal(x) + " pp" : "—");
+export const pp = x => (ok(x) ? sinal(x) + " p.p." : "—");
 export const ppt = x => (ok(x) ? sinal(x) + " p.p." : "—"); // grafia usada na Visão geral
 export const varPct = x => (ok(x) ? sinal(x) + "%" : "—");
 export const preco = (val, kg) => (kg >= 1000 ? "R$ " + num(val / kg, 2) : "");

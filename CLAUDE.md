@@ -62,7 +62,7 @@ referencias/        imagem do Power BI e prints do check
 ## Regras de texto na tela
 - Só números da base. Preço, promoção, DP e DN são sinais associados ao volume; o dado NIQ não prova causa.
   Qualquer causa = "[hipótese a validar com comercial/supply]".
-- Léxico: share, DP, DN, YTD, pp; volume em toneladas; 1 casa decimal em % e pp; R$ mi com 1 casa; separador decimal vírgula.
+- Léxico: share, DP, DN, YTD, p.p. (grafia na tela desde 08/12/2026); volume em toneladas; 1 casa decimal em % e p.p.; R$ mi com 1 casa; separador decimal vírgula.
 - Marcas não são intercambiáveis. "Shopper" no PDV, "consumidor" em B2C.
 - Rodapé fixo em toda tela: "Fonte: NielsenIQ RMS, AS Mod + C&C · corte <mês/aa> · uso interno JBS — confidencial".
 

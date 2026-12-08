@@ -21,7 +21,7 @@ const ABAS = [
 const MODOS = ["Mês", "YTD", "Últimos 3 meses", "12 meses móveis"];
 const MEDIDAS = ["Volume (t)", "Valor (R$)"];
 const PADRAO_F = { mercado: "T.BR", corte: "", modo: "YTD", seg: [], marca: [], emb: [], item: "", medida: "Volume (t)" };
-const PADRAO_UI = { det: "fab", detord: "val", detdir: "desc", cat: "FIAMBRE", evm: "nivel", rmarca: "", ito: "impacto", mx: "share", de: "" };
+const PADRAO_UI = { det: "fab", detord: "val", detdir: "desc", cat: "FIAMBRE", evm: "nivel", rmarca: "", ito: "impacto", mx: "share", avo: "share", de: "" };
 const LISTAS = new Set(["seg", "marca", "emb"]);
 
 let B = null;
@@ -149,8 +149,9 @@ function render() {
   if (!B) return;
   aba.render(raiz, B, est, mudancas => { Object.assign(est.ui, mudancas); gravarHash(); render(); },
     // setF: muda filtros; com { aba } também troca de aba, empilhando no histórico para o botão Voltar do navegador devolver o recorte anterior
-    ({ aba: destino, de, ...mudancas }) => {
+    ({ aba: destino, de, ui, ...mudancas }) => {
       if (destino) { gravarHash(); est.ui.de = de ?? ""; est.aba = destino; }
+      if (ui) Object.assign(est.ui, ui);
       Object.assign(est.f, mudancas); gravarHash(!!destino); montarFiltros(); render(); window.scrollTo({ top: 0 });
     });
 }

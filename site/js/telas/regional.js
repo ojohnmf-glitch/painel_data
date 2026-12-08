@@ -188,7 +188,7 @@ export function renderRegional(raiz, B, est, setUI, setF) {
   const cs1 = M.agregar(B, Gs, porSeg), cs0 = M.agregar(B, LYde(Gs), porSeg), ck1 = M.agregar(B, Gc, porSeg), ck0 = M.agregar(B, LYde(Gc), porSeg);
   const z = { kg: 0, val: 0, kgp: 0 };
   const tabCat = h("table", { class: "det simples resumo" },
-    cab(["Categoria", "Vendas", "Share volume", "vs AA", "Share valor", "vs AA", `Preço ponderado ${nomeSel}`, "vs AA", "Preço da categoria", "Índice (categoria = 100)", "% em promoção"]),
+    cab(["Categoria", "Vendas", "Share volume", "vs AA", "Share valor", "vs AA", `Preço ponderado ${nomeSel}`, "vs AA", "Preço da categoria", "Índice de preço (Categoria = 100)", "% em promoção"]),
     h("tbody", {}, ...cats.filter(s => ck1.get(s)?.kg > 0).map(s => {
       const a1 = cs1.get(s) ?? z, a0 = cs0.get(s) ?? z, b1 = ck1.get(s), b0 = ck0.get(s);
       const dv = b0 ? dif(sh(a1, b1, "kg"), sh(a0, b0, "kg")) : null, dr = b0 ? dif(sh(a1, b1, "val"), sh(a0, b0, "val")) : null;
@@ -240,7 +240,7 @@ export function renderRegional(raiz, B, est, setUI, setF) {
   const meses = janela13(B, c.corte);
   const fm = M.agregar(B, { ...Gs, meses }, porMes), km = M.agregar(B, { ...Gc, meses }, porMes);
   linhas(gShare, meses.map(fmt.mes), [
-    { nome: "Share volume", cor: "#2F6FED", largura: 3, dados: meses.map(p => sh(fm.get(p), km.get(p), "kg")) },
+    { nome: "Share volume", cor: "#0070C0", largura: 3, dados: meses.map(p => sh(fm.get(p), km.get(p), "kg")) },
     { nome: "Share valor", cor: COR.anoAtual, largura: 2, tracejado: true, dados: meses.map(p => sh(fm.get(p), km.get(p), "val")) },
   ], v => fmt.num(v, 1));
 }

@@ -94,6 +94,34 @@ Pergunta: quais SKUs explicam a variação de volume do recorte. Aqui toneladas 
 6. **"≈"**: item com mais de um código de barras mostra o maior DP entre os códigos; a regra fica escrita acima da tabela e no tooltip
    da célula. Não é distribuição consolidada. "sem DP" = sem registro de DP do item no mês neste mercado.
 
+## 0a-6. Categorias, Concorrência e padrão visual — regras atuais (08/12/2026)
+**Categorias — bloco Preço**
+- Ordem: números do topo → "Mesma embalagem, preço lado a lado" (largura inteira, antes da régua) → régua por marca | preço mês a mês →
+  diferença de preço × share → preço por região.
+- Mesma embalagem: coluna "Gramatura", grupos "<foco> × demais marcas" (a nota lista as marcas somadas) e "Índice (Demais marcas = 100)".
+- Todo índice de preço traz a base no título, coluna ou valor: "Categoria = 100", "<Concorrente> = 100", "Friboi = 100", "Demais marcas = 100".
+- Diferença de preço para o concorrente e share do foco: **dois gráficos empilhados com o mesmo eixo de meses**, cada um na sua unidade
+  (% de diferença de preço; % de share). Nunca eixo duplo no mesmo quadro. A nota diz que o alinhamento mostra coincidência no tempo, não causa.
+- Marca escolhida no filtro fica em destaque nas linhas (as demais esmaecem); o denominador do share continua sendo a categoria inteira.
+  Abaixo do gráfico de share, a nota lista as marcas que compõem "Outros" e quanto somam. O mesmo vale para o bloco de share da Visão geral.
+
+**Concorrência**
+- "Maiores avanços — concorrente × região × categoria" é o primeiro bloco depois dos números. Colunas: share (%), Δ share (p.p.) e
+  Δ volume (t) lado a lado, volume (t). Ordenação inicial por Δ share; botão alterna para Δ volume (`avo`).
+  Entram células com share acima do ano anterior e 1 t ou mais no período. Clique na linha abre Itens com região, categoria e as marcas
+  do concorrente aplicadas; "← Voltar para Concorrência" (ou o Voltar do navegador) devolve o recorte.
+- Texto: ganho de concorrente é "avanço observado naquele mercado". A base de varejo não demonstra transferência direta de compradores
+  ou de vendas entre duas marcas — nunca escrever "tirou de", "ganhou de".
+
+**Padrão visual e navegação**
+- Unidades: % para participação e taxa de crescimento; **p.p.** para diferença de share e de % em promoção; pontos para DP/DN e índice;
+  t para toneladas; R$/kg para preço ponderado. A mesma unidade no título, eixo, rótulo e tooltip (`opc.un`/`opc.unEixo` em `graficos.js`).
+- Comparativos foco × mercado: foco (Friboi) = 0070C0, mercado/categoria = 8C8C8C (`COR.friboi`, `COR.mercado`), em todas as abas.
+  Alta e queda sempre com cor **e** sinal (▲▼ ou +/−). Texto auxiliar em 5C667A (contraste ≥ 4,5:1 sobre branco).
+- Fluxo: Visão geral → categoria (clique na caixa da categoria ou na barra "Por categoria") ou região (barra "Por região") → SKU
+  ("Ver SKUs de <categoria> →" em Categorias; célula da matriz em Regionais; linha de Maiores avanços em Concorrência).
+  `setF({ aba, de, ui, ...filtros })` empilha no histórico; Itens mostra "← Voltar para <origem>".
+
 ## 0b. Resumo (aba inicial, para o comercial) — HISTÓRICO, aba removida em 07/12/2026 — incluída em 04/12/2026 a pedido do John
 Objetivo: responder em 10 segundos "como estamos vendendo, onde e contra quem", sem jargão.
 - Frase de abertura gerada dos números (vendas do foco, variação vs ano passado, share "de cada 100 kg", mercado). Só descreve.

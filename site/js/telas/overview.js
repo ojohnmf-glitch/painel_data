@@ -8,7 +8,7 @@ import { blocoMovimento } from "./movimento.js";
 
 const DET = { fab: "Fabricante", marca: "Marca", seg: "Segmento", item: "Item", reg: "Região" };
 
-export function renderOverview(raiz, B, est, setUI) {
+export function renderOverview(raiz, B, est, setUI, setF) {
   const ui = est.ui;
   const c = M.contexto(B, est.f);
   const campo = c.campo;
@@ -21,8 +21,8 @@ export function renderOverview(raiz, B, est, setUI) {
   const copiar = h("button", { type: "button", class: "btn-sec" }, "Copiar tabela");
 
   const topo = blocoShare(B, c, est);
-  const mov = blocoMovimento(B, c, est.f.modo);
-  raiz.replaceChildren(caixasShare(B, c, ORDEM_SEG, est.f.modo), ...topo.els, ...(mov?.els ?? []),
+  const mov = blocoMovimento(B, c, est.f.modo, setF);
+  raiz.replaceChildren(caixasShare(B, c, ORDEM_SEG, est.f.modo, setF), ...topo.els, ...(mov?.els ?? []),
     h("section", { class: "cartao bloco" },
       h("header", {}, h("h2", {}, "Detalhado"), h("span", { class: "sub" }, subtit), seletor(DET, ui.det, v => setUI({ det: v, detord: "val" }), "Agrupar por"), copiar),
       h("div", { class: "tabela-wrap longa" }, tabela), detNota));

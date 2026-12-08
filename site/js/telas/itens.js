@@ -82,8 +82,8 @@ export function renderItens(raiz, B, est, setUI) {
   const chip = (txt, d) => h("span", { class: "chip " + fmt.classeVar(d) }, txt);
   const delta = (d, casas = 0) => (d == null ? null : h("small", { class: fmt.classeVar(d, casas) }, ` ${fmt.sinal(d, casas)}`));
   const COLS = [["Vendas", `Volume em ${perA}`], ["Δ volume (t)", `${perA} menos ${perL}, em toneladas`], ["Δ volume (%)", `Sobre o volume de ${perL}. "sem base" = sem venda no período anterior`],
-    ["Share na categoria", `Volume do item ÷ volume da categoria dele em ${perA}; ao lado, variação em pp vs. ${perL}`], ["Preço R$/kg", `Valor ÷ kg em ${perA}. Em branco se o item vendeu menos de 1 t`],
-    ["Preço vs categoria", "Índice: 100 = preço médio da categoria no mesmo período"],
+    ["Share na categoria", `Volume do item ÷ volume da categoria dele em ${perA}; ao lado, variação em p.p. vs. ${perL}`], ["Preço (R$/kg)", `Valor ÷ kg em ${perA}. Em branco se o item vendeu menos de 1 t`],
+    ["Índice de preço (Categoria = 100)", "Preço do item ÷ preço ponderado da categoria dele no mesmo período × 100"],
     ["DP", `DP do item em ${mesA}; ao lado, variação em pontos vs. ${mesL}. ${REGRA_APROX}`], ["kg por ponto de DP", `Venda por ponto de DP: kg vendidos em ${mesA} ÷ DP de ${mesA}; ao lado, variação vs. ${mesL}`]];
   const tabela = h("table", { class: "det simples itens" },
     h("thead", {},
@@ -122,7 +122,8 @@ export function renderItens(raiz, B, est, setUI) {
 
   const gDisp = div("grafico g-alta");
   const per = `${local} · ${perA} vs. ${perL}`;
-  const voltar = est.ui.de === "regional" ? h("button", { type: "button", class: "btn-sec voltar" }, "← Voltar para Regionais") : null;
+  const ORIGEM = { regional: ["Regionais", "recorte vindo da matriz de Regionais"], concorrencia: ["Concorrência", "recorte vindo de Maiores avanços, em Concorrência"], categorias: ["Categorias", "recorte vindo de Categorias"] }[est.ui.de];
+  const voltar = ORIGEM ? h("button", { type: "button", class: "btn-sec voltar" }, `← Voltar para ${ORIGEM[0]}`) : null;
   voltar?.addEventListener("click", () => history.back());
   const ordenar = () => botoes(ORDENS, ordem, v => setUI({ ito: v }));
   const pts = itens.filter(x => x.dv != null && x.peso0 != null);
@@ -130,7 +131,7 @@ export function renderItens(raiz, B, est, setUI) {
   const maxD = Math.max(...pts.map(x => Math.abs(x.d)), 1);
   const tituloRank = ordem === "queda" ? "maiores quedas" : ordem === "alta" ? "maiores altas" : "maiores quedas e maiores altas";
   raiz.replaceChildren(
-    voltar ? h("div", { class: "barra-voltar" }, voltar, h("span", { class: "sub" }, `Itens de ${local}${c.segs ? " · " + [...c.segs].map(nomeSeg).join(", ") : ""} — recorte vindo da matriz de Regionais`)) : "",
+    voltar ? h("div", { class: "barra-voltar" }, voltar, h("span", { class: "sub" }, `Itens de ${c.focoNome} · ${local}${c.segs ? " · " + [...c.segs].map(nomeSeg).join(", ") : ""} — ${ORIGEM[1]}`)) : "",
     tiles,
     h("div", { class: "grade2" },
       h("section", { class: "cartao bloco larga" },
@@ -151,7 +152,7 @@ export function renderItens(raiz, B, est, setUI) {
         h("div", { class: "tabela-wrap longa" }, tabela),
         h("p", { class: "nota" }, `Vendas, share e preço são de ${perA} contra ${perL}; DP e venda por ponto de DP são só do mês de ${mesA} contra ${mesL}. ` +
           `Leituras: ${["distribuicao", "giro", "semdp"].map(k => `"${DIAG[k].rot}" = ${DIAG[k].desc[0].toLowerCase() + DIAG[k].desc.slice(1)}`).join("; ")}. O critério de cada leitura aparece ao passar o mouse. ` +
-          `Share na categoria = volume do item ÷ volume da categoria dele. Preço vs categoria: 100 = média da categoria. ` +
+          `Share na categoria = volume do item ÷ volume da categoria dele. Índice de preço: Categoria = 100 (preço ponderado da categoria do item). ` +
           `O dado mostra o que aconteceu, não o porquê. Qualquer causa = [hipótese a validar com comercial/supply].`))));
 
   if (rank.length) {
