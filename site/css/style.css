@@ -3,7 +3,7 @@
   --friboi: #0070C0;
   --acento: #2F6FED; --acento-suave: #EAF1FE;
   --fundo: #F1F3F7; --cartao: #FFFFFF; --painel: #F6F8FB;
-  --texto: #1D2433; --suave: #7B8598; --borda: #E4E8EF; --linha: #EEF1F5;
+  --texto: #1D2433; --suave: #5C667A; --borda: #E4E8EF; --linha: #EEF1F5;
   --sobe: #0E9F6E; --sobe-fundo: #E7F7F0; --desce: #E0483D; --desce-fundo: #FDECEA;
   --raio: 16px; --sombra: 0 1px 2px rgba(16, 24, 40, .04), 0 1px 3px rgba(16, 24, 40, .04);
 }
@@ -57,7 +57,7 @@ details.multi .painel {
 .vazio { color: var(--suave); text-align: center; padding: 48px 16px; }
 .rodape { padding: 10px 24px 16px; font-size: 11.5px; color: var(--suave); }
 .sub { font-size: 12px; color: var(--suave); }
-.nota { margin: 8px 0 0; font-size: 11px; color: var(--suave); line-height: 1.5; }
+.nota { margin: 8px 0 0; font-size: 11.5px; color: var(--suave); line-height: 1.5; }
 .sobe { color: var(--sobe); }
 .desce { color: var(--desce); }
 .chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; background: var(--painel); color: var(--suave); }
@@ -272,3 +272,10 @@ table.itens .ini { border-left: 2px solid var(--borda); }
 table.itens td.sem-base { color: var(--suave); font-style: italic; }
 .regra { margin: 0 0 10px; padding: 8px 12px; border-radius: 10px; background: var(--painel); font-size: 12px; color: var(--suave); line-height: 1.5; }
 .regra b { color: var(--texto); }
+
+/* ---------- fluxo Visão geral → categoria/região → SKU ---------- */
+.tile.clicavel { cursor: pointer; transition: box-shadow .15s; }
+.tile.clicavel:hover, .tile.clicavel:focus-visible { outline: 2px solid var(--acento); outline-offset: -2px; }
+table.avancos td.ir { color: var(--acento); font-weight: 500; font-size: 12px; }
+table.avancos tr.clicavel:focus-visible td { background-color: var(--acento-suave); }
+.barra-topo .btn-sec { height: 34px; padding: 0 14px; border-radius: 999px; font-size: 13px; }

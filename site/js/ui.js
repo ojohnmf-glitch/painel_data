@@ -16,7 +16,7 @@ export const botoes = (opcoes, valor, aoMudar) => h("div", { class: "botoes" }, 
   b.addEventListener("click", () => aoMudar(k));
   return b;
 }));
-const EIXO = { axisLine: { lineStyle: { color: "#E4E8EF" } }, axisTick: { show: false }, axisLabel: { color: "#7B8598" }, splitLine: { lineStyle: { color: "#EEF1F5" } } };
+const EIXO = { axisLine: { lineStyle: { color: "#E4E8EF" } }, axisTick: { show: false }, axisLabel: { color: "#566074" }, splitLine: { lineStyle: { color: "#EEF1F5" } } };
 echarts.registerTheme("painel", {
   textStyle: { color: "#1D2433" },
   categoryAxis: EIXO, valueAxis: EIXO,

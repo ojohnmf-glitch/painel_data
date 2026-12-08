@@ -29,10 +29,18 @@ export function blocoShare(B, c, est) {
     const ano = anos.map(ms => ({ ms, m: M.agregar(B, { ...G, meses: ms }, (r, i) => grupo(chave(r, i))), t: M.total(M.agregar(B, { ...G, meses: ms })) }));
     const mes = M.agregar(B, { ...G, meses }, (r, i) => `${porMes(r)}|${grupo(chave(r, i))}`);
     const series = [...nomes, OUTROS].filter(k => ano.some(x => x.m.get(k)?.kg > 0));
-    const linhas = series.filter(k => k === OUTROS || nomes.indexOf(k) < nLinhas);
+    const sel = new Set((est.f.marca ?? []).map(m => grupo(rotulo === "Marca" ? m : B.marcaFab.get(m))).filter(k => k !== OUTROS)); // seleção do usuário: só destaca, o denominador é a categoria inteira
+    const linhas = series.filter(k => k === OUTROS || nomes.indexOf(k) < nLinhas || sel.has(k));
+    // quem compõe "Outros" no período atual, do maior para o menor
+    const bruto = M.agregar(B, G, chave), fora = [...bruto].filter(([k, a]) => !nomes.includes(k) && a.kg > 0).sort((x, y) => y[1].kg - x[1].kg).map(x => x[0]);
+    const txtFora = fora.length ? `Outros = ${fora.slice(0, 6).join(", ")}${fora.length > 6 ? ` e mais ${fora.length - 6}` : ""}` : null;
+    const selFora = (est.f.marca ?? []).filter(m => rotulo === "Marca" && !nomes.includes(m));
     const lados = [["kg", "volume"], ["val", "valor"]].map(([campo, rot]) => ({ campo, rot, gBar: div("grafico g-alta"), gLin: div("grafico g-alta") }));
     const legenda = h("div", { class: "leg" }, ...series.map(k => { const b = h("i"); b.style.background = cor(k); return h("span", {}, b, k); }),
-      linhas.length < series.length ? h("small", {}, `linha mensal: ${nLinhas} maiores e Outros`) : null);
+      linhas.length < series.length ? h("small", {}, `linha mensal: ${nLinhas} maiores e Outros`) : null,
+      txtFora ? h("small", { title: `Outros = ${fora.join(", ")}` }, txtFora) : null,
+      sel.size ? h("small", {}, `em destaque: ${[...sel].join(", ")} · share sempre sobre a categoria inteira`) : null,
+      selFora.length ? h("small", {}, `${selFora.join(", ")} está dentro de Outros`) : null);
     const el = h("section", { class: "cartao share-topo" },
       h("div", { class: "cab" }, h("span", { class: "visao" }, rotulo), legenda),
       ...lados.flatMap(l => [
@@ -57,9 +65,9 @@ export function blocoShare(B, c, est) {
           xAxis: { type: "category", data: meses.map(fmt.mes), boundaryGap: false, axisLabel: { fontSize: 11.5 } },
           yAxis: { type: "value", show: false, scale: true },
           series: linhas.map(k => ({
-            name: k, type: "line", smooth: false, symbolSize: 4, lineStyle: { width: 2.5, color: cor(k) }, itemStyle: { color: cor(k) },
+            name: k, type: "line", smooth: false, symbolSize: 4, z: sel.has(k) ? 5 : 2, lineStyle: { width: sel.has(k) ? 4.5 : 2.5, color: cor(k), opacity: sel.size && !sel.has(k) ? 0.3 : 1 }, itemStyle: { color: cor(k), opacity: sel.size && !sel.has(k) ? 0.35 : 1 },
             data: meses.map(p => { const a = mes.get(`${p}|${k}`); return a ? M.razao(a[campo], M.total(totMes, p)[campo]) : null; }),
-            label: { show: true, position: "inside", fontSize: 11.5, fontWeight: 600, color: textoSobre(cor(k)), backgroundColor: cor(k), padding: [2, 3], borderRadius: 3, formatter: p => fmt.num(p.value, 1) },
+            label: { show: true, position: "inside", fontSize: 11.5, fontWeight: 600, color: textoSobre(cor(k)), backgroundColor: cor(k), padding: [2, 3], borderRadius: 3, formatter: p => (sel.size && !sel.has(k) ? "" : fmt.num(p.value, 1)) },
             labelLayout: { hideOverlap: true },
           })),
         });
@@ -77,7 +85,7 @@ export function blocoShare(B, c, est) {
 }
 
 /** Caixas no topo da Visão geral: share volume e share valor do foco (nível e variação em p.p.) e share dentro de cada categoria. */
-export function caixasShare(B, c, ordemSeg, modo) {
+export function caixasShare(B, c, ordemSeg, modo, setF) {
   const nomeSeg = s => B.meta.segmentos?.[s] ?? s;
   const tot = G => M.total(M.agregar(B, G));
   const per = fmt.rotPeriodo(modo, c.meses), perLY = fmt.periodo(c.mesesLY);
@@ -102,13 +110,15 @@ export function caixasShare(B, c, ordemSeg, modo) {
   const cats = ordemSeg.filter(s => (a.k1.get(s)?.kg ?? 0) > 0).map(s => {
     const vol = sh(a.f1.get(s) ?? z, a.k1.get(s), "kg"), val = sh(a.f1.get(s) ?? z, a.k1.get(s), "val");
     const dvol = c.temLY && a.k0.get(s) ? dif(vol, sh(a.f0.get(s) ?? z, a.k0.get(s), "kg")) : null, dval = c.temLY && a.k0.get(s) ? dif(val, sh(a.f0.get(s) ?? z, a.k0.get(s), "val")) : null;
-    return h("div", { class: "tile menor", title: `Variação do share dentro da categoria: mudança da participação de ${c.focoNome} em ${nomeSeg(s)}, em p.p. Não é a contribuição para o share total (essa está no bloco de decomposição).` },
+    const cx = h("div", { class: "tile menor" + (setF ? " clicavel" : ""), ...(setF ? { role: "link", tabindex: "0" } : {}), title: `Variação do share dentro da categoria: mudança da participação de ${c.focoNome} em ${nomeSeg(s)}, em p.p. Não é a contribuição para o share total (essa está no bloco de decomposição).${setF ? " Clique para abrir a categoria." : ""}` },
       h("div", { class: "tile-rot" }, nomeSeg(s)), h("div", { class: "tile-num" }, fmt.pct(vol)),
       dvol == null ? h("span", { class: "chip" }, "sem base") : h("span", { class: "chip " + fmt.classeVar(dvol) }, fmt.ppt(dvol)),
       h("div", { class: "tile-dica" }, "em valor ", h("b", {}, fmt.pct(val)), dval == null ? null : h("span", { class: fmt.classeVar(dval) }, ` ${fmt.ppt(dval)}`)));
+    if (setF) { const ir = () => setF({ aba: "categorias", ui: { cat: s } }); cx.addEventListener("click", ir); cx.addEventListener("keydown", e => { if (e.key === "Enter") ir(); }); }
+    return cx;
   });
   return h("div", { class: "caixas-share" },
     h("div", { class: "pilha" }, grande("Share volume", "kg"), grande("Share valor", "val")),
-    h("div", { class: "cats" }, h("div", { class: "cats-rot" }, h("b", {}, "Variação do share dentro da categoria"), ` · share volume de ${c.focoNome} em cada categoria · ${per}${c.temLY ? ` vs. ${perLY}` : ""}`),
+    h("div", { class: "cats" }, h("div", { class: "cats-rot" }, h("b", {}, "Variação do share dentro da categoria"), ` · share volume de ${c.focoNome} em cada categoria · ${per}${c.temLY ? ` vs. ${perLY}` : ""}${setF ? " · clique para abrir a categoria" : ""}`),
       h("div", { class: "cats-grade" }, ...cats)));
 }

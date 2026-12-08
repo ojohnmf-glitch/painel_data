@@ -7,10 +7,10 @@ import { COR } from "../cores.js";
 import { h, div, grafico } from "../ui.js";
 import { ORDEM_SEG } from "./categorias.js";
 
-const COR_MERC = "#A6A6A6", COR_MIX = "#8E7CC3";
+const COR_MERC = COR.mercado, COR_FOCO = COR.friboi, COR_MIX = "#8E7CC3";
 
 /** Devolve { els, desenhar } ou null se não houver base do ano anterior. */
-export function blocoMovimento(B, c, modo) {
+export function blocoMovimento(B, c, modo, setF) {
   if (!c.temLY) return null;
   const campo = c.campo, rotMed = campo === "val" ? "valor" : "volume";
   const nomeSeg = s => B.meta.segmentos?.[s] ?? s;
@@ -66,14 +66,14 @@ export function blocoMovimento(B, c, modo) {
   const alt = n => `height:${Math.max(110, 34 + n * 30)}px`;
   const gTot = div("grafico", alt(2)), gCat = div("grafico", alt(linCat.length * 1.5)), gReg = div("grafico", alt(linReg.length * 1.5));
   const gPM = div("grafico", alt(pMarca.length + 1)), gPC = pCat ? div("grafico", alt(pCat.length + 1)) : null;
-  const leg = () => h("span", { class: "mov-leg" }, h("i", { style: `background:${COR_MERC}` }), "Mercado", h("i", { style: `background:${COR.anoAtual}` }), c.focoNome);
+  const leg = () => h("span", { class: "mov-leg" }, h("i", { style: `background:${COR_MERC}` }), "Mercado", h("i", { style: `background:${COR_FOCO}` }), c.focoNome);
   const s1 = h("section", { class: "cartao bloco" },
     h("header", {}, h("h2", {}, `${c.focoNome} × mercado — variação de ${rotMed} (%)`), h("span", { class: "sub" }, `${fmt.regiao(c.mercado)} · ${per} vs. ${perLY} · cada taxa sobre o ${rotMed} anterior da própria série`)),
     veredito,
     h("div", { class: "mov" },
       painel("Total do recorte", "mesma escala, origem em zero", gTot, h("p", { class: "nota" }, "Mercado monitorado = todas as marcas lidas pela NIQ no recorte. Passe o mouse para ver toneladas e R$.")),
-      painel("Por categoria", ["variação % · ", leg()], gCat),
-      painel("Por região", ["variação % · entre parênteses, o peso da região no mercado das 7 regionais · ", leg()], gReg, h("p", { class: "nota" }, "Sempre as 7 regionais; o Norte não é lido por região."))));
+      painel("Por categoria", ["variação % · ", leg()], gCat, h("p", { class: "nota" }, "Clique numa barra para abrir a categoria.")),
+      painel("Por região", ["variação % · entre parênteses, o peso da região no mercado das 7 regionais · ", leg()], gReg, h("p", { class: "nota" }, "Sempre as 7 regionais; o Norte não é lido por região. Clique numa barra para abrir a regional."))));
   const s2 = h("section", { class: "cartao bloco" },
     h("header", {}, h("h2", {}, `Contribuição para a variação do share total de ${c.focoNome}`), h("span", { class: "sub" }, `share ${rotMed} ${fmt.pct(sh0)} → ${fmt.pct(sh1)} (${fmt.ppt(dsh)}) · ${per} vs. ${perLY} · em p.p.`)),
     h("div", { class: "mov dois" },
@@ -98,7 +98,7 @@ export function blocoMovimento(B, c, modo) {
   const duplo = (el, linhas, larg) => grafico(el, {
     ...eixos(linhas.map(l => l.rot), larg, el.clientWidth < 420),
     tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, formatter: ps => dica(linhas[ps[0].dataIndex]) },
-    series: [["Mercado", COR_MERC, l => l.vm], [c.focoNome, COR.anoAtual, l => l.vf]].map(([nome, cor, d], n) => ({
+    series: [["Mercado", COR_MERC, l => l.vm], [c.focoNome, COR_FOCO, l => l.vf]].map(([nome, cor, d], n) => ({
       name: nome, type: "bar", barMaxWidth: 13, barGap: "10%", itemStyle: { color: cor, borderRadius: 2 }, data: linhas.map(l => (d(l) == null ? null : lado(d(l)))), label: rotulo(fmt.varPct), markLine: n ? undefined : zero })),
   });
   const simples = (el, linhas, cor, dicaL) => grafico(el, {
@@ -110,10 +110,14 @@ export function blocoMovimento(B, c, modo) {
     grafico(gTot, {
       ...eixos(["Mercado monitorado", c.focoNome], 150),
       tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, formatter: ps => (ps[0].dataIndex ? detalhe(c.focoNome, f1, f0) : detalhe("Mercado monitorado", c1, c0)) },
-      series: [{ type: "bar", barMaxWidth: 26, data: [{ ...lado(total.vm), itemStyle: { color: COR_MERC, borderRadius: 3 } }, { ...lado(total.vf), itemStyle: { color: COR.anoAtual, borderRadius: 3 } }],
+      series: [{ type: "bar", barMaxWidth: 26, data: [{ ...lado(total.vm), itemStyle: { color: COR_MERC, borderRadius: 3 } }, { ...lado(total.vf), itemStyle: { color: COR_FOCO, borderRadius: 3 } }],
         label: { ...rotulo(fmt.varPct), fontWeight: 700, fontSize: 14 }, markLine: zero }],
     });
-    duplo(gCat, linCat, 110); duplo(gReg, linReg, 150);
+    const cCat = duplo(gCat, linCat, 110), cReg = duplo(gReg, linReg, 150);
+    if (setF) {
+      cCat.on("click", p => setF({ aba: "categorias", ui: { cat: linCat[p.dataIndex].k } }));
+      cReg.on("click", p => setF({ aba: "regional", mercado: linReg[p.dataIndex].k }));
+    }
     if (trivial) return;
     const corPP = l => (l.tot ? COR.anoAtual : l.mix ? COR_MIX : Number(l.d.toFixed(1)) < 0 ? COR.desce : Number(l.d.toFixed(1)) > 0 ? COR.sobe : COR.neutro);
     const comTotal = p => [{ nome: "Variação do share total", d: dsh, tot: true }, ...p];

@@ -35,7 +35,7 @@ export function blocoEvolutivo(B, f, ui, setUI, rotulo = "") {
     h("p", { class: "nota" }, "Linha cinza tracejada = mesmo mês do ano passado (útil para sazonalidade). Arraste a barra para aproximar; ícone no canto exporta PNG."));
   const desenhar = () => linhas(g, periodos.map(fmt.mes), [
     { nome: "Ano passado (mesmo mês)", cor: COR.anoAnt, tracejado: true, largura: 1.5, semPontos: true, dados: periodos.map(p => valor(M.anoAnt(p))) },
-    { nome: c.focoNome, cor: "#2F6FED", largura: 3, area: true, dados: serie },
-  ], v => fmt.num(v, casas), { zoom: true, png: `evolutivo_${c.focoNome}_${m}`.toLowerCase(), zero: m === "nivel" });
+    { nome: c.focoNome, cor: COR.friboi, largura: 3, area: true, dados: serie },
+  ], v => fmt.num(v, casas), { un: m === "share" || m === "promo" ? "%" : " " + unidade, unEixo: m === "share" || m === "promo" ? "%" : "", zoom: true, png: `evolutivo_${c.focoNome}_${m}`.toLowerCase(), zero: m === "nivel" });
   return { secao, desenhar };
 }
