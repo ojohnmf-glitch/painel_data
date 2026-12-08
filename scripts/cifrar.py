@@ -24,7 +24,7 @@ ARQ_SENHA = RAIZ / ".senha_painel"
 MAGICO = b"PNL1"
 ITERACOES = 600_000
 TEXTO_CHECK = b"PAINEL-NIELSEN-OK"
-ARQUIVOS = ["meta", "fatos", "distrib", "sinais"]
+ARQUIVOS = ["meta", "fatos", "distrib", "sinais", "abertura"]
 MIN_SENHA = 14
 
 

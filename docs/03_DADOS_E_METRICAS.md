@@ -85,3 +85,12 @@ Falha = não publica.
   check do mesmo mês (tolerância 0,05 pp / 0,1%). Os valores de referência ficam em `scripts/ancoras.json`, preenchidos pelo John
   a cada mês (3 números) — é o que prova que o painel e o check contam a mesma história.
 - Tamanho total de `site/data/` < 5 MB.
+
+
+## Abertura das regionais (incluída em 08/12/2026)
+- Arquivos opcionais em `entrada/`: exports UPC com mercados além dos 8 da base check (hoje NORDESTE, REGIOES, SUDESTE).
+  O pipeline os reconhece pelos mercados (tipo DETALHE), aplica as mesmas exclusões e agrega por mercado × mês × marca × segmento.
+- Só entram os mercados listados em `regras.ABERTURA` (canal, formato, UF/área, região metropolitana e os equivalentes do Brasil).
+- Conferências automáticas (viram aviso): os mercados repetidos da base check têm de dar o mesmo volume (tolerância 0,1%) e
+  autosserviço + cash & carry tem de fechar com a regional (0,5%). Em nov/26 as duas fecharam sem aviso.
+- Share = marca ÷ categoria dentro do próprio submercado. DN/DP não são calculados nesse nível.

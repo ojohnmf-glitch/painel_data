@@ -248,3 +248,17 @@ table.matriz tr.sel th[scope=row]::after { content: " ●"; font-size: 9px; }
 .mx-leg-txt { margin-left: 10px; }
 .aviso { margin: 0 0 12px; padding: 9px 12px; border-radius: 10px; background: var(--acento-suave); font-size: 13px; }
 .barra-voltar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+
+/* ---------- Regionais: abertura por canal, formato, UF e RM ---------- */
+table.abertura tr.grupo td { background: var(--painel); font-weight: 700; font-size: 12.5px; padding: 7px 8px; border-bottom: 0; }
+table.abertura tr.grupo small { font-weight: 400; color: var(--suave); }
+table.abertura tr.fraco td { color: var(--suave); }
+table.abertura td.txt small { color: var(--suave); font-weight: 400; }
+
+/* ---------- tabelas com barra e linha clicável (Regionais) ---------- */
+table.resumo { font-size: 13.5px; }
+table.resumo td { padding: 9px 8px; background: none; }
+table.resumo td.barra { background: linear-gradient(90deg, rgba(47, 111, 237, .13) var(--barra, 0%), transparent var(--barra, 0%)); font-weight: 600; }
+table.resumo tr.clicavel { cursor: pointer; }
+table.resumo tr.clicavel:hover td { background-color: var(--acento-suave); }
+.tabela-wrap.livre { max-height: none; }

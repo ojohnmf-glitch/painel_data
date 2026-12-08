@@ -65,6 +65,15 @@ contribuição para a variação do share total → Detalhado.
   "← Voltar para Regionais" (ou o Voltar do navegador) devolve o recorte anterior.
 - **Preço**: cartão "Preço ponderado <foco> (R$/kg)" = valor ÷ volume; variação de preço sempre em cor neutra.
 
+## 0a-4. Regionais — Abertura da regional (08/12/2026)
+Bloco entre a tabela por categoria e as de DN/DP, para a regional em análise: share do foco, Δ share (p.p.), Δ volume do foco,
+variação do mercado e preço ponderado por **canal** (autosserviço × cash & carry), **formato de loja**, **UF ou área** e
+**região metropolitana** — os três últimos só do autosserviço. Canal e formato trazem também o share no mesmo recorte do Brasil.
+Fonte: exports detalhados NORDESTE, REGIOES e SUDESTE → `abertura.json` (mercado × mês × marca × segmento, sem item).
+Lista de mercados e rótulos em `regras.ABERTURA`; ficam fora microáreas, recortes que cruzam regionais e formato × RM.
+Linhas com menos de 5 t da categoria no período aparecem em cinza com "base pequena". As linhas de UF e RM se sobrepõem: não somar.
+Segue Região, Período, Categoria, Medida e marca; não segue Embalagem nem Item. Sem os exports detalhados, o bloco some.
+
 ## 0b. Resumo (aba inicial, para o comercial) — HISTÓRICO, aba removida em 07/12/2026 — incluída em 04/12/2026 a pedido do John
 Objetivo: responder em 10 segundos "como estamos vendendo, onde e contra quem", sem jargão.
 - Frase de abertura gerada dos números (vendas do foco, variação vs ano passado, share "de cada 100 kg", mercado). Só descreve.
