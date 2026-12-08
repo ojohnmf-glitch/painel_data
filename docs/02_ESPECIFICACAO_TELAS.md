@@ -122,6 +122,25 @@ Pergunta: quais SKUs explicam a variação de volume do recorte. Aqui toneladas 
   ("Ver SKUs de <categoria> →" em Categorias; célula da matriz em Regionais; linha de Maiores avanços em Concorrência).
   `setF({ aba, de, ui, ...filtros })` empilha no histórico; Itens mostra "← Voltar para <origem>".
 
+## 0a-7. Revisão para o gerente comercial regional (08/12/2026)
+Quem usa: gerente comercial de Alimentos Preparados, um por regional. Perguntas que a primeira tela responde: como está minha regional,
+onde cresço, onde caio, que item pede atenção, como está minha distribuição.
+- **Regional em botões** no topo de todas as abas (Brasil + 7 regionais, nomes por extenso via `fmt.regiao`), no lugar do seletor.
+  O navegador lembra a última regional escolhida (`localStorage`, chave `painel.regiao`, só o nome da regional) e o painel abre nela
+  quando o link vem sem recorte; link com recorte (compartilhado) é respeitado. "Limpar filtros" não troca a regional.
+- **Visão geral**, ordem: 4 indicadores (share volume, share valor, volume, valor — os dois últimos com a variação do mercado ao lado) →
+  caixas por categoria → **Leitura rápida** → share por fabricante e marca → Friboi × mercado → análise detalhada (recolhida) → Detalhado.
+- **Leitura rápida** (`telas/leitura.js`): quatro colunas, três linhas cada, só fatos da base, cada linha clicável:
+  Onde cresce / Onde cai (marca × categoria, maior Δ da medida; variação menor que 0,1% do total do foco fica fora),
+  Itens que pedem atenção (SKUs com maior queda em t, com a leitura automática da aba Itens) e Distribuição (maiores quedas de DP
+  marca × categoria, mês de corte vs mesmo mês do ano anterior, e quantas combinações caíram 3 pontos ou mais). Não afirma causa.
+- **Contribuição para a variação do share total** virou "Análise detalhada", recolhida por padrão (abre com um clique e fica aberta).
+- **Detalhado**: cabeçalhos com unidade, coluna Δ volume (%) ao lado de Δ share (p.p.); DN/DP só aparecem quando existem no nível escolhido.
+- **Regionais**: com regional escolhida, a aba abre no detalhe dela (indicadores → share mensal e marcas → categorias → DP e DN → abertura)
+  e a matriz região × categoria vai para o fim, como comparação com as outras. Em Brasil, a matriz continua abrindo a aba.
+- **Concorrência**: com regional escolhida, "Maiores avanços" mostra só a regional (concorrente × categoria).
+- **Categorias**: o cartão de sinais avisa que é Brasil inteiro quando a regional escolhida é outra.
+
 ## 0b. Resumo (aba inicial, para o comercial) — HISTÓRICO, aba removida em 07/12/2026 — incluída em 04/12/2026 a pedido do John
 Objetivo: responder em 10 segundos "como estamos vendendo, onde e contra quem", sem jargão.
 - Frase de abertura gerada dos números (vendas do foco, variação vs ano passado, share "de cada 100 kg", mercado). Só descreve.

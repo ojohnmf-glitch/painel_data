@@ -5,6 +5,7 @@ import { h, seletor } from "../ui.js";
 import { blocoShare, caixasShare } from "./shareTopo.js";
 import { ORDEM_SEG } from "./categorias.js";
 import { blocoMovimento } from "./movimento.js";
+import { blocoLeitura } from "./leitura.js";
 
 const DET = { fab: "Fabricante", marca: "Marca", seg: "Segmento", item: "Item", reg: "Região" };
 
@@ -22,7 +23,7 @@ export function renderOverview(raiz, B, est, setUI, setF) {
 
   const topo = blocoShare(B, c, est);
   const mov = blocoMovimento(B, c, est.f.modo, setF);
-  raiz.replaceChildren(caixasShare(B, c, ORDEM_SEG, est.f.modo, setF), ...topo.els, ...(mov?.els ?? []),
+  raiz.replaceChildren(caixasShare(B, c, ORDEM_SEG, est.f.modo, setF), blocoLeitura(B, c, est, setF, ORDEM_SEG) ?? "", ...topo.els, ...(mov?.els ?? []),
     h("section", { class: "cartao bloco" },
       h("header", {}, h("h2", {}, "Detalhado"), h("span", { class: "sub" }, subtit), seletor(DET, ui.det, v => setUI({ det: v, detord: "val" }), "Agrupar por"), copiar),
       h("div", { class: "tabela-wrap longa" }, tabela), detNota));
@@ -33,8 +34,8 @@ export function renderOverview(raiz, B, est, setUI, setF) {
   // ---------- detalhado ----------
   const det = detalhado(B, c, ui);
   montarTabela(tabela, det, ui, setUI);
-  detNota.textContent = "%: participação na categoria (mesmo mercado, período e segmentos). Δ share: " +
-    `${campo === "val" ? "valor" : "volume"} vs mesmo período do ano passado. DN/DP: ${fmt.mes(c.corte)}; por marca só com 1 segmento no filtro; ` +
+  detNota.textContent = "Share = participação na categoria (mesmo mercado, período e segmentos). Δ = contra o mesmo período do ano passado; Δ share em " +
+    `${campo === "val" ? "valor" : "volume"}. DN/DP (${fmt.mes(c.corte)}) aparecem por item, ou por marca com 1 categoria no filtro; ` +
     "≈ = item com vários UPCs (máximo). Preço em branco se < 1 t.";
   copiar.addEventListener("click", async () => {
     const tsv = [det.colunas.map(x => x.rot), ...det.linhas.concat([det.total]).map(l => det.colunas.map(x => x.txt(l)))]
@@ -71,10 +72,10 @@ function detalhado(B, c, ui) {
     const share = M.razao(a[campo], ca[campo]);
     const shareLY = c.temLY && l ? M.razao(l[campo], cl[campo]) : c.temLY ? 0 : null;
     const d = dist(k);
-    const nome = ui.det === "item" ? D.item[k] : ui.det === "seg" ? nomeSeg(k) : k;
+    const nome = ui.det === "item" ? D.item[k] : ui.det === "seg" ? nomeSeg(k) : reg ? fmt.regiao(k) : k;
     return { nome, val: a.val, kg: a.kg, pval: M.razao(a.val, ca.val), pkg: M.razao(a.kg, ca.kg),
       preco: a.kg >= 1000 ? a.val / a.kg : null, dn: d?.dn ?? null, dp: d?.dp ?? null, aprox: !!d?.aprox,
-      dsh: shareLY != null ? share - shareLY : null };
+      dsh: shareLY != null ? share - shareLY : null, dvol: c.temLY && l ? M.varP(a[campo], l[campo]) : null };
   }).filter(l => l.kg > 0);
   const tA = [...atual.values()].reduce((s, a) => ({ kg: s.kg + a.kg, val: s.val + a.val }), { kg: 0, val: 0 });
   const tL = [...ly.values()].reduce((s, a) => ({ kg: s.kg + a.kg, val: s.val + a.val }), { kg: 0, val: 0 });
@@ -82,19 +83,20 @@ function detalhado(B, c, ui) {
   const cA = sum(catA), cL = sum(catL);
   const total = { nome: "Total", val: tA.val, kg: tA.kg, pval: M.razao(tA.val, cA.val), pkg: M.razao(tA.kg, cA.kg),
     preco: tA.kg >= 1000 ? tA.val / tA.kg : null, dn: null, dp: null,
-    dsh: c.temLY ? M.razao(tA[campo], cA[campo]) - (M.razao(tL[campo], cL[campo]) ?? 0) : null, total: true };
+    dsh: c.temLY ? M.razao(tA[campo], cA[campo]) - (M.razao(tL[campo], cL[campo]) ?? 0) : null, dvol: c.temLY ? M.varP(tA[campo], tL[campo]) : null, total: true };
   const dnTxt = (l, k) => l[k] == null ? "—" : (l.aprox ? "≈" : "") + fmt.num(l[k], 1);
   const colunas = [
     { k: "nome", rot: DET[ui.det], txt: l => l.nome, texto: true },
-    { k: "val", rot: "Vendas valor (R$ mi)", txt: l => fmt.num(l.val / 1e6, 1), barra: true },
-    { k: "pval", rot: "% valor", txt: l => fmt.pct(l.pval), barra: true },
-    { k: "kg", rot: "Vendas (t)", txt: l => fmt.num(l.kg / 1000, fmt.casasT(l.kg / 1000)), barra: true },
-    { k: "pkg", rot: "% volume", txt: l => fmt.pct(l.pkg), barra: true },
-    { k: "preco", rot: "Preço R$/kg", txt: l => (l.preco == null ? "" : fmt.num(l.preco, 2)), barra: true },
+    { k: "val", rot: "Valor (R$ mi)", txt: l => fmt.num(l.val / 1e6, 1), barra: true },
+    { k: "pval", rot: "Share valor (%)", txt: l => fmt.pct(l.pval), barra: true },
+    { k: "kg", rot: "Volume (t)", txt: l => fmt.num(l.kg / 1000, fmt.casasT(l.kg / 1000)), barra: true },
+    { k: "pkg", rot: "Share volume (%)", txt: l => fmt.pct(l.pkg), barra: true },
+    { k: "preco", rot: "Preço (R$/kg)", txt: l => (l.preco == null ? "" : fmt.num(l.preco, 2)), barra: true },
     { k: "dn", rot: "DN", txt: l => dnTxt(l, "dn"), barra: true },
     { k: "dp", rot: "DP", txt: l => dnTxt(l, "dp"), barra: true },
-    { k: "dsh", rot: "Δ share vs AA", txt: l => fmt.pp(l.dsh), cls: l => fmt.classeVar(l.dsh) },
-  ];
+    { k: "dvol", rot: `Δ ${campo === "val" ? "valor" : "volume"} (%)`, txt: l => fmt.varPct(l.dvol), cls: l => fmt.classeVar(l.dvol) },
+    { k: "dsh", rot: "Δ share (p.p.)", txt: l => fmt.pp(l.dsh), cls: l => fmt.classeVar(l.dsh) },
+  ].filter(x => !["dn", "dp"].includes(x.k) || linhas.some(l => l[x.k] != null)); // DN/DP só aparecem quando há dado nesse nível
   const col = colunas.find(x => x.k === ui.detord) ?? colunas[1];
   const dir = ui.detdir === "asc" ? 1 : -1;
   linhas.sort((a, b) => col.texto ? dir * String(a.nome).localeCompare(b.nome) : dir * ((a[col.k] ?? -Infinity) - (b[col.k] ?? -Infinity)));

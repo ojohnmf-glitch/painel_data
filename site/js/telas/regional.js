@@ -43,7 +43,7 @@ function cartaoMatriz(B, c, est, setUI, setF, sel) {
   const per = fmt.rotPeriodo(est.f.modo, c.meses), perLY = fmt.periodo(c.mesesLY);
   const matriz = h("table", { class: "matriz clicavel" },
     h("thead", {}, h("tr", {}, h("th", {}, "Região"), ...colunas.map(k => h("th", {}, k.rot)))),
-    h("tbody", {}, ...regioes.map((reg, i) => h("tr", { class: reg === sel ? "sel" : null }, h("th", { scope: "row" }, reg), ...colunas.map((k, j) => {
+    h("tbody", {}, ...regioes.map((reg, i) => h("tr", { class: reg === sel ? "sel" : null }, h("th", { scope: "row" }, fmt.regiao(reg)), ...colunas.map((k, j) => {
       const x = dados[i][j], e = x.e, dv = x.f1 - x.f0, tem = x.f1 > 0 || x.f0 > 0;
       const td = !tem ? h("td", {}, "—") : leitura === "vol"
         ? h("td", {}, h("b", {}, fmt.deltaMedida(c.campo, dv)), h("small", {}, `hoje ${fmt.medida(c.campo, x.f1)}`))
@@ -52,7 +52,7 @@ function cartaoMatriz(B, c, est, setUI, setF, sel) {
       if (tem) {
         const ir = () => setF({ aba: "itens", de: "regional", mercado: reg, ...(k.seg ? { seg: [k.seg] } : {}) });
         td.tabIndex = 0; td.setAttribute("role", "button");
-        td.title = `${reg} · ${k.rot}: share ${rotMed} ${e ? fmt.pct(e.share) : "—"} (${e ? fmt.ppt(e.dshare) : "—"}) · ${c.focoNome} ${fmt.deltaMedida(c.campo, dv)} · clique para ver os itens`;
+        td.title = `${fmt.regiao(reg)} · ${k.rot}: share ${rotMed} ${e ? fmt.pct(e.share) : "—"} (${e ? fmt.ppt(e.dshare) : "—"}) · ${c.focoNome} ${fmt.deltaMedida(c.campo, dv)} · clique para ver os itens`;
         td.addEventListener("click", ir); td.addEventListener("keydown", ev => { if (ev.key === "Enter") ir(); });
       }
       return td;
@@ -117,7 +117,7 @@ function cartaoAbertura(B, c, est, sel, marcasSel, nomeSel) {
     })]);
   const per = fmt.rotPeriodo(est.f.modo, c.meses), perLY = fmt.periodo(c.mesesLY);
   return h("section", { class: "cartao bloco larga" },
-    h("header", {}, h("h2", {}, `Abertura da regional — ${nomeSel} em ${sel}`), h("span", { class: "sub" }, `${per}${c.temLY ? ` vs. ${perLY}` : ""} · share ${rotMed}`)),
+    h("header", {}, h("h2", {}, `Abertura da regional — ${nomeSel} em ${fmt.regiao(sel)}`), h("span", { class: "sub" }, `${per}${c.temLY ? ` vs. ${perLY}` : ""} · share ${rotMed}`)),
     h("div", { class: "tabela-wrap livre" }, h("table", { class: "det simples resumo abertura" },
       cab(["Mercado", "Peso", `Vendas ${nomeSel}`, `Share ${rotMed}`, "Δ share", `Δ ${rotMed} ${nomeSel}`, "Mercado (Δ %)", "Preço ponderado (R$/kg)", ...(temBR ? ["Share no Brasil, mesmo recorte"] : [])]),
       h("tbody", {}, ...corpo))),
@@ -218,29 +218,38 @@ export function renderRegional(raiz, B, est, setUI, setF) {
 
   const gShare = div("grafico");
   const marcasOp = { "": `${c.focoNome} (total)`, ...Object.fromEntries(marcasFoco.map(m => [m, m])) };
-  raiz.replaceChildren(
-    cartaoMatriz(B, c, est, setUI, setF, sel) ?? "",
-    h("section", { class: "cartao bloco" }, h("header", {}, h("h2", {}, `Performance Regionais | Detalhamento — ${sel}`), h("span", { class: "sub" }, `${nomeSel} · ${per}`)),
-      deBrasil ? h("p", { class: "aviso" }, h("b", {}, "O filtro Região está em Brasil. "), `Este bloco analisa uma regional por vez e abriu em ${sel}, a que mais perde share no recorte. Ao escolher outra abaixo, o filtro Região do topo muda junto.`) : null,
-      h("div", { class: "controles" }, h("span", { class: "rot" }, "Regional em análise"), botoes(Object.fromEntries(regioes.map(r => [r, r])), sel, v => setF({ mercado: v })),
-        h("span", { class: "rot" }, "Marca"), seletor(marcasOp, marca, v => setUI({ rmarca: v }), "Marca"))),
+  const nSel = fmt.regiao(sel), mesA = fmt.mes(c.corte), mesL = fmt.mes(M.anoAnt(c.corte));
+  const matriz = cartaoMatriz(B, c, est, setUI, setF, sel) ?? "";
+  const irItens = h("button", { type: "button", class: "btn-sec" }, `Ver os SKUs de ${nSel} →`);
+  irItens.addEventListener("click", () => setF({ aba: "itens", de: "regional", mercado: sel }));
+  const detalhe = [
+    h("section", { class: "cartao bloco" }, h("header", {}, h("h2", {}, `${nSel} — como está ${nomeSel}`), h("span", { class: "sub" }, `${per} vs ano passado`)),
+      deBrasil ? h("p", { class: "aviso" }, h("b", {}, "A regional escolhida no topo é Brasil. "), `Este bloco analisa uma regional por vez e abriu em ${nSel}, a que mais perde share no recorte. Escolha a sua nos botões do topo ou aqui embaixo.`) : null,
+      h("div", { class: "controles" },
+        ...(deBrasil ? [h("span", { class: "rot" }, "Regional em análise"), botoes(Object.fromEntries(regioes.map(r => [r, fmt.regiao(r)])), sel, v => setF({ mercado: v }))] : []),
+        h("span", { class: "rot" }, "Marca"), seletor(marcasOp, marca, v => setUI({ rmarca: v }), "Marca"), irItens)),
     tiles,
     h("div", { class: "grade2" },
-      cartao(`Share mensal de ${nomeSel} em ${sel}`, "volume e valor · 13 meses", gShare),
-      cartao(`Marcas em ${sel}`, "clique na marca para ver só ela", h("div", { class: "tabela-wrap alta" }, tabMarca)),
-      h("section", { class: "cartao bloco larga" }, h("header", {}, h("h2", {}, `Share e preço ponderado por categoria — ${nomeSel} em ${sel}`), h("span", { class: "sub" }, `${per} vs ano passado`)),
+      cartao(`Share mensal de ${nomeSel} em ${nSel} (%)`, "volume e valor · 13 meses", gShare),
+      cartao(`Marcas em ${nSel}`, "clique na marca para ver só ela", h("div", { class: "tabela-wrap alta" }, tabMarca)),
+      h("section", { class: "cartao bloco larga" }, h("header", {}, h("h2", {}, `Categorias — share e preço de ${nomeSel} em ${nSel}`), h("span", { class: "sub" }, `${per} vs ano passado`)),
         h("div", { class: "tabela-wrap alta" }, tabCat),
         h("p", { class: "nota" }, "Preço ponderado = valor ÷ volume (R$/kg) do recorte; em branco se < 1 t. Variação de preço em cor neutra: alta de preço, por si só, não indica melhora de desempenho. Índice acima de 100 = mais caro que a média da categoria na região.")),
-      cartaoAbertura(B, c, est, sel, Gs.marcas, nomeSel) ?? "",
-      cartao(`Distribuição numérica (DN) em ${sel}`, `${fmt.mes(c.corte)} · variação em pontos vs ${fmt.mes(M.anoAnt(c.corte))}`, h("div", { class: "tabela-wrap alta" }, tabDist("dn"))),
-      cartao(`Distribuição ponderada (DP) em ${sel}`, `${fmt.mes(c.corte)} · variação em pontos vs ${fmt.mes(M.anoAnt(c.corte))}`, h("div", { class: "tabela-wrap alta" }, tabDist("dp")))),
-    h("p", { class: "nota legenda" }, "DN e DP por marca × categoria (export Marca × Segmento): não se somam entre marcas nem entre categorias. Preço, promoção e distribuição são sinais associados ao volume; o dado não prova causa. Qualquer causa = [hipótese a validar com comercial/supply]."),
-  );
+      cartao(`Distribuição ponderada (DP) em ${nSel}`, `${mesA} · pontos · número pequeno = variação vs ${mesL}`, h("div", { class: "tabela-wrap alta" }, tabDist("dp")),
+        h("p", { class: "nota" }, "DP = % do volume da categoria que passa por lojas que têm a marca. Responde: a marca está nas lojas que mais vendem?")),
+      cartao(`Distribuição numérica (DN) em ${nSel}`, `${mesA} · pontos · número pequeno = variação vs ${mesL}`, h("div", { class: "tabela-wrap alta" }, tabDist("dn")),
+        h("p", { class: "nota" }, "DN = % das lojas que têm a marca. DN e DP por marca × categoria não se somam entre marcas nem entre categorias.")),
+      cartaoAbertura(B, c, est, sel, Gs.marcas, nomeSel) ?? ""),
+    h("p", { class: "nota legenda" }, "Preço, promoção e distribuição são sinais associados ao volume; o dado não prova causa. Qualquer causa = [hipótese a validar com comercial/supply]."),
+  ];
+  // gerente com regional escolhida: primeiro a regional dele, depois a comparação com as outras. Em Brasil, a comparação abre a aba.
+  const comparar = matriz ? [h("div", { class: "titulo-secao" + (deBrasil ? " primeira" : "") }, h("h2", {}, deBrasil ? "Todas as regionais" : `${nSel} comparada às outras regionais`)), matriz] : [];
+  raiz.replaceChildren(...(deBrasil ? [...comparar, ...detalhe] : [...detalhe, ...comparar]));
 
   const meses = janela13(B, c.corte);
   const fm = M.agregar(B, { ...Gs, meses }, porMes), km = M.agregar(B, { ...Gc, meses }, porMes);
   linhas(gShare, meses.map(fmt.mes), [
     { nome: "Share volume", cor: "#0070C0", largura: 3, dados: meses.map(p => sh(fm.get(p), km.get(p), "kg")) },
     { nome: "Share valor", cor: COR.anoAtual, largura: 2, tracejado: true, dados: meses.map(p => sh(fm.get(p), km.get(p), "val")) },
-  ], v => fmt.num(v, 1));
+  ], v => fmt.num(v, 1), { un: "%", unEixo: "%" });
 }

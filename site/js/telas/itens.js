@@ -24,18 +24,17 @@ const ORDENS = { impacto: "Quedas e altas", queda: "Maiores quedas", alta: "Maio
 const EM_QUEDA = new Set(["distribuicao", "giro", "semdp", "saiu"]);
 const REGRA_APROX = "≈ = item com mais de um código de barras: o DP mostrado é o maior entre os códigos. Indica tendência; não é a distribuição consolidada do item.";
 
-export function renderItens(raiz, B, est, setUI) {
-  const c = M.contexto(B, est.f);
-  const nomeSeg = s => B.meta.segmentos?.[s] ?? s;
-  if (!c.temLY) { raiz.replaceChildren(h("div", { class: "cartao vazio" }, "Sem base do ano anterior para o período escolhido.")); return; }
+/** Itens do foco no recorte, com variação, share, preço, DP e leitura. Usado aqui e na "Leitura rápida" da Visão geral.
+ *  Devolve null sem base do ano anterior ou sem venda. */
+export function listaItens(B, c) {
+  if (!c.temLY) return null;
   const porItem = (r, i) => i, porSeg = (r, i) => B.itemSeg[i];
   const it1 = M.agregar(B, c.foco, porItem), it0 = M.agregar(B, { ...c.foco, meses: c.mesesLY }, porItem);
   const seg1 = M.agregar(B, c.cat, porSeg), seg0 = M.agregar(B, { ...c.cat, meses: c.mesesLY }, porSeg);
   const mes1 = M.agregar(B, { ...c.foco, meses: [c.corte] }, porItem), mes0 = M.agregar(B, { ...c.foco, meses: [M.anoAnt(c.corte)] }, porItem);
   const totFoco = [...it1.values()].reduce((s, a) => s + a.kg, 0), totFoco0 = [...it0.values()].reduce((s, a) => s + a.kg, 0);
-  if (totFoco <= 0) { raiz.replaceChildren(h("div", { class: "cartao vazio" }, "Sem venda no recorte. Ajuste ou limpe os filtros.")); return; }
-
-  const itens = [...new Set([...it1.keys(), ...it0.keys()])].map(i => {
+  if (totFoco <= 0) return null;
+  return [...new Set([...it1.keys(), ...it0.keys()])].map(i => {
     const a1 = it1.get(i), a0 = it0.get(i), kg1 = a1?.kg ?? 0, kg0 = a0?.kg ?? 0, s = B.itemSeg[i];
     const d1 = M.distItem(B, c.mercado, c.corte, i), d0 = M.distItem(B, c.mercado, M.anoAnt(c.corte), i);
     const ddp = d1 && d0 ? d1.dp - d0.dp : d0 && !d1 ? -d0.dp : null;
@@ -46,6 +45,16 @@ export function renderItens(raiz, B, est, setUI) {
       sh1, dsh: sh1 != null && sh0 != null ? sh1 - sh0 : null, preco: M.precoKg(a1), idx: M.indice(M.precoKg(a1), M.precoKg(seg1.get(s))),
       dp: d1?.dp ?? null, dp0: d0?.dp ?? null, ddp, aprox: !!B.itemMulti[i], g1, dg: g1 != null && g0 != null ? M.varP(g1, g0) : null, diag: M.diagItem(kg1, kg0, ddp) };
   });
+}
+export const LEITURA_ITEM = k => DIAG[k];
+
+export function renderItens(raiz, B, est, setUI) {
+  const c = M.contexto(B, est.f);
+  const nomeSeg = s => B.meta.segmentos?.[s] ?? s;
+  if (!c.temLY) { raiz.replaceChildren(h("div", { class: "cartao vazio" }, "Sem base do ano anterior para o período escolhido.")); return; }
+  const itens = listaItens(B, c);
+  if (!itens) { raiz.replaceChildren(h("div", { class: "cartao vazio" }, "Sem venda no recorte. Ajuste ou limpe os filtros.")); return; }
+
   const ordem = ORDENS[est.ui.ito] ? est.ui.ito : "impacto";
   itens.sort(ordem === "queda" ? (x, y) => x.d - y.d : ordem === "alta" ? (x, y) => y.d - x.d : ordem === "volume" ? (x, y) => y.kg1 - x.kg1 : (x, y) => Math.abs(y.d) - Math.abs(x.d));
 
@@ -122,7 +131,7 @@ export function renderItens(raiz, B, est, setUI) {
 
   const gDisp = div("grafico g-alta");
   const per = `${local} · ${perA} vs. ${perL}`;
-  const ORIGEM = { regional: ["Regionais", "recorte vindo da matriz de Regionais"], concorrencia: ["Concorrência", "recorte vindo de Maiores avanços, em Concorrência"], categorias: ["Categorias", "recorte vindo de Categorias"] }[est.ui.de];
+  const ORIGEM = { overview: ["Visão geral", "recorte vindo da Leitura rápida"], regional: ["Regionais", "recorte vindo da matriz de Regionais"], concorrencia: ["Concorrência", "recorte vindo de Maiores avanços, em Concorrência"], categorias: ["Categorias", "recorte vindo de Categorias"] }[est.ui.de];
   const voltar = ORIGEM ? h("button", { type: "button", class: "btn-sec voltar" }, `← Voltar para ${ORIGEM[0]}`) : null;
   voltar?.addEventListener("click", () => history.back());
   const ordenar = () => botoes(ORDENS, ordem, v => setUI({ ito: v }));

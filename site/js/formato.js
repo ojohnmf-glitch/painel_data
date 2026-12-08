@@ -37,4 +37,5 @@ export const deltaMedida = (campo, d) =>
   !ok(d) ? "—" : campo === "val" ? (pouco(d) ? sinal(d / 1000, 0) + " mil" : sinal(d / 1e6, 1) + " mi")
     : d === 0 ? "±0 t" : miudo(d) ? sinal(d, 0) + " kg" : sinal(d / 1000, casasT(d / 1000)) + " t";
 /** Nome do mercado na tela: o código NIQ "T.BR" aparece como "Brasil". */
-export const regiao = m => (m === "T.BR" ? "Brasil" : m);
+const NOME_REG = { "T.BR": "Brasil", NE: "Nordeste", CO: "Centro-Oeste", "Gde RJ": "Grande RJ", "Gde SP": "Grande SP", "Int SP": "Interior SP", "MG+ES+Int RJ": "MG + ES + Int. RJ", Sul: "Sul" };
+export const regiao = m => NOME_REG[m] ?? m;
