@@ -47,6 +47,12 @@ Categorias), itens que mais cresceram/caíram (aba Itens) e destaques do mês (S
 Período: títulos usam `fmt.rotPeriodo` — "YTD jan–nov/26" só no acumulado do ano; "nov/26", "últimos 3 meses, set–nov/26" e
 "últimos 12 meses, dez/25–nov/26" nos demais. Na Visão geral a grafia é "p.p." (`fmt.ppt`).
 
+## 0a-2b. Visão geral — ajuste de 08/12/2026 (substitui o item 4 de 0a-2 e a ordem)
+A pedido do John, os primeiros gráficos voltam a ser os do slide de share do check: um cartão por Fabricante e um por Marca, cada um com
+barras empilhadas de 3 anos + linha mensal de 13 meses, em volume e, ao lado, em valor. O cartão único com seletores
+Fabricante/Marca e Volume/Valor saiu. Ordem: caixas de share → share por fabricante → share por marca → foco × mercado (%) →
+contribuição para a variação do share total → Detalhado.
+
 ## 0a-3. Regionais — regras atuais (07/12/2026)
 - **Uma só fonte de verdade para a região**: o filtro Região do topo. Com uma regional no filtro, a aba abre nela. Com Brasil, o
   detalhamento abre na regional que mais perde share, o seletor chama-se "Regional em análise", o nome da região vai no título do bloco
