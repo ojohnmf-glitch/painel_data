@@ -61,9 +61,9 @@ export async function carregar(pedirSenha, aoAbrir = () => {}) {
   let check = null;
   try { check = await baixar("check", "enc"); } catch { /* sem .enc: modo local em claro */ }
   if (!check) {
-    const [meta, fatos, distrib, sinais] = await Promise.all([baixar("meta", "json"), baixar("fatos", "json"),
-      baixar("distrib", "json").catch(() => null), baixar("sinais", "json").catch(() => null)]);
-    return { B: montar(meta, fatos, distrib, sinais), cifrado: false };
+    const [meta, fatos, distrib, sinais, abertura] = await Promise.all([baixar("meta", "json"), baixar("fatos", "json"),
+      baixar("distrib", "json").catch(() => null), baixar("sinais", "json").catch(() => null), baixar("abertura", "json").catch(() => null)]);
+    return { B: montar(meta, fatos, distrib, sinais, abertura), cifrado: false };
   }
   let chave = await chaveGuardada(check);
   let erro = "";
@@ -75,11 +75,11 @@ export async function carregar(pedirSenha, aoAbrir = () => {}) {
   }
   aoAbrir();
   const ler = async nome => JSON.parse(await abrir(chave, await baixar(nome, "enc")));
-  const [meta, fatos, distrib, sinais] = await Promise.all([ler("meta"), ler("fatos"), ler("distrib").catch(() => null), ler("sinais").catch(() => null)]);
-  return { B: montar(meta, fatos, distrib, sinais), cifrado: true };
+  const [meta, fatos, distrib, sinais, abertura] = await Promise.all([ler("meta"), ler("fatos"), ler("distrib").catch(() => null), ler("sinais").catch(() => null), ler("abertura").catch(() => null)]);
+  return { B: montar(meta, fatos, distrib, sinais, abertura), cifrado: true };
 }
 
-export function montar(meta, fatos, distrib, sinais = null) {
+export function montar(meta, fatos, distrib, sinais = null, abertura = null) {
   const d = fatos.dims, L = fatos.linhas, A = fatos.item_attr;
   const B = {
     meta, sinais, dims: d, n: L.kg.length,
@@ -101,6 +101,7 @@ export function montar(meta, fatos, distrib, sinais = null) {
         { dn: dl.dn[r], dp: dl.dp[r] });
     }
   }
+  B.ab = abertura; // abertura das regionais (canal, formato, UF, RM): mercado × mês × marca × segmento; opcional
   return B;
 }
 

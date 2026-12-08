@@ -25,3 +25,8 @@ Voltar um mês (se publicou errado): `git revert` do último commit de dados e p
 Trocar a senha (alguém saiu do time ou a senha circulou): `python scripts/cifrar.py --nova-senha`, push, e mandar a senha
 nova ao time por canal separado do link. Atenção: quem já baixou o `.enc` antigo ainda pode tentar abrir com a senha antiga;
 trocar a senha protege só os meses seguintes.
+
+
+> Desde 08/12/2026: além de BASE CHECK e DN/DP por marca, colocar em `entrada/` os exports NORDESTE, REGIOES e SUDESTE do mesmo corte
+> (alimentam a "Abertura da regional"). Sem eles o painel atualiza normalmente, só sem esse bloco. Enquanto o site estiver sem senha,
+> copiar `build/*.json` para `site/data/` (inclui `abertura.json`).

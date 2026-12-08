@@ -92,6 +92,24 @@ export function distItem(B, mercado, periodo, i) {
   return r === undefined ? null : { dn: B.dn[r], dp: B.dp[r], aprox: !!B.itemMulti[i] };
 }
 
+/** Abertura das regionais: soma por submercado da regional `pai`. filtro = {meses, segs, marcas} (Sets ou arrays de nomes; nulo = todos).
+ *  Devolve Map nomeDoMercado -> {kg, val, kgp}. */
+export function abertura(B, pai, { meses, segs = null, marcas = null }) {
+  const out = new Map(), A = B.ab;
+  if (!A) return out;
+  const d = A.dims, L = A.linhas, idx = (lista, nomes) => (nomes ? new Set([...nomes].map(n => lista.indexOf(n)).filter(i => i >= 0)) : null);
+  const mk = new Set(d.mercado.map((n, i) => (A.mercados[n].pai === pai ? i : -1)).filter(i => i >= 0));
+  const pk = idx(d.periodo, meses), sk = idx(d.seg, segs), bk = idx(d.marca, marcas);
+  for (let r = 0; r < L.kg.length; r++) {
+    if (!mk.has(L.mercado[r]) || !pk.has(L.periodo[r]) || (sk && !sk.has(L.seg[r])) || (bk && !bk.has(L.marca[r]))) continue;
+    const n = d.mercado[L.mercado[r]];
+    let a = out.get(n);
+    if (!a) out.set(n, (a = { kg: 0, val: 0, kgp: 0 }));
+    a.kg += L.kg[r]; a.val += L.val[r]; a.kgp += L.kg_promo[r] || 0;
+  }
+  return out;
+}
+
 // ---------- leituras derivadas (abas Regionais, Itens, Preço e ponte de share) ----------
 export const varP = (a, b) => (b > 0 ? (a / b - 1) * 100 : null);
 /** Preço R$/kg do agregado; nulo se < 1 t (regra do check). */

@@ -71,6 +71,61 @@ function cartaoMatriz(B, c, est, setUI, setF, sel) {
       "Clique numa célula para abrir os itens daquela região e categoria. Norte não é lido por região."));
 }
 
+/** Bloco "Abertura da regional": canal, formato, UF e região metropolitana da regional em análise (exports detalhados da NIQ).
+ *  Agregado por marca × segmento: segue Região, Período, Categoria, Medida e marca; não segue Embalagem nem Item. */
+function cartaoAbertura(B, c, est, sel, marcasSel, nomeSel) {
+  const A = B.ab;
+  if (!A || !Object.values(A.mercados).some(m => m.pai === sel)) return null;
+  const campo = c.campo, rotMed = campo === "val" ? "valor" : "volume";
+  const LIM = 5000; // kg da categoria no submercado: abaixo disso a variação é pouco confiável
+  const ag = (pai, meses, marcas) => M.abertura(B, pai, { meses, segs: c.segs, marcas });
+  const f1 = ag(sel, c.meses, marcasSel), k1 = ag(sel, c.meses, null);
+  const f0 = c.temLY ? ag(sel, c.mesesLY, marcasSel) : new Map(), k0 = c.temLY ? ag(sel, c.mesesLY, null) : new Map();
+  const bf = ag("T.BR", c.meses, marcasSel), bk = ag("T.BR", c.meses, null);
+  const brasil = new Map(Object.entries(A.mercados).filter(([, m]) => m.pai === "T.BR").map(([n, m]) => [`${m.grupo}|${m.rot}`, n]));
+  const z = { kg: 0, val: 0, kgp: 0 }, sh = (a, b) => (b && b[campo] > 0 ? M.razao((a ?? z)[campo], b[campo]) : null);
+  const totCanal = Object.entries(A.mercados).filter(([, m]) => m.pai === sel && m.grupo === "canal").reduce((s, [n]) => s + (k1.get(n)?.[campo] ?? 0), 0);
+  const asNome = Object.entries(A.mercados).find(([, m]) => m.pai === sel && m.grupo === "canal" && m.rot === "Autosserviço")?.[0];
+  const totAS = k1.get(asNome)?.[campo] ?? 0;
+  const grupos = Object.entries(A.grupos).map(([g, rotG]) => {
+    const linhas = Object.entries(A.mercados).filter(([, m]) => m.pai === sel && m.grupo === g).map(([n, m]) => {
+      const a1 = f1.get(n) ?? z, b1 = k1.get(n), a0 = f0.get(n) ?? z, b0 = k0.get(n);
+      const s1 = sh(a1, b1), s0 = c.temLY ? sh(a0, b0) : null, nb = brasil.get(`${g}|${m.rot}`);
+      return { rot: m.rot, b1, a1, a0, b0, s1, d: s1 != null && s0 != null ? s1 - s0 : null, peso: M.razao(b1?.[campo] ?? 0, g === "canal" ? totCanal : totAS),
+        vm: b0 ? M.varP(b1?.[campo] ?? 0, b0[campo]) : null, preco: M.precoKg(a1), br: nb ? sh(bf.get(nb), bk.get(nb)) : null, fraco: (b1?.kg ?? 0) < LIM };
+    }).filter(l => l.b1 && l.b1[campo] > 0).sort((x, y) => y.b1[campo] - x.b1[campo]);
+    return { g, rotG, linhas };
+  }).filter(x => x.linhas.length);
+  if (!grupos.length) return null;
+  const temBR = grupos.some(x => x.linhas.some(l => l.br != null));
+  const ncol = 8 + (temBR ? 1 : 0);
+  const corpo = grupos.flatMap(({ g, rotG, linhas }) => [
+    h("tr", { class: "grupo" }, h("td", { class: "txt", colspan: String(ncol) }, rotG, h("small", {}, g === "canal" ? " · peso = % do mercado da regional" : " · peso = % do autosserviço da regional"))),
+    ...linhas.map(l => {
+      const tr = h("tr", { class: l.fraco ? "fraco" : null, title: l.fraco ? "Base pequena (menos de 5 t da categoria no período): leia a variação com cuidado." : null },
+        h("td", { class: "txt" }, l.rot, l.fraco ? h("small", {}, " · base pequena") : null),
+        h("td", { class: "barra" }, fmt.pct(l.peso)),
+        h("td", {}, fmt.medida(campo, l.a1[campo])),
+        h("td", {}, h("b", {}, fmt.pct(l.s1))),
+        h("td", {}, l.d == null ? "—" : chip(fmt.ppt(l.d), l.d)),
+        h("td", {}, c.temLY && (l.a0[campo] > 0 || l.a1[campo] > 0) ? h("span", { class: fmt.classeVar(l.a1[campo] - l.a0[campo]) }, fmt.deltaMedida(campo, l.a1[campo] - l.a0[campo])) : "—"),
+        h("td", {}, l.vm == null ? "—" : h("span", { class: fmt.classeVar(l.vm) }, fmt.varPct(l.vm))),
+        h("td", {}, l.preco == null ? "" : "R$ " + fmt.num(l.preco, 2)),
+        temBR ? h("td", {}, l.br == null ? "" : fmt.pct(l.br)) : null);
+      tr.children[1].style.setProperty("--barra", `${Math.min(l.peso ?? 0, 100)}%`);
+      return tr;
+    })]);
+  const per = fmt.rotPeriodo(est.f.modo, c.meses), perLY = fmt.periodo(c.mesesLY);
+  return h("section", { class: "cartao bloco larga" },
+    h("header", {}, h("h2", {}, `Abertura da regional — ${nomeSel} em ${sel}`), h("span", { class: "sub" }, `${per}${c.temLY ? ` vs. ${perLY}` : ""} · share ${rotMed}`)),
+    h("div", { class: "tabela-wrap livre" }, h("table", { class: "det simples resumo abertura" },
+      cab(["Mercado", "Peso", `Vendas ${nomeSel}`, `Share ${rotMed}`, "Δ share", `Δ ${rotMed} ${nomeSel}`, "Mercado (Δ %)", "Preço ponderado (R$/kg)", ...(temBR ? ["Share no Brasil, mesmo recorte"] : [])]),
+      h("tbody", {}, ...corpo))),
+    h("p", { class: "nota" }, "Canal: autosserviço + cash & carry somam a regional. Formato, UF e região metropolitana existem só para o autosserviço (a NIQ não abre o cash & carry nesse nível) e podem se sobrepor " +
+      "(ex.: BA está dentro de BA + SE; a região metropolitana está dentro da UF) — não some as linhas. Share = participação na categoria dentro do próprio submercado. " +
+      "Preço em branco se < 1 t. Segue os filtros de Região, Período, Categoria, Medida e marca; não segue Embalagem nem Item. Qualquer causa = [hipótese a validar com comercial/supply]."));
+}
+
 export function renderRegional(raiz, B, est, setUI, setF) {
   const c = M.contexto(B, est.f);
   const nome = s => B.meta.segmentos?.[s] ?? s;
@@ -176,6 +231,7 @@ export function renderRegional(raiz, B, est, setUI, setF) {
       h("section", { class: "cartao bloco larga" }, h("header", {}, h("h2", {}, `Share e preço ponderado por categoria — ${nomeSel} em ${sel}`), h("span", { class: "sub" }, `${per} vs ano passado`)),
         h("div", { class: "tabela-wrap alta" }, tabCat),
         h("p", { class: "nota" }, "Preço ponderado = valor ÷ volume (R$/kg) do recorte; em branco se < 1 t. Variação de preço em cor neutra: alta de preço, por si só, não indica melhora de desempenho. Índice acima de 100 = mais caro que a média da categoria na região.")),
+      cartaoAbertura(B, c, est, sel, Gs.marcas, nomeSel) ?? "",
       cartao(`Distribuição numérica (DN) em ${sel}`, `${fmt.mes(c.corte)} · variação em pontos vs ${fmt.mes(M.anoAnt(c.corte))}`, h("div", { class: "tabela-wrap alta" }, tabDist("dn"))),
       cartao(`Distribuição ponderada (DP) em ${sel}`, `${fmt.mes(c.corte)} · variação em pontos vs ${fmt.mes(M.anoAnt(c.corte))}`, h("div", { class: "tabela-wrap alta" }, tabDist("dp")))),
     h("p", { class: "nota legenda" }, "DN e DP por marca × categoria (export Marca × Segmento): não se somam entre marcas nem entre categorias. Preço, promoção e distribuição são sinais associados ao volume; o dado não prova causa. Qualquer causa = [hipótese a validar com comercial/supply]."),

@@ -77,7 +77,7 @@ def main():
     a = ap.parse_args()
 
     entrada, saida = Path(a.entrada), Path(a.saida)
-    avisos, tabelas = [], {"UPC": [], "MARCA_SEG": [], "NE": []}
+    avisos, tabelas = [], {"UPC": [], "MARCA_SEG": [], "DETALHE": []}
     arquivos = sorted(p for p in entrada.glob("*.xlsx") if not p.name.startswith("~$"))
     if not arquivos:
         sys.exit(f"ERRO: nenhum .xlsx em {entrada}")
@@ -85,6 +85,9 @@ def main():
     for arq in arquivos:
         for aba, df in ler_tabelas(arq):
             t = tipo_tabela(df)
+            # export UPC com mercados além dos 8 da base check = abertura das regionais (canal, formato, UF, RM)
+            if t in ("UPC", "NE"):
+                t = "UPC" if df["Markets"].astype(str).map(regras.mercado_base).all() else "DETALHE"
             print(f"  {arq.name} [{aba}]: {len(df):,} linhas, tipo {t or 'não reconhecido'}")
             if t:
                 tabelas[t].append(df)
@@ -94,8 +97,6 @@ def main():
         sys.exit("ERRO: export UPC (BASE CHECK, com T.BR) não encontrado.")
     if not tabelas["MARCA_SEG"]:
         avisos.append("Export Marca × Segmento ausente: DN/DP por marca indisponível (só DN/DP de item).")
-    if tabelas["NE"]:
-        avisos.append("Base Nordeste detalhada encontrada mas ainda não tratada (fase 7).")
 
     # ---------- UPC ----------
     bruto = normalizar(pd.concat(tabelas["UPC"], ignore_index=True), COLS_UPC, avisos, "export UPC")
@@ -194,6 +195,10 @@ def main():
         dd, dl = colunar(distrib, ["mercado", "periodo", "marca", "seg"], ["kg", "val", "dn", "dp"], casas)
         gravar(novo / "distrib.json", {"dims": dd, "linhas": dl})
 
+    abertura = tratar_abertura(tabelas["DETALHE"], fatos, corte, avisos) if tabelas["DETALHE"] else None
+    if abertura:
+        gravar(novo / "abertura.json", abertura)
+
     meta = {
         "corte": corte, "atualizado_em": dt.date.today().isoformat(),
         "fonte": "NielsenIQ RMS, AS Mod + C&C",
@@ -232,6 +237,62 @@ def main():
     novo.rmdir()
     print(f"\nGravado em {saida}/ ({sum(f.stat().st_size for f in saida.glob('*.json'))/1e6:.2f} MB).")
     sys.exit(0 if status == "ok" else 2)
+
+
+def tratar_abertura(dfs, fatos, corte, avisos):
+    """Abertura das regionais: mercado × mês × marca × segmento (sem item nem UPC), só os mercados de regras.ABERTURA.
+    Mesmas exclusões da base. Confere com a base os mercados que se repetem e a soma dos canais."""
+    cols = {"Markets": "nome", "Periods": "periodo_txt", "FABRICANTE": "fab_export", "MARCA": "marca", "SEGMENTO": "seg",
+            "ITEM": "item", "UPC": "upc", "Vendas (KG)": "kg", "Vendas Valor": "val", "Vendas (KG) Qualquer Promo": "kg_promo"}
+    d = pd.concat(dfs, ignore_index=True)
+    falta = [c for c in cols if c not in d.columns]
+    if falta:
+        avisos.append(f"Abertura das regionais ignorada: colunas ausentes {falta}.")
+        return None
+    d = d[list(cols)].rename(columns=cols)
+    d["nome"] = d.nome.astype(str).str.strip()
+    d = d.drop_duplicates(["nome", "periodo_txt", "upc"])
+    for c in ("kg", "val", "kg_promo"):
+        d[c] = pd.to_numeric(d[c], errors="coerce")
+    for c in ("fab_export", "marca", "seg", "item"):
+        d[c] = d[c].astype(str).str.strip().str.upper()
+    d = d[[regras.motivo_exclusao(m, i, k) is None for m, i, k in zip(d.marca, d.item, d.kg)]]
+    d["periodo"] = d.periodo_txt.map({t: regras.periodo(t) for t in d.periodo_txt.unique()})
+    d = d[(d.periodo >= fatos.periodo.min()) & (d.periodo <= corte)]
+    d[["val", "kg_promo"]] = d[["val", "kg_promo"]].fillna(0)
+
+    # 1) mercados que também estão na base check têm de dar o mesmo volume
+    rep = d[d.nome.map(regras.mercado_base)]
+    if len(rep):
+        a = rep.assign(mercado=rep.nome.map(regras.mercado)).groupby("mercado").kg.sum()
+        b = fatos.groupby("mercado").kg.sum().reindex(a.index)
+        dif = ((a / b - 1) * 100).abs()
+        if (dif > 0.1).any():
+            avisos.append("Abertura das regionais NÃO bate com a base check em: " +
+                          ", ".join(f"{m} {v:.2f}%" for m, v in dif[dif > 0.1].items()))
+    fora = sorted(set(d.nome) - set(regras.ABERTURA) - set(rep.nome))
+    d = d[d.nome.isin(regras.ABERTURA)]
+    if d.empty:
+        return None
+    d["pai"] = d.nome.map(lambda n: regras.ABERTURA[n][0])
+    d["grupo"] = d.nome.map(lambda n: regras.ABERTURA[n][1])
+
+    # 2) autosserviço + cash & carry tem de fechar com a regional
+    canal = d[d.grupo == "canal"].groupby("pai").kg.sum()
+    tot = fatos.groupby("mercado").kg.sum().reindex(canal.index)
+    dif = ((canal / tot - 1) * 100).abs()
+    if (dif > 0.5).any():
+        avisos.append("Abertura: autosserviço + cash & carry não fecha com a regional em: " +
+                      ", ".join(f"{m} {v:.2f}%" for m, v in dif[dif > 0.5].items()))
+
+    g = d.groupby(["nome", "periodo", "marca", "seg"], as_index=False)[["kg", "val", "kg_promo"]].sum()
+    g = g[g.kg > 0]
+    dims, linhas = colunar(g.rename(columns={"nome": "mercado"}), ["mercado", "periodo", "marca", "seg"],
+                           ["kg", "val", "kg_promo"], {"kg": 1, "val": 0, "kg_promo": 1})
+    mercados = {n: {"pai": regras.ABERTURA[n][0], "grupo": regras.ABERTURA[n][1], "rot": regras.ABERTURA[n][2]} for n in dims["mercado"]}
+    print(f"   Abertura das regionais: {len(mercados)} mercados, {len(g):,} linhas (marca × segmento × mês); "
+          f"{len(fora)} mercados do export fora da lista (microáreas e recortes sobrepostos)")
+    return {"dims": dims, "linhas": linhas, "mercados": mercados, "grupos": regras.GRUPOS_ABERTURA, "fora": fora}
 
 
 def gravar(caminho, obj):
