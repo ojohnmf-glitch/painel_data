@@ -74,6 +74,26 @@ Lista de mercados e rótulos em `regras.ABERTURA`; ficam fora microáreas, recor
 Linhas com menos de 5 t da categoria no período aparecem em cinza com "base pequena". As linhas de UF e RM se sobrepõem: não somar.
 Segue Região, Período, Categoria, Medida e marca; não segue Embalagem nem Item. Sem os exports detalhados, o bloco some.
 
+## 0a-5. Itens — regras atuais (08/12/2026, substitui o trecho "Itens" do §0c)
+Pergunta: quais SKUs explicam a variação de volume do recorte. Aqui toneladas são a medida de priorização.
+1. **Números do topo**: itens com volume em queda (com quantos estão sem DP disponível e sem venda no período), "Queda com DP em queda",
+   "Queda sem queda relevante de DP", itens com volume em alta (com quantos são novos). O critério aparece no tooltip.
+2. **Ranking** "SKUs que mais contribuíram para a variação de volume no varejo monitorado": barras horizontais ordenadas pelo Δ em
+   toneladas, com Δ% ao lado. Sem volume no período anterior = "sem base". Itens novos e itens que deixaram de vender entram.
+   Seletor único (`ito`): Quedas e altas (padrão, 8 + 8) · Maiores quedas (15) · Maiores altas (15) · Maior volume. O mesmo seletor
+   ordena a tabela (Quedas e altas = maior |Δ t|); gráfico e tabela usam a mesma lista de itens e os mesmos filtros.
+3. **Bolhas (análise complementar)**: X = peso do SKU no volume do foco no **período anterior**; Y = variação de volume (%), limitada a
+   ±100% no desenho; ponto acima do limite vira ▲ com contorno e o valor real fica no tooltip. Tamanho = |Δ toneladas|.
+   Itens novos não têm Δ% e ficam fora do gráfico (a nota diz quantos); itens sem venda no período aparecem em −100%.
+4. **Tabela** com cabeçalho em dois grupos: "Vendas, share e preço · <período> vs. <período ano anterior>" e
+   "Distribuição e venda por ponto de DP · <mês de corte> vs. <mesmo mês do ano anterior>".
+5. **Leituras automáticas** (descritivas, critério no tooltip; limites em `metricas.diagItem`): Queda · DP em queda (volume −2% ou pior e
+   DP do mês −3 pontos ou pior, ou sem registro de DP no mês atual); Queda · DP sem queda relevante; Queda · sem DP disponível (sem DP no
+   mesmo mês do ano anterior: não classifica pela distribuição); Sem venda no período; Estável (±2%); Em alta; Novo · sem base.
+   Nenhuma leitura afirma causa.
+6. **"≈"**: item com mais de um código de barras mostra o maior DP entre os códigos; a regra fica escrita acima da tabela e no tooltip
+   da célula. Não é distribuição consolidada. "sem DP" = sem registro de DP do item no mês neste mercado.
+
 ## 0b. Resumo (aba inicial, para o comercial) — HISTÓRICO, aba removida em 07/12/2026 — incluída em 04/12/2026 a pedido do John
 Objetivo: responder em 10 segundos "como estamos vendendo, onde e contra quem", sem jargão.
 - Frase de abertura gerada dos números (vendas do foco, variação vs ano passado, share "de cada 100 kg", mercado). Só descreve.
