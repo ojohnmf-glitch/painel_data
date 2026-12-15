@@ -97,18 +97,10 @@ function cartaoAbertura(B, c, est, sel, marcasSel, nomeSel, setUI) {
     return { g, rotG, linhas };
   }).filter(x => x.linhas.length);
   if (!grupos.length) return null;
-  // um recorte por vez (canal, formato, UF, região metropolitana), com barras dentro das células e um resumo em frase
+  // um recorte por vez (canal, formato, UF, região metropolitana), com barras dentro das células
   const atual = grupos.find(x => x.g === est.ui.rab) ?? grupos[0];
   const { g, linhas } = atual;
   const temBR = linhas.some(l => l.br != null);
-  const firmes = linhas.filter(l => !l.fraco && l.s1 != null);
-  const maior = [...firmes].sort((x, y) => y.s1 - x.s1)[0], menor = [...firmes].sort((x, y) => x.s1 - y.s1)[0];
-  const comD = firmes.filter(l => l.d != null), ganha = [...comD].sort((x, y) => y.d - x.d)[0], perde = [...comD].sort((x, y) => x.d - y.d)[0];
-  const fato = (rot, l, txt, cls) => (l ? h("div", { class: "ab-fato" }, h("span", {}, rot), h("b", {}, l.rot), h("em", { class: cls ?? null }, txt)) : null);
-  const resumo = firmes.length > 1 ? h("div", { class: "ab-fatos" },
-    fato("Maior share", maior, fmt.pct(maior.s1)), menor !== maior ? fato("Menor share", menor, fmt.pct(menor.s1)) : null,
-    ganha && ganha.d > 0 ? fato("Mais ganhou share", ganha, fmt.ppt(ganha.d), "sobe") : null,
-    perde && perde.d < 0 ? fato("Mais perdeu share", perde, fmt.ppt(perde.d), "desce") : null) : null;
   const barra = (pct, cor, txt) => { const d = h("div", { class: "ab-barra" }, h("i", {}), h("b", {}, txt)); d.firstChild.style.cssText = `width:${Math.max(0, Math.min(pct ?? 0, 100))}%;background:${cor}`; return d; };
   const corpo = linhas.map(l => h("tr", { class: l.fraco ? "fraco" : null, title: l.fraco ? "Base pequena (menos de 5 t da categoria no período): leia a variação com cuidado." : null },
     h("td", { class: "txt" }, h("b", {}, l.rot), l.fraco ? h("small", {}, " · base pequena") : null),
@@ -125,7 +117,6 @@ function cartaoAbertura(B, c, est, sel, marcasSel, nomeSel, setUI) {
   return h("section", { class: "cartao bloco" },
     h("header", {}, h("h2", {}, `Abertura da regional — ${nomeSel} em ${fmt.regiao(sel)}`), h("span", { class: "sub" }, `${per}${c.temLY ? ` vs. ${perLY}` : ""}`),
       botoes(Object.fromEntries(grupos.map(x => [x.g, x.rotG])), g, v => setUI({ rab: v }))),
-    resumo,
     h("div", { class: "tabela-wrap livre" }, h("table", { class: "det simples resumo ab" },
       cab([atual.rotG, `Peso (${pesoDe})`, `Share ${rotMed} ${nomeSel}`, "Δ share", `Vendas ${nomeSel}`, `Δ ${rotMed}`, "Mercado (Δ %)", "Preço (R$/kg)", ...(temBR ? ["Share no Brasil"] : [])]),
       h("tbody", {}, ...corpo))),
@@ -150,13 +141,17 @@ export function renderRegional(raiz, B, est, setUI, setF) {
   // ---------- detalhamento da regional ----------
   const porMarca = (r, i) => B.dims.marca[B.itemMarca[i]], porSeg = (r, i) => B.dims.seg[B.itemSeg[i]], porMes = r => B.dims.periodo[B.periodo[r]];
   const Gc = { ...c.cat, mercados: [sel] }, Gf = { ...c.foco, mercados: [sel] };
+  // filtro Canal: com canal, formato, UF ou RM escolhidos, os números vêm do export de abertura (marca × categoria; sem item, embalagem nem distribuição)
+  const canal = (est.f.canal ?? []).filter(n => B.ab?.mercados[n]?.pai === sel), emCanal = canal.length > 0;
+  const K = { marca: { n: porMarca, a: m => m }, seg: { n: porSeg, a: (m, s) => s }, mes: { n: porMes, a: (m, s, p) => p }, fab: { n: (r, i) => B.dims.fab[B.itemFab[i]], a: m => B.marcaFab.get(m) ?? "OUTROS" } };
+  const agr = (G, k) => (emCanal ? M.agregarAb(B, canal, G, k?.a) : M.agregar(B, G, k?.n));
   const LYde = G => ({ ...G, meses: c.mesesLY });
-  const m1 = M.agregar(B, Gf, porMarca), m0 = M.agregar(B, LYde(Gf), porMarca);
+  const m1 = agr(Gf, K.marca), m0 = agr(LYde(Gf), K.marca);
   const marcasFoco = [...m1].filter(([, a]) => a.kg > 0).sort((x, y) => y[1].kg - x[1].kg).map(x => x[0]);
   const marca = marcasFoco.includes(est.ui.rmarca) ? est.ui.rmarca : "";
   const nomeSel = marca || c.focoNome;
   const Gs = marca ? { ...Gf, marcas: new Set([marca]) } : Gf;
-  const tot = G => M.total(M.agregar(B, G));
+  const tot = G => M.total(agr(G));
   const s1 = tot(Gs), s0 = tot(LYde(Gs)), k1 = tot(Gc), k0 = tot(LYde(Gc));
   const sh = (a, b, k) => (a && b ? M.razao(a[k], b[k]) : null);
   const per = fmt.rotPeriodo(est.f.modo, c.meses);
@@ -169,14 +164,14 @@ export function renderRegional(raiz, B, est, setUI, setF) {
   const dVol = M.varP(s1.kg, s0.kg), dVal = M.varP(s1.val, s0.val), mVol = M.varP(k1.kg, k0.kg), mVal = M.varP(k1.val, k0.val);
   const p1 = M.precoKg(s1), p0 = M.precoKg(s0), pk = M.precoKg(k1);
   const numVar = d => h("span", { class: fmt.classeVar(d) }, d == null ? "—" : fmt.varPct(d));
-  const tiles = h("div", { class: "tiles tiles5" },
+  const tiles = h("div", { class: "tiles tiles5 com-ir" },
     tile(`Share volume ${nomeSel}`, fmt.pct(shV), dShV == null ? semBase() : chip(fmt.pp(dShV), dShV), shV0 == null ? null : `era ${fmt.pct(shV0)} em ${perLY}`),
     tile(`Share valor ${nomeSel}`, fmt.pct(shR), dShR == null ? semBase() : chip(fmt.pp(dShR), dShR), shR0 == null ? null : `era ${fmt.pct(shR0)} em ${perLY}`),
-    tile(`Variação volume ${nomeSel}`, numVar(dVol), h("span", { class: "chip" }, `${fmt.t(s1.kg)} · era ${fmt.t(s0.kg)}`), ["mercado na região: ", h("b", { class: fmt.classeVar(mVol) }, fmt.varPct(mVol))]),
-    tile(`Variação valor ${nomeSel}`, numVar(dVal), h("span", { class: "chip" }, `${fmt.mi(s1.val)} · era ${fmt.mi(s0.val)}`), ["mercado na região: ", h("b", { class: fmt.classeVar(mVal) }, fmt.varPct(mVal))]),
+    tile(`Variação volume ${nomeSel}`, numVar(dVol), h("span", { class: "chip" }, `${fmt.t(s1.kg)} · era ${fmt.t(s0.kg)}`), [emCanal ? "mercado no recorte: " : "mercado na região: ", h("b", { class: fmt.classeVar(mVol) }, fmt.varPct(mVol))]),
+    tile(`Variação valor ${nomeSel}`, numVar(dVal), h("span", { class: "chip" }, `${fmt.mi(s1.val)} · era ${fmt.mi(s0.val)}`), [emCanal ? "mercado no recorte: " : "mercado na região: ", h("b", { class: fmt.classeVar(mVal) }, fmt.varPct(mVal))]),
     // preço: variação em cor neutra — alta de preço, por si só, não é melhora de desempenho
     tile(`Preço ponderado ${nomeSel} (R$/kg)`, p1 == null ? "—" : "R$ " + fmt.num(p1, 2),
-      M.varP(p1, p0) == null ? semBase() : h("span", { class: "chip neutro-var" }, `${fmt.varPct(M.varP(p1, p0))} vs. ${perLY}`), pk == null ? "valor ÷ volume" : `categoria na região: R$ ${fmt.num(pk, 2)}`));
+      M.varP(p1, p0) == null ? semBase() : h("span", { class: "chip neutro-var" }, `${fmt.varPct(M.varP(p1, p0))} vs. ${perLY}`), pk == null ? "valor ÷ volume" : `categoria ${emCanal ? "no recorte" : "na região"}: R$ ${fmt.num(pk, 2)}`));
 
   // por marca (clique filtra)
   const tabMarca = h("table", { class: "det simples resumo compacta" },
@@ -196,7 +191,7 @@ export function renderRegional(raiz, B, est, setUI, setF) {
     })));
 
   // por categoria: share e preço médio
-  const cs1 = M.agregar(B, Gs, porSeg), cs0 = M.agregar(B, LYde(Gs), porSeg), ck1 = M.agregar(B, Gc, porSeg), ck0 = M.agregar(B, LYde(Gc), porSeg);
+  const cs1 = agr(Gs, K.seg), cs0 = agr(LYde(Gs), K.seg), ck1 = agr(Gc, K.seg), ck0 = agr(LYde(Gc), K.seg);
   const z = { kg: 0, val: 0, kgp: 0 };
   const tabCat = h("table", { class: "det simples resumo compacta" },
     cab(["Categoria", "Vendas", "Share vol.", "vs AA", "Share valor", "vs AA", "Preço R$/kg", "Índice", "% promo"]),
@@ -212,13 +207,13 @@ export function renderRegional(raiz, B, est, setUI, setF) {
         h("td", {}, a1.kg > 0 ? fmt.pct((a1.kgp / a1.kg) * 100) : "—"));
     })));
 
-  const nSel = fmt.regiao(sel);
-  const todas = M.agregar(B, Gc, porMarca);
+  const rotCanal = canal.map(n => B.ab.mercados[n].rot).join(" + ");
+  const nSel = fmt.regiao(sel) + (emCanal ? ` · ${rotCanal}` : ""), nReg = fmt.regiao(sel);
+  const todas = agr(Gc, K.marca);
   const rivais = [...todas].filter(([m, a]) => !c.focoMarcas.has(m) && a.kg >= 1000).sort((x, y) => y[1].kg - x[1].kg).slice(0, 3).map(x => x[0]);
   const meses = janela13(B, c.corte), xs = meses.map(fmt.mes);
-  const porFab = (r, i) => B.dims.fab[B.itemFab[i]];
-  const mesE = chave => M.agregar(B, { ...Gc, meses }, (r, i) => `${porMes(r)}|${chave(r, i)}`);
-  const km = M.agregar(B, { ...Gc, meses }, porMes);
+  const mesE = k => agr({ ...Gc, meses }, { n: (r, i) => `${porMes(r)}|${k.n(r, i)}`, a: (m, s, p) => `${p}|${k.a(m, s, p)}` });
+  const km = agr({ ...Gc, meses }, K.mes);
   const ui = est.ui, bt = (ops, v, k) => botoes(ops, v, x => setUI({ [k]: x }));
   const VV = { kg: "Volume", val: "Valor" }, FM = { fab: "Fabricantes", marca: "Marcas" };
 
@@ -248,11 +243,11 @@ export function renderRegional(raiz, B, est, setUI, setF) {
     const cat = catDe(ui[uiK]), g = div("grafico g-reg");
     const el = h("section", { class: "cartao bloco" }, h("header", {}, h("h2", {}, `Evolução da distribuição ${rot} por marca`)),
       catsDist.length ? h("div", { class: "controles solta" }, bt(opsCat, cat, uiK)) : null,
-      h("div", { class: "sub solta" }, `${nSel} · pontos · 13 meses`), g, h("p", { class: "nota" }, `${nota} Não se soma entre marcas nem entre categorias.`));
+      h("div", { class: "sub solta" }, `${nReg}${emCanal ? " inteira (não há distribuição por canal)" : ""} · pontos · 13 meses`), g, h("p", { class: "nota" }, `${nota} Não se soma entre marcas nem entre categorias.`));
     return { k, cat, g, el };
   });
 
-  const irItens = h("button", { type: "button", class: "faixa-ir" }, `${nSel} — visão por SKUs`, h("span", {}, "abrir a aba Itens filtrada nesta regional →"));
+  const irItens = h("button", { type: "button", class: "ir-skus", title: `Abrir a aba Itens filtrada em ${nReg}` }, h("b", {}, "Visão por SKUs"), h("span", {}, nReg), h("i", {}, "→"));
   irItens.addEventListener("click", () => setF({ aba: "itens", de: "regional", mercado: sel }));
   const marcasOp = { "": `${c.focoNome} (total)`, ...Object.fromEntries(marcasFoco.map(m => [m, m])) };
   const cMarcas = h("section", { class: "cartao bloco" }, h("header", {}, h("h2", {}, `Marcas em ${nSel}`), h("span", { class: "sub" }, `${per} vs. ${perLY}`)),
@@ -262,14 +257,16 @@ export function renderRegional(raiz, B, est, setUI, setF) {
     h("div", { class: "tabela-wrap alta" }, tabCat),
     h("p", { class: "nota" }, "Preço ponderado = valor ÷ volume (R$/kg); em branco se < 1 t. Índice: categoria na região = 100 (acima de 100 = mais caro que a média). % promo = parte do volume vendida em promoção. Passe o mouse no preço para ver a variação e o preço da categoria."));
 
-  raiz.replaceChildren(tiles, irItens,
-    h("div", { class: "grade2" }, cEvo, cShare, h("div", { class: "larga" }, cPreco), ...dist.map(d => d.el), h("div", { class: "larga par-tabelas" }, cMarcas, cCats)),
-    h("div", { class: "abertura-fim" }, cartaoAbertura(B, c, est, sel, Gs.marcas, nomeSel, setUI) ?? ""),
+  tiles.append(irItens);
+  const aviso = emCanal ? h("p", { class: "aviso" }, h("b", {}, `Recorte de canal: ${rotCanal}. `), "Caixas, gráficos de mercado, share e preço e as tabelas mostram só esse recorte. Distribuição (DN/DP) e a aba Itens continuam na regional inteira; Embalagem e Item não se aplicam aqui.") : null;
+  const abert = cartaoAbertura(B, c, est, sel, Gs.marcas, nomeSel, setUI);
+  raiz.replaceChildren(aviso ?? "", tiles,
+    h("div", { class: "grade2" }, cEvo, cShare, h("div", { class: "larga" }, cPreco), abert ? h("div", { class: "larga" }, abert) : null, ...dist.map(d => d.el), h("div", { class: "larga par-tabelas" }, cMarcas, cCats)),
     h("p", { class: "nota legenda" }, "Preço, promoção e distribuição são sinais associados ao volume; o dado não prova causa. Qualquer causa = [hipótese a validar com comercial/supply]."));
 
   // ---------- gráficos ----------
   const CORES_CAT = ["#4E79A7", "#F28E2B", "#59A14F", "#B07AA1", "#76B7B2", "#9C755F"];
-  const segMes = mesE(porSeg);
+  const segMes = mesE(K.seg);
   // unidade pelo tamanho do recorte: R$ mi ou R$ mil; t ou kg
   const picoEvo = Math.max(0, ...meses.map(p => km.get(p)?.[evM] ?? 0));
   const [esc, unEvo, casas] = evM === "val" ? (picoEvo >= 2e6 ? [1e6, "R$ mi", 1] : [1e3, "R$ mil", 0]) : (picoEvo >= 2000 ? [1000, "t", 0] : picoEvo >= 100 ? [1000, "t", 1] : [1, "kg", 0]);
@@ -282,17 +279,17 @@ export function renderRegional(raiz, B, est, setUI, setF) {
 
   // séries por fabricante ou por marca: os maiores do período na região; o resto vira "Outros" só no share
   const FABS = ["FRIBOI", "ODERICH", "MARFRIG", "FRISA"];
-  const nomesDe = g => (g === "fab" ? FABS.filter(f => (M.agregar(B, Gc, porFab).get(f)?.kg ?? 0) > 0) : [...todas].filter(([, a]) => a.kg > 0).sort((x, y) => y[1].kg - x[1].kg).slice(0, 6).map(x => x[0]));
+  const nomesDe = g => (g === "fab" ? FABS.filter(f => (agr(Gc, K.fab).get(f)?.kg ?? 0) > 0) : [...todas].filter(([, a]) => a.kg > 0).sort((x, y) => y[1].kg - x[1].kg).slice(0, 6).map(x => x[0]));
   const corDe = g => (g === "fab" ? corFab : corMarca);
   {
-    const nomes = nomesDe(shG), mm = mesE(shG === "fab" ? porFab : porMarca), cor = corDe(shG);
+    const nomes = nomesDe(shG), mm = mesE(shG === "fab" ? K.fab : K.marca), cor = corDe(shG);
     const v = (p, k) => { const a = mm.get(`${p}|${k}`), t = km.get(p); return a && t ? M.razao(a[shM], t[shM]) : t ? 0 : null; };
     const outros = meses.map(p => { const t = km.get(p); return t ? Math.max(0, 100 - nomes.reduce((s, k) => s + (v(p, k) ?? 0), 0)) : null; });
     linhas(gShare, xs, [...nomes.map(k => ({ nome: k, cor: cor(k), largura: c.focoMarcas.has(k) || k === "FRIBOI" ? 3 : 2, rotuloFim: true, dados: meses.map(p => v(p, k)) })),
       ...(outros.some(x => x > 0.05) ? [{ nome: "OUTROS", cor: COR.neutro, largura: 2, tracejado: true, dados: outros }] : [])], x => fmt.num(x, 1), { un: "%", unEixo: "%", zero: true });
   }
   {
-    const nomes = nomesDe(prG), mm = mesE(prG === "fab" ? porFab : porMarca), cor = corDe(prG);
+    const nomes = nomesDe(prG), mm = mesE(prG === "fab" ? K.fab : K.marca), cor = corDe(prG);
     linhas(gPreco, xs, [...nomes.map(k => ({ nome: k, cor: cor(k), largura: c.focoMarcas.has(k) || k === "FRIBOI" ? 3 : 2, rotuloFim: true, dados: meses.map(p => M.precoKg(mm.get(`${p}|${k}`))) })),
       { nome: "Categoria (todas as marcas)", cor: COR.mercado, largura: 2, tracejado: true, rotuloFim: true, dados: meses.map(p => M.precoKg(km.get(p))) }], x => fmt.num(x, 2), { un: " R$/kg" });
   }

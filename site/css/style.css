@@ -353,10 +353,12 @@ details.recolhe[open] > summary { margin-bottom: 12px; }
 
 /* ---------- Regionais (modelo de 15/12/2026) ---------- */
 .tiles5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.tiles5 .tile { padding: 14px 16px; }
-.tiles5 .tile-rot { font-size: 15px; font-weight: 700; color: var(--texto); line-height: 1.25; }
-.tiles5 .tile-rot small { display: block; font-size: 12px; font-weight: 400; color: var(--suave); margin-top: 2px; }
-.tiles5 .tile-num { font-size: 30px; margin: 4px 0 6px; }
+.tiles5 .tile { padding: 10px 14px; }
+.tiles5 .tile-rot { font-size: 13.5px; font-weight: 700; color: var(--texto); line-height: 1.25; }
+.tiles5 .tile-rot small { display: block; font-size: 11.5px; font-weight: 400; color: var(--suave); margin-top: 2px; }
+.tiles5 .tile-num { font-size: 23px; margin: 2px 0 4px; }
+.tiles5 .chip { font-size: 11.5px; padding: 2px 7px; }
+.tiles5 .tile-dica { font-size: 11.5px; margin-top: 4px; }
 .tiles5 .tile-num .sobe { color: var(--sobe); } .tiles5 .tile-num .desce { color: var(--desce); }
 .tiles5 .chip { white-space: normal; }
 @media (max-width: 1100px) { .tiles5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -389,3 +391,14 @@ table.compacta th { white-space: normal; line-height: 1.2; vertical-align: botto
 .par-tabelas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .par-tabelas > .cartao { margin: 0; }
 @media (max-width: 1100px) { .par-tabelas { grid-template-columns: 1fr; } }
+.filtros .campo.inativo .falso { height: 40px; display: flex; align-items: center; padding: 0 12px; border: 1px dashed var(--borda-forte); border-radius: 8px; font-size: 13px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.painel .op.rotulo { cursor: default; font-size: 11.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--suave); padding-top: 8px; }
+.painel .op.rotulo:hover { background: none; }
+.tiles5.com-ir { grid-template-columns: repeat(5, minmax(0, 1fr)) 96px; }
+.ir-skus { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 8px 6px; border: 0; border-radius: var(--raio); background: linear-gradient(180deg, #1F3FA8, var(--marinho)); color: #fff; font: inherit; cursor: pointer; text-align: center; min-width: 0; }
+.ir-skus b { font-size: 13px; line-height: 1.2; }
+.ir-skus span { font-size: 11px; opacity: .85; }
+.ir-skus i { font-style: normal; font-size: 18px; line-height: 1; }
+.ir-skus:hover { filter: brightness(1.15); }
+@media (max-width: 1100px) { .tiles5.com-ir { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .tiles5.com-ir { grid-template-columns: 1fr 1fr; } .ir-skus { flex-direction: row; gap: 8px; padding: 12px; } }

@@ -238,6 +238,22 @@ A pedido do John, seguindo o modelo em PDF que ele enviou. Uma regional por vez 
 
 Saíram da aba: gráfico único de share volume + valor, tabelas de DP/DN do mês (viraram gráficos de 13 meses) e a matriz (foi para a Visão geral).
 
+## 0a-14. Regionais — ajustes e filtro Canal (15/12/2026)
+
+A pedido do John (ajusta 0a-13):
+- Caixas do topo menores; o botão "Visão por SKUs" virou um botão estreito à direita das cinco caixas, na mesma linha.
+- "Abertura da regional" subiu: fica depois do gráfico de preço e antes dos gráficos de distribuição. Saíram os cartões-resumo
+  (maior share, menor share, mais perdeu share).
+- **Filtro "Canal"** (sempre visível, depois de Fabricante / Marca; `f.canal` na URL): lista os recortes da regional em análise —
+  Canal (autosserviço, cash & carry), Formato de loja, UF ou área e Região metropolitana (os três últimos só autosserviço).
+  - Vale **só na aba Regionais**; nas outras aparece inativo ("na aba Regionais"). Trocar de regional limpa a escolha.
+  - Aceita mais de um recorte **do mesmo grupo** (ex.: PE + BA); marcar um de outro grupo substitui a escolha, e recortes que se
+    sobrepõem não ficam juntos (BA × BA + SE, MG × MG interior, PR × PR interior), para não contar volume duas vezes.
+  - Com canal escolhido, caixas, evolução do mercado, share mensal, preço e as tabelas de marcas e categorias passam a ser
+    calculados do export de abertura (marca × categoria), via `M.agregarAb`. Conferência: autosserviço + cash & carry = regional.
+  - Não seguem o canal: DN/DP (continua da regional inteira, com aviso), o bloco Abertura (mostra todos os recortes), a aba Itens
+    e os filtros Embalagem e Item (o export de abertura não tem item). A tela mostra um aviso com o recorte ativo.
+
 ## 0b. Resumo (aba inicial, para o comercial) — HISTÓRICO, aba removida em 07/12/2026 — incluída em 04/12/2026 a pedido do John
 Objetivo: responder em 10 segundos "como estamos vendendo, onde e contra quem", sem jargão.
 - Frase de abertura gerada dos números (vendas do foco, variação vs ano passado, share "de cada 100 kg", mercado). Só descreve.

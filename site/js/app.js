@@ -19,9 +19,9 @@ const ABAS = [
   { id: "sobre", nome: "Sobre os dados", render: renderSobre },
 ];
 const MODOS = ["Mês", "YTD", "Últimos 3 meses", "12 meses móveis"];
-const PADRAO_F = { mercado: "T.BR", corte: "", modo: "YTD", seg: [], marca: [], emb: [], item: "" };
+const PADRAO_F = { mercado: "T.BR", corte: "", modo: "YTD", seg: [], marca: [], emb: [], item: "", canal: [] };
 const PADRAO_UI = { det: "fab", detord: "val", detdir: "desc", cat: "FIAMBRE", evm: "nivel", rmarca: "", ito: "impacto", mx: "share", avo: "share", mvf: "m", shf: "kg", shm: "kg", rev: "kg", rsg: "fab", rsm: "kg", rpg: "fab", rdn: "", rdp: "", rab: "", de: "" };
-const LISTAS = new Set(["seg", "marca", "emb"]);
+const LISTAS = new Set(["seg", "marca", "emb", "canal"]);
 
 let B = null;
 let maisFiltros = false;
@@ -67,7 +67,7 @@ function regiaoLembrada() { try { return localStorage.getItem(CHAVE_REG); } catc
 function montarAbas() {
   document.getElementById("abas").replaceChildren(...ABAS.map(a => {
     const link = el("a", { href: "#aba=" + a.id, "aria-current": a.id === est.aba ? "page" : null }, a.nome);
-    link.addEventListener("click", ev => { ev.preventDefault(); est.aba = a.id; est.ui.de = ""; gravarHash(); render(); });
+    link.addEventListener("click", ev => { ev.preventDefault(); est.aba = a.id; est.ui.de = ""; gravarHash(); montarFiltros(); render(); });
     return link;
   }));
   // no celular a faixa de abas rola de lado: deixa a aba ativa à vista
@@ -103,6 +103,7 @@ function multi(id, rotulo, grupos, selecionados, aoMudar) {
   };
   const painel = el("div", { class: "painel" }, el("label", { class: "op todos" }, cTodos, "Todos"), ...grupos.map(g => {
     if (!g.nome) return g.itens.map(([v, t]) => caixa(v, t));
+    if (g.soRotulo) return el("div", { class: "grupo" }, el("div", { class: "op grp rotulo" }, g.nome), ...g.itens.map(([v, t]) => caixa(v, t)));
     const cg = el("input", { type: "checkbox" });
     cg.checked = g.itens.every(([v]) => sel.has(v));
     cg.indeterminate = !cg.checked && g.itens.some(([v]) => sel.has(v));
@@ -122,11 +123,26 @@ function montarFiltros() {
   const fabs = [...new Set(B.marcaFab.values())].sort((a, b) => (a === "FRIBOI" ? -1 : b === "FRIBOI" ? 1 : a.localeCompare(b)));
   const mudar = (k, v) => { est.f[k] = v; if (k === "mercado") { lembrarRegiao(v); montarFiltros(); } gravarHash(); render(); };
   montarRegionais();
+  // Canal (canal, formato, UF, região metropolitana da regional): vem do export de abertura, por marca × categoria. Vale na aba Regionais.
+  // A soma só faz sentido dentro de um grupo e sem sobreposição (ex.: BA está dentro de BA + SE): ao marcar, saem os de outro grupo e os que se sobrepõem.
+  const AB = B.ab, paiCanal = est.aba === "regional" ? est.regAba : null;
+  const subs = AB && paiCanal ? Object.entries(AB.mercados).filter(([, m]) => m.pai === paiCanal) : [];
+  est.f.canal = est.f.canal.filter(n => !AB || !paiCanal || AB.mercados[n]?.pai === paiCanal);
+  const sobrepoe = (a, b) => a !== b && (a.startsWith(b + " ") || b.startsWith(a + " "));
+  const mudarCanal = v => {
+    const antes = new Set(est.f.canal), novos = v.filter(n => !antes.has(n));
+    let fica = v.filter(n => antes.has(n));
+    for (const n of novos) { const m = AB.mercados[n]; fica = fica.filter(x => AB.mercados[x].grupo === m.grupo && !sobrepoe(AB.mercados[x].rot, m.rot)); fica.push(n); }
+    est.f.canal = fica; gravarHash(); if (fica.length !== v.length) montarFiltros(); render();
+  };
+  const fCanal = subs.length
+    ? multi("f-canal", "Canal", Object.entries(AB.grupos).map(([g, rot]) => ({ nome: rot, soRotulo: true, itens: subs.filter(([, m]) => m.grupo === g).map(([n, m]) => [n, m.rot]) })).filter(g => g.itens.length), est.f.canal, mudarCanal)
+    : el("div", { class: "campo inativo", title: "O filtro de canal vale na aba Regionais, para a regional escolhida." }, el("span", { class: "rot" }, "Canal"), el("div", { class: "falso" }, AB ? "na aba Regionais" : "sem dado de canal"));
   const item = el("input", { id: "f-item", type: "search", placeholder: "buscar item", value: est.f.item });
   let t;
   item.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => mudar("item", item.value), 300); });
   const limpar = el("button", { type: "button" }, "Limpar filtros");
-  limpar.addEventListener("click", () => { est.f = { ...PADRAO_F, mercado: est.f.mercado, seg: [], marca: [], emb: [] }; maisFiltros = false; /* a regional não é "filtro": continua a escolhida */ gravarHash(); montarFiltros(); render(); });
+  limpar.addEventListener("click", () => { est.f = { ...PADRAO_F, mercado: est.f.mercado, seg: [], marca: [], emb: [], canal: [] }; maisFiltros = false; /* a regional não é "filtro": continua a escolhida */ gravarHash(); montarFiltros(); render(); });
   const fMarca =
     multi("f-marca", "Fabricante / Marca", fabs.map(f => ({
       nome: f, itens: [...B.marcaFab].filter(([, fb]) => fb === f).map(([m]) => [m, m]).sort((a, b) => a[0].localeCompare(b[0])),
@@ -143,7 +159,7 @@ function montarFiltros() {
     select("f-corte", "Mês", periodos.map(p => [p, mes(p)]), est.f.corte || periodos[0], v => mudar("corte", v)),
     select("f-modo", "Período", MODOS.map(m => [m, ROT_MODO[m]]), est.f.modo, v => mudar("modo", v)),
     multi("f-seg", "Categoria", [{ itens: D.seg.map(s => [s, nomeSeg(s)]) }], est.f.seg, v => mudar("seg", v)),
-    fMarca,
+    fMarca, fCanal,
     ...(maisFiltros ? avancados : []),
     el("div", { class: "acoes" }, mais, limpar),
   );
@@ -163,7 +179,7 @@ function montarRegionais() {
     ...mercados.map(m => {
       const fora = soRegionais && m === "T.BR";
       const b = el("button", { type: "button", "aria-pressed": String(ativo === m), disabled: fora ? "" : null, title: fora ? "A aba Regionais mostra uma regional por vez. Brasil está na Visão geral." : null }, regiao(m));
-      b.addEventListener("click", () => { est.f.mercado = m; lembrarRegiao(m); gravarHash(); montarFiltros(); render(); });
+      b.addEventListener("click", () => { est.f.mercado = m; lembrarRegiao(m); montarFiltros(); gravarHash(); render(); });
       return b;
     }));
 }

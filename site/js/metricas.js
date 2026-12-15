@@ -111,6 +111,23 @@ export function abertura(B, pai, { meses, segs = null, marcas = null }) {
 }
 
 // ---------- leituras derivadas (abas Regionais, Itens, Preço e ponte de share) ----------
+/** Abertura: soma dos submercados `nomes` (canal, formato, UF ou RM) agrupando por chave(marca, seg, periodo). G = {meses, segs, marcas}.
+ *  Só existe por marca × segmento: não tem item nem embalagem. Quem chama garante que os submercados não se sobrepõem. */
+export function agregarAb(B, nomes, G, chave = null) {
+  const out = new Map(), A = B.ab;
+  if (!A) return out;
+  const d = A.dims, L = A.linhas, idx = (lista, ns) => (ns ? new Set([...ns].map(n => lista.indexOf(n)).filter(i => i >= 0)) : null);
+  const mk = idx(d.mercado, nomes), pk = idx(d.periodo, G.meses), sk = idx(d.seg, G.segs), bk = idx(d.marca, G.marcas);
+  for (let r = 0; r < L.kg.length; r++) {
+    if (!mk.has(L.mercado[r]) || !pk.has(L.periodo[r]) || (sk && !sk.has(L.seg[r])) || (bk && !bk.has(L.marca[r]))) continue;
+    const k = chave ? chave(d.marca[L.marca[r]], d.seg[L.seg[r]], d.periodo[L.periodo[r]]) : "_";
+    let a = out.get(k);
+    if (!a) out.set(k, (a = vazio()));
+    a.kg += L.kg[r]; a.val += L.val[r]; a.kgp += L.kg_promo[r] || 0;
+  }
+  return out;
+}
+
 export const varP = (a, b) => (b > 0 ? (a / b - 1) * 100 : null);
 /** Preço R$/kg do agregado; nulo se < 1 t (regra do check). */
 export const precoKg = a => (a && a.kg >= 1000 ? a.val / a.kg : null);
