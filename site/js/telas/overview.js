@@ -5,6 +5,7 @@ import { h, seletor } from "../ui.js";
 import { blocoShare, caixasShare } from "./shareTopo.js";
 import { ORDEM_SEG } from "./categorias.js";
 import { blocoMercado } from "./mercadoTotal.js";
+import { cartaoMatriz } from "./regional.js";
 
 const DET = { fab: "Fabricante", marca: "Marca", seg: "Segmento", item: "Item", reg: "Região" };
 
@@ -25,7 +26,8 @@ export function renderOverview(raiz, B, est, setUI, setF) {
   raiz.replaceChildren(caixasShare(B, c, ORDEM_SEG, est.f.modo, setF), ...merc.els, ...topo.els,
     h("section", { class: "cartao bloco" },
       h("header", {}, h("h2", {}, "Detalhado"), h("span", { class: "sub" }, subtit), seletor(DET, ui.det, v => setUI({ det: v, detord: "val" }), "Agrupar por"), copiar),
-      h("div", { class: "tabela-wrap longa" }, tabela), detNota));
+      h("div", { class: "tabela-wrap longa" }, tabela), detNota),
+    cartaoMatriz(B, c, est, setUI, setF, M.REGIOES.includes(est.f.mercado) ? est.f.mercado : null) ?? "");
   merc.desenhar();
   topo.desenhar();
 

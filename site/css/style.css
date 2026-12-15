@@ -348,3 +348,5 @@ details.recolhe[open] > summary { margin-bottom: 12px; }
 .mercado-total .leg { display: inline-flex; align-items: center; gap: 6px; }
 .mercado-total .leg i { width: 12px; height: 12px; border-radius: 3px; flex: none; }
 .painel .op.todos { font-weight: 600; border-bottom: 1px solid var(--linha); border-radius: 8px 8px 0 0; margin-bottom: 4px; padding-bottom: 8px; }
+.regioes button:disabled { opacity: .4; cursor: not-allowed; border-style: dashed; }
+.regioes button:disabled:hover { border-color: var(--borda-forte); color: var(--texto); }

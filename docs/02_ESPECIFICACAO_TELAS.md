@@ -202,6 +202,17 @@ A pedido do John (substitui o que o §0 diz sobre o filtro Medida e o aviso da r
 - (mesmo dia, depois) **Fabricante / Marca** passou a ficar sempre visível, ao lado de Categoria; "Mais filtros" abre só Embalagem e
   Item. "Mais/Menos filtros" e "Limpar filtros" viraram links de texto discretos (cinza, sublinhado), para não disputar com os filtros.
 
+## 0a-12. Regionais sem Brasil; matriz região × categoria na Visão geral (15/12/2026)
+
+A pedido do John (substitui a ordem descrita em 0a-7 para a aba Regionais):
+- **Matriz "Share volume Friboi e Δ share (p.p.) por região × categoria"** saiu da aba Regionais e é o último bloco da Visão geral,
+  depois do Detalhado. Mantém as duas leituras (share / Δ volume), a cor pela variação e o clique que abre Itens (com "← Voltar para
+  Visão geral"). Mostra sempre as 7 regionais; a regional do filtro fica marcada.
+- **Aba Regionais mostra uma regional por vez, nunca Brasil.** Ao entrar na aba, o botão "Brasil" fica desativado. Se o filtro estava
+  em Brasil, a aba abre na última regional usada neste navegador (ou na primeira da lista) sem alterar o filtro: ao voltar para outra
+  aba, Brasil continua selecionado. Escolher uma regional nos botões muda o filtro do painel, como antes.
+- Saíram o aviso "A regional escolhida no topo é Brasil" e os botões "Regional em análise" de dentro da aba.
+
 ## 0b. Resumo (aba inicial, para o comercial) — HISTÓRICO, aba removida em 07/12/2026 — incluída em 04/12/2026 a pedido do John
 Objetivo: responder em 10 segundos "como estamos vendendo, onde e contra quem", sem jargão.
 - Frase de abertura gerada dos números (vendas do foco, variação vs ano passado, share "de cada 100 kg", mercado). Só descreve.

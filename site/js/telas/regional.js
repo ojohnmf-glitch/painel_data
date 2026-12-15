@@ -1,4 +1,4 @@
-// Aba "Regionais" (doc 02 §3): matriz região × categoria e detalhamento da regional em análise (share, preço, DN e DP).
+// Aba "Regionais" (doc 02 §3): detalhamento de uma regional por vez (share, preço, DN e DP). A matriz região × categoria é exportada para a Visão geral.
 // Pesos sempre sobre a soma das 7 regionais (Norte não é lido por região). Só descreve; não explica causa.
 import * as M from "../metricas.js";
 import * as fmt from "../formato.js";
@@ -29,7 +29,7 @@ const LEITURAS = { share: "Share e Δ share (p.p.)", vol: "Δ Friboi" };
 
 /** Matriz região × categoria com duas leituras: share atual + Δ share (p.p.) ou Δ do foco em t (ou R$ mi).
  *  A cor é sempre a variação, com zero como referência. Clique na célula abre Itens já filtrado. */
-function cartaoMatriz(B, c, est, setUI, setF, sel) {
+export function cartaoMatriz(B, c, est, setUI, setF, sel) {
   if (!c.temLY) return null;
   const nome = s => B.meta.segmentos?.[s] ?? s, val = c.campo === "val", rotMed = val ? "valor" : "volume", un = val ? "R$ mi" : "t";
   const leitura = est.ui.mx === "vol" ? "vol" : "share";
@@ -50,7 +50,7 @@ function cartaoMatriz(B, c, est, setUI, setF, sel) {
         : h("td", {}, e ? h("b", {}, fmt.pct(e.share)) : "—", e ? h("small", {}, fmt.ppt(e.dshare)) : null);
       td.style.background = corDe(!tem ? null : leitura === "vol" ? dv : e?.dshare);
       if (tem) {
-        const ir = () => setF({ aba: "itens", de: "regional", mercado: reg, ...(k.seg ? { seg: [k.seg] } : {}) });
+        const ir = () => setF({ aba: "itens", de: est.aba, mercado: reg, ...(k.seg ? { seg: [k.seg] } : {}) });
         td.tabIndex = 0; td.setAttribute("role", "button");
         td.title = `${fmt.regiao(reg)} · ${k.rot}: share ${rotMed} ${e ? fmt.pct(e.share) : "—"} (${e ? fmt.ppt(e.dshare) : "—"}) · ${c.focoNome} ${fmt.deltaMedida(c.campo, dv)} · clique para ver os itens`;
         td.addEventListener("click", ir); td.addEventListener("keydown", ev => { if (ev.key === "Enter") ir(); });
@@ -137,8 +137,8 @@ export function renderRegional(raiz, B, est, setUI, setF) {
   // regional do detalhamento: a do filtro de Região (os botões da aba mudam esse mesmo filtro); com Brasil, a que mais perde share
   const porReg = regioes.map(reg => ({ reg, e: celula(reg, cats).e })).filter(l => l.e).sort((x, y) => x.e.porShare - y.e.porShare);
   if (!porReg.length) { raiz.replaceChildren(h("div", { class: "cartao vazio" }, "Sem venda no recorte. Ajuste ou limpe os filtros.")); return; }
-  const deBrasil = !regioes.includes(est.f.mercado);
-  const sel = deBrasil ? porReg[0].reg : est.f.mercado;
+  // a aba não tem leitura de Brasil: com Brasil no filtro vale a última regional usada (est.regAba, mantida pelo app) e o botão Brasil fica desativado
+  const sel = regioes.includes(est.f.mercado) ? est.f.mercado : regioes.includes(est.regAba) ? est.regAba : regioes[0];
 
   // ---------- detalhamento da regional ----------
   const porMarca = (r, i) => B.dims.marca[B.itemMarca[i]], porSeg = (r, i) => B.dims.seg[B.itemSeg[i]], porMes = r => B.dims.periodo[B.periodo[r]];
@@ -219,14 +219,11 @@ export function renderRegional(raiz, B, est, setUI, setF) {
   const gShare = div("grafico");
   const marcasOp = { "": `${c.focoNome} (total)`, ...Object.fromEntries(marcasFoco.map(m => [m, m])) };
   const nSel = fmt.regiao(sel), mesA = fmt.mes(c.corte), mesL = fmt.mes(M.anoAnt(c.corte));
-  const matriz = cartaoMatriz(B, c, est, setUI, setF, sel) ?? "";
   const irItens = h("button", { type: "button", class: "btn-sec" }, `Ver os SKUs de ${nSel} →`);
   irItens.addEventListener("click", () => setF({ aba: "itens", de: "regional", mercado: sel }));
   const detalhe = [
     h("section", { class: "cartao bloco" }, h("header", {}, h("h2", {}, `${nSel} — como está ${nomeSel}`), h("span", { class: "sub" }, `${per} vs ano passado`)),
-      deBrasil ? h("p", { class: "aviso" }, h("b", {}, "A regional escolhida no topo é Brasil. "), `Este bloco analisa uma regional por vez e abriu em ${nSel}, a que mais perde share no recorte. Escolha a sua nos botões do topo ou aqui embaixo.`) : null,
       h("div", { class: "controles" },
-        ...(deBrasil ? [h("span", { class: "rot" }, "Regional em análise"), botoes(Object.fromEntries(regioes.map(r => [r, fmt.regiao(r)])), sel, v => setF({ mercado: v }))] : []),
         h("span", { class: "rot" }, "Marca"), seletor(marcasOp, marca, v => setUI({ rmarca: v }), "Marca"), irItens)),
     tiles,
     h("div", { class: "grade2" },
@@ -242,9 +239,8 @@ export function renderRegional(raiz, B, est, setUI, setF) {
       cartaoAbertura(B, c, est, sel, Gs.marcas, nomeSel) ?? ""),
     h("p", { class: "nota legenda" }, "Preço, promoção e distribuição são sinais associados ao volume; o dado não prova causa. Qualquer causa = [hipótese a validar com comercial/supply]."),
   ];
-  // gerente com regional escolhida: primeiro a regional dele, depois a comparação com as outras. Em Brasil, a comparação abre a aba.
-  const comparar = matriz ? [h("div", { class: "titulo-secao" + (deBrasil ? " primeira" : "") }, h("h2", {}, deBrasil ? "Todas as regionais" : `${nSel} comparada às outras regionais`)), matriz] : [];
-  raiz.replaceChildren(...(deBrasil ? [...comparar, ...detalhe] : [...detalhe, ...comparar]));
+  // a matriz região × categoria (comparação entre regionais) fica no fim da Visão geral
+  raiz.replaceChildren(...detalhe);
 
   const meses = janela13(B, c.corte);
   const fm = M.agregar(B, { ...Gs, meses }, porMes), km = M.agregar(B, { ...Gc, meses }, porMes);

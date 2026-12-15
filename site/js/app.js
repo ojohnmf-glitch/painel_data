@@ -121,13 +121,7 @@ function montarFiltros() {
   const periodos = [...D.periodo].reverse();
   const fabs = [...new Set(B.marcaFab.values())].sort((a, b) => (a === "FRIBOI" ? -1 : b === "FRIBOI" ? 1 : a.localeCompare(b)));
   const mudar = (k, v) => { est.f[k] = v; if (k === "mercado") { lembrarRegiao(v); montarFiltros(); } gravarHash(); render(); };
-  // a regional é a entrada do painel para o gerente comercial: fica em botões, sempre visível, e o navegador lembra a escolha
-  document.getElementById("regionais").replaceChildren(el("span", { class: "rot" }, "Regional"),
-    ...mercados.map(m => {
-      const b = el("button", { type: "button", "aria-pressed": String(est.f.mercado === m) }, regiao(m));
-      b.addEventListener("click", () => mudar("mercado", m));
-      return b;
-    }));
+  montarRegionais();
   const item = el("input", { id: "f-item", type: "search", placeholder: "buscar item", value: est.f.item });
   let t;
   item.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => mudar("item", item.value), 300); });
@@ -155,6 +149,25 @@ function montarFiltros() {
   );
 }
 
+// A regional é a entrada do painel para o gerente comercial: fica em botões, sempre visível, e o navegador lembra a escolha.
+// Na aba Regionais não existe leitura de Brasil: o botão fica desativado e vale a última regional usada (est.regAba).
+function montarRegionais() {
+  if (!B) return;
+  const mercados = ["T.BR", ...REGIOES.filter(r => B.dims.mercado.includes(r))];
+  const regs = mercados.filter(m => m !== "T.BR");
+  if (regs.includes(est.f.mercado)) est.regAba = est.f.mercado;
+  else if (!regs.includes(est.regAba)) { const m = regiaoLembrada(); est.regAba = regs.includes(m) ? m : regs[0]; }
+  const soRegionais = est.aba === "regional" && regs.length > 0;
+  const ativo = soRegionais ? est.regAba : est.f.mercado;
+  document.getElementById("regionais").replaceChildren(el("span", { class: "rot" }, "Regional"),
+    ...mercados.map(m => {
+      const fora = soRegionais && m === "T.BR";
+      const b = el("button", { type: "button", "aria-pressed": String(ativo === m), disabled: fora ? "" : null, title: fora ? "A aba Regionais mostra uma regional por vez. Brasil está na Visão geral." : null }, regiao(m));
+      b.addEventListener("click", () => { est.f.mercado = m; lembrarRegiao(m); gravarHash(); montarFiltros(); render(); });
+      return b;
+    }));
+}
+
 function montarRodape() {
   const corte = B ? mes(B.meta.corte) : "—";
   document.getElementById("rodape").textContent = `Fonte: NielsenIQ RMS, AS Mod + C&C · corte ${corte} · uso interno JBS — confidencial`;
@@ -162,6 +175,7 @@ function montarRodape() {
 
 function render() {
   montarAbas();
+  montarRegionais();
   const raiz = document.getElementById("conteudo");
   raiz.querySelectorAll("[_echarts_instance_]").forEach(n => echarts.getInstanceByDom(n)?.dispose());
   const aba = ABAS.find(a => a.id === est.aba);
