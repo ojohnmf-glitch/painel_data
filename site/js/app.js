@@ -256,7 +256,6 @@ function pedirSenha(erro) {
     const botao = el("button", { type: "submit" }, "Entrar");
     const form = el("form", { class: "cartao login" },
       el("h2", {}, "Acesso restrito"),
-      el("p", { class: "nota" }, "Dados NielsenIQ licenciados — uso interno JBS. Entre com o login e a senha do time."),
       el("label", { for: "login" }, "Login", login),
       el("label", { for: "senha" }, "Senha", senha),
       el("label", { class: "chk", for: "lembrar" }, lembrar, "Lembrar neste computador"),
