@@ -20,7 +20,7 @@ const ABAS = [
 ];
 const MODOS = ["Mês", "YTD", "Últimos 3 meses", "12 meses móveis"];
 const PADRAO_F = { mercado: "T.BR", corte: "", modo: "YTD", seg: [], marca: [], emb: [], item: "", canal: [] };
-const PADRAO_UI = { det: "fab", detord: "val", detdir: "desc", cat: "FIAMBRE", evm: "nivel", rmarca: "", ito: "impacto", mx: "share", avo: "share", mvf: "m", shf: "kg", shm: "kg", rev: "kg", rsg: "fab", rsm: "kg", rpg: "fab", rdn: "", rdp: "", rab: "", csm: "kg", cpg: "marca", crv: "", evb: "", de: "" };
+const PADRAO_UI = { det: "fab", detord: "val", detdir: "desc", cat: "FIAMBRE", evm: "nivel", rmarca: "", ito: "impacto", mx: "share", avo: "share", mvf: "m", shf: "kg", shm: "kg", rev: "kg", rsg: "fab", rsm: "kg", rpg: "fab", rdn: "", rdp: "", rab: "", csm: "kg", cpg: "marca", crv: "", evb: "", cng: "fab", cxc: "", cxr: "", cpc: "", de: "" };
 const LISTAS = new Set(["seg", "marca", "emb", "canal"]);
 
 let B = null;

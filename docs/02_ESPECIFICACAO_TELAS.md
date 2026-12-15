@@ -431,3 +431,17 @@ Pedido do John. Substitui o que as seções anteriores dizem sobre a aba Categor
 - **Régua de preço por marca**: só marcas presentes no mercado filtrado — 1 t ou mais no período **e** venda no mês de corte.
 - **Evolução — <categoria>**: seletor "Ver" (`ui.evb`) com Friboi (total) e as marcas da categoria; legenda
   "Performance <nome>" (ex.: "Performance Friboi").
+
+## 0a-16. Concorrência — ajustes (15/12/2026)
+
+Pedido do John. Substitui o que as seções anteriores dizem sobre a aba Concorrência onde houver conflito.
+
+- **Share mensal dos concorrentes**: ao lado das linhas de 13 meses, barras com o share YTD (jan até o mês de corte) dos 3 anos
+  disponíveis por concorrente; sobre cada barra, o share e a variação em p.p. contra o ano anterior.
+- **Onde avançam — por categoria / por região**: botão Fabricante / Marca (`ui.cng`, vale para as duas tabelas). Em Marca, as
+  colunas são as maiores marcas concorrentes do recorte (até 6).
+- **Linha que abre**: clicar no nome da categoria (`ui.cxc`) abre, logo abaixo e recuadas, as 7 regionais daquela categoria;
+  clicar no nome da região (`ui.cxr`) abre as categorias daquela região. Uma linha aberta por tabela; clicar de novo fecha.
+  Share = concorrente ÷ categoria naquela região; variação em p.p. vs mesmo período do ano anterior.
+- **Volume em promoção por fabricante**: botões Todas / categoria (`ui.cpc`).
+- **Retirado**: tabela "DP das marcas líderes de cada fabricante".

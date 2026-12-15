@@ -404,3 +404,17 @@ table.compacta th { white-space: normal; line-height: 1.2; vertical-align: botto
 @media (max-width: 700px) { .tiles5.com-ir { grid-template-columns: 1fr 1fr; } .ir-skus { flex-direction: row; gap: 8px; padding: 12px; } }
 .rot-sel { font-size: 12px; color: var(--suave); font-weight: 500; }
 .titulo-secao select { height: 32px; font-size: 12.5px; padding: 0 10px; border: 1px solid var(--borda-forte); border-radius: 8px; background: var(--cartao); cursor: pointer; }
+
+/* ---------- Concorrência: mensal + YTD lado a lado; matriz com linha que abre ---------- */
+.par-graf { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 18px; }
+.par-graf > div + div { border-left: 1px solid var(--borda); padding-left: 18px; }
+@media (max-width: 1000px) { .par-graf { grid-template-columns: 1fr; } .par-graf > div + div { border-left: 0; padding-left: 0; } }
+.dica-abre { margin: 0 0 8px; font-size: 12.5px; color: var(--suave); }
+table.matriz th .ponto { margin-right: 5px; }
+.abre-linha { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px 4px 4px; margin-left: -4px; border: 0; border-radius: 8px; background: transparent; font: inherit; font-weight: 600; color: var(--marinho); cursor: pointer; text-align: left; }
+.abre-linha i { font-style: normal; font-size: 11px; width: 12px; color: var(--acento); }
+.abre-linha:hover, .abre-linha:focus-visible { background: var(--acento-suave); }
+table.matriz tr.aberta th[scope=row] .abre-linha { background: var(--marinho); color: #fff; }
+table.matriz tr.aberta th[scope=row] .abre-linha i { color: #fff; }
+table.matriz tr.sub th[scope=row] { padding-left: 26px; font-weight: 500; color: var(--suave); font-size: 11.5px; box-shadow: inset 3px 0 0 var(--marinho); }
+table.matriz tr.sub td { padding: 4px; font-size: 11.5px; }
