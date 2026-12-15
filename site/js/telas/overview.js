@@ -24,10 +24,10 @@ export function renderOverview(raiz, B, est, setUI, setF) {
   const topo = blocoShare(B, c, est, setUI);
   const merc = blocoMercado(B, c, est, setUI, ORDEM_SEG);
   raiz.replaceChildren(caixasShare(B, c, ORDEM_SEG, est.f.modo, setF), ...merc.els, ...topo.els,
+cartaoMatriz(B, c, est, setUI, setF, M.REGIOES.includes(est.f.mercado) ? est.f.mercado : null) ?? "",
     h("section", { class: "cartao bloco" },
       h("header", {}, h("h2", {}, "Detalhado"), h("span", { class: "sub" }, subtit), seletor(DET, ui.det, v => setUI({ det: v, detord: "val" }), "Agrupar por"), copiar),
-      h("div", { class: "tabela-wrap longa" }, tabela), detNota),
-    cartaoMatriz(B, c, est, setUI, setF, M.REGIOES.includes(est.f.mercado) ? est.f.mercado : null) ?? "");
+      h("div", { class: "tabela-wrap longa" }, tabela), detNota));
   merc.desenhar();
   topo.desenhar();
 

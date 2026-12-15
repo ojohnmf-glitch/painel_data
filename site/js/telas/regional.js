@@ -58,13 +58,13 @@ export function cartaoMatriz(B, c, est, setUI, setF, sel) {
       return td;
     })))));
   const fmtTeto = leitura === "vol" ? fmt.deltaMedida(c.campo, teto).replace(/^[+−±]/, "") : `${fmt.num(teto, 0)} p.p.`;
-  const legenda = h("div", { class: "mx-leg" }, h("span", {}, `−${fmtTeto}${leitura === "vol" ? "" : " ou menos"}`), h("i", {}), h("span", { class: "zero" }, "0"), h("i", { class: "pos" }), h("span", {}, `+${fmtTeto}${leitura === "vol" ? "" : " ou mais"}`),
-    h("span", { class: "mx-leg-txt" }, leitura === "vol" ? `cor = variação de ${rotMed} de ${c.focoNome} (${un})` : "cor = variação do share em p.p."));
-  const titulo = leitura === "vol" ? `Δ ${rotMed} ${c.focoNome} (${un}) por região × categoria` : `Share ${rotMed} ${c.focoNome} e Δ share (p.p.) por região × categoria`;
+  const legenda = h("div", { class: "mx-leg" }, h("span", { class: "mx-leg-txt" }, leitura === "vol" ? `cor = variação de ${rotMed} de ${c.focoNome} (${un})` : "cor = variação do share em p.p."), h("span", {}, `−${fmtTeto}${leitura === "vol" ? "" : " ou menos"}`), h("i", {}), h("span", { class: "zero" }, "0"), h("i", { class: "pos" }), h("span", {}, `+${fmtTeto}${leitura === "vol" ? "" : " ou mais"}`));
+    
+  const titulo = leitura === "vol" ? `Δ ${rotMed} ${c.focoNome} (${un}) por região × categoria` : `Share ${rotMed[0].toUpperCase() + rotMed.slice(1)} ${c.focoNome} e Variação do Share ${c.focoNome} | Região × Categoria`;
   return h("section", { class: "cartao bloco" },
     h("header", {}, h("h2", {}, titulo), h("span", { class: "sub" }, `${per} vs. ${perLY}`),
       botoes({ share: LEITURAS.share, vol: `Δ ${rotMed} ${c.focoNome} (${un})` }, leitura, v => setUI({ mx: v }))),
-    h("div", { class: "tabela-wrap alta" }, matriz), legenda,
+    legenda, h("div", { class: "tabela-wrap alta" }, matriz),
     h("p", { class: "nota" }, "Clique numa célula para abrir os itens da região e categoria."));
 }
 

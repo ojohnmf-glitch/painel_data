@@ -467,3 +467,4 @@ table.abertura tr.grupo td, .ab-barra b { font-size: 13.5px; }
 .ab-fato span, .lr-linha small, .lr-pe, .regioes small, .painel .op.rotulo, .share-topo .visao { font-size: 12.5px; }
 .filtros label, .filtros .campo { font-size: 12px; } .regioes .rot { font-size: 12px; }
 .par-mercado { align-items: stretch; }
+.mx-leg { margin: 0 0 10px; } .mx-leg .mx-leg-txt { margin: 0 8px 0 0; }

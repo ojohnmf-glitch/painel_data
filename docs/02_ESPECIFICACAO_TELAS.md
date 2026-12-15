@@ -497,3 +497,8 @@ Ajusta 0a-18.
 
 - Os dois cartões (por categoria e por região) têm a mesma altura. Botão de período (`ui.mpa`, comum aos dois): por padrão
   só o par mais recente ("Só 26 vs. 25"); "Incluir 25 vs. 24" acrescenta o par anterior.
+
+## 0a-21. Visão geral — ordem final e matriz (15/12/2026)
+
+- Ordem da aba: caixas de share → Mercado Total (categoria e região) → Share por Fabricante / Marca → matriz região × categoria → **Detalhado (último)**.
+- Matriz: título "Share Volume Friboi e Variação do Share Friboi | Região × Categoria"; legenda de cor logo abaixo do título, antes da tabela.
