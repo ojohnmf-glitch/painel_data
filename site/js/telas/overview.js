@@ -1,10 +1,9 @@
-// Aba inicial — Visão geral (doc 02 §1): caixas de share, variação do mercado total, quem ganha e quem perde, share por fabricante e por marca, matriz e tabela detalhada.
+// Aba inicial — Visão geral (doc 02 §1): caixas de share, variação do mercado total, share por fabricante e por marca, matriz e tabela detalhada.
 import * as M from "../metricas.js";
 import * as fmt from "../formato.js";
 import { h, seletor } from "../ui.js";
 import { blocoShare, caixasShare } from "./shareTopo.js";
 import { ORDEM_SEG } from "./categorias.js";
-import { blocoMovimento } from "./movimento.js";
 import { blocoMercado } from "./mercadoTotal.js";
 
 const DET = { fab: "Fabricante", marca: "Marca", seg: "Segmento", item: "Item", reg: "Região" };
@@ -21,16 +20,14 @@ export function renderOverview(raiz, B, est, setUI, setF) {
   const tabela = h("table", { class: "det" }), detNota = h("p", { class: "nota" });
   const copiar = h("button", { type: "button", class: "btn-sec" }, "Copiar tabela");
 
-  const topo = blocoShare(B, c, est);
-  const mov = blocoMovimento(B, c, est.f.modo, setF);
+  const topo = blocoShare(B, c, est, setUI);
   const merc = blocoMercado(B, c, est, setUI, ORDEM_SEG);
-  raiz.replaceChildren(caixasShare(B, c, ORDEM_SEG, est.f.modo, setF), ...merc.els, ...topo.els, ...(mov?.els ?? []),
+  raiz.replaceChildren(caixasShare(B, c, ORDEM_SEG, est.f.modo, setF), ...merc.els, ...topo.els,
     h("section", { class: "cartao bloco" },
       h("header", {}, h("h2", {}, "Detalhado"), h("span", { class: "sub" }, subtit), seletor(DET, ui.det, v => setUI({ det: v, detord: "val" }), "Agrupar por"), copiar),
       h("div", { class: "tabela-wrap longa" }, tabela), detNota));
   merc.desenhar();
   topo.desenhar();
-  mov?.desenhar();
 
 
   // ---------- detalhado ----------

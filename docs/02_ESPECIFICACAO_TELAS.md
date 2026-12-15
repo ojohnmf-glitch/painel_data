@@ -176,6 +176,19 @@ A pedido do John. Ordem atual da aba: linha de share → variação do mercado t
   Alternância "Só mercado" / "Comparar com Friboi" (`ui.mvf`, vai na URL) acrescenta as barras de Friboi (ou da marca em foco)
   nos mesmos dois pares. Cores: mercado cinza, Friboi azul; sinal e cor no rótulo. Legenda única para os dois gráficos. Texto não atribui causa.
 
+## 0a-10. Visão geral — share por fabricante e por marca com botão Volume / Valor (15/12/2026)
+
+A pedido do John. Ordem atual da aba: linha de share → variação do mercado total → Share por Fabricante → Share por Marca → Detalhado.
+
+- **"Share por Fabricante (%)"** e, embaixo, **"Share por Marca (%)"**: cada cartão tem título, botão **Volume / Valor** em destaque
+  (contorno marinho, maior que as outras alternâncias) e mostra uma medida por vez: barras empilhadas de 3 anos à esquerda e linha
+  mensal de 13 meses à direita, com 290 px de altura. A escolha é por cartão (`ui.shf` e `ui.shm`, vão na URL); abre em Volume.
+  Regras de dado inalteradas: denominador = categoria inteira no recorte, seleção de marca só destaca, "Outros" listado na legenda.
+- **Retirados da Visão geral:** "Friboi × mercado — variação de volume (%)" (total, por categoria e por região) e "Análise detalhada —
+  contribuição para a variação do share total de Friboi" (módulo `movimento.js` apagado). A comparação Friboi × mercado por categoria
+  segue no bloco de variação do mercado total ("Comparar com Friboi"); por região, na aba Regionais. A decomposição em p.p. do share
+  total (efeito de mix e desempenho) deixou de existir no painel.
+
 ## 0b. Resumo (aba inicial, para o comercial) — HISTÓRICO, aba removida em 07/12/2026 — incluída em 04/12/2026 a pedido do John
 Objetivo: responder em 10 segundos "como estamos vendendo, onde e contra quem", sem jargão.
 - Frase de abertura gerada dos números (vendas do foco, variação vs ano passado, share "de cada 100 kg", mercado). Só descreve.

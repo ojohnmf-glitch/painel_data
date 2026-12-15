@@ -1,10 +1,10 @@
 // Topo da Visão geral: caixas de share do foco e os blocos de share por fabricante e por marca — barras empilhadas de 3 anos
-// + linha mensal de 13 meses, em volume e em valor (mesma visão do slide de share do check).
+// + linha mensal de 13 meses, em volume ou em valor conforme o botão do cartão (mesma visão do slide de share do check).
 // Denominador = categoria no recorte de região e categoria; os blocos ignoram o filtro de marca.
 import * as M from "../metricas.js";
 import * as fmt from "../formato.js";
 import { corFab, corMarca, COR } from "../cores.js";
-import { h, div, grafico } from "../ui.js";
+import { h, div, grafico, botoes } from "../ui.js";
 import { janela13 } from "./categorias.js";
 
 const FABS = ["FRIBOI", "ODERICH", "MARFRIG", "FRISA"];
@@ -14,7 +14,9 @@ const textoSobre = hex => { // texto escuro em cor clara (ex.: amarelo da Bordon
   return l > 165 ? "#1D2433" : "#fff";
 };
 
-export function blocoShare(B, c, est) {
+const MEDIDAS = { kg: "Volume", val: "Valor" };
+
+export function blocoShare(B, c, est, setUI) {
   const G = { ...c.cat }; // categoria: sem filtro de marca, embalagem e item
   const anos = [-24, -12, 0].map(k => c.meses.map(p => M.deslocar(p, k))).filter(ms => M.temTodos(B, ms));
   const rotAno = ms => (est.f.modo === "YTD" ? `YTD ${ms.at(-1).slice(2, 4)}` : c.meses.length > 1 ? `até ${fmt.mes(ms.at(-1))}` : fmt.mes(ms.at(-1)));
@@ -23,8 +25,9 @@ export function blocoShare(B, c, est) {
   const porMes = r => B.dims.periodo[B.periodo[r]];
   const totMes = M.agregar(B, { ...G, meses }, porMes);
 
-  // um cartão = volume (barras + linha) e, ao lado, valor (barras + linha); legenda única para os quatro gráficos
-  const montar = (rotulo, chave, nomes, cor, nLinhas) => {
+  // um cartão = barras de 3 anos + linha mensal, na medida escolhida no botão Volume / Valor (uma escolha por cartão, guardada na URL)
+  const montar = (rotulo, chave, nomes, cor, nLinhas, uiK) => {
+    const medida = est.ui[uiK] === "val" ? "val" : "kg";
     const grupo = k => (nomes.includes(k) ? k : OUTROS);
     const ano = anos.map(ms => ({ ms, m: M.agregar(B, { ...G, meses: ms }, (r, i) => grupo(chave(r, i))), t: M.total(M.agregar(B, { ...G, meses: ms })) }));
     const mes = M.agregar(B, { ...G, meses }, (r, i) => `${porMes(r)}|${grupo(chave(r, i))}`);
@@ -35,14 +38,17 @@ export function blocoShare(B, c, est) {
     const bruto = M.agregar(B, G, chave), fora = [...bruto].filter(([k, a]) => !nomes.includes(k) && a.kg > 0).sort((x, y) => y[1].kg - x[1].kg).map(x => x[0]);
     const txtFora = fora.length ? `Outros = ${fora.slice(0, 6).join(", ")}${fora.length > 6 ? ` e mais ${fora.length - 6}` : ""}` : null;
     const selFora = (est.f.marca ?? []).filter(m => rotulo === "Marca" && !nomes.includes(m));
-    const lados = [["kg", "volume"], ["val", "valor"]].map(([campo, rot]) => ({ campo, rot, gBar: div("grafico g-alta"), gLin: div("grafico g-alta") }));
+    const lados = [{ campo: medida, rot: medida === "val" ? "valor" : "volume", gBar: div("grafico g-share"), gLin: div("grafico g-share") }];
     const legenda = h("div", { class: "leg" }, ...series.map(k => { const b = h("i"); b.style.background = cor(k); return h("span", {}, b, k); }),
       linhas.length < series.length ? h("small", {}, `linha mensal: ${nLinhas} maiores e Outros`) : null,
       txtFora ? h("small", { title: `Outros = ${fora.join(", ")}` }, txtFora) : null,
       sel.size ? h("small", {}, `em destaque: ${[...sel].join(", ")} · share sempre sobre a categoria inteira`) : null,
       selFora.length ? h("small", {}, `${selFora.join(", ")} está dentro de Outros`) : null);
     const el = h("section", { class: "cartao share-topo" },
-      h("div", { class: "cab" }, h("span", { class: "visao" }, rotulo), legenda),
+      h("div", { class: "cab" }, h("h2", {}, `Share por ${rotulo} (%)`),
+        h("div", { class: "medida" }, botoes(MEDIDAS, medida, v => setUI({ [uiK]: v }))),
+        h("span", { class: "sub" }, `${fmt.regiao(c.mercado)} · participação na categoria`)),
+      legenda,
       ...lados.flatMap(l => [
         h("div", { class: "bloco" }, h("header", {}, h("h2", {}, `Share ${l.rot} · ${rotPer}`)), l.gBar),
         h("div", { class: "bloco" }, h("header", {}, h("h2", {}, `Share ${l.rot} mensal (%)`), h("span", { class: "sub" }, "13 meses")), l.gLin)]));
@@ -79,8 +85,8 @@ export function blocoShare(B, c, est) {
   const porFab = (r, i) => B.dims.fab[B.itemFab[i]], porMarca = (r, i) => B.dims.marca[B.itemMarca[i]];
   const fabs = FABS.filter(f => B.dims.fab.includes(f));
   const top = [...M.agregar(B, G, porMarca)].sort((a, b) => b[1].kg - a[1].kg).slice(0, 7).map(x => x[0]);
-  const blocos = [montar("Fabricante", porFab, fabs, k => (k === OUTROS ? COR.neutro : corFab(k)), 4),
-    montar("Marca", porMarca, top, k => (k === OUTROS ? COR.neutro : corMarca(k)), 5)];
+  const blocos = [montar("Fabricante", porFab, fabs, k => (k === OUTROS ? COR.neutro : corFab(k)), 4, "shf"),
+    montar("Marca", porMarca, top, k => (k === OUTROS ? COR.neutro : corMarca(k)), 5, "shm")];
   return { els: blocos.map(b => b.el), desenhar: () => blocos.forEach(b => b.desenhar()) };
 }
 
