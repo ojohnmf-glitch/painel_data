@@ -213,6 +213,31 @@ A pedido do John (substitui a ordem descrita em 0a-7 para a aba Regionais):
   aba, Brasil continua selecionado. Escolher uma regional nos botões muda o filtro do painel, como antes.
 - Saíram o aviso "A regional escolhida no topo é Brasil" e os botões "Regional em análise" de dentro da aba.
 
+## 0a-13. Regionais — modelo de 15/12/2026 (substitui o conteúdo da aba descrito em 0a-3, 0a-4, 0a-7 e 0d)
+
+A pedido do John, seguindo o modelo em PDF que ele enviou. Uma regional por vez (ver 0a-12). De cima para baixo:
+
+1. **Cinco caixas:** Share volume, Share valor (nível, Δ em p.p. e "era X%"), Variação volume e Variação valor de Friboi na região
+   (Δ % em destaque, nível atual e anterior, e a variação do mercado na região), Preço ponderado (R$/kg, variação em cor neutra e
+   preço da categoria na região). Seguem a marca escolhida na tabela de marcas (`ui.rmarca`).
+2. **Faixa "<REGIONAL> — VISÃO POR SKUS":** botão de largura total que abre a aba Itens filtrada na regional.
+3. **Evolução do mercado total e das categorias** (linhas, 13 meses, botão Volume / Valor — `ui.rev`): mercado total em linha grossa
+   e uma linha por categoria; unidade ajustada ao tamanho do recorte (t/kg, R$ mi/R$ mil).
+4. **Share mensal em <regional> (%)** (linhas, 13 meses): botões Fabricantes / Marcas (`ui.rsg`) e Volume / Valor (`ui.rsm`).
+   Fabricantes = Friboi, Oderich, Marfrig, Frisa e Outros; Marcas = 6 maiores da região no período e Outros. Denominador = categoria na região.
+5. **Evolução do preço ponderado (R$/kg)** (largura total, 13 meses): botão Fabricante / Marca (`ui.rpg`), mais a linha da categoria
+   (todas as marcas). Preço = valor ÷ volume do mês; ponto em branco se < 1 t. Com mais de uma categoria no filtro, a tela avisa que o preço mistura categorias.
+6. **Evolução da distribuição numérica (DN)** e **ponderada (DP)** por marca (13 meses), cada uma com botões de categoria (`ui.rdn`,
+   `ui.rdp`): marcas de Friboi em linha cheia e os 3 maiores concorrentes da região em tracejado. Valor do export Marca × Segmento,
+   nunca somado entre marcas nem entre categorias.
+7. **Tabela Marcas em <regional>** (clique na marca filtra a página) e **Tabela Categorias** (vendas, share volume e valor com Δ,
+   preço, índice com categoria = 100, % em promoção; variação de preço e preço da categoria no tooltip).
+8. **Abertura da regional** (fim da página): um recorte por vez nos botões Canal / Formato de loja / UF ou área / Região metropolitana
+   (`ui.rab`); cartões-resumo descritivos (maior e menor share, quem mais ganhou e mais perdeu share, só bases ≥ 5 t) e tabela com
+   barras dentro das células para Peso e Share, Δ share, vendas, Δ volume, mercado (Δ %), preço e share no Brasil no mesmo recorte.
+
+Saíram da aba: gráfico único de share volume + valor, tabelas de DP/DN do mês (viraram gráficos de 13 meses) e a matriz (foi para a Visão geral).
+
 ## 0b. Resumo (aba inicial, para o comercial) — HISTÓRICO, aba removida em 07/12/2026 — incluída em 04/12/2026 a pedido do John
 Objetivo: responder em 10 segundos "como estamos vendendo, onde e contra quem", sem jargão.
 - Frase de abertura gerada dos números (vendas do foco, variação vs ano passado, share "de cada 100 kg", mercado). Só descreve.

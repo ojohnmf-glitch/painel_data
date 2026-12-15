@@ -2,7 +2,7 @@
 // Pesos sempre sobre a soma das 7 regionais (Norte não é lido por região). Só descreve; não explica causa.
 import * as M from "../metricas.js";
 import * as fmt from "../formato.js";
-import { COR } from "../cores.js";
+import { COR, corFab, corMarca } from "../cores.js";
 import { h, cartao, botoes, seletor, div } from "../ui.js";
 import { linhas } from "../graficos.js";
 import { ORDEM_SEG, janela13 } from "./categorias.js";
@@ -73,7 +73,7 @@ export function cartaoMatriz(B, c, est, setUI, setF, sel) {
 
 /** Bloco "Abertura da regional": canal, formato, UF e região metropolitana da regional em análise (exports detalhados da NIQ).
  *  Agregado por marca × segmento: segue Região, Período, Categoria, Medida e marca; não segue Embalagem nem Item. */
-function cartaoAbertura(B, c, est, sel, marcasSel, nomeSel) {
+function cartaoAbertura(B, c, est, sel, marcasSel, nomeSel, setUI) {
   const A = B.ab;
   if (!A || !Object.values(A.mercados).some(m => m.pai === sel)) return null;
   const campo = c.campo, rotMed = campo === "val" ? "valor" : "volume";
@@ -97,33 +97,40 @@ function cartaoAbertura(B, c, est, sel, marcasSel, nomeSel) {
     return { g, rotG, linhas };
   }).filter(x => x.linhas.length);
   if (!grupos.length) return null;
-  const temBR = grupos.some(x => x.linhas.some(l => l.br != null));
-  const ncol = 8 + (temBR ? 1 : 0);
-  const corpo = grupos.flatMap(({ g, rotG, linhas }) => [
-    h("tr", { class: "grupo" }, h("td", { class: "txt", colspan: String(ncol) }, rotG, h("small", {}, g === "canal" ? " · peso = % do mercado da regional" : " · peso = % do autosserviço da regional"))),
-    ...linhas.map(l => {
-      const tr = h("tr", { class: l.fraco ? "fraco" : null, title: l.fraco ? "Base pequena (menos de 5 t da categoria no período): leia a variação com cuidado." : null },
-        h("td", { class: "txt" }, l.rot, l.fraco ? h("small", {}, " · base pequena") : null),
-        h("td", { class: "barra" }, fmt.pct(l.peso)),
-        h("td", {}, fmt.medida(campo, l.a1[campo])),
-        h("td", {}, h("b", {}, fmt.pct(l.s1))),
-        h("td", {}, l.d == null ? "—" : chip(fmt.ppt(l.d), l.d)),
-        h("td", {}, c.temLY && (l.a0[campo] > 0 || l.a1[campo] > 0) ? h("span", { class: fmt.classeVar(l.a1[campo] - l.a0[campo]) }, fmt.deltaMedida(campo, l.a1[campo] - l.a0[campo])) : "—"),
-        h("td", {}, l.vm == null ? "—" : h("span", { class: fmt.classeVar(l.vm) }, fmt.varPct(l.vm))),
-        h("td", {}, l.preco == null ? "" : "R$ " + fmt.num(l.preco, 2)),
-        temBR ? h("td", {}, l.br == null ? "" : fmt.pct(l.br)) : null);
-      tr.children[1].style.setProperty("--barra", `${Math.min(l.peso ?? 0, 100)}%`);
-      return tr;
-    })]);
+  // um recorte por vez (canal, formato, UF, região metropolitana), com barras dentro das células e um resumo em frase
+  const atual = grupos.find(x => x.g === est.ui.rab) ?? grupos[0];
+  const { g, linhas } = atual;
+  const temBR = linhas.some(l => l.br != null);
+  const firmes = linhas.filter(l => !l.fraco && l.s1 != null);
+  const maior = [...firmes].sort((x, y) => y.s1 - x.s1)[0], menor = [...firmes].sort((x, y) => x.s1 - y.s1)[0];
+  const comD = firmes.filter(l => l.d != null), ganha = [...comD].sort((x, y) => y.d - x.d)[0], perde = [...comD].sort((x, y) => x.d - y.d)[0];
+  const fato = (rot, l, txt, cls) => (l ? h("div", { class: "ab-fato" }, h("span", {}, rot), h("b", {}, l.rot), h("em", { class: cls ?? null }, txt)) : null);
+  const resumo = firmes.length > 1 ? h("div", { class: "ab-fatos" },
+    fato("Maior share", maior, fmt.pct(maior.s1)), menor !== maior ? fato("Menor share", menor, fmt.pct(menor.s1)) : null,
+    ganha && ganha.d > 0 ? fato("Mais ganhou share", ganha, fmt.ppt(ganha.d), "sobe") : null,
+    perde && perde.d < 0 ? fato("Mais perdeu share", perde, fmt.ppt(perde.d), "desce") : null) : null;
+  const barra = (pct, cor, txt) => { const d = h("div", { class: "ab-barra" }, h("i", {}), h("b", {}, txt)); d.firstChild.style.cssText = `width:${Math.max(0, Math.min(pct ?? 0, 100))}%;background:${cor}`; return d; };
+  const corpo = linhas.map(l => h("tr", { class: l.fraco ? "fraco" : null, title: l.fraco ? "Base pequena (menos de 5 t da categoria no período): leia a variação com cuidado." : null },
+    h("td", { class: "txt" }, h("b", {}, l.rot), l.fraco ? h("small", {}, " · base pequena") : null),
+    h("td", {}, barra(l.peso, "#C9CED8", fmt.pct(l.peso))),
+    h("td", {}, barra(l.s1, COR.friboi, fmt.pct(l.s1))),
+    h("td", {}, l.d == null ? "—" : chip(fmt.ppt(l.d), l.d)),
+    h("td", {}, fmt.medida(campo, l.a1[campo])),
+    h("td", {}, c.temLY && (l.a0[campo] > 0 || l.a1[campo] > 0) ? h("span", { class: fmt.classeVar(l.a1[campo] - l.a0[campo]) }, fmt.deltaMedida(campo, l.a1[campo] - l.a0[campo])) : "—"),
+    h("td", {}, l.vm == null ? "—" : h("span", { class: fmt.classeVar(l.vm) }, fmt.varPct(l.vm))),
+    h("td", {}, l.preco == null ? "" : "R$ " + fmt.num(l.preco, 2)),
+    temBR ? h("td", {}, l.br == null ? "" : fmt.pct(l.br)) : null));
   const per = fmt.rotPeriodo(est.f.modo, c.meses), perLY = fmt.periodo(c.mesesLY);
-  return h("section", { class: "cartao bloco larga" },
-    h("header", {}, h("h2", {}, `Abertura da regional — ${nomeSel} em ${fmt.regiao(sel)}`), h("span", { class: "sub" }, `${per}${c.temLY ? ` vs. ${perLY}` : ""} · share ${rotMed}`)),
-    h("div", { class: "tabela-wrap livre" }, h("table", { class: "det simples resumo abertura" },
-      cab(["Mercado", "Peso", `Vendas ${nomeSel}`, `Share ${rotMed}`, "Δ share", `Δ ${rotMed} ${nomeSel}`, "Mercado (Δ %)", "Preço ponderado (R$/kg)", ...(temBR ? ["Share no Brasil, mesmo recorte"] : [])]),
+  const pesoDe = g === "canal" ? "% do mercado da regional" : "% do autosserviço da regional";
+  return h("section", { class: "cartao bloco" },
+    h("header", {}, h("h2", {}, `Abertura da regional — ${nomeSel} em ${fmt.regiao(sel)}`), h("span", { class: "sub" }, `${per}${c.temLY ? ` vs. ${perLY}` : ""}`),
+      botoes(Object.fromEntries(grupos.map(x => [x.g, x.rotG])), g, v => setUI({ rab: v }))),
+    resumo,
+    h("div", { class: "tabela-wrap livre" }, h("table", { class: "det simples resumo ab" },
+      cab([atual.rotG, `Peso (${pesoDe})`, `Share ${rotMed} ${nomeSel}`, "Δ share", `Vendas ${nomeSel}`, `Δ ${rotMed}`, "Mercado (Δ %)", "Preço (R$/kg)", ...(temBR ? ["Share no Brasil"] : [])]),
       h("tbody", {}, ...corpo))),
-    h("p", { class: "nota" }, "Canal: autosserviço + cash & carry somam a regional. Formato, UF e região metropolitana existem só para o autosserviço (a NIQ não abre o cash & carry nesse nível) e podem se sobrepor " +
-      "(ex.: BA está dentro de BA + SE; a região metropolitana está dentro da UF) — não some as linhas. Share = participação na categoria dentro do próprio submercado. " +
-      "Preço em branco se < 1 t. Segue os filtros de Região, Período, Categoria, Medida e marca; não segue Embalagem nem Item. Qualquer causa = [hipótese a validar com comercial/supply]."));
+    h("p", { class: "nota" }, (g === "canal" ? "Autosserviço + cash & carry somam a regional. " : "Só autosserviço (a NIQ não abre o cash & carry nesse nível); os recortes podem se sobrepor (ex.: BA está dentro de BA + SE) — não some as linhas. ") +
+      "Share = participação na categoria dentro do próprio recorte. Preço em branco se < 1 t. Segue os filtros de Período, Categoria e marca; não segue Embalagem nem Item. Qualquer causa = [hipótese a validar com comercial/supply]."));
 }
 
 export function renderRegional(raiz, B, est, setUI, setF) {
@@ -154,22 +161,26 @@ export function renderRegional(raiz, B, est, setUI, setF) {
   const sh = (a, b, k) => (a && b ? M.razao(a[k], b[k]) : null);
   const per = fmt.rotPeriodo(est.f.modo, c.meses);
 
-  const tile = (rot, v, d, txt, dica) => h("div", { class: "tile" }, h("div", { class: "tile-rot" }, rot), h("div", { class: "tile-num" }, v),
-    d == null ? h("span", { class: "chip" }, "sem base do ano anterior") : chip(txt, d), dica ? h("div", { class: "tile-dica" }, dica) : null);
-  const dShV = dif(sh(s1, k1, "kg"), sh(s0, k0, "kg")), dShR = dif(sh(s1, k1, "val"), sh(s0, k0, "val"));
+  const perLY = fmt.periodo(c.mesesLY);
+  const tile = (rot, v, chipEl, dica) => h("div", { class: "tile" }, h("div", { class: "tile-rot" }, rot, h("small", {}, per)), h("div", { class: "tile-num" }, v), chipEl, dica ? h("div", { class: "tile-dica" }, dica) : null);
+  const semBase = () => h("span", { class: "chip" }, "sem base do ano anterior");
+  const shV = sh(s1, k1, "kg"), shR = sh(s1, k1, "val"), shV0 = sh(s0, k0, "kg"), shR0 = sh(s0, k0, "val");
+  const dShV = dif(shV, shV0), dShR = dif(shR, shR0);
+  const dVol = M.varP(s1.kg, s0.kg), dVal = M.varP(s1.val, s0.val), mVol = M.varP(k1.kg, k0.kg), mVal = M.varP(k1.val, k0.val);
   const p1 = M.precoKg(s1), p0 = M.precoKg(s0), pk = M.precoKg(k1);
-  const tiles = h("div", { class: "tiles" },
-    tile(`Share volume ${nomeSel}`, fmt.pct(sh(s1, k1, "kg")), dShV, `${fmt.pp(dShV)} vs ano passado`),
-    tile(`Share valor ${nomeSel}`, fmt.pct(sh(s1, k1, "val")), dShR, `${fmt.pp(dShR)} vs ano passado`),
-    tile(`Vendas ${nomeSel}`, fmt.t(s1.kg), M.varP(s1.kg, s0.kg), `${fmt.varPct(M.varP(s1.kg, s0.kg))} vs ano passado`, fmt.mi(s1.val)),
+  const numVar = d => h("span", { class: fmt.classeVar(d) }, d == null ? "—" : fmt.varPct(d));
+  const tiles = h("div", { class: "tiles tiles5" },
+    tile(`Share volume ${nomeSel}`, fmt.pct(shV), dShV == null ? semBase() : chip(fmt.pp(dShV), dShV), shV0 == null ? null : `era ${fmt.pct(shV0)} em ${perLY}`),
+    tile(`Share valor ${nomeSel}`, fmt.pct(shR), dShR == null ? semBase() : chip(fmt.pp(dShR), dShR), shR0 == null ? null : `era ${fmt.pct(shR0)} em ${perLY}`),
+    tile(`Variação volume ${nomeSel}`, numVar(dVol), h("span", { class: "chip" }, `${fmt.t(s1.kg)} · era ${fmt.t(s0.kg)}`), ["mercado na região: ", h("b", { class: fmt.classeVar(mVol) }, fmt.varPct(mVol))]),
+    tile(`Variação valor ${nomeSel}`, numVar(dVal), h("span", { class: "chip" }, `${fmt.mi(s1.val)} · era ${fmt.mi(s0.val)}`), ["mercado na região: ", h("b", { class: fmt.classeVar(mVal) }, fmt.varPct(mVal))]),
     // preço: variação em cor neutra — alta de preço, por si só, não é melhora de desempenho
-    h("div", { class: "tile" }, h("div", { class: "tile-rot" }, `Preço ponderado ${nomeSel} (R$/kg)`), h("div", { class: "tile-num" }, p1 == null ? "—" : "R$ " + fmt.num(p1, 2)),
-      M.varP(p1, p0) == null ? h("span", { class: "chip" }, "sem base do ano anterior") : h("span", { class: "chip neutro-var" }, `${fmt.varPct(M.varP(p1, p0))} vs ano passado`),
-      h("div", { class: "tile-dica" }, `valor ÷ volume${pk == null ? "" : ` · categoria na região: R$ ${fmt.num(pk, 2)}/kg`}`)));
+    tile(`Preço ponderado ${nomeSel} (R$/kg)`, p1 == null ? "—" : "R$ " + fmt.num(p1, 2),
+      M.varP(p1, p0) == null ? semBase() : h("span", { class: "chip neutro-var" }, `${fmt.varPct(M.varP(p1, p0))} vs. ${perLY}`), pk == null ? "valor ÷ volume" : `categoria na região: R$ ${fmt.num(pk, 2)}`));
 
   // por marca (clique filtra)
-  const tabMarca = h("table", { class: "det simples resumo" },
-    cab(["Marca", "Vendas", "Share volume", "vs AA", "Share valor", "vs AA", "Preço R$/kg"]),
+  const tabMarca = h("table", { class: "det simples resumo compacta" },
+    cab(["Marca", "Vendas", "Share vol.", "vs AA", "Share valor", "vs AA", "Preço R$/kg"]),
     h("tbody", {}, ...["", ...marcasFoco].map(m => {
       const a1 = m ? m1.get(m) : tot(Gf), a0 = m ? m0.get(m) : tot(LYde(Gf));
       const dv = dif(sh(a1, k1, "kg"), sh(a0 ?? { kg: 0, val: 0 }, k0, "kg")), dr = dif(sh(a1, k1, "val"), sh(a0 ?? { kg: 0, val: 0 }, k0, "val"));
@@ -187,8 +198,8 @@ export function renderRegional(raiz, B, est, setUI, setF) {
   // por categoria: share e preço médio
   const cs1 = M.agregar(B, Gs, porSeg), cs0 = M.agregar(B, LYde(Gs), porSeg), ck1 = M.agregar(B, Gc, porSeg), ck0 = M.agregar(B, LYde(Gc), porSeg);
   const z = { kg: 0, val: 0, kgp: 0 };
-  const tabCat = h("table", { class: "det simples resumo" },
-    cab(["Categoria", "Vendas", "Share volume", "vs AA", "Share valor", "vs AA", `Preço ponderado ${nomeSel}`, "vs AA", "Preço da categoria", "Índice de preço (Categoria = 100)", "% em promoção"]),
+  const tabCat = h("table", { class: "det simples resumo compacta" },
+    cab(["Categoria", "Vendas", "Share vol.", "vs AA", "Share valor", "vs AA", "Preço R$/kg", "Índice", "% promo"]),
     h("tbody", {}, ...cats.filter(s => ck1.get(s)?.kg > 0).map(s => {
       const a1 = cs1.get(s) ?? z, a0 = cs0.get(s) ?? z, b1 = ck1.get(s), b0 = ck0.get(s);
       const dv = b0 ? dif(sh(a1, b1, "kg"), sh(a0, b0, "kg")) : null, dr = b0 ? dif(sh(a1, b1, "val"), sh(a0, b0, "val")) : null;
@@ -196,56 +207,99 @@ export function renderRegional(raiz, B, est, setUI, setF) {
       return h("tr", {}, h("td", { class: "txt" }, nome(s)), h("td", {}, fmt.t(a1.kg)),
         h("td", {}, fmt.pct(sh(a1, b1, "kg"))), h("td", {}, dv == null ? "—" : chip(fmt.pp(dv), dv)),
         h("td", {}, fmt.pct(sh(a1, b1, "val"))), h("td", {}, dr == null ? "—" : chip(fmt.pp(dr), dr)),
-        h("td", {}, pa == null ? "" : h("b", {}, "R$ " + fmt.num(pa, 2))), h("td", {}, pa == null || dp == null ? "" : fmt.varPct(dp)),
-        h("td", {}, pb == null ? "" : "R$ " + fmt.num(pb, 2)), h("td", {}, ix == null ? "" : fmt.num(ix, 0)),
+        h("td", { title: pa == null ? null : `Preço ponderado ${nomeSel}${dp == null ? "" : ` (${fmt.varPct(dp)} vs ano passado)`} · categoria na região: ${pb == null ? "—" : "R$ " + fmt.num(pb, 2)}` }, pa == null ? "" : fmt.num(pa, 2)),
+        h("td", {}, ix == null ? "" : fmt.num(ix, 0)),
         h("td", {}, a1.kg > 0 ? fmt.pct((a1.kgp / a1.kg) * 100) : "—"));
     })));
 
-  // distribuição numérica e ponderada: marca × categoria (nunca somada entre marcas nem entre categorias)
+  const nSel = fmt.regiao(sel);
   const todas = M.agregar(B, Gc, porMarca);
   const rivais = [...todas].filter(([m, a]) => !c.focoMarcas.has(m) && a.kg >= 1000).sort((x, y) => y[1].kg - x[1].kg).slice(0, 3).map(x => x[0]);
-  const linhasDist = [...(marca ? [marca] : marcasFoco).map(m => ({ m })), ...rivais.map(m => ({ m, rival: true }))];
-  const tabDist = k => h("table", { class: "det simples resumo dist" },
-    cab(["Marca", ...cats.map(nome)]),
-    h("tbody", {}, ...linhasDist.map(l => h("tr", { class: l.rival ? "rival" : null },
-      h("td", { class: "txt" }, l.m, l.rival ? h("small", {}, " concorrente") : null),
-      ...cats.map(s => {
-        const d1 = M.distMarca(B, sel, c.corte, l.m, s)?.[k], d0 = M.distMarca(B, sel, M.anoAnt(c.corte), l.m, s)?.[k];
-        const td = h("td", {}, d1 == null ? "—" : fmt.num(d1, 0), d1 != null && d0 != null ? h("small", { class: fmt.classeVar(d1 - d0, 0) }, ` ${fmt.sinal(d1 - d0, 0)}`) : null);
-        if (d1 != null) td.style.setProperty("--barra", `${Math.min(d1, 100)}%`);
-        return td;
-      })))));
+  const meses = janela13(B, c.corte), xs = meses.map(fmt.mes);
+  const porFab = (r, i) => B.dims.fab[B.itemFab[i]];
+  const mesE = chave => M.agregar(B, { ...Gc, meses }, (r, i) => `${porMes(r)}|${chave(r, i)}`);
+  const km = M.agregar(B, { ...Gc, meses }, porMes);
+  const ui = est.ui, bt = (ops, v, k) => botoes(ops, v, x => setUI({ [k]: x }));
+  const VV = { kg: "Volume", val: "Valor" }, FM = { fab: "Fabricantes", marca: "Marcas" };
 
-  const gShare = div("grafico");
-  const marcasOp = { "": `${c.focoNome} (total)`, ...Object.fromEntries(marcasFoco.map(m => [m, m])) };
-  const nSel = fmt.regiao(sel), mesA = fmt.mes(c.corte), mesL = fmt.mes(M.anoAnt(c.corte));
-  const irItens = h("button", { type: "button", class: "btn-sec" }, `Ver os SKUs de ${nSel} →`);
+  // 1) evolução do mercado total e das categorias
+  const evM = ui.rev === "val" ? "val" : "kg";
+  const gEvo = div("grafico g-reg");
+  const cEvo = h("section", { class: "cartao bloco" }, h("header", {}, h("h2", {}, "Evolução do mercado total e das categorias"), bt(VV, evM, "rev")),
+    h("div", { class: "sub solta" }, `${nSel} · todas as marcas · ${evM === "val" ? "R$ mi" : "toneladas"} por mês · 13 meses`), gEvo);
+
+  // 2) share mensal: fabricantes ou marcas, volume ou valor
+  const shG = ui.rsg === "marca" ? "marca" : "fab", shM = ui.rsm === "val" ? "val" : "kg";
+  const gShare = div("grafico g-reg");
+  const cShare = h("section", { class: "cartao bloco" }, h("header", {}, h("h2", {}, `Share mensal em ${nSel} (%)`), bt(FM, shG, "rsg"), bt(VV, shM, "rsm")),
+    h("div", { class: "sub solta" }, `share ${shM === "val" ? "valor" : "volume"} sobre a categoria na região · 13 meses`), gShare);
+
+  // 3) preço ponderado: fabricante ou marca
+  const prG = ui.rpg === "marca" ? "marca" : "fab";
+  const gPreco = div("grafico g-reg");
+  const cPreco = h("section", { class: "cartao bloco" }, h("header", {}, h("h2", {}, `Evolução do preço ponderado em ${nSel} (R$/kg)`), bt({ fab: "Fabricante", marca: "Marca" }, prG, "rpg")),
+    h("div", { class: "sub solta" }, `valor ÷ volume por mês · 13 meses · ponto em branco se < 1 t no mês${cats.length > 1 ? " · com mais de uma categoria no filtro o preço mistura categorias: filtre uma para comparar" : ""}`), gPreco);
+
+  // 4) distribuição por marca, uma categoria por vez (DN e DP nunca se somam entre marcas nem entre categorias)
+  const catsDist = cats.filter(s => todas.size && [...marcasFoco, ...rivais].some(m => M.distMarca(B, sel, c.corte, m, s)));
+  const catDe = v => (catsDist.includes(v) ? v : catsDist[0]);
+  const opsCat = Object.fromEntries(catsDist.map(s => [s, nome(s)]));
+  const dist = [["dn", "numérica (DN)", "rdn", "DN = % das lojas que têm a marca."], ["dp", "ponderada (DP)", "rdp", "DP = % do volume da categoria que passa por lojas que têm a marca."]].map(([k, rot, uiK, nota]) => {
+    const cat = catDe(ui[uiK]), g = div("grafico g-reg");
+    const el = h("section", { class: "cartao bloco" }, h("header", {}, h("h2", {}, `Evolução da distribuição ${rot} por marca`)),
+      catsDist.length ? h("div", { class: "controles solta" }, bt(opsCat, cat, uiK)) : null,
+      h("div", { class: "sub solta" }, `${nSel} · pontos · 13 meses`), g, h("p", { class: "nota" }, `${nota} Não se soma entre marcas nem entre categorias.`));
+    return { k, cat, g, el };
+  });
+
+  const irItens = h("button", { type: "button", class: "faixa-ir" }, `${nSel} — visão por SKUs`, h("span", {}, "abrir a aba Itens filtrada nesta regional →"));
   irItens.addEventListener("click", () => setF({ aba: "itens", de: "regional", mercado: sel }));
-  const detalhe = [
-    h("section", { class: "cartao bloco" }, h("header", {}, h("h2", {}, `${nSel} — como está ${nomeSel}`), h("span", { class: "sub" }, `${per} vs ano passado`)),
-      h("div", { class: "controles" },
-        h("span", { class: "rot" }, "Marca"), seletor(marcasOp, marca, v => setUI({ rmarca: v }), "Marca"), irItens)),
-    tiles,
-    h("div", { class: "grade2" },
-      cartao(`Share mensal de ${nomeSel} em ${nSel} (%)`, "volume e valor · 13 meses", gShare),
-      cartao(`Marcas em ${nSel}`, "clique na marca para ver só ela", h("div", { class: "tabela-wrap alta" }, tabMarca)),
-      h("section", { class: "cartao bloco larga" }, h("header", {}, h("h2", {}, `Categorias — share e preço de ${nomeSel} em ${nSel}`), h("span", { class: "sub" }, `${per} vs ano passado`)),
-        h("div", { class: "tabela-wrap alta" }, tabCat),
-        h("p", { class: "nota" }, "Preço ponderado = valor ÷ volume (R$/kg) do recorte; em branco se < 1 t. Variação de preço em cor neutra: alta de preço, por si só, não indica melhora de desempenho. Índice acima de 100 = mais caro que a média da categoria na região.")),
-      cartao(`Distribuição ponderada (DP) em ${nSel}`, `${mesA} · pontos · número pequeno = variação vs ${mesL}`, h("div", { class: "tabela-wrap alta" }, tabDist("dp")),
-        h("p", { class: "nota" }, "DP = % do volume da categoria que passa por lojas que têm a marca. Responde: a marca está nas lojas que mais vendem?")),
-      cartao(`Distribuição numérica (DN) em ${nSel}`, `${mesA} · pontos · número pequeno = variação vs ${mesL}`, h("div", { class: "tabela-wrap alta" }, tabDist("dn")),
-        h("p", { class: "nota" }, "DN = % das lojas que têm a marca. DN e DP por marca × categoria não se somam entre marcas nem entre categorias.")),
-      cartaoAbertura(B, c, est, sel, Gs.marcas, nomeSel) ?? ""),
-    h("p", { class: "nota legenda" }, "Preço, promoção e distribuição são sinais associados ao volume; o dado não prova causa. Qualquer causa = [hipótese a validar com comercial/supply]."),
-  ];
-  // a matriz região × categoria (comparação entre regionais) fica no fim da Visão geral
-  raiz.replaceChildren(...detalhe);
+  const marcasOp = { "": `${c.focoNome} (total)`, ...Object.fromEntries(marcasFoco.map(m => [m, m])) };
+  const cMarcas = h("section", { class: "cartao bloco" }, h("header", {}, h("h2", {}, `Marcas em ${nSel}`), h("span", { class: "sub" }, `${per} vs. ${perLY}`)),
+    h("div", { class: "controles solta" }, h("span", { class: "rot" }, "Página mostrando"), seletor(marcasOp, marca, v => setUI({ rmarca: v }), "Marca"), h("span", { class: "rot" }, "· clique na marca para ver só ela")),
+    h("div", { class: "tabela-wrap alta" }, tabMarca));
+  const cCats = h("section", { class: "cartao bloco" }, h("header", {}, h("h2", {}, `Categorias — ${nomeSel} em ${nSel}`), h("span", { class: "sub" }, `${per} vs. ${perLY}`)),
+    h("div", { class: "tabela-wrap alta" }, tabCat),
+    h("p", { class: "nota" }, "Preço ponderado = valor ÷ volume (R$/kg); em branco se < 1 t. Índice: categoria na região = 100 (acima de 100 = mais caro que a média). % promo = parte do volume vendida em promoção. Passe o mouse no preço para ver a variação e o preço da categoria."));
 
-  const meses = janela13(B, c.corte);
-  const fm = M.agregar(B, { ...Gs, meses }, porMes), km = M.agregar(B, { ...Gc, meses }, porMes);
-  linhas(gShare, meses.map(fmt.mes), [
-    { nome: "Share volume", cor: "#0070C0", largura: 3, dados: meses.map(p => sh(fm.get(p), km.get(p), "kg")) },
-    { nome: "Share valor", cor: COR.anoAtual, largura: 2, tracejado: true, dados: meses.map(p => sh(fm.get(p), km.get(p), "val")) },
-  ], v => fmt.num(v, 1), { un: "%", unEixo: "%" });
+  raiz.replaceChildren(tiles, irItens,
+    h("div", { class: "grade2" }, cEvo, cShare, h("div", { class: "larga" }, cPreco), ...dist.map(d => d.el), h("div", { class: "larga par-tabelas" }, cMarcas, cCats)),
+    h("div", { class: "abertura-fim" }, cartaoAbertura(B, c, est, sel, Gs.marcas, nomeSel, setUI) ?? ""),
+    h("p", { class: "nota legenda" }, "Preço, promoção e distribuição são sinais associados ao volume; o dado não prova causa. Qualquer causa = [hipótese a validar com comercial/supply]."));
+
+  // ---------- gráficos ----------
+  const CORES_CAT = ["#4E79A7", "#F28E2B", "#59A14F", "#B07AA1", "#76B7B2", "#9C755F"];
+  const segMes = mesE(porSeg);
+  // unidade pelo tamanho do recorte: R$ mi ou R$ mil; t ou kg
+  const picoEvo = Math.max(0, ...meses.map(p => km.get(p)?.[evM] ?? 0));
+  const [esc, unEvo, casas] = evM === "val" ? (picoEvo >= 2e6 ? [1e6, "R$ mi", 1] : [1e3, "R$ mil", 0]) : (picoEvo >= 2000 ? [1000, "t", 0] : picoEvo >= 100 ? [1000, "t", 1] : [1, "kg", 0]);
+  cEvo.querySelector(".sub").textContent = `${nSel} · todas as marcas · ${unEvo} por mês · 13 meses`;
+  const catsEvo = cats.filter(s => ck1.get(s)?.kg > 0);
+  linhas(gEvo, xs, [
+    ...(catsEvo.length > 1 ? [{ nome: "Mercado total", cor: COR.anoAtual, largura: 4, rotuloFim: true, dados: meses.map(p => (km.get(p)?.[evM] ?? 0) / esc) }] : []),
+    ...catsEvo.map((s, i) => ({ nome: nome(s), cor: CORES_CAT[ORDEM_SEG.indexOf(s) % CORES_CAT.length], largura: 2.2, rotuloFim: catsEvo.length === 1, dados: meses.map(p => (segMes.get(`${p}|${s}`)?.[evM] ?? 0) / esc) })),
+  ], v => fmt.num(v, casas), { un: evM === "val" ? unEvo.replace("R$", "") : " " + unEvo, zero: true });
+
+  // séries por fabricante ou por marca: os maiores do período na região; o resto vira "Outros" só no share
+  const FABS = ["FRIBOI", "ODERICH", "MARFRIG", "FRISA"];
+  const nomesDe = g => (g === "fab" ? FABS.filter(f => (M.agregar(B, Gc, porFab).get(f)?.kg ?? 0) > 0) : [...todas].filter(([, a]) => a.kg > 0).sort((x, y) => y[1].kg - x[1].kg).slice(0, 6).map(x => x[0]));
+  const corDe = g => (g === "fab" ? corFab : corMarca);
+  {
+    const nomes = nomesDe(shG), mm = mesE(shG === "fab" ? porFab : porMarca), cor = corDe(shG);
+    const v = (p, k) => { const a = mm.get(`${p}|${k}`), t = km.get(p); return a && t ? M.razao(a[shM], t[shM]) : t ? 0 : null; };
+    const outros = meses.map(p => { const t = km.get(p); return t ? Math.max(0, 100 - nomes.reduce((s, k) => s + (v(p, k) ?? 0), 0)) : null; });
+    linhas(gShare, xs, [...nomes.map(k => ({ nome: k, cor: cor(k), largura: c.focoMarcas.has(k) || k === "FRIBOI" ? 3 : 2, rotuloFim: true, dados: meses.map(p => v(p, k)) })),
+      ...(outros.some(x => x > 0.05) ? [{ nome: "OUTROS", cor: COR.neutro, largura: 2, tracejado: true, dados: outros }] : [])], x => fmt.num(x, 1), { un: "%", unEixo: "%", zero: true });
+  }
+  {
+    const nomes = nomesDe(prG), mm = mesE(prG === "fab" ? porFab : porMarca), cor = corDe(prG);
+    linhas(gPreco, xs, [...nomes.map(k => ({ nome: k, cor: cor(k), largura: c.focoMarcas.has(k) || k === "FRIBOI" ? 3 : 2, rotuloFim: true, dados: meses.map(p => M.precoKg(mm.get(`${p}|${k}`))) })),
+      { nome: "Categoria (todas as marcas)", cor: COR.mercado, largura: 2, tracejado: true, rotuloFim: true, dados: meses.map(p => M.precoKg(km.get(p))) }], x => fmt.num(x, 2), { un: " R$/kg" });
+  }
+  for (const d of dist) {
+    if (!d.cat) { d.g.replaceChildren(h("p", { class: "vazio" }, "Sem distribuição por marca neste recorte.")); continue; }
+    const marcas = [...(marca ? [marca] : marcasFoco), ...rivais].filter(m => meses.some(p => M.distMarca(B, sel, p, m, d.cat)?.[d.k] != null));
+    linhas(d.g, xs, marcas.map(m => ({ nome: m, cor: corMarca(m), largura: c.focoMarcas.has(m) ? 3 : 2, tracejado: !c.focoMarcas.has(m), rotuloFim: true,
+      dados: meses.map(p => M.distMarca(B, sel, p, m, d.cat)?.[d.k] ?? null) })), x => fmt.num(x, 0), { un: " pts", zero: true });
+  }
 }
