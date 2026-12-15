@@ -82,7 +82,7 @@ details.multi .painel {
 
 /* ---------- cartões ---------- */
 .bloco header { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-.bloco h2 { margin: 0 auto 0 0; font-size: 15.5px; font-weight: 600; letter-spacing: -.01em; }
+.bloco h2 { margin: 0 auto 0 0; font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
 
 /* ---------- tabelas ---------- */
 .tabela-wrap { overflow: auto; max-height: 330px; }
@@ -181,7 +181,7 @@ table.itens td { padding: 8px; }
 .share-topo .leg i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 .share-topo .leg small { color: var(--suave); margin-left: auto; }
 .share-topo .bloco header { margin-bottom: 4px; }
-.share-topo .bloco h2 { font-size: 14px; }
+.share-topo .bloco h2 { font-size: 16px; }
 @media (max-width: 900px) {
   .share-topo { grid-template-columns: 1fr; }
 }
@@ -324,7 +324,7 @@ details.recolhe > summary { list-style: none; cursor: pointer; display: flex; al
 details.recolhe > summary::-webkit-details-marker { display: none; }
 details.recolhe > summary::before { content: "▸"; color: var(--acento); font-size: 14px; }
 details.recolhe[open] > summary::before { content: "▾"; }
-details.recolhe > summary h2 { margin: 0; font-size: 15px; font-weight: 600; }
+details.recolhe > summary h2 { margin: 0; font-size: 16px; font-weight: 700; }
 details.recolhe > summary .sub { font-size: 12px; color: var(--suave); margin-left: auto; }
 details.recolhe[open] > summary { margin-bottom: 12px; }
 .titulo-secao.primeira { margin-top: 4px; padding-top: 0; border-top: 0; }

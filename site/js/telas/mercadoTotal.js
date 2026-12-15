@@ -63,7 +63,7 @@ export function blocoMercado(B, c, est, setUI, ordemSeg) {
       data: dados.map(x => ({ value: x, itemStyle: { borderRadius: x < 0 ? [5, 0, 0, 5] : [0, 5, 5, 0] },
         label: { position: x < 0 ? "left" : "right", color: x > 0 ? "#0E9F6E" : x < 0 ? "#E0483D" : "#5C667A" } })),
       label: { show: true, fontSize: 12, fontWeight: 600, formatter: p => (p.value == null ? "" : fmt.sinal(p.value) + "%") } });
-    const folga = x => Math.max((Math.max(0, x.max) - Math.min(0, x.min)) * 0.3, 1);
+    const folga = x => Math.max((Math.max(0, x.max) - Math.min(0, x.min)) * 0.45, 1);
     grafico(el, {
       grid: { left: 84, right: 8, top: comp ? 30 : 6, bottom: 6 },
       legend: comp ? { top: 0, itemWidth: 10, itemHeight: 10, textStyle: { fontSize: 12 } } : undefined,
