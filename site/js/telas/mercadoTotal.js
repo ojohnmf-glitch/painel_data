@@ -18,7 +18,10 @@ export function blocoMercado(B, c, est, setUI, ordemSeg) {
   const anos = [-24, -12, 0].map(k => c.meses.map(p => M.deslocar(p, k))).filter(ms => M.temTodos(B, ms));
   const rot = ms => (ytd ? `YTD ${ms.at(-1).slice(2, 4)}` : fmt.periodo(ms));
   // par mais recente primeiro (ex.: YTD 26 vs. 25, depois YTD 25 vs. 24); tom cheio no atual, claro no antigo
-  const pares = anos.slice(1).map((ms, k) => ({ ms, ant: anos[k], nome: `${rot(ms)} vs. ${rot(anos[k])}` })).reverse();
+  const todosPares = anos.slice(1).map((ms, k) => ({ ms, ant: anos[k], nome: `${rot(ms)} vs. ${rot(anos[k])}`, curto: `${ms.at(-1).slice(2, 4)} vs. ${anos[k].at(-1).slice(2, 4)}` })).reverse();
+  // por padrão só o par mais recente (mais limpo); o botão inclui o par anterior
+  const dois = est.ui.mpa === "2" && todosPares.length > 1, pares = dois ? todosPares : todosPares.slice(0, 1);
+  const btPares = todosPares.length > 1 ? () => botoes({ 1: `Só ${todosPares[0].curto}`, 2: `Incluir ${todosPares[1].curto}` }, dois ? "2" : "1", x => setUI({ mpa: x })) : () => null;
   const comp = est.ui.mvf === "f";
   const tom = k => (k === 0 ? 1 : 0);
   const item = (cor, txt) => h("span", { class: "leg" }, h("i", { style: `background:${cor}` }), txt);
@@ -27,19 +30,20 @@ export function blocoMercado(B, c, est, setUI, ordemSeg) {
   const v = (a, b) => (b > 0 ? +((a / b - 1) * 100).toFixed(1) : null);
 
   /** linhas = [{ rot, forte, val(lado, meses, campo) }] */
+  let maxLinhas = 0; // os dois cartões ficam com a mesma altura: vale o que tem mais linhas
   const cartaoVar = (titulo, sub, linhas, uiK, nota) => {
     const campo = est.ui[uiK] === "val" ? "val" : "kg";
-    const alt = Math.max(200, linhas.length * ordem.length * 17 + linhas.length * 12 + 20);
-    const g = div("graf", `height:${alt}px`);
+    const g = div("graf");
     const el = h("section", { class: "cartao bloco mercado-total" },
       h("header", {}, h("h2", {}, titulo), h("span", { class: "sub" }, sub)),
-      h("div", { class: "controles solta" }, botoes(MEDIDAS, campo, x => setUI({ [uiK]: x })), botoes(MODOS, comp ? "f" : "m", x => setUI({ mvf: x }))),
+      h("div", { class: "controles solta" }, botoes(MEDIDAS, campo, x => setUI({ [uiK]: x })), botoes(MODOS, comp ? "f" : "m", x => setUI({ mvf: x })), btPares()),
       pares.length ? h("div", { class: "legenda" }, ...ordem.map(o => item(TONS[o.lado][tom(o.k)], o.nome))) : null,
       pares.length ? g : h("p", { class: "vazio" }, "Sem base do ano anterior."),
       null);
     const desenhar = () => {
       if (!pares.length) return;
-      const series = ordem.map(o => ({ name: o.nome, type: "bar", barMaxWidth: 15, barGap: "12%", barCategoryGap: "22%", itemStyle: { color: TONS[o.lado][tom(o.k)] },
+      g.style.height = Math.max(220, maxLinhas * ordem.length * 18 + maxLinhas * 14 + 20) + "px";
+      const series = ordem.map(o => ({ name: o.nome, type: "bar", barMaxWidth: 20, barGap: "12%", barCategoryGap: "22%", itemStyle: { color: TONS[o.lado][tom(o.k)] },
         data: linhas.map(l => { const x = v(l.val(o.lado, pares[o.k].ms, campo), l.val(o.lado, pares[o.k].ant, campo));
           return { value: x, itemStyle: { borderRadius: x < 0 ? [4, 0, 0, 4] : [0, 4, 4, 0] }, label: { position: x < 0 ? "left" : "right", color: x > 0 ? "#0E9F6E" : x < 0 ? "#E0483D" : "#5C667A" } }; }),
         label: { show: true, fontSize: 12.5, fontWeight: 600, formatter: p => (p.value == null ? "" : fmt.sinal(p.value) + "%") } }));
@@ -86,5 +90,6 @@ export function blocoMercado(B, c, est, setUI, ordemSeg) {
   const cReg = cartaoVar("Mercado Total | Variação x Região", `Brasil e 7 regionais · ${per} · % vs ano anterior`, linhasReg, "mrv",
     `Mercado = todas as marcas${filtroCat}. Mostra sempre todas as regiões, qualquer que seja a regional escolhida no topo; o Brasil inclui o Norte, que não é lido por região.`);
 
+  maxLinhas = Math.max(linhasCat.length, linhasReg.length);
   return { els: [h("div", { class: "grade2 par-mercado" }, cCat.el, cReg.el)], desenhar() { cCat.desenhar(); cReg.desenhar(); } };
 }

@@ -490,3 +490,10 @@ Pedido do John. Vale para todas as abas.
 - **Rótulos nos gráficos de linha** (`linhas()` em `graficos.js`): toda linha mostra o valor do último ponto; quando duas
   terminam quase juntas, fica só o da mais grossa / maior (o outro está no tooltip). A linha principal do gráfico
   (`rotulos: true`: mercado total em Regionais, Friboi no share e no preço de Categorias) mostra todos os pontos.
+
+## 0a-20. Visão geral — Mercado Total: altura e botão de período (15/12/2026)
+
+Ajusta 0a-18.
+
+- Os dois cartões (por categoria e por região) têm a mesma altura. Botão de período (`ui.mpa`, comum aos dois): por padrão
+  só o par mais recente ("Só 26 vs. 25"); "Incluir 25 vs. 24" acrescenta o par anterior.
