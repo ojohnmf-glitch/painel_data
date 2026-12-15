@@ -513,3 +513,23 @@ Pedido do John (ajusta 0a-15).
 - **Tabela "<Categoria>: Brasil e regiões"** (fim da aba, modelo do Check): Total Brasil + 7 regionais; preço ponderado da categoria,
   peso da região (volume da região ÷ soma das 7 regionais) e as 3 maiores marcas em volume com share volume e variação em p.p.
   Nome da marca na cor da marca. Segue Mês, Período e Embalagem; mostra sempre todas as regiões.
+
+## 0a-23. Itens — tabela no topo, visão da concorrência e comparador de SKUs (15/12/2026)
+
+Pedido do John. A aba Itens passa a ter, nesta ordem:
+
+1. **Botão de visão** "Itens Friboi" / "Itens da concorrência" (`ui.itv`). As duas listas nunca se misturam. O filtro Fabricante / Marca
+   restringe dentro da visão; se o filtro só tiver marcas do outro lado (ex.: link vindo de Concorrência), a visão acompanha o filtro.
+2. **Tabela "Todos os itens da <Friboi | concorrência | marca>"**, agora no começo da página. Dois blocos com cabeçalho e fundo próprios:
+   "Vendas, share, preço e promoção" (marinho; período vs. ano anterior) e "Distribuição" (verde-petróleo, colunas com fundo claro e
+   divisória; mês de corte vs. mesmo mês do ano anterior). Coluna nova **% promo** = kg em promoção ÷ kg do item, com variação em p.p.
+   Ponto com a cor da marca ao lado do nome do item.
+3. **Ranking** "SKUs da Friboi que mais contribuíram para a variação de volume no varejo monitorado" (o nome acompanha a visão). Altas em
+   cima, quedas embaixo; botões na ordem Altas e quedas · Maiores altas · Maiores quedas · Maior volume.
+4. **Comparar SKUs do mercado**: até 6 SKUs de qualquer marca (`ui.cmp`, índices separados por ponto; "-" = vazio). Sem escolha, sugere o
+   maior SKU de Friboi e o maior da concorrência no recorte. Tabela lado a lado (vendas, Δ%, share na categoria, preço, índice, % promo,
+   DP, DN) e linha de 13 meses com a métrica escolhida (`ui.cmm`: volume, share na categoria, preço, DP). Cor da marca; segundo SKU da
+   mesma marca em tracejado. Segue Regional, Mês, Período e Categoria; não segue Fabricante / Marca, Embalagem nem Item.
+
+Retirados: as 4 caixas do topo (itens em queda / em alta) e o gráfico "Análise complementar — peso do SKU × variação de volume".
+DP/DN de item seguem a regra do UPC (≈ = maior código de barras, tendência). Preço em branco abaixo de 1 t.
