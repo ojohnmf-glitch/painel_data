@@ -74,10 +74,10 @@ referencias/        imagem do Power BI e prints do check
   abas e filtros em pílula, números grandes com indicador ▲▼ e mini-gráfico, barras arredondadas, linhas suaves. Cor de interface
   (acento) 2F6FED; as cores de marca e de ano continuam as da paleta acima. Tokens em `site/css/style.css`, tema dos gráficos em `site/js/ui.js`.
 - Cabeçalho e botões (atualizado em 15/12/2026 a pedido do John, inspirado no painel Friboi "In Natura ME"): faixa branca com o
-  título em caixa alta azul-marinho (121A56) e fita vermelha decorativa (E30613) à direita; abas em faixa de largura total com
+  título em caixa alta azul-marinho (121A56) (fita vermelha decorativa retirada em 15/12/2026 a pedido do John); abas em faixa de largura total com
   degradê azul → marinho, texto branco em caixa alta, aba ativa com sublinhado vermelho; filtros em faixa branca com rótulos em
   caixa alta; botões de alternância unidos com borda e o ativo em marinho; botões de ação com contorno marinho. O vermelho aqui é
-  só decoração de interface (fita e sublinhado da aba), nunca cor de marca nem de dado. Sem logotipo até o John enviar o arquivo oficial.
+  só decoração de interface (sublinhado da aba ativa, E30613), nunca cor de marca nem de dado. Sem logotipo até o John enviar o arquivo oficial.
 - Desktop primeiro (1366×768 sem rolagem horizontal), legível no celular.
 
 ## Convenções técnicas
