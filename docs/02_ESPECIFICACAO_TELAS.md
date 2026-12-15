@@ -412,3 +412,22 @@ glossário (DN, DP, share, pp, YTD). Gerado a partir de `site/data/meta.json`.
 - Comparação com o ano anterior: "vs ano passado" em cartões, legendas e subtítulos; "vs AA" só em cabeçalho de tabela (está no glossário).
 - Volume abaixo de 100 kg aparece em kg e valor abaixo de R$ 100 mil em "R$ mil" (evita "0,0 t" e "R$ 0,0 mi").
 - Na aba Categorias, nenhum bloco usa o filtro de marca (inclusive a série longa).
+
+## 0a-15. Categorias — ajustes (15/12/2026)
+
+Pedido do John. Substitui o que as seções anteriores dizem sobre a aba Categorias onde houver conflito.
+
+- **Ordem das abas**: Visão geral → Regionais → Categorias → Itens → Concorrência → Sobre os dados.
+- **Share por marca (13 meses) e Share YTD por marca (3 anos)**: botão Volume / Valor em cada cartão. Os dois botões
+  mudam o mesmo estado (`ui.csm`), para os dois gráficos nunca ficarem em medidas diferentes.
+- **Evolução do preço ponderado por marca (R$/kg)**: linhas mensais (13 meses) das maiores marcas e da categoria
+  (tracejada), no lugar do antigo gráfico de preço YTD. Preço = valor ÷ volume do mês; ponto em branco se < 1 t.
+- **Volume em promoção**: botão Marca / Fabricante (`ui.cpg`).
+- **Sinais do mês**: retirado.
+- **Distribuição**: DN e DP em dois cartões separados, com a mesma altura dos gráficos da aba Regionais.
+- **Índice de preço Friboi · concorrente = 100**: seletor "Concorrente de referência" (`ui.crv`) com as marcas
+  concorrentes presentes no recorte; padrão = maior concorrente em volume.
+- **Retirados**: tabela "Mesma embalagem, preço lado a lado" e gráfico "Diferença de preço … e share Friboi".
+- **Régua de preço por marca**: só marcas presentes no mercado filtrado — 1 t ou mais no período **e** venda no mês de corte.
+- **Evolução — <categoria>**: seletor "Ver" (`ui.evb`) com Friboi (total) e as marcas da categoria; legenda
+  "Performance <nome>" (ex.: "Performance Friboi").

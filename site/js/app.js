@@ -13,14 +13,14 @@ import { renderSobre } from "./telas/sobre.js";
 const ABAS = [
   { id: "overview", nome: "Visão geral", render: renderOverview },
   { id: "regional", nome: "Regionais", render: renderRegional },
-  { id: "itens", nome: "Itens", render: renderItens },
   { id: "categorias", nome: "Categorias", render: renderCategorias },
+  { id: "itens", nome: "Itens", render: renderItens },
   { id: "concorrencia", nome: "Concorrência", render: renderConcorrencia },
   { id: "sobre", nome: "Sobre os dados", render: renderSobre },
 ];
 const MODOS = ["Mês", "YTD", "Últimos 3 meses", "12 meses móveis"];
 const PADRAO_F = { mercado: "T.BR", corte: "", modo: "YTD", seg: [], marca: [], emb: [], item: "", canal: [] };
-const PADRAO_UI = { det: "fab", detord: "val", detdir: "desc", cat: "FIAMBRE", evm: "nivel", rmarca: "", ito: "impacto", mx: "share", avo: "share", mvf: "m", shf: "kg", shm: "kg", rev: "kg", rsg: "fab", rsm: "kg", rpg: "fab", rdn: "", rdp: "", rab: "", de: "" };
+const PADRAO_UI = { det: "fab", detord: "val", detdir: "desc", cat: "FIAMBRE", evm: "nivel", rmarca: "", ito: "impacto", mx: "share", avo: "share", mvf: "m", shf: "kg", shm: "kg", rev: "kg", rsg: "fab", rsm: "kg", rpg: "fab", rdn: "", rdp: "", rab: "", csm: "kg", cpg: "marca", crv: "", evb: "", de: "" };
 const LISTAS = new Set(["seg", "marca", "emb", "canal"]);
 
 let B = null;
