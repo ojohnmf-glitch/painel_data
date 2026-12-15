@@ -19,8 +19,7 @@ const ABAS = [
   { id: "sobre", nome: "Sobre os dados", render: renderSobre },
 ];
 const MODOS = ["Mês", "YTD", "Últimos 3 meses", "12 meses móveis"];
-const MEDIDAS = ["Volume (t)", "Valor (R$)"];
-const PADRAO_F = { mercado: "T.BR", corte: "", modo: "YTD", seg: [], marca: [], emb: [], item: "", medida: "Volume (t)" };
+const PADRAO_F = { mercado: "T.BR", corte: "", modo: "YTD", seg: [], marca: [], emb: [], item: "" };
 const PADRAO_UI = { det: "fab", detord: "val", detdir: "desc", cat: "FIAMBRE", evm: "nivel", rmarca: "", ito: "impacto", mx: "share", avo: "share", mvf: "m", shf: "kg", shm: "kg", de: "" };
 const LISTAS = new Set(["seg", "marca", "emb"]);
 
@@ -90,14 +89,19 @@ function multi(id, rotulo, grupos, selecionados, aoMudar) {
   const resumo = () => (sel.size === 0 || sel.size === todos.length ? "Todos"
     : sel.size === 1 ? grupos.flatMap(g => g.itens).find(([v]) => sel.has(v))[1] : `${sel.size} selecionados`);
   const sum = el("summary", { id }, resumo());
-  const aplicar = () => { sum.textContent = resumo(); aoMudar(sel.size === todos.length ? [] : [...sel]); };
+  // "Todos" no topo da lista: marcado quando não há seleção (ou todas marcadas); clicar nele limpa a seleção
+  const cTodos = el("input", { type: "checkbox" });
+  const semSel = () => sel.size === 0 || sel.size === todos.length;
+  cTodos.checked = semSel();
+  const aplicar = () => { sum.textContent = resumo(); cTodos.checked = semSel(); aoMudar(sel.size === todos.length ? [] : [...sel]); };
+  cTodos.addEventListener("change", () => { sel.clear(); for (const c of painel.querySelectorAll("input[type=checkbox]")) if (c !== cTodos) { c.checked = false; c.indeterminate = false; } aplicar(); });
   const caixa = (v, t) => {
     const c = el("input", { type: "checkbox", value: v });
     c.checked = sel.has(v);
     c.addEventListener("change", () => { c.checked ? sel.add(v) : sel.delete(v); aplicar(); });
     return el("label", { class: "op" }, c, t);
   };
-  const painel = el("div", { class: "painel" }, ...grupos.map(g => {
+  const painel = el("div", { class: "painel" }, el("label", { class: "op todos" }, cTodos, "Todos"), ...grupos.map(g => {
     if (!g.nome) return g.itens.map(([v, t]) => caixa(v, t));
     const cg = el("input", { type: "checkbox" });
     cg.checked = g.itens.every(([v]) => sel.has(v));
@@ -123,7 +127,7 @@ function montarFiltros() {
       const b = el("button", { type: "button", "aria-pressed": String(est.f.mercado === m) }, regiao(m));
       b.addEventListener("click", () => mudar("mercado", m));
       return b;
-    }), el("small", {}, "o painel abre na última regional escolhida neste navegador"));
+    }));
   const item = el("input", { id: "f-item", type: "search", placeholder: "buscar item", value: est.f.item });
   let t;
   item.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => mudar("item", item.value), 300); });
@@ -135,9 +139,8 @@ function montarFiltros() {
     })), est.f.marca, v => mudar("marca", v)),
     multi("f-emb", "Embalagem", [{ itens: [...D.emb].sort((a, b) => parseFloat(a) - parseFloat(b)).map(e => [e, e]) }], est.f.emb, v => mudar("emb", v)),
     el("label", { for: "f-item" }, "Item", item),
-    select("f-medida", "Medida", MEDIDAS.map(m => [m, m]), est.f.medida, v => mudar("medida", v)),
   ];
-  const nAtivos = (est.f.marca.length ? 1 : 0) + (est.f.emb.length ? 1 : 0) + (est.f.item ? 1 : 0) + (est.f.medida !== PADRAO_F.medida ? 1 : 0);
+  const nAtivos = (est.f.marca.length ? 1 : 0) + (est.f.emb.length ? 1 : 0) + (est.f.item ? 1 : 0);
   if (nAtivos) maisFiltros = true;
   const mais = el("button", { type: "button", class: "sec", "aria-expanded": String(maisFiltros) }, maisFiltros ? "Menos filtros" : `Mais filtros${nAtivos ? ` (${nAtivos})` : ""}`);
   mais.addEventListener("click", () => { maisFiltros = !maisFiltros; montarFiltros(); });

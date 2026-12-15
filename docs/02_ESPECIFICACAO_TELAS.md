@@ -189,6 +189,16 @@ A pedido do John. Ordem atual da aba: linha de share → variação do mercado t
   segue no bloco de variação do mercado total ("Comparar com Friboi"); por região, na aba Regionais. A decomposição em p.p. do share
   total (efeito de mix e desempenho) deixou de existir no painel.
 
+## 0a-11. Filtros — ajustes de 15/12/2026
+
+A pedido do John (substitui o que o §0 diz sobre o filtro Medida e o aviso da regional):
+- Saiu o texto "o painel abre na última regional escolhida neste navegador" (o comportamento continua igual).
+- Listas de múltipla escolha (Categoria, Fabricante / marca, Embalagem) ganharam a opção **"Todos"** no topo: marcada quando não há
+  seleção; clicar nela limpa a seleção daquele filtro.
+- **Filtro "Medida" excluído.** As telas que dependiam dele (Detalhado, Regionais, Concorrência, Categorias) passam a ler sempre em
+  volume; valor continua onde tem visão própria (share valor, botão Volume / Valor dos cartões de share, colunas de valor das tabelas,
+  variação de valor do mercado). Link antigo com `medida=` na URL é ignorado.
+
 ## 0b. Resumo (aba inicial, para o comercial) — HISTÓRICO, aba removida em 07/12/2026 — incluída em 04/12/2026 a pedido do John
 Objetivo: responder em 10 segundos "como estamos vendendo, onde e contra quem", sem jargão.
 - Frase de abertura gerada dos números (vendas do foco, variação vs ano passado, share "de cada 100 kg", mercado). Só descreve.
