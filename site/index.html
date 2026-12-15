@@ -10,6 +10,9 @@
 <body>
   <header class="topo">
     <h1>Painel Nielsen <span>Enlatados ALP MI</span></h1>
+    <!-- logo oficial: salvar em site/img/logo-friboi.svg (ou .png). Enquanto o arquivo não existir, o espaço fica oculto. -->
+    <img class="logo" src="img/logo-friboi.svg" alt="Friboi" hidden
+      onload="this.hidden=false" onerror="if(!this.dataset.png){this.dataset.png=1;this.src='img/logo-friboi.png'}else{this.remove()}">
   </header>
   <nav class="abas" id="abas" aria-label="Abas do painel"></nav>
 
