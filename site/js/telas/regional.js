@@ -4,7 +4,7 @@ import * as M from "../metricas.js";
 import * as fmt from "../formato.js";
 import { COR, corFab, corMarca } from "../cores.js";
 import { h, cartao, botoes, seletor, div } from "../ui.js";
-import { linhas } from "../graficos.js";
+import { linhas, destacar } from "../graficos.js";
 import { ORDEM_SEG, janela13 } from "./categorias.js";
 
 const chip = (txt, d) => h("span", { class: "chip " + fmt.classeVar(d) }, txt);
@@ -281,18 +281,18 @@ export function renderRegional(raiz, B, est, setUI, setF) {
     const nomes = nomesDe(shG), mm = mesE(shG === "fab" ? K.fab : K.marca), cor = corDe(shG);
     const v = (p, k) => { const a = mm.get(`${p}|${k}`), t = km.get(p); return a && t ? M.razao(a[shM], t[shM]) : t ? 0 : null; };
     const outros = meses.map(p => { const t = km.get(p); return t ? Math.max(0, 100 - nomes.reduce((s, k) => s + (v(p, k) ?? 0), 0)) : null; });
-    linhas(gShare, xs, [...nomes.map(k => ({ nome: k, cor: cor(k), largura: c.focoMarcas.has(k) || k === "FRIBOI" ? 3 : 2, rotuloFim: true, dados: meses.map(p => v(p, k)) })),
+    linhas(gShare, xs, [...destacar(nomes.map(k => ({ nome: k, cor: cor(k), largura: c.focoMarcas.has(k) || k === "FRIBOI" ? 3 : 2, rotuloFim: true, dados: meses.map(p => v(p, k)) })), k => c.focoMarcas.has(k) || k === "FRIBOI"),
       ...(outros.some(x => x > 0.05) ? [{ nome: "OUTROS", cor: COR.neutro, largura: 2, tracejado: true, dados: outros }] : [])], x => fmt.num(x, 1), { un: "%", unEixo: "%", zero: true });
   }
   {
     const nomes = nomesDe(prG), mm = mesE(prG === "fab" ? K.fab : K.marca), cor = corDe(prG);
-    linhas(gPreco, xs, [...nomes.map(k => ({ nome: k, cor: cor(k), largura: c.focoMarcas.has(k) || k === "FRIBOI" ? 3 : 2, rotuloFim: true, dados: meses.map(p => M.precoKg(mm.get(`${p}|${k}`))) })),
+    linhas(gPreco, xs, [...destacar(nomes.map(k => ({ nome: k, cor: cor(k), largura: c.focoMarcas.has(k) || k === "FRIBOI" ? 3 : 2, rotuloFim: true, dados: meses.map(p => M.precoKg(mm.get(`${p}|${k}`))) })), k => c.focoMarcas.has(k) || k === "FRIBOI"),
       { nome: "Categoria (todas as marcas)", cor: COR.mercado, largura: 2, tracejado: true, rotuloFim: true, dados: meses.map(p => M.precoKg(km.get(p))) }], x => fmt.num(x, 2), { un: " R$/kg" });
   }
   for (const d of dist) {
     if (!d.cat) { d.g.replaceChildren(h("p", { class: "vazio" }, "Sem distribuição por marca neste recorte.")); continue; }
     const marcas = [...(marca ? [marca] : marcasFoco), ...rivais].filter(m => meses.some(p => M.distMarca(B, sel, p, m, d.cat)?.[d.k] != null));
-    linhas(d.g, xs, marcas.map(m => ({ nome: m, cor: corMarca(m), largura: c.focoMarcas.has(m) ? 3 : 2, tracejado: !c.focoMarcas.has(m), rotuloFim: true,
-      dados: meses.map(p => M.distMarca(B, sel, p, m, d.cat)?.[d.k] ?? null) })), x => fmt.num(x, 0), { un: " pts", zero: true });
+    linhas(d.g, xs, destacar(marcas.map(m => ({ nome: m, cor: corMarca(m), largura: c.focoMarcas.has(m) ? 3 : 2, tracejado: !c.focoMarcas.has(m), rotuloFim: true,
+      dados: meses.map(p => M.distMarca(B, sel, p, m, d.cat)?.[d.k] ?? null) })), m => c.focoMarcas.has(m)), x => fmt.num(x, 0), { un: " pts", zero: true });
   }
 }

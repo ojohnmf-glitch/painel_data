@@ -3,7 +3,7 @@ import * as M from "../metricas.js";
 import * as fmt from "../formato.js";
 import { corMarca, COR } from "../cores.js";
 import { h, botoes, cartao, div } from "../ui.js";
-import { linhas, agrupadas } from "../graficos.js";
+import { linhas, agrupadas, destacar } from "../graficos.js";
 import { blocoEvolutivo } from "./evolutivos.js";
 import { blocoPreco } from "./preco.js";
 
@@ -103,8 +103,8 @@ export function renderCategorias(raiz, B, est, setUI, setF) {
   // preço mês a mês por marca (as 6 maiores e a categoria)
   const top6p = comSel(6);
   linhas(gPreco, meses13.map(fmt.mes), [
-    ...top6p.map(m => ({ nome: m, cor: corMarca(m), dados: meses13.map(p => M.precoKg(porMesMarca.get(`${p}|${m}`))), rotuloFim: true,
-      largura: sel.includes(m) ? 4 : 2.2, opacidade: sel.length && !sel.includes(m) ? 0.3 : 1 })),
+    ...destacar(top6p.map(m => ({ nome: m, cor: corMarca(m), dados: meses13.map(p => M.precoKg(porMesMarca.get(`${p}|${m}`))), rotuloFim: true,
+      largura: sel.includes(m) ? 4 : 2.2, opacidade: sel.length && !sel.includes(m) ? 0.3 : 1 })), m => (sel.length ? sel.includes(m) : c.focoMarcas.has(m))),
     { nome: "Categoria (todas as marcas)", cor: COR.mercado, tracejado: true, semPontos: true, rotuloFim: true, dados: meses13.map(p => M.precoKg(totMes.get(p))) },
   ], v => fmt.num(v, 2), { un: " R$/kg" });
 
@@ -125,9 +125,9 @@ export function renderCategorias(raiz, B, est, setUI, setF) {
   // DP e DN
   const top6 = comSel(6);
   for (const [el, k] of [[gDP, "dp"], [gDN, "dn"]]) {
-    linhas(el, meses13.map(fmt.mes), top6.map(m => ({ nome: m, cor: corMarca(m), dados: meses13.map(p => M.distMarca(B, c.mercado, p, m, cat)?.[k] ?? null),
+    linhas(el, meses13.map(fmt.mes), destacar(top6.map(m => ({ nome: m, cor: corMarca(m), dados: meses13.map(p => M.distMarca(B, c.mercado, p, m, cat)?.[k] ?? null),
       largura: sel.includes(m) ? 4 : 2, opacidade: sel.length && !sel.includes(m) ? 0.3 : 1 }))
-      .filter(s => s.dados.some(v => v != null)).map(s => ({ ...s, rotuloFim: true })), v => fmt.num(v, 0), { zero: true, un: " pts" });
+      .filter(s => s.dados.some(v => v != null)).map(s => ({ ...s, rotuloFim: true })), m => (sel.length ? sel.includes(m) : c.focoMarcas.has(m))), v => fmt.num(v, 0), { zero: true, un: " pts" });
   }
 }
 

@@ -533,3 +533,14 @@ Pedido do John. A aba Itens passa a ter, nesta ordem:
 
 Retirados: as 4 caixas do topo (itens em queda / em alta) e o gráfico "Análise complementar — peso do SKU × variação de volume".
 DP/DN de item seguem a regra do UPC (≈ = maior código de barras, tendência). Preço em branco abaixo de 1 t.
+
+## 0a-24. Padrão de rótulos nos gráficos de linha (15/12/2026)
+
+Pedido do John. Regra única: **uma linha de destaque por gráfico leva rótulo em todos os pontos** (com contorno branco para não se
+confundir com as outras linhas); as demais ficam só com o rótulo do último mês. Implementado em `destacar()` de `site/js/graficos.js`.
+
+- Destaque = "Mercado total", "Friboi (total)" ou o fabricante FRIBOI quando existe essa linha.
+- Em gráfico por marca (sem linha Friboi total): a maior marca do foco no recorte (Friboi por padrão, ou a marca filtrada); em
+  Categorias, a marca clicada na legenda/seleção quando houver.
+- Aplicado em Regionais (share, preço, DN, DP) e Categorias (preço por marca, DN, DP), além dos três que já seguiam a regra.
+- Fora da regra: comparador de SKUs (Itens), onde nenhum SKU é o principal.

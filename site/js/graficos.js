@@ -29,7 +29,7 @@ export function linhas(el, xs, series, fmtV, opc = {}) {
       lineStyle: { width: s.largura ?? 2, color: s.cor, type: s.tracejado ? "dashed" : "solid", opacity: s.opacidade ?? 1 }, itemStyle: { color: s.cor, opacity: s.opacidade ?? 1 }, z: s.opacidade != null && s.opacidade < 1 ? 1 : 3,
       areaStyle: s.area ? degrade(s.cor, 0.2) : undefined, showSymbol: !s.semPontos,
       // rótulo do último ponto em todas as linhas (as que se encostam são afastadas na vertical); a linha principal pode rotular todos os pontos
-      label: s.rotulos ? { show: true, position: "top", distance: 6, fontSize: 12.5, fontWeight: 600, color: "#1D2433", formatter: p => (p.value == null ? "" : fmtV(p.value)) }
+      label: s.rotulos ? { show: true, position: "top", distance: 6, fontSize: 12.5, fontWeight: 600, color: "#1D2433", textBorderColor: "#fff", textBorderWidth: 3, formatter: p => (p.value == null ? "" : fmtV(p.value)) }
         : opc.semRotuloFim ? undefined : { show: true, position: "right", fontSize: 12.5, fontWeight: 600, color: "#1D2433", formatter: p => (p.dataIndex === s.dados.length - 1 && p.value != null && comFim.has(s) ? fmtV(p.value) : "") },
       labelLayout: s.rotulos ? { hideOverlap: true } : undefined,
     })),
@@ -55,3 +55,10 @@ export function agrupadas(el, cats, series, fmtV, opc = {}) {
 }
 
 /** Cascata: inicio, passos [{nome, v}], fim. */
+
+/** Padrão dos gráficos de linha: uma linha de destaque por gráfico leva rótulo em todos os pontos; as demais, só no último mês.
+ *  O destaque é a primeira série (na ordem recebida, em geral por volume) que atende ao critério. */
+export function destacar(series, ehFoco) {
+  const alvo = series.find(s => ehFoco(s.nome));
+  return series.map(s => (s === alvo ? { ...s, rotulos: true, largura: Math.max(s.largura ?? 2, 3) } : s));
+}
