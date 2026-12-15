@@ -77,7 +77,7 @@ referencias/        imagem do Power BI e prints do check
   título em caixa alta azul-marinho (121A56) (fita vermelha decorativa retirada em 15/12/2026 a pedido do John); abas em faixa de largura total com
   degradê azul → marinho, texto branco em caixa alta, aba ativa com sublinhado vermelho; filtros em faixa branca com rótulos em
   caixa alta; botões de alternância unidos com borda e o ativo em marinho; botões de ação com contorno marinho. O vermelho aqui é
-  só decoração de interface (sublinhado da aba ativa, E30613), nunca cor de marca nem de dado. Logotipo Friboi no canto direito do cabeçalho: o espaço já existe e aparece quando o arquivo oficial for salvo em `site/img/logo-friboi.svg` (ou `.png`); nunca redesenhar nem baixar logo da internet.
+  só decoração de interface (sublinhado da aba ativa, E30613), nunca cor de marca nem de dado. Logotipo Friboi no canto direito do cabeçalho: versão branca enviada pelo John em 15/12/2026, em `site/img/logo-friboi.png`; nunca redesenhar nem baixar logo da internet.
 - Cabeçalho (atualizado em 15/12/2026, 2ª rodada, a pedido do John): faixa do título em azul-marinho chapado (121A56) com o título em
   branco; faixa das abas em degradê azul mais claro (4A86F2 → 2F6FED → 1F3FA8); faixa de regionais e filtros em cinza-claro (E6E9F0)
   com os campos em branco. Aba "Sobre os dados" retirada.

@@ -449,3 +449,8 @@ table.matriz { font-size: 13px; } table.matriz th { font-size: 12.5px; } table.m
 .par-mercado { margin-bottom: 14px; align-items: start; }
 .par-mercado .mercado-total { margin-bottom: 0; }
 .mercado-total .controles { display: flex; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 10px; }
+@media (max-width: 700px) {
+  .topo { flex-wrap: nowrap; gap: 10px; min-height: 0; }
+  .topo h1 { font-size: 14px; gap: 8px; min-width: 0; } .topo h1 span { padding-left: 8px; letter-spacing: .05em; }
+  .topo .logo { height: 26px; flex: none; }
+}
