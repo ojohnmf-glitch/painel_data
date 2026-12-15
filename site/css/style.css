@@ -444,3 +444,8 @@ table.matriz { font-size: 13px; } table.matriz th { font-size: 12.5px; } table.m
 /* logo no canto direito do cabeçalho (arquivo oficial em site/img/logo-friboi.svg ou .png) */
 .topo .logo { order: 9; height: 46px; width: auto; max-width: 180px; object-fit: contain; }
 @media (max-width: 700px) { .topo .logo { height: 32px; max-width: 110px; } }
+
+/* Visão geral: mercado total por categoria e por região, lado a lado */
+.par-mercado { margin-bottom: 14px; align-items: start; }
+.par-mercado .mercado-total { margin-bottom: 0; }
+.mercado-total .controles { display: flex; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 10px; }

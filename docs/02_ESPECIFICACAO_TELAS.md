@@ -466,3 +466,13 @@ Pedido do John. Substitui as seções anteriores onde houver conflito.
   - **Item** restringe só os números da marca; não se aplica em Categorias nem em Concorrência.
   - **Fabricante / Marca** não se aplica em Concorrência.
   - Quando um filtro ativo não vale para algum bloco da aba, aparece no topo a caixa "Como os filtros valem aqui" (`avisoFiltros()` em `app.js`).
+
+## 0a-18. Visão geral — Mercado Total por categoria e por região (15/12/2026)
+
+Pedido do John. Substitui o cartão "Variação Volume e Valor do Mercado Total" (0a-9).
+
+- Dois cartões lado a lado: **"Mercado Total | Variação x Categoria"** (mercado do filtro de Regional) e
+  **"Mercado Total | Variação x Região"** (Brasil e as 7 regionais, sempre todas; a regional escolhida fica em negrito).
+- Cada cartão tem botão Volume / Valor próprio (`ui.mcv`, `ui.mrv`) e o botão Só mercado / Comparar com Friboi (`ui.mvf`, comum aos dois).
+- Ordem das barras: par mais recente primeiro (YTD 26 vs. 25), depois o anterior (YTD 25 vs. 24). Com Friboi, a barra de Friboi
+  fica logo abaixo da barra do mercado do mesmo período.
