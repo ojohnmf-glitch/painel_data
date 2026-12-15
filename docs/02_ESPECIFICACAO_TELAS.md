@@ -159,6 +159,23 @@ A pedido do John, tomando como inspiração o painel Friboi "In Natura ME". Muda
   no sublinhado da aba; verde/vermelho de variação e as cores de marca continuam como estavam.
 - Fora do pedido e não feito: a faixa azul com frase-resumo que existe no painel de referência (seria um bloco novo de conteúdo).
 
+## 0a-9. Visão geral — topo de 15/12/2026 (substitui o topo descrito em 0a-2b e 0a-7)
+
+A pedido do John. Ordem atual da aba: linha de share → mercado total → share por fabricante e por marca → movimento → Detalhado.
+
+- **Linha de share (uma linha só no notebook):** caixas "Share volume Friboi" e "Share valor Friboi" (título em 16 px negrito, período
+  na linha de baixo, Δ em p.p. e "era X% em <período anterior>") e, ao lado, o cartão **"Share volume de Friboi em cada categoria"**
+  (sem subtítulo; cada categoria continua clicável e abre a aba Categorias).
+- **Retirados:** caixas "Volume Friboi" e "Valor Friboi" e o cartão "Leitura rápida — <regional>" (módulo `leitura.js` apagado).
+  Volume e valor de Friboi continuam na tabela Detalhado e nas abas Regionais e Itens.
+- **Mercado total** (`site/js/telas/mercadoTotal.js`): dois gráficos de barras, "Volume Mercado Total (t)" e "Valor Mercado Total (R$ mi)",
+  com os mesmos meses do período escolhido em até 3 anos (YTD 24, 25 e 26 no padrão; só entra o ano com todos os meses na base).
+  Cada barra traz o nível e a variação % contra o ano imediatamente anterior. Mercado = todas as marcas do recorte (regional e
+  categorias do filtro); filtro de marca/embalagem/item não reduz o mercado.
+- **Variação por categoria:** ao lado, barras deitadas com a variação % de volume e de valor do mercado em cada categoria e no total,
+  período vs. mesmo período do ano anterior. Alternância "Só mercado" / "Comparar com Friboi" (`ui.mvf`, vai na URL) acrescenta a
+  barra de Friboi (ou da marca em foco) em cada categoria. Cores: mercado cinza, Friboi azul; sinal e cor no rótulo. Texto não atribui causa.
+
 ## 0b. Resumo (aba inicial, para o comercial) — HISTÓRICO, aba removida em 07/12/2026 — incluída em 04/12/2026 a pedido do John
 Objetivo: responder em 10 segundos "como estamos vendendo, onde e contra quem", sem jargão.
 - Frase de abertura gerada dos números (vendas do foco, variação vs ano passado, share "de cada 100 kg", mercado). Só descreve.

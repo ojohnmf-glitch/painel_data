@@ -24,7 +24,7 @@ const ORDENS = { impacto: "Quedas e altas", queda: "Maiores quedas", alta: "Maio
 const EM_QUEDA = new Set(["distribuicao", "giro", "semdp", "saiu"]);
 const REGRA_APROX = "≈ = item com mais de um código de barras: o DP mostrado é o maior entre os códigos. Indica tendência; não é a distribuição consolidada do item.";
 
-/** Itens do foco no recorte, com variação, share, preço, DP e leitura. Usado aqui e na "Leitura rápida" da Visão geral.
+/** Itens do foco no recorte, com variação, share, preço, DP e leitura.
  *  Devolve null sem base do ano anterior ou sem venda. */
 export function listaItens(B, c) {
   if (!c.temLY) return null;
@@ -131,7 +131,7 @@ export function renderItens(raiz, B, est, setUI) {
 
   const gDisp = div("grafico g-alta");
   const per = `${local} · ${perA} vs. ${perL}`;
-  const ORIGEM = { overview: ["Visão geral", "recorte vindo da Leitura rápida"], regional: ["Regionais", "recorte vindo da matriz de Regionais"], concorrencia: ["Concorrência", "recorte vindo de Maiores avanços, em Concorrência"], categorias: ["Categorias", "recorte vindo de Categorias"] }[est.ui.de];
+  const ORIGEM = { overview: ["Visão geral", "recorte vindo da Visão geral"], regional: ["Regionais", "recorte vindo da matriz de Regionais"], concorrencia: ["Concorrência", "recorte vindo de Maiores avanços, em Concorrência"], categorias: ["Categorias", "recorte vindo de Categorias"] }[est.ui.de];
   const voltar = ORIGEM ? h("button", { type: "button", class: "btn-sec voltar" }, `← Voltar para ${ORIGEM[0]}`) : null;
   voltar?.addEventListener("click", () => history.back());
   const ordenar = () => botoes(ORDENS, ordem, v => setUI({ ito: v }));

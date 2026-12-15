@@ -94,23 +94,14 @@ export function caixasShare(B, c, ordemSeg, modo, setF) {
   const sh = (a, b, campo) => (a && b ? M.razao(a[campo], b[campo]) : null);
   const dif = (x, y) => (x != null && y != null ? x - y : null);
   const chip = d => (d == null ? h("span", { class: "chip" }, "sem base do ano anterior")
-    : h("span", { class: "chip " + fmt.classeVar(d) }, `${fmt.ppt(d)} vs. ${perLY}`));
+    : h("span", { class: "chip " + fmt.classeVar(d) }, fmt.ppt(d)));
 
   const grande = (rot, campo) => {
     const s1 = sh(f1, k1, campo), d = dif(s1, sh(f0, k0, campo));
-    return h("div", { class: "tile" }, h("div", { class: "tile-rot" }, `${rot} ${c.focoNome}`, h("small", {}, ` · ${per}`)),
+    return h("div", { class: "tile" }, h("div", { class: "tile-rot" }, `${rot} ${c.focoNome}`, h("small", {}, per)),
       h("div", { class: "tile-linha" }, h("div", { class: "tile-num" }, fmt.pct(s1)), chip(d)),
       h("div", { class: "tile-dica" }, d == null ? "participação na categoria" : `era ${fmt.pct(sh(f0, k0, campo))} em ${perLY}`));
   };
-  // volume e valor: nível do foco, variação em % e, ao lado, a variação do mercado no mesmo recorte
-  const nivel = (rot, campo) => {
-    const d = f0 ? M.varP(f1[campo], f0[campo]) : null, dm = k0 ? M.varP(k1[campo], k0[campo]) : null;
-    return h("div", { class: "tile" }, h("div", { class: "tile-rot" }, `${rot} ${c.focoNome}`, h("small", {}, ` · ${per}`)),
-      h("div", { class: "tile-linha" }, h("div", { class: "tile-num" }, fmt.medida(campo, f1[campo])),
-        d == null ? h("span", { class: "chip" }, "sem base do ano anterior") : h("span", { class: "chip " + fmt.classeVar(d) }, `${fmt.varPct(d)} vs. ${perLY}`)),
-      h("div", { class: "tile-dica" }, dm == null ? "" : ["mercado monitorado: ", h("b", { class: fmt.classeVar(dm) }, fmt.varPct(dm))]));
-  };
-
   // share dentro de cada categoria
   const porSeg = (r, i) => B.dims.seg[B.itemSeg[i]];
   const a = { f1: M.agregar(B, c.foco, porSeg), k1: M.agregar(B, c.cat, porSeg),
@@ -127,7 +118,7 @@ export function caixasShare(B, c, ordemSeg, modo, setF) {
     return cx;
   });
   return h("div", { class: "caixas-share" },
-    h("div", { class: "pilha" }, grande("Share volume", "kg"), grande("Share valor", "val"), nivel("Volume", "kg"), nivel("Valor", "val")),
-    h("div", { class: "cats" }, h("div", { class: "cats-rot" }, h("b", {}, "Variação do share dentro da categoria"), ` · share volume de ${c.focoNome} em cada categoria · ${per}${c.temLY ? ` vs. ${perLY}` : ""}${setF ? " · clique para abrir a categoria" : ""}`),
+    h("div", { class: "pilha" }, grande("Share volume", "kg"), grande("Share valor", "val")),
+    h("div", { class: "cats" }, h("div", { class: "cats-rot" }, `Share volume de ${c.focoNome} em cada categoria`),
       h("div", { class: "cats-grade" }, ...cats)));
 }
