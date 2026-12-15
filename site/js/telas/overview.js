@@ -1,4 +1,4 @@
-// Aba inicial — Visão geral (doc 02 §1): caixas de share, mercado total, quem ganha e quem perde, share por fabricante e por marca, matriz e tabela detalhada.
+// Aba inicial — Visão geral (doc 02 §1): caixas de share, variação do mercado total, quem ganha e quem perde, share por fabricante e por marca, matriz e tabela detalhada.
 import * as M from "../metricas.js";
 import * as fmt from "../formato.js";
 import { h, seletor } from "../ui.js";

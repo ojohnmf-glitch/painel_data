@@ -333,3 +333,6 @@ details.recolhe[open] > summary { margin-bottom: 12px; }
 .mercado-total { margin-bottom: 14px; }
 .mercado-total .mini { min-width: 0; }
 .mercado-total .mini h3 { margin: 0 0 2px; font-size: 13.5px; font-weight: 600; color: var(--texto); }
+.mercado-total .legenda { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 2px 0 10px; font-size: 12.5px; color: var(--suave); }
+.mercado-total .leg { display: inline-flex; align-items: center; gap: 6px; }
+.mercado-total .leg i { width: 12px; height: 12px; border-radius: 3px; flex: none; }
