@@ -141,6 +141,24 @@ onde cresço, onde caio, que item pede atenção, como está minha distribuiçã
 - **Concorrência**: com regional escolhida, "Maiores avanços" mostra só a regional (concorrente × categoria).
 - **Categorias**: o cartão de sinais avisa que é Brasil inteiro quando a regional escolhida é outra.
 
+## 0a-8. Cabeçalho, abas e botões — visual de 15/12/2026
+
+A pedido do John, tomando como inspiração o painel Friboi "In Natura ME". Muda só a aparência; nenhum número, filtro ou regra de dado foi alterado.
+
+- **Cabeçalho:** faixa branca; título "PAINEL NIELSEN" em caixa alta azul-marinho, divisor vertical e "ENLATADOS ALP MI" em peso leve
+  com letras espaçadas; fita vermelha decorativa à direita (desenho próprio em SVG embutido no CSS, some no celular). **Sem logotipo:**
+  o repositório não tem o arquivo oficial; entra à esquerda do título quando o John enviar.
+- **Abas:** saíram de dentro do cabeçalho e viraram uma faixa de largura total com degradê azul → marinho; nomes em caixa alta, branco,
+  negrito; aba ativa com fundo levemente mais claro e sublinhado vermelho. No celular a faixa rola de lado e a aba ativa fica à vista.
+- **Regional:** pílulas com borda; a escolhida em marinho com texto branco.
+- **Filtros:** faixa branca contínua com a de Regional; rótulos em caixa alta com letras espaçadas; caixas de seleção com borda;
+  "Mais filtros" e "Limpar filtros" com contorno marinho (preenchem ao passar o mouse).
+- **Botões de alternância dentro das telas** (ordenação, categoria, nível × variação etc.): unidos em um bloco com borda, o ativo com
+  fundo marinho e texto branco. **Botões de ação** ("Ver SKUs de … →", "← Voltar …"): contorno marinho.
+- **Cores:** marinho `#121A56`, vermelho de interface `#E30613`, degradê `#2F6FED → #121A56`. O vermelho de interface aparece só na fita
+  e no sublinhado da aba; verde/vermelho de variação e as cores de marca continuam como estavam.
+- Fora do pedido e não feito: a faixa azul com frase-resumo que existe no painel de referência (seria um bloco novo de conteúdo).
+
 ## 0b. Resumo (aba inicial, para o comercial) — HISTÓRICO, aba removida em 07/12/2026 — incluída em 04/12/2026 a pedido do John
 Objetivo: responder em 10 segundos "como estamos vendendo, onde e contra quem", sem jargão.
 - Frase de abertura gerada dos números (vendas do foco, variação vs ano passado, share "de cada 100 kg", mercado). Só descreve.

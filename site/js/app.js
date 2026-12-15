@@ -71,6 +71,9 @@ function montarAbas() {
     link.addEventListener("click", ev => { ev.preventDefault(); est.aba = a.id; est.ui.de = ""; gravarHash(); render(); });
     return link;
   }));
+  // no celular a faixa de abas rola de lado: deixa a aba ativa à vista
+  const nav = document.getElementById("abas"), ativa = nav.querySelector('[aria-current="page"]');
+  if (ativa && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = ativa.offsetLeft - (nav.clientWidth - ativa.offsetWidth) / 2;
 }
 
 function select(id, rotulo, opcoes, valor, aoMudar) {
