@@ -2,7 +2,7 @@
 :root {
   --friboi: #0070C0;
   --acento: #2F6FED; --acento-suave: #EAF1FE;
-  --marinho: #121A56; --vermelho: #E30613; --borda-forte: #C9CFDB;
+  --faixa: #E6E9F0; --marinho: #121A56; --vermelho: #E30613; --borda-forte: #C9CFDB;
   --fundo: #F1F3F7; --cartao: #FFFFFF; --painel: #F6F8FB;
   --texto: #1D2433; --suave: #5C667A; --borda: #E4E8EF; --linha: #EEF1F5;
   --sobe: #0E9F6E; --sobe-fundo: #E7F7F0; --desce: #E0483D; --desce-fundo: #FDECEA;
@@ -19,21 +19,21 @@ button, select, input { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
 
 /* ---------- topo e abas ---------- */
-/* cabeçalho branco; abas em faixa azul → marinho, ativa com sublinhado vermelho */
+/* cabeçalho marinho chapado com título branco; abas em faixa azul mais clara, ativa com sublinhado vermelho */
 .topo { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; min-height: 74px; padding: 14px 24px;
-  background: var(--cartao); }
-.topo h1 { margin: 0 auto 0 0; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; font-size: 20px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--marinho); }
-.topo h1 span { padding-left: 18px; border-left: 1px solid var(--borda-forte); line-height: 40px; font-weight: 300; letter-spacing: .2em; }
-.abas { display: flex; padding: 0 24px; overflow-x: auto; scrollbar-width: none; background: linear-gradient(90deg, #2F6FED 0%, #1F3FA8 36%, var(--marinho) 100%); }
+  background: var(--marinho); }
+.topo h1 { margin: 0 auto 0 0; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; font-size: 20px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: #fff; }
+.topo h1 span { padding-left: 18px; border-left: 1px solid rgba(255, 255, 255, .35); line-height: 40px; font-weight: 300; letter-spacing: .2em; }
+.abas { display: flex; padding: 0 24px; overflow-x: auto; scrollbar-width: none; background: linear-gradient(90deg, #4A86F2 0%, #2F6FED 45%, #1F3FA8 100%); }
 .abas::-webkit-scrollbar { display: none; }
 .abas a { flex: none; padding: 15px 16px 12px; border-bottom: 3px solid transparent; text-decoration: none; text-transform: uppercase; letter-spacing: .07em; font-weight: 700; font-size: 13px; color: rgba(255, 255, 255, .86); transition: background .15s, color .15s; }
 .abas a:hover { color: #fff; background: rgba(255, 255, 255, .08); }
 .abas a[aria-current="page"] { color: #fff; background: rgba(255, 255, 255, .12); border-bottom-color: var(--vermelho); }
 .abas a:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
-.sair { font-size: 13px; font-weight: 700; padding: 8px 16px; border: 1.5px solid var(--marinho); border-radius: 8px; background: var(--cartao); color: var(--marinho); cursor: pointer; }
+.sair { font-size: 13px; font-weight: 700; padding: 8px 16px; border: 1.5px solid rgba(255, 255, 255, .7); border-radius: 8px; background: transparent; color: #fff; cursor: pointer; }
 
 /* ---------- filtros ---------- */
-.filtros { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px 14px; padding: 12px 24px 16px; align-items: end; background: var(--cartao); box-shadow: 0 2px 4px rgba(16, 24, 40, .08); position: relative; z-index: 5; }
+.filtros { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px 14px; padding: 12px 24px 16px; align-items: end; background: var(--faixa); border-bottom: 1px solid var(--borda-forte); position: relative; z-index: 5; }
 .filtros label, .filtros .campo { display: flex; flex-direction: column; gap: 6px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--suave); position: relative; min-width: 0; }
 .filtros select, .filtros input, details.multi summary {
   height: 40px; padding: 0 12px; border: 1px solid var(--borda-forte); border-radius: 8px; background: var(--cartao);
@@ -303,7 +303,7 @@ table.avancos tr.clicavel:focus-visible td { background-color: var(--acento-suav
 .barra-topo .btn-sec { height: 36px; padding: 0 16px; font-size: 13px; }
 
 /* ---------- regional em botões (entrada do gerente comercial) ---------- */
-.regioes { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 14px 24px 2px; background: var(--cartao); }
+.regioes { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 14px 24px 2px; background: var(--faixa); }
 .regioes .rot { font-size: 11.5px; font-weight: 700; color: var(--suave); margin-right: 6px; text-transform: uppercase; letter-spacing: .09em; }
 .regioes button { height: 38px; padding: 0 18px; border: 1px solid var(--borda-forte); border-radius: 999px; background: var(--cartao); color: var(--texto); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
 .regioes button:hover { border-color: var(--marinho); color: var(--marinho); }
@@ -418,3 +418,25 @@ table.matriz tr.aberta th[scope=row] .abre-linha { background: var(--marinho); c
 table.matriz tr.aberta th[scope=row] .abre-linha i { color: #fff; }
 table.matriz tr.sub th[scope=row] { padding-left: 26px; font-weight: 500; color: var(--suave); font-size: 11.5px; box-shadow: inset 3px 0 0 var(--marinho); }
 table.matriz tr.sub td { padding: 4px; font-size: 11.5px; }
+
+/* ---------- aviso de filtros ---------- */
+.aviso-filtros { font-size: 13px; } .aviso-filtros ul { margin: 4px 0 0; padding-left: 18px; } .aviso-filtros li { margin: 2px 0; }
+
+/* ---------- padronização de fontes (15/12/2026): mesma escala em todas as abas, puxada pela Visão geral ----------
+   título de cartão 16/700 · título de seção 18/700 · rótulo de caixa 14,5/700 escuro · número de caixa 30 (26 nas faixas de 5)
+   · corpo e tabela 13,5 · apoio (subtítulo, nota, cabeçalho de tabela, chip) 12,5 */
+.bloco h2, .share-topo .cab h2, .share-topo .bloco h2, details.recolhe > summary h2, .caixas-share .cats-rot, .caixas-share .pilha .tile-rot { font-size: 16px; font-weight: 700; }
+.mov-painel h3, .lr-col h3, .mercado-total .mini h3 { font-size: 14.5px; font-weight: 700; }
+.tile-rot, .tiles5 .tile-rot { font-size: 14.5px; font-weight: 700; color: var(--texto); line-height: 1.3; }
+.tile-rot small, .tiles5 .tile-rot small, .caixas-share .pilha .tile-rot small { display: block; font-size: 12.5px; font-weight: 400; color: var(--suave); }
+.caixas-share .tile.menor .tile-rot { font-size: 13.5px; }
+.tile-num { font-size: 30px; } .tiles5 .tile-num { font-size: 26px; } .caixas-share .pilha .tile-num { font-size: 34px; } .caixas-share .tile.menor .tile-num { font-size: 22px; }
+.sub, .sub.solta, .share-topo .cab .sub, details.recolhe > summary .sub, .mov-painel .sub, .lr-col .sub, .controles .rot, .rot-sel, .dica-abre, .mx-leg, .regra, .fecha { font-size: 12.5px; }
+.nota, .tile-dica, .tiles5 .tile-dica, .caixas-share .tile.menor .tile-dica { font-size: 12.5px; }
+.chip, .tiles5 .chip, table.compacta .chip { font-size: 12.5px; }
+.botoes button, .cartao select, .btn-sec, .titulo-secao select { font-size: 13px; }
+table.det, table.resumo, table.compacta th, table.compacta td { font-size: 13.5px; }
+table.det th, table.compacta th { font-size: 12.5px; }
+table.matriz { font-size: 13px; } table.matriz th { font-size: 12.5px; } table.matriz tr.sub th[scope=row], table.matriz tr.sub td { font-size: 12.5px; }
+.rodape { font-size: 12px; }
+@media (max-width: 700px) { .tile-num { font-size: 24px; } .tiles5 .tile-num { font-size: 22px; } .caixas-share .pilha .tile-num { font-size: 28px; } }

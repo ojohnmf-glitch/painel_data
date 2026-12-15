@@ -78,6 +78,12 @@ referencias/        imagem do Power BI e prints do check
   degradê azul → marinho, texto branco em caixa alta, aba ativa com sublinhado vermelho; filtros em faixa branca com rótulos em
   caixa alta; botões de alternância unidos com borda e o ativo em marinho; botões de ação com contorno marinho. O vermelho aqui é
   só decoração de interface (sublinhado da aba ativa, E30613), nunca cor de marca nem de dado. Sem logotipo até o John enviar o arquivo oficial.
+- Cabeçalho (atualizado em 15/12/2026, 2ª rodada, a pedido do John): faixa do título em azul-marinho chapado (121A56) com o título em
+  branco; faixa das abas em degradê azul mais claro (4A86F2 → 2F6FED → 1F3FA8); faixa de regionais e filtros em cinza-claro (E6E9F0)
+  com os campos em branco. Aba "Sobre os dados" retirada.
+- Escala de fontes única em todas as abas (bloco "padronização de fontes" no fim de `site/css/style.css`): título de cartão 16/700,
+  título de seção 18/700, rótulo de caixa 14,5/700 escuro, número de caixa 30, corpo e tabela 13,5, apoio 12,5.
+- Cor de marca só por `corMarca()` / `corFab()` de `site/js/cores.js`; marca nova fora da paleta recebe cor de reserva fixa pelo nome.
 - Desktop primeiro (1366×768 sem rolagem horizontal), legível no celular.
 
 ## Convenções técnicas

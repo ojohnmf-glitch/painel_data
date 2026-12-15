@@ -8,7 +8,6 @@ import { renderCategorias } from "./telas/categorias.js";
 import { renderRegional } from "./telas/regional.js";
 import { renderConcorrencia } from "./telas/concorrencia.js";
 import { renderItens } from "./telas/itens.js";
-import { renderSobre } from "./telas/sobre.js";
 
 const ABAS = [
   { id: "overview", nome: "Visão geral", render: renderOverview },
@@ -16,7 +15,6 @@ const ABAS = [
   { id: "categorias", nome: "Categorias", render: renderCategorias },
   { id: "itens", nome: "Itens", render: renderItens },
   { id: "concorrencia", nome: "Concorrência", render: renderConcorrencia },
-  { id: "sobre", nome: "Sobre os dados", render: renderSobre },
 ];
 const MODOS = ["Mês", "YTD", "Últimos 3 meses", "12 meses móveis"];
 const PADRAO_F = { mercado: "T.BR", corte: "", modo: "YTD", seg: [], marca: [], emb: [], item: "", canal: [] };
@@ -142,7 +140,7 @@ function montarFiltros() {
   let t;
   item.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => mudar("item", item.value), 300); });
   const limpar = el("button", { type: "button" }, "Limpar filtros");
-  limpar.addEventListener("click", () => { est.f = { ...PADRAO_F, mercado: est.f.mercado, seg: [], marca: [], emb: [], canal: [] }; maisFiltros = false; /* a regional não é "filtro": continua a escolhida */ gravarHash(); montarFiltros(); render(); });
+  limpar.addEventListener("click", () => { est.f = { ...PADRAO_F, seg: [], marca: [], emb: [], canal: [] }; maisFiltros = false; lembrarRegiao("T.BR"); /* limpar volta tudo ao padrão, inclusive a regional (Brasil) */ gravarHash(); montarFiltros(); render(); });
   const fMarca =
     multi("f-marca", "Fabricante / Marca", fabs.map(f => ({
       nome: f, itens: [...B.marcaFab].filter(([, fb]) => fb === f).map(([m]) => [m, m]).sort((a, b) => a[0].localeCompare(b[0])),
@@ -184,6 +182,18 @@ function montarRegionais() {
     }));
 }
 
+// Filtro ativo que, por natureza do dado, não vale para algum bloco da aba: avisa no topo, em vez de deixar o número parecer filtrado.
+function avisoFiltros() {
+  const f = est.f, a = est.aba, linhas = [];
+  if (f.emb.length) linhas.push(["Embalagem", `mercado, share e preço consideram só ${f.emb.join(", ")} (share dentro dessas embalagens). Distribuição (DN/DP)${a === "regional" ? ", abertura da regional e recorte de canal" : ""} não têm abertura por embalagem e seguem com todas.`]);
+  if (f.item.trim() && a !== "itens") linhas.push(["Item", a === "categorias" || a === "concorrencia" ? "a busca por item não se aplica nesta aba; use a aba Itens."
+    : "a busca restringe só os números da marca (caixas e tabelas); mercado, share por marca e distribuição seguem com a categoria inteira."]);
+  if (f.marca.length && a === "concorrencia") linhas.push(["Fabricante / Marca", "não se aplica nesta aba: ela sempre compara Friboi com os concorrentes."]);
+  if (f.modo !== "YTD" && a !== "itens") linhas.push(["Período", "gráficos mês a mês mostram sempre 13 meses até o mês escolhido; gráficos de 3 anos com \"YTD\" no título são sempre acumulado do ano."]);
+  if (!linhas.length) return null;
+  return el("div", { class: "aviso aviso-filtros" }, el("b", {}, "Como os filtros valem aqui"), el("ul", {}, ...linhas.map(([k, t]) => el("li", {}, el("b", {}, k + ": "), t))));
+}
+
 function montarRodape() {
   const corte = B ? mes(B.meta.corte) : "—";
   document.getElementById("rodape").textContent = `Fonte: NielsenIQ RMS, AS Mod + C&C · corte ${corte} · uso interno JBS — confidencial`;
@@ -196,6 +206,7 @@ function render() {
   raiz.querySelectorAll("[_echarts_instance_]").forEach(n => echarts.getInstanceByDom(n)?.dispose());
   const aba = ABAS.find(a => a.id === est.aba);
   if (!B) return;
+  const avisar = () => { const a = avisoFiltros(); if (a) raiz.prepend(a); };
   aba.render(raiz, B, est, mudancas => { Object.assign(est.ui, mudancas); gravarHash(); render(); },
     // setF: muda filtros; com { aba } também troca de aba, empilhando no histórico para o botão Voltar do navegador devolver o recorte anterior
     ({ aba: destino, de, ui, ...mudancas }) => {
@@ -203,6 +214,7 @@ function render() {
       if (ui) Object.assign(est.ui, ui);
       Object.assign(est.f, mudancas); if (mudancas.mercado) lembrarRegiao(mudancas.mercado); gravarHash(!!destino); montarFiltros(); render(); window.scrollTo({ top: 0 });
     });
+  avisar();
 }
 
 /** Tela de senha: devolve a senha digitada (nunca guardada; só a chave derivada, se pedido). */

@@ -61,7 +61,8 @@ export function contexto(B, f) {
     itens = new Set(B.dims.item.map((n, i) => (n.includes(q) ? i : -1)).filter(i => i >= 0));
   }
   const base = { mercados: [f.mercado], meses, segs, marcas, embs, itens };
-  const cat = { ...base, marcas: null, embs: null, itens: null };
+  // categoria (denominador do share): sem marca e sem item; a embalagem filtrada vale para os dois lados (share dentro da embalagem)
+  const cat = { ...base, marcas: null, itens: null };
   const marcasFab = fab => new Set([...B.marcaFab].filter(([, fb]) => fb === fab).map(([m]) => m));
   const focoMarcas = marcas ?? marcasFab(FOCO_PADRAO);
   let focoNome = "Friboi";

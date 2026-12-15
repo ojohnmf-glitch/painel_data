@@ -17,7 +17,7 @@ const textoSobre = hex => { // texto escuro em cor clara (ex.: amarelo da Bordon
 const MEDIDAS = { kg: "Volume", val: "Valor" };
 
 export function blocoShare(B, c, est, setUI) {
-  const G = { ...c.cat }; // categoria: sem filtro de marca, embalagem e item
+  const G = { ...c.cat }; // categoria: sem filtro de marca e de item (embalagem filtrada vale para o mercado também)
   const anos = [-24, -12, 0].map(k => c.meses.map(p => M.deslocar(p, k))).filter(ms => M.temTodos(B, ms));
   const rotAno = ms => (est.f.modo === "YTD" ? `YTD ${ms.at(-1).slice(2, 4)}` : c.meses.length > 1 ? `até ${fmt.mes(ms.at(-1))}` : fmt.mes(ms.at(-1)));
   const rotPer = est.f.modo === "YTD" ? "YTD" : fmt.rotPeriodo(est.f.modo, c.meses);

@@ -26,7 +26,8 @@ export function blocoPreco(B, f, cat, ui = {}, setUI = null) {
   const m1 = M.agregar(B, G, porMarca), m0 = LY ? M.agregar(B, { ...G, meses: c.mesesLY }, porMarca) : new Map();
 
   // principal concorrente = marca fora do foco com mais volume no recorte
-  const rivais = [...m1].filter(([m, a]) => !c.focoMarcas.has(m) && a.kg >= 1000).sort((x, y) => y[1].kg - x[1].kg).map(x => x[0]);
+  const fabsFoco = new Set([...c.focoMarcas].map(m => B.marcaFab.get(m))); // marca do mesmo fabricante do foco não é concorrente
+  const rivais = [...m1].filter(([m, a]) => !fabsFoco.has(B.marcaFab.get(m)) && a.kg >= 1000).sort((x, y) => y[1].kg - x[1].kg).map(x => x[0]);
   // concorrente de referência do índice: o maior do recorte, ou o escolhido no seletor (qualquer marca fora do foco com 1 t ou mais)
   const rival = rivais.includes(ui.crv) ? ui.crv : rivais[0] ?? null;
   if (rivais.length > 1 && setUI) titulo.append(h("span", { class: "rot-sel" }, "Concorrente de referência"), seletor(Object.fromEntries(rivais.map(m => [m, m])), rival, v => setUI({ crv: v }), "Concorrente de referência"));

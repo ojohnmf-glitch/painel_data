@@ -445,3 +445,24 @@ Pedido do John. Substitui o que as seções anteriores dizem sobre a aba Concorr
   Share = concorrente ÷ categoria naquela região; variação em p.p. vs mesmo período do ano anterior.
 - **Volume em promoção por fabricante**: botões Todas / categoria (`ui.cpc`).
 - **Retirado**: tabela "DP das marcas líderes de cada fabricante".
+
+## 0a-17. Filtros, cabeçalho e padronização (15/12/2026)
+
+Pedido do John. Substitui as seções anteriores onde houver conflito.
+
+- **Limpar filtros** volta tudo ao padrão, inclusive a regional (Brasil). Na aba Regionais, que não tem Brasil, segue a última regional.
+- **Aba "Sobre os dados" retirada.** Abas: Visão geral · Regionais · Categorias · Itens · Concorrência.
+- **Visual**: cabeçalho marinho chapado com título branco; abas em degradê azul mais claro; faixa de regionais e filtros em cinza-claro.
+- **Fontes**: escala única (ver CLAUDE.md → Visual).
+- **Cores de marca**: sempre de `cores.js`; marca fora da paleta ganha cor de reserva fixa pelo nome.
+- **Como cada filtro vale** (auditado bloco a bloco em todas as abas):
+  - Regional, Mês, Período e Categoria valem em todas as abas. Exceções por natureza: blocos que comparam as 7 regionais
+    (matriz região × categoria, "Onde avançam — por região", "Preço por região"), gráficos mês a mês (sempre 13 meses) e
+    gráficos de 3 anos com "YTD" no título.
+  - **Categorias** passou a seguir Período (antes era sempre YTD), Categoria (os botões mostram só as categorias filtradas),
+    Fabricante / Marca (caixa de share, bloco de preço e evolução usam a marca filtrada como foco) e Embalagem.
+  - **Embalagem** vale para a marca e para o mercado: o share passa a ser dentro das embalagens escolhidas
+    (`contexto().cat` mantém `embs`). DN/DP, abertura da regional e recorte de canal não têm embalagem.
+  - **Item** restringe só os números da marca; não se aplica em Categorias nem em Concorrência.
+  - **Fabricante / Marca** não se aplica em Concorrência.
+  - Quando um filtro ativo não vale para algum bloco da aba, aparece no topo a caixa "Como os filtros valem aqui" (`avisoFiltros()` em `app.js`).
