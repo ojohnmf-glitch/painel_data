@@ -454,3 +454,15 @@ table.matriz { font-size: 13px; } table.matriz th { font-size: 12.5px; } table.m
   .topo h1 { font-size: 14px; gap: 8px; min-width: 0; } .topo h1 span { padding-left: 8px; letter-spacing: .05em; }
   .topo .logo { height: 26px; flex: none; }
 }
+
+/* ---------- leitura (15/12/2026, 3ª rodada): matrizes e tabelas com nomes de linha e coluna maiores ---------- */
+table.matriz { font-size: 14px; }
+table.matriz th { font-size: 13.5px; font-weight: 600; color: #3A4254; }
+table.matriz th[scope=row] { font-size: 14px; }
+table.matriz td b { font-size: 14.5px; } table.matriz td small { font-size: 12.5px; }
+table.matriz tr.sub th[scope=row], table.matriz tr.sub td { font-size: 13px; } table.matriz tr.sub td b { font-size: 13.5px; }
+table.det th, table.compacta th, table.itens thead tr.grupos th { font-size: 13px; }
+table.abertura tr.grupo td, .ab-barra b { font-size: 13.5px; }
+.share-topo .leg, .mercado-total .legenda, .mx-leg { font-size: 13px; }
+.ab-fato span, .lr-linha small, .lr-pe, .regioes small, .painel .op.rotulo, .share-topo .visao { font-size: 12.5px; }
+.filtros label, .filtros .campo { font-size: 12px; } .regioes .rot { font-size: 12px; }

@@ -20,7 +20,7 @@ export function blocoPreco(B, f, cat, ui = {}, setUI = null) {
   const tot = (Gx, meses) => M.total(M.agregar(B, { ...Gx, meses }));
   const t1 = tot(G, c.meses), f1 = tot(Gf, c.meses);
   const titulo = h("div", { class: "titulo-secao" }, h("h2", {}, `Preço — ${nome(cat)}`),
-    h("span", { class: "sub" }, `${fmt.regiao(c.mercado)} · ${f.modo} ${c.meses.length > 1 ? fmt.mes(c.meses[0]) + "–" : ""}${fmt.mes(c.corte)} · R$/kg = valor ÷ volume · cada índice traz a base (= 100) no título`));
+    h("span", { class: "sub" }, `${fmt.regiao(c.mercado)} · ${f.modo} ${c.meses.length > 1 ? fmt.mes(c.meses[0]) + "–" : ""}${fmt.mes(c.corte)}`));
   if (t1.kg <= 0 || f1.kg <= 0) return { els: [titulo, h("div", { class: "cartao vazio" }, "Sem venda no recorte.")], desenhar: () => {} };
   const LY = c.temLY, t0 = LY ? tot(G, c.mesesLY) : null, f0 = LY ? tot(Gf, c.mesesLY) : null;
   const m1 = M.agregar(B, G, porMarca), m0 = LY ? M.agregar(B, { ...G, meses: c.mesesLY }, porMarca) : new Map();
@@ -71,11 +71,11 @@ export function blocoPreco(B, f, cat, ui = {}, setUI = null) {
   const gRegua = div("grafico g-alta"), gEvo = div("grafico g-alta");
   const grade = h("div", { class: "grade2" },
       cartao(`Régua de preço por marca (R$/kg) — ${nome(cat)}`, `${fmt.regiao(c.mercado)} · todas as gramaturas somadas · índice entre parênteses: Categoria = 100`, gRegua,
-        h("p", { class: "nota" }, `Só marcas presentes em ${fmt.regiao(c.mercado)}: 1 t ou mais no período e venda em ${fmt.mes(c.corte)}. Linha tracejada = preço ponderado da categoria (= 100). A régua mistura gramaturas.`)),
+        h("p", { class: "nota" }, "Tracejado = preço da categoria (= 100). Só marcas com venda no período e no mês.")),
       cartao("Preço mês a mês (R$/kg)", `13 meses · valor ÷ volume · ${c.focoNome}, 3 maiores concorrentes e categoria`, gEvo),
       h("section", { class: "cartao bloco larga" }, h("header", {}, h("h2", {}, "Preço por região (R$/kg)"), h("span", { class: "sub" }, `${nome(cat)} · mesmo período`)),
         h("div", { class: "tabela-wrap alta" }, tabReg),
-        h("p", { class: "nota" }, "A base mostra posição e tendência de preço ao shopper (valor ÷ volume vendido). Não traz margem, custo nem política comercial: se o preço está \"bom\" é decisão do time. Norte não é lido por região.")));
+        null));
   const desenhar = () => {
 
   // régua
@@ -87,11 +87,11 @@ export function blocoPreco(B, f, cat, ui = {}, setUI = null) {
   grafico(gRegua, {
     grid: { left: 8, right: 96, top: 24, bottom: 24, containLabel: true },
     tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, valueFormatter: v => fmt.num(v, 2) + " R$/kg" },
-    xAxis: { type: "value", scale: true, min: v => Math.floor(v.min * 0.85), axisLabel: { fontSize: 12, formatter: v => fmt.num(v, 0) } },
+    xAxis: { type: "value", scale: true, min: v => Math.floor(v.min * 0.85), axisLabel: { fontSize: 12.5, formatter: v => fmt.num(v, 0) } },
     yAxis: { type: "category", inverse: true, data: marcas.map(x => x.m), axisLabel: { fontSize: 12.5 } },
     series: [{ type: "bar", barMaxWidth: 16, data: marcas.map(x => ({ value: x.p, itemStyle: { color: x.cor, borderRadius: [0, 5, 5, 0] } })),
       label: { show: true, position: "right", fontSize: 12.5, formatter: p => `${fmt.num(p.value, 2)} (${fmt.num((p.value / pc) * 100, 0)})` },
-      markLine: pc ? { silent: true, symbol: "none", lineStyle: { color: COR.mercado, type: "dashed" }, label: { formatter: "Categoria = 100", position: "start", fontSize: 12, color: "#566074" }, data: [{ xAxis: pc }] } : undefined }],
+      markLine: pc ? { silent: true, symbol: "none", lineStyle: { color: COR.mercado, type: "dashed" }, label: { formatter: "Categoria = 100", position: "start", fontSize: 12.5, color: "#566074" }, data: [{ xAxis: pc }] } : undefined }],
   });
 
   // 13 meses
@@ -101,7 +101,7 @@ export function blocoPreco(B, f, cat, ui = {}, setUI = null) {
   const sMarca = M.agregar(B, G13, (r, i) => `${porMes(r)}|${porMarca(r, i)}`);
   const serieP = mapa => meses.map(p => M.precoKg(mapa.get(p)));
   linhas(gEvo, meses.map(fmt.mes), [
-    { nome: c.focoNome, cor: ACENTO, largura: 3.5, dados: serieP(sFoco), rotuloFim: true },
+    { nome: c.focoNome, cor: ACENTO, largura: 3.5, dados: serieP(sFoco), rotulos: true },
     ...rivais.slice(0, 3).map(m => ({ nome: m, cor: corMarca(m), dados: meses.map(p => M.precoKg(sMarca.get(`${p}|${m}`))) })),
     { nome: "Categoria", cor: COR.mercado, tracejado: true, semPontos: true, dados: serieP(sCat) },
   ], v => fmt.num(v, 2), { un: " R$/kg" });

@@ -35,9 +35,7 @@ export function renderOverview(raiz, B, est, setUI, setF) {
   // ---------- detalhado ----------
   const det = detalhado(B, c, ui);
   montarTabela(tabela, det, ui, setUI);
-  detNota.textContent = "Share = participação na categoria (mesmo mercado, período e segmentos). Δ = contra o mesmo período do ano passado; Δ share em " +
-    `${campo === "val" ? "valor" : "volume"}. DN/DP (${fmt.mes(c.corte)}) aparecem por item, ou por marca com 1 categoria no filtro; ` +
-    "≈ = item com vários UPCs (máximo). Preço em branco se < 1 t.";
+  detNota.textContent = "Δ = contra o mesmo período do ano passado · ≈ = item com vários códigos de barras (maior DP).";
   copiar.addEventListener("click", async () => {
     const tsv = [det.colunas.map(x => x.rot), ...det.linhas.concat([det.total]).map(l => det.colunas.map(x => x.txt(l)))]
       .map(l => l.join("\t")).join("\n");

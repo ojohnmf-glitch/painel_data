@@ -173,28 +173,24 @@ export function renderConcorrencia(raiz, B, est, setUI, setF) {
 
   const larga = (titulo, sub, ...corpo) => { const s = cartao(titulo, sub, ...corpo); s.classList.add("larga"); return s; };
   const comBotao = (sec, bt) => { sec.querySelector("header").append(bt); return sec; };
-  const notaMarca = nivel === "marca" ? " · colunas = as maiores marcas concorrentes do recorte (até 6)" : "";
-  const leitura = "verde = o share do concorrente subiu naquele mercado · vermelho = caiu · variação em p.p. vs ano passado";
-  const semTransf = "A base de varejo mostra o avanço observado em cada mercado; não demonstra transferência direta de compradores ou de vendas entre duas marcas.";
+  const leitura = "Verde = share subiu · vermelho = caiu (p.p. vs ano passado)";
   raiz.replaceChildren(tiles, h("div", { class: "grade2" },
     larga(naRegiao ? `Maiores avanços em ${onde} — concorrente × categoria` : "Maiores avanços — concorrente × região × categoria", `${fmt.rotPeriodo(est.f.modo, c.meses)}${c.temLY ? ` vs. ${perLY}` : ""} · ${nAv > 12 ? `12 maiores de ${nAv}` : `${nAv} ${nAv === 1 ? "avanço" : "avanços"}`} · clique na linha para abrir os SKUs`,
       c.temLY ? h("div", { class: "barra-topo" }, botoes(ORD_AV, ordAv, v => setUI({ avo: v }))) : null,
       tabAv ? h("div", { class: "tabela-wrap alta" }, tabAv) : h("p", { class: "vazio" }, "Sem base do ano anterior."),
-      h("p", { class: "nota" }, `Avanço = o share ${rotMed} do concorrente naquela região e categoria está acima do mesmo período do ano anterior. Δ share em p.p. e Δ volume em toneladas, lado a lado: ` +
-        `um avanço grande em p.p. pode ser pequeno em toneladas, e o contrário. Só células em que o concorrente vende 1 t ou mais; ${naRegiao ? `só ${onde} (escolha Brasil no topo para ver as 7 regionais)` : "só as 7 regionais lidas (o Norte fica fora)"}. ${semTransf} ` +
-        `O dado mostra onde, não o porquê. Qualquer causa = [hipótese a validar com comercial/supply].`)),
+      h("p", { class: "nota" }, "Avanço = share acima do mesmo período do ano anterior, com 1 t ou mais. Qualquer causa = [hipótese a validar com comercial/supply].")),
     larga(`Share ${rotMed} mensal dos concorrentes (%)`, `${onde} · % da categoria`,
       h("div", { class: "par-graf" },
         h("div", {}, h("div", { class: "sub solta" }, `Mês a mês · ${meses.length ? fmt.mes(meses[0]) + " a " + fmt.mes(meses.at(-1)) : ""}`), gMes),
         h("div", {}, h("div", { class: "sub solta" }, `YTD jan–${fmt.mes(c.corte).slice(0, 3)} de cada ano · variação em p.p. vs ano anterior`), gYtd))),
-    comBotao(cartao(`Onde avançam — por categoria`, `${per} · share ${rotMed} (%) e variação em p.p.`, h("p", { class: "dica-abre" }, "Clique em uma categoria para ver em quais regiões o concorrente avança nela."), h("div", { class: "tabela-wrap alta" }, matCat), h("p", { class: "nota" }, leitura + (catAb ? ` · linhas recuadas = ${nome(catAb)} em cada uma das 7 regionais` : "") + notaMarca)), btNivel()),
-    comBotao(cartao(`Onde avançam — por região`, `${est.f.modo} ${fmt.mes(c.corte)} · share ${rotMed} (%) e variação em p.p.`, cats.length > 1 ? h("p", { class: "dica-abre" }, "Clique em uma região para ver em quais categorias o concorrente avança nela.") : null, h("div", { class: "tabela-wrap alta" }, matReg), h("p", { class: "nota" }, leitura + ` · "${FORA}" = Brasil menos a soma das regionais (na prática o Norte, que não é lido por região). Sempre as 7 regionais, qualquer que seja o filtro de Região.` + notaMarca)), btNivel()),
+    comBotao(cartao(`Onde avançam — por categoria`, `${per} · share ${rotMed} (%) e variação em p.p.`, h("p", { class: "dica-abre" }, "Clique na categoria para abrir por região."), h("div", { class: "tabela-wrap alta" }, matCat), h("p", { class: "nota" }, leitura)), btNivel()),
+    comBotao(cartao(`Onde avançam — por região`, `${est.f.modo} ${fmt.mes(c.corte)} · share ${rotMed} (%) e variação em p.p.`, cats.length > 1 ? h("p", { class: "dica-abre" }, "Clique na região para abrir por categoria.") : null, h("div", { class: "tabela-wrap alta" }, matReg), h("p", { class: "nota" }, leitura + ` · "${FORA}" = Brasil menos a soma das regionais`)), btNivel()),
     cartao("Índice de preço por fabricante · Friboi = 100", per, h("div", { class: "tabela-wrap" }, tabIdx),
-      h("p", { class: "nota" }, "Base do índice: preço ponderado de Friboi (valor ÷ kg) no mesmo recorte = 100. Acima de 100 = mais caro por kg que Friboi. Em branco se < 1 t.")),
+      h("p", { class: "nota" }, "Acima de 100 = mais caro por kg que Friboi.")),
     cartao("Volume em promoção por fabricante (% do volume do fabricante)", `${per} vs ano passado · ${catPromo ? nome(catPromo) : "todas as categorias"}`, btPromo, gPromo),
     larga("De onde vem a variação de valor (R$ mi)", `${per} vs ano passado`,
       tabDec ? h("div", { class: "tabela-wrap alta" }, tabDec) : h("p", { class: "vazio" }, "Sem base do ano anterior."),
-      h("p", { class: "nota" }, "Efeito volume = variação de kg ao preço do ano passado; efeito preço = variação de R$/kg dentro de cada categoria; mix = resto (troca entre categorias). Os três somam a variação."))));
+      h("p", { class: "nota" }, "Volume + preço + mix = variação total."))));
 
   // gráfico: linhas com rótulo em caixa, só concorrentes (escala própria, sem Friboi achatando)
   const fm = M.agregar(B, { ...G, meses }, (r, i) => `${porMes(r)}|${porFab(r, i)}`), tm = M.agregar(B, { ...G, meses }, porMes);
@@ -204,7 +200,7 @@ export function renderConcorrencia(raiz, B, est, setUI, setF) {
     grid: { left: 16, right: 24, top: 36, bottom: 26 },
     legend: { top: 0, textStyle: { fontSize: 12.5 } },
     tooltip: { trigger: "axis", valueFormatter: v => (v == null ? "—" : fmt.pct(v)) },
-    xAxis: { type: "category", data: meses.map(fmt.mes), boundaryGap: true, axisTick: { show: false }, axisLabel: { fontSize: 12, interval: estreito ? 2 : 0 } },
+    xAxis: { type: "category", data: meses.map(fmt.mes), boundaryGap: true, axisTick: { show: false }, axisLabel: { fontSize: 12.5, interval: estreito ? 2 : 0 } },
     yAxis: { type: "value", show: false, min: 0 },
     series: rivais.slice(0, 3).filter(f => serie(f).some(v => v >= 0.05)).map(f => ({
       name: f, type: "line", data: serie(f), smooth: false, symbol: "circle", symbolSize: 5, lineStyle: { width: 2.5, color: corFab(f) }, itemStyle: { color: corFab(f) },
@@ -223,16 +219,16 @@ export function renderConcorrencia(raiz, B, est, setUI, setF) {
     const riv3 = rivais.slice(0, 3), v = (x, f) => M.razao(x.f.get(f)?.[campo] ?? 0, x.t[campo]);
     grafico(gYtd, {
       grid: { left: 8, right: 8, top: 34, bottom: 24 },
-      legend: { top: 0, itemWidth: 10, itemHeight: 10, textStyle: { fontSize: 12 } },
+      legend: { top: 0, itemWidth: 10, itemHeight: 10, textStyle: { fontSize: 12.5 } },
       tooltip: { trigger: "axis", valueFormatter: x => (x == null ? "—" : fmt.pct(x)) },
-      xAxis: { type: "category", data: riv3, axisTick: { show: false }, axisLabel: { fontSize: 12, fontWeight: 600, interval: 0 } },
+      xAxis: { type: "category", data: riv3, axisTick: { show: false }, axisLabel: { fontSize: 12.5, fontWeight: 600, interval: 0 } },
       yAxis: { type: "value", show: false, min: 0, max: x => x.max * 1.25 },
       series: porAno.map((x, k) => ({
         name: `YTD ${String(x.a).slice(2)}`, type: "bar", barMaxWidth: 34, barGap: "10%", itemStyle: { color: COR_ANOS[k + 3 - porAno.length] },
         data: riv3.map(f => { const at = v(x, f), d = k > 0 && at != null ? dif(at, v(porAno[k - 1], f)) : null; return { value: at, d }; }),
-        label: { show: true, position: "top", fontSize: 12, fontWeight: 600, lineHeight: 15,
+        label: { show: true, position: "top", fontSize: 12.5, fontWeight: 600, lineHeight: 15,
           formatter: p => (p.value == null ? "" : fmt.num(p.value, 1) + (p.data.d == null ? "" : `\n{${fmt.classeVar(p.data.d) || "n"}|${fmt.sinal(p.data.d)}}`)),
-          rich: { sobe: { color: "#1E7B4B", fontSize: 11, fontWeight: 600 }, desce: { color: "#B3362A", fontSize: 11, fontWeight: 600 }, n: { color: "#566074", fontSize: 11 } } },
+          rich: { sobe: { color: "#1E7B4B", fontSize: 12.5, fontWeight: 600 }, desce: { color: "#B3362A", fontSize: 12.5, fontWeight: 600 }, n: { color: "#566074", fontSize: 12.5 } } },
       })),
     });
   }

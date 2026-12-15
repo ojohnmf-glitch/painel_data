@@ -36,13 +36,13 @@ export function blocoMercado(B, c, est, setUI, ordemSeg) {
       h("div", { class: "controles solta" }, botoes(MEDIDAS, campo, x => setUI({ [uiK]: x })), botoes(MODOS, comp ? "f" : "m", x => setUI({ mvf: x }))),
       pares.length ? h("div", { class: "legenda" }, ...ordem.map(o => item(TONS[o.lado][tom(o.k)], o.nome))) : null,
       pares.length ? g : h("p", { class: "vazio" }, "Sem base do ano anterior."),
-      h("p", { class: "nota" }, `Variação de ${campo === "val" ? "valor" : "volume"} (%) contra o ano anterior. ${nota}${comp ? ` ${c.focoNome} e mercado no mesmo recorte e período; diferença de ritmo não indica causa.` : ""}`));
+      null);
     const desenhar = () => {
       if (!pares.length) return;
       const series = ordem.map(o => ({ name: o.nome, type: "bar", barMaxWidth: 15, barGap: "12%", barCategoryGap: "22%", itemStyle: { color: TONS[o.lado][tom(o.k)] },
         data: linhas.map(l => { const x = v(l.val(o.lado, pares[o.k].ms, campo), l.val(o.lado, pares[o.k].ant, campo));
           return { value: x, itemStyle: { borderRadius: x < 0 ? [4, 0, 0, 4] : [0, 4, 4, 0] }, label: { position: x < 0 ? "left" : "right", color: x > 0 ? "#0E9F6E" : x < 0 ? "#E0483D" : "#5C667A" } }; }),
-        label: { show: true, fontSize: 12, fontWeight: 600, formatter: p => (p.value == null ? "" : fmt.sinal(p.value) + "%") } }));
+        label: { show: true, fontSize: 12.5, fontWeight: 600, formatter: p => (p.value == null ? "" : fmt.sinal(p.value) + "%") } }));
       series[0].markLine = { silent: true, symbol: "none", label: { show: false }, lineStyle: { color: "#9AA3B2", type: "solid", width: 1 }, data: [{ xAxis: 0 }] };
       const folga = x => Math.max((Math.max(0, x.max) - Math.min(0, x.min)) * 0.32, 1);
       const fortes = new Set(linhas.filter(l => l.forte).map(l => l.rot));
@@ -76,14 +76,14 @@ export function blocoMercado(B, c, est, setUI, ordemSeg) {
   const somaSeg = (lado, ms, campo) => segs.reduce((a, s) => a + (mSeg(lado, ms).get(s)?.[campo] ?? 0), 0);
   const linhasCat = [...(segs.length > 1 ? [{ rot: "Mercado total", forte: true, val: somaSeg }] : []),
     ...segs.map(s => ({ rot: nomeSeg(s), val: (lado, ms, campo) => mSeg(lado, ms).get(s)?.[campo] ?? 0 }))];
-  const cCat = cartaoVar("Mercado Total | Variação x Categoria", `${fmt.regiao(c.mercado)} · ${per}`, linhasCat, "mcv", `Mercado = todas as marcas${filtroCat}.`);
+  const cCat = cartaoVar("Mercado Total | Variação x Categoria", `${fmt.regiao(c.mercado)} · ${per} · % vs ano anterior`, linhasCat, "mcv", `Mercado = todas as marcas${filtroCat}.`);
 
   // por região: Brasil e as 7 regionais, sempre todas (qualquer que seja o filtro de Regional)
   const regs = ["T.BR", ...M.REGIOES.filter(r => B.idx.mercado.has(r))];
   const porReg = r => B.dims.mercado[B.mercado[r]];
   const mReg = (lado, ms) => mapa(lado, ms, "reg", porReg, regs);
   const linhasReg = regs.map(r => ({ rot: fmt.regiao(r), forte: r === "T.BR" || r === c.mercado, val: (lado, ms, campo) => mReg(lado, ms).get(r)?.[campo] ?? 0 }));
-  const cReg = cartaoVar("Mercado Total | Variação x Região", `Brasil e 7 regionais · ${per}`, linhasReg, "mrv",
+  const cReg = cartaoVar("Mercado Total | Variação x Região", `Brasil e 7 regionais · ${per} · % vs ano anterior`, linhasReg, "mrv",
     `Mercado = todas as marcas${filtroCat}. Mostra sempre todas as regiões, qualquer que seja a regional escolhida no topo; o Brasil inclui o Norte, que não é lido por região.`);
 
   return { els: [h("div", { class: "grade2 par-mercado" }, cCat.el, cReg.el)], desenhar() { cCat.desenhar(); cReg.desenhar(); } };

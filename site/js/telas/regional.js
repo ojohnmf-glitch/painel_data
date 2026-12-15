@@ -65,10 +65,7 @@ export function cartaoMatriz(B, c, est, setUI, setF, sel) {
     h("header", {}, h("h2", {}, titulo), h("span", { class: "sub" }, `${per} vs. ${perLY}`),
       botoes({ share: LEITURAS.share, vol: `Δ ${rotMed} ${c.focoNome} (${un})` }, leitura, v => setUI({ mx: v }))),
     h("div", { class: "tabela-wrap alta" }, matriz), legenda,
-    h("p", { class: "nota" }, (leitura === "vol"
-      ? `Cada célula: variação de ${rotMed} de ${c.focoNome} contra ${perLY} e, embaixo, o ${rotMed} atual. Use junto com a leitura de share: uma queda grande de share numa categoria pequena pesa pouco aqui. `
-      : `Cada célula: share ${rotMed} atual e, embaixo, a variação em p.p. contra ${perLY}. `) +
-      "Clique numa célula para abrir os itens daquela região e categoria. Norte não é lido por região."));
+    h("p", { class: "nota" }, "Clique numa célula para abrir os itens da região e categoria."));
 }
 
 /** Bloco "Abertura da regional": canal, formato, UF e região metropolitana da regional em análise (exports detalhados da NIQ).
@@ -120,8 +117,7 @@ function cartaoAbertura(B, c, est, sel, marcasSel, nomeSel, setUI) {
     h("div", { class: "tabela-wrap livre" }, h("table", { class: "det simples resumo ab" },
       cab([atual.rotG, `Peso (${pesoDe})`, `Share ${rotMed} ${nomeSel}`, "Δ share", `Vendas ${nomeSel}`, `Δ ${rotMed}`, "Mercado (Δ %)", "Preço (R$/kg)", ...(temBR ? ["Share no Brasil"] : [])]),
       h("tbody", {}, ...corpo))),
-    h("p", { class: "nota" }, (g === "canal" ? "Autosserviço + cash & carry somam a regional. " : "Só autosserviço (a NIQ não abre o cash & carry nesse nível); os recortes podem se sobrepor (ex.: BA está dentro de BA + SE) — não some as linhas. ") +
-      "Share = participação na categoria dentro do próprio recorte. Preço em branco se < 1 t. Segue os filtros de Período, Categoria e marca; não segue Embalagem nem Item. Qualquer causa = [hipótese a validar com comercial/supply]."));
+    g === "canal" ? null : h("p", { class: "nota" }, "Os recortes podem se sobrepor (ex.: BA está dentro de BA + SE): não some as linhas."));
 }
 
 export function renderRegional(raiz, B, est, setUI, setF) {
@@ -233,7 +229,7 @@ export function renderRegional(raiz, B, est, setUI, setF) {
   const prG = ui.rpg === "marca" ? "marca" : "fab";
   const gPreco = div("grafico g-reg");
   const cPreco = h("section", { class: "cartao bloco" }, h("header", {}, h("h2", {}, `Evolução do preço ponderado em ${nSel} (R$/kg)`), bt({ fab: "Fabricante", marca: "Marca" }, prG, "rpg")),
-    h("div", { class: "sub solta" }, `valor ÷ volume por mês · 13 meses · ponto em branco se < 1 t no mês${cats.length > 1 ? " · com mais de uma categoria no filtro o preço mistura categorias: filtre uma para comparar" : ""}`), gPreco);
+    h("div", { class: "sub solta" }, `13 meses${cats.length > 1 ? " · mistura categorias: filtre uma para comparar" : ""}`), gPreco);
 
   // 4) distribuição por marca, uma categoria por vez (DN e DP nunca se somam entre marcas nem entre categorias)
   const catsDist = cats.filter(s => todas.size && [...marcasFoco, ...rivais].some(m => M.distMarca(B, sel, c.corte, m, s)));
@@ -243,7 +239,7 @@ export function renderRegional(raiz, B, est, setUI, setF) {
     const cat = catDe(ui[uiK]), g = div("grafico g-reg");
     const el = h("section", { class: "cartao bloco" }, h("header", {}, h("h2", {}, `Evolução da distribuição ${rot} por marca`)),
       catsDist.length ? h("div", { class: "controles solta" }, bt(opsCat, cat, uiK)) : null,
-      h("div", { class: "sub solta" }, `${nReg}${emCanal ? " inteira (não há distribuição por canal)" : ""} · pontos · 13 meses`), g, h("p", { class: "nota" }, `${nota} Não se soma entre marcas nem entre categorias.`));
+      h("div", { class: "sub solta" }, `${nReg}${emCanal ? " inteira (não há distribuição por canal)" : ""} · pontos · 13 meses`), g, null);
     return { k, cat, g, el };
   });
 
@@ -255,7 +251,7 @@ export function renderRegional(raiz, B, est, setUI, setF) {
     h("div", { class: "tabela-wrap alta" }, tabMarca));
   const cCats = h("section", { class: "cartao bloco" }, h("header", {}, h("h2", {}, `Categorias — ${nomeSel} em ${nSel}`), h("span", { class: "sub" }, `${per} vs. ${perLY}`)),
     h("div", { class: "tabela-wrap alta" }, tabCat),
-    h("p", { class: "nota" }, "Preço ponderado = valor ÷ volume (R$/kg); em branco se < 1 t. Índice: categoria na região = 100 (acima de 100 = mais caro que a média). % promo = parte do volume vendida em promoção. Passe o mouse no preço para ver a variação e o preço da categoria."));
+    h("p", { class: "nota" }, "Índice: categoria na região = 100."));
 
   tiles.append(irItens);
   const aviso = emCanal ? h("p", { class: "aviso" }, h("b", {}, `Recorte de canal: ${rotCanal}. `), "Caixas, gráficos de mercado, share e preço e as tabelas mostram só esse recorte. Distribuição (DN/DP) e a aba Itens continuam na regional inteira; Embalagem e Item não se aplicam aqui.") : null;
@@ -273,7 +269,7 @@ export function renderRegional(raiz, B, est, setUI, setF) {
   cEvo.querySelector(".sub").textContent = `${nSel} · todas as marcas · ${unEvo} por mês · 13 meses`;
   const catsEvo = cats.filter(s => ck1.get(s)?.kg > 0);
   linhas(gEvo, xs, [
-    ...(catsEvo.length > 1 ? [{ nome: "Mercado total", cor: COR.anoAtual, largura: 4, rotuloFim: true, dados: meses.map(p => (km.get(p)?.[evM] ?? 0) / esc) }] : []),
+    ...(catsEvo.length > 1 ? [{ nome: "Mercado total", cor: COR.anoAtual, largura: 4, rotulos: true, dados: meses.map(p => (km.get(p)?.[evM] ?? 0) / esc) }] : []),
     ...catsEvo.map((s, i) => ({ nome: nome(s), cor: CORES_CAT[ORDEM_SEG.indexOf(s) % CORES_CAT.length], largura: 2.2, rotuloFim: catsEvo.length === 1, dados: meses.map(p => (segMes.get(`${p}|${s}`)?.[evM] ?? 0) / esc) })),
   ], v => fmt.num(v, casas), { un: evM === "val" ? unEvo.replace("R$", "") : " " + unEvo, zero: true });
 

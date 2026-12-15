@@ -33,7 +33,7 @@ export function blocoEvolutivo(B, f, ui, setUI, rotulo = "", marcasOp = null, ma
       ...(marcasOp ? [h("span", { class: "rot-sel" }, "Ver"), seletor(marcasOp, marcaSel, v => setUI({ evb: v }), "Marca")] : []),
       seletor(METRICAS, m, v => setUI({ evm: v }), "Métrica")),
     g,
-    h("p", { class: "nota" }, "Linha cinza tracejada = mesmo mês do ano passado (útil para sazonalidade). Arraste a barra para aproximar; ícone no canto exporta PNG."));
+    null);
   const desenhar = () => linhas(g, periodos.map(fmt.mes), [
     { nome: "Ano passado (mesmo mês)", cor: COR.anoAnt, tracejado: true, largura: 1.5, semPontos: true, dados: periodos.map(p => valor(M.anoAnt(p))) },
     { nome: `Performance ${c.focoNome}`, cor: marcaSel ? corMarca(marcaSel) : COR.friboi, largura: 3, area: true, dados: serie },

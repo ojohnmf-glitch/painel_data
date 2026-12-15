@@ -476,3 +476,17 @@ Pedido do John. Substitui o cartão "Variação Volume e Valor do Mercado Total"
 - Cada cartão tem botão Volume / Valor próprio (`ui.mcv`, `ui.mrv`) e o botão Só mercado / Comparar com Friboi (`ui.mvf`, comum aos dois).
 - Ordem das barras: par mais recente primeiro (YTD 26 vs. 25), depois o anterior (YTD 25 vs. 24). Com Friboi, a barra de Friboi
   fica logo abaixo da barra do mercado do mesmo período.
+
+## 0a-19. Limpeza de textos, fontes e rótulos (15/12/2026)
+
+Pedido do John. Vale para todas as abas.
+
+- **Textos**: notas que só definem a métrica (DN, DP, preço = valor ÷ volume, como ler o eixo) foram retiradas ou reduzidas a
+  uma linha. Ficam: instrução de clique, legenda de cor, base do índice e a ressalva de causa
+  ("Qualquer causa = [hipótese a validar com comercial/supply]") onde a tela descreve movimento de concorrente ou de item.
+  Nota nova só entra se o número puder ser lido errado sem ela.
+- **Fontes**: matrizes região × categoria com nomes de linha e coluna em 13,5–14 px e valor em 14,5 px; cabeçalho de tabela 13 px;
+  rótulos e eixos de gráfico no mínimo 12,5 px no desktop.
+- **Rótulos nos gráficos de linha** (`linhas()` em `graficos.js`): toda linha mostra o valor do último ponto; quando duas
+  terminam quase juntas, fica só o da mais grossa / maior (o outro está no tooltip). A linha principal do gráfico
+  (`rotulos: true`: mercado total em Regionais, Friboi no share e no preço de Categorias) mostra todos os pontos.

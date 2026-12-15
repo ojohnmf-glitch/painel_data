@@ -57,23 +57,23 @@ export function blocoShare(B, c, est, setUI) {
         grafico(gBar, {
           grid: { left: 4, right: 4, top: 8, bottom: 24 },
           tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, valueFormatter: v => fmt.pct(v) },
-          xAxis: { type: "category", data: ano.map(x => rotAno(x.ms)), axisLabel: { fontSize: 12, fontWeight: 600, interval: 0 } },
+          xAxis: { type: "category", data: ano.map(x => rotAno(x.ms)), axisLabel: { fontSize: 12.5, fontWeight: 600, interval: 0 } },
           yAxis: { type: "value", show: false, max: 100 },
           series: series.map(k => ({
             name: k, type: "bar", stack: "s", barWidth: "78%", itemStyle: { color: cor(k), borderRadius: 0 },
             data: ano.map(x => { const v = M.razao(x.m.get(k)?.[campo] ?? 0, x.t[campo]); return { value: v, label: { fontSize: v < 6 ? 10.5 : 12.5 } }; }),
-            label: { show: true, fontSize: 12, fontWeight: 600, color: textoSobre(cor(k)), formatter: p => (p.value >= 3 ? fmt.pct(p.value) : "") },
+            label: { show: true, fontSize: 12.5, fontWeight: 600, color: textoSobre(cor(k)), formatter: p => (p.value >= 3 ? fmt.pct(p.value) : "") },
           })),
         });
         grafico(gLin, {
           grid: { left: 18, right: 20, top: 12, bottom: 24 },
           tooltip: { trigger: "axis", valueFormatter: v => (v == null ? "—" : fmt.pct(v)) },
-          xAxis: { type: "category", data: meses.map(fmt.mes), boundaryGap: false, axisLabel: { fontSize: 11.5 } },
+          xAxis: { type: "category", data: meses.map(fmt.mes), boundaryGap: false, axisLabel: { fontSize: 12.5 } },
           yAxis: { type: "value", show: false, scale: true },
           series: linhas.map(k => ({
             name: k, type: "line", smooth: false, symbolSize: 4, z: sel.has(k) ? 5 : 2, lineStyle: { width: sel.has(k) ? 4.5 : 2.5, color: cor(k), opacity: sel.size && !sel.has(k) ? 0.3 : 1 }, itemStyle: { color: cor(k), opacity: sel.size && !sel.has(k) ? 0.35 : 1 },
             data: meses.map(p => { const a = mes.get(`${p}|${k}`); return a ? M.razao(a[campo], M.total(totMes, p)[campo]) : null; }),
-            label: { show: true, position: "inside", fontSize: 11.5, fontWeight: 600, color: textoSobre(cor(k)), backgroundColor: cor(k), padding: [2, 3], borderRadius: 3, formatter: p => ((sel.size && !sel.has(k)) || p.value < 1 ? "" : fmt.num(p.value, 1)) },
+            label: { show: true, position: "inside", fontSize: 12.5, fontWeight: 600, color: textoSobre(cor(k)), backgroundColor: cor(k), padding: [2, 3], borderRadius: 3, formatter: p => ((sel.size && !sel.has(k)) || p.value < 1 ? "" : fmt.num(p.value, 1)) },
             labelLayout: { hideOverlap: true },
           })),
         });
