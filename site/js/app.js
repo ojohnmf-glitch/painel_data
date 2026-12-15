@@ -249,23 +249,25 @@ function render() {
 /** Tela de senha: devolve a senha digitada (nunca guardada; só a chave derivada, se pedido). */
 function pedirSenha(erro) {
   return new Promise(resolve => {
-    const senha = el("input", { id: "senha", type: "password", autocomplete: "current-password", required: "", minlength: "14" });
+    const login = el("input", { id: "login", type: "text", autocomplete: "username", autocapitalize: "none", spellcheck: "false", required: "" });
+    const senha = el("input", { id: "senha", type: "password", autocomplete: "current-password", required: "" });
     const lembrar = el("input", { id: "lembrar", type: "checkbox" });
     const msg = el("p", { class: "erro", role: "alert" }, erro);
     const botao = el("button", { type: "submit" }, "Entrar");
     const form = el("form", { class: "cartao login" },
       el("h2", {}, "Acesso restrito"),
-      el("p", { class: "nota" }, "Dados NielsenIQ licenciados — uso interno JBS. Digite a senha do time."),
+      el("p", { class: "nota" }, "Dados NielsenIQ licenciados — uso interno JBS. Entre com o login e a senha do time."),
+      el("label", { for: "login" }, "Login", login),
       el("label", { for: "senha" }, "Senha", senha),
       el("label", { class: "chk", for: "lembrar" }, lembrar, "Lembrar neste computador"),
       msg, botao);
     form.addEventListener("submit", ev => {
       ev.preventDefault();
       botao.disabled = true; botao.textContent = "Abrindo…"; msg.textContent = "";
-      resolve({ senha: senha.value, lembrar: lembrar.checked });
+      resolve({ login: login.value, senha: senha.value, lembrar: lembrar.checked });
     });
     document.getElementById("conteudo").replaceChildren(form);
-    senha.focus();
+    login.focus();
   });
 }
 

@@ -604,8 +604,9 @@ Limites conhecidos: no PowerPoint as linhas tracejadas saem contínuas e só gr�
 
 ## 0a-27. Tela de login ativada (15/12/2026)
 
-- O painel passa a abrir na tela "Acesso restrito": senha única do time, opção "Lembrar neste computador" e botão "Sair" no cabeçalho.
+- O painel passa a abrir na tela "Acesso restrito": **login e senha únicos do time** (escolhidos pelo John), opção "Lembrar neste computador" e botão "Sair" no cabeçalho.
 - Dados publicados só cifrados (`site/data/*.enc`, AES-256-GCM, chave por PBKDF2-SHA256 com 600.000 iterações); os `.json` em claro saíram do site.
-- Link com recorte (aba e filtros) é respeitado depois do login. Senha errada mostra "Senha incorreta." e não abre nada.
-- Limites: senha única (sem login por pessoa nem registro de acesso); o que foi publicado em claro antes continua no histórico do Git.
-- Trocar a senha: `python scripts/cifrar.py --nova-senha` e novo push (doc 04).
+- A chave sai de "login + senha" juntos (login sem diferenciar maiúsculas): os dois precisam estar certos; não há lista de usuários no site.
+- Link com recorte (aba e filtros) é respeitado depois do login. Login ou senha errados mostram "Login ou senha incorretos." e não abrem nada.
+- Limites: um login só para todos (sem login por pessoa nem registro de acesso); o que foi publicado em claro antes continua no histórico do Git.
+- Trocar login ou senha: `python scripts/cifrar.py --nova-senha` (pede os dois) e novo push (doc 04). Ficam em `.login_painel` e `.senha_painel`, fora do Git.

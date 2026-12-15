@@ -56,7 +56,7 @@ export function sair() {
   localStorage.removeItem(CHAVE_STORAGE);
 }
 
-/** pedirSenha(erro) -> Promise<{senha, lembrar}>; aoAbrir() avisa que a senha foi aceita. */
+/** pedirSenha(erro) -> Promise<{login, senha, lembrar}>; com login, a chave sai de "login\nsenha" (igual ao scripts/cifrar.py); aoAbrir() avisa que a senha foi aceita. */
 export async function carregar(pedirSenha, aoAbrir = () => {}) {
   let check = null;
   try { check = await baixar("check", "enc"); } catch { /* sem .enc: modo local em claro */ }
@@ -68,10 +68,11 @@ export async function carregar(pedirSenha, aoAbrir = () => {}) {
   let chave = await chaveGuardada(check);
   let erro = "";
   while (!chave) {
-    const { senha, lembrar } = await pedirSenha(erro);
-    const k = await derivar(senha, partes(check).salt);
+    const { login, senha, lembrar } = await pedirSenha(erro);
+    const usuario = (login ?? "").trim().toLowerCase();
+    const k = await derivar(usuario ? `${usuario}\n${senha}` : senha, partes(check).salt);
     if (await confere(k, check)) { chave = k; await guardar(k, check, lembrar); }
-    else erro = "Senha incorreta.";
+    else erro = "Login ou senha incorretos.";
   }
   aoAbrir();
   const ler = async nome => JSON.parse(await abrir(chave, await baixar(nome, "enc")));

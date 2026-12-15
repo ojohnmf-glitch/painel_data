@@ -5,6 +5,8 @@ Chave = PBKDF2-HMAC-SHA256(senha, salt, 600.000 iterações). Salt novo a cada e
 arquivos da mesma publicação, para o navegador derivar a chave uma vez só); IV novo por arquivo.
 
 Senha: variável PAINEL_SENHA ou arquivo .senha_painel (fora do Git). --nova-senha pede no terminal (sem eco).
+Login (usuário único do time, opcional): variável PAINEL_LOGIN ou arquivo .login_painel (fora do Git). Com login, a chave é
+derivada de "login\nsenha" (login em minúsculas, sem espaços nas pontas): a tela pede os dois e só abre com os dois certos.
 Uso: python scripts/cifrar.py [--nova-senha]
 """
 import argparse
@@ -21,6 +23,7 @@ from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 sys.stdout.reconfigure(encoding="utf-8")
 RAIZ = Path(__file__).resolve().parent.parent
 ARQ_SENHA = RAIZ / ".senha_painel"
+ARQ_LOGIN = RAIZ / ".login_painel"
 MAGICO = b"PNL1"
 ITERACOES = 600_000
 TEXTO_CHECK = b"PAINEL-NIELSEN-OK"
@@ -42,6 +45,16 @@ def decifrar(senha: str, blob: bytes) -> bytes:
     assert blob[:4] == MAGICO, "formato desconhecido"
     salt, iv = blob[4:20], blob[20:32]
     return gzip.decompress(AESGCM(derivar(senha, salt)).decrypt(iv, blob[32:], None))
+
+
+def obter_login(nova: bool) -> str:
+    if nova:
+        login = input("Login do time (Enter = sem login, só senha): ")
+        if login.strip() and input("Guardar em .login_painel (fora do Git)? [s/N] ").strip().lower() == "s":
+            ARQ_LOGIN.write_text(login.strip().lower(), encoding="utf-8")
+    else:
+        login = os.environ.get("PAINEL_LOGIN") or (ARQ_LOGIN.read_text(encoding="utf-8") if ARQ_LOGIN.exists() else "")
+    return login.strip().lower()
 
 
 def obter_senha(nova: bool) -> str:
@@ -73,7 +86,10 @@ def main():
     faltam = [n for n in ARQUIVOS[:2] if not (build / f"{n}.json").exists()]
     if faltam:
         sys.exit(f"ERRO: faltam {faltam} em {build}. Rode preparar_dados.py antes.")
+    login = obter_login(a.nova_senha)
     senha = obter_senha(a.nova_senha)
+    if login:
+        senha = f"{login}\n{senha}"  # o navegador monta o mesmo texto com o que a pessoa digita
     salt = os.urandom(16)
     chave = derivar(senha, salt)
     saida.mkdir(parents=True, exist_ok=True)
@@ -92,7 +108,7 @@ def main():
     for resto in saida.glob("*.json"):  # cópias em claro do teste local nunca ficam em site/data
         resto.unlink()
     print(f"Cifrado: {', '.join(n for n in ARQUIVOS if (saida / f'{n}.enc').exists())} + check → {saida} ({total/1e6:.2f} MB). "
-          "Ida e volta conferida.")
+          f"Ida e volta conferida. Acesso: {'login + senha' if login else 'só senha'}.")
 
 
 if __name__ == "__main__":

@@ -134,7 +134,7 @@ table.matriz td small { color: #3A4254; }
 .login h2 { margin: 0; font-size: 18px; }
 .login label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--suave); }
 .login label.chk { flex-direction: row; align-items: center; gap: 8px; color: var(--texto); }
-.login input[type=password] { height: 40px; padding: 0 12px; border: 1px solid var(--borda); border-radius: 10px; }
+.login input[type=password], .login input[type=text] { height: 40px; padding: 0 12px; border: 1px solid var(--borda); border-radius: 10px; }
 .login button { height: 40px; font-weight: 700; border: 0; border-radius: 8px; background: var(--marinho); color: #fff; cursor: pointer; }
 .login button:disabled { opacity: .7; cursor: wait; }
 .login .erro { margin: 0; min-height: 1em; color: var(--desce); font-size: 13px; }
