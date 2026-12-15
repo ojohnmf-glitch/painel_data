@@ -14,6 +14,8 @@ export function blocoEvolutivo(B, f, ui, setUI, rotulo = "", marcasOp = null, ma
   const campo = c.campo;
   const periodos = B.dims.periodo;
   const chave = r => periodos[B.periodo[r]];
+  // o gráfico começa no primeiro mês que tem o mesmo mês do ano anterior na base (o ano mais antigo entra só como comparação)
+  const comBase = periodos.filter(p => B.idx.periodo.has(M.anoAnt(p))), eixo = comBase.length ? comBase : periodos;
   const foco = M.agregar(B, { ...c.foco, meses: periodos }, chave), cat = M.agregar(B, { ...c.cat, meses: periodos }, chave);
   const valor = p => {
     const a = foco.get(p);
@@ -24,18 +26,18 @@ export function blocoEvolutivo(B, f, ui, setUI, rotulo = "", marcasOp = null, ma
     return campo === "val" ? a.val / 1e6 : a.kg / 1000;
   };
   const unidade = m === "share" ? `share ${campo === "val" ? "valor" : "volume"} (%)` : m === "preco" ? "R$/kg" : m === "promo" ? "% do volume" : campo === "val" ? "R$ mi" : "t";
-  const serie = periodos.map(valor), topo = Math.max(0, ...serie.filter(v => v != null));
+  const serie = eixo.map(valor), topo = Math.max(0, ...serie.filter(v => v != null));
   // série pequena (regional ou categoria menor): sem casa decimal o eixo repetiria o mesmo número
   const casas = m === "preco" ? 2 : m === "nivel" && campo === "kg" && topo >= 20 ? 0 : 1;
   const g = div("grafico g-alta2");
   const secao = h("section", { class: "cartao bloco larga" },
-    h("header", {}, h("h2", {}, `Série longa — ${c.focoNome}${rotulo ? " em " + rotulo : ""}`), h("span", { class: "sub" }, `${fmt.regiao(c.mercado)} · ${unidade} · ${fmt.mes(periodos[0])}–${fmt.mes(periodos.at(-1))}`),
+    h("header", {}, h("h2", {}, `Série longa — ${c.focoNome}${rotulo ? " em " + rotulo : ""}`), h("span", { class: "sub" }, `${fmt.regiao(c.mercado)} · ${unidade} · ${fmt.mes(eixo[0])}–${fmt.mes(eixo.at(-1))}`),
       ...(marcasOp ? [h("span", { class: "rot-sel" }, "Ver"), seletor(marcasOp, marcaSel, v => setUI({ evb: v }), "Marca")] : []),
       seletor(METRICAS, m, v => setUI({ evm: v }), "Métrica")),
     g,
     null);
-  const desenhar = () => linhas(g, periodos.map(fmt.mes), [
-    { nome: "Ano passado (mesmo mês)", cor: COR.anoAnt, tracejado: true, largura: 1.5, semPontos: true, dados: periodos.map(p => valor(M.anoAnt(p))) },
+  const desenhar = () => linhas(g, eixo.map(fmt.mes), [
+    { nome: "Ano passado (mesmo mês)", cor: COR.anoAnt, tracejado: true, largura: 1.5, semPontos: true, dados: eixo.map(p => valor(M.anoAnt(p))) },
     { nome: `Performance ${c.focoNome}`, cor: marcaSel ? corMarca(marcaSel) : COR.friboi, largura: 3, area: true, dados: serie },
   ], v => fmt.num(v, casas), { un: m === "share" || m === "promo" ? "%" : " " + unidade, unEixo: m === "share" || m === "promo" ? "%" : "", zoom: true, png: `evolutivo_${c.focoNome}_${m}`.toLowerCase(), zero: m === "nivel" });
   return { secao, desenhar };
