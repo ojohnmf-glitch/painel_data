@@ -468,3 +468,14 @@ table.abertura tr.grupo td, .ab-barra b { font-size: 13.5px; }
 .filtros label, .filtros .campo { font-size: 12px; } .regioes .rot { font-size: 12px; }
 .par-mercado { align-items: stretch; }
 .mx-leg { margin: 0 0 10px; } .mx-leg .mx-leg-txt { margin: 0 8px 0 0; }
+
+/* Categorias: tabela "Brasil e regiões" (modelo do Check) */
+.tile-num.sobe { color: var(--sobe); } .tile-num.desce { color: var(--desce); }
+table.cat-reg { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+table.cat-reg th, table.cat-reg td { padding: 11px 10px; text-align: center; border: 1px solid var(--borda); white-space: nowrap; }
+table.cat-reg thead th { background: #1F3864; color: #fff; font-size: 13px; font-weight: 700; border-color: #1F3864; }
+table.cat-reg tbody th { background: #2F5597; color: #fff; font-weight: 700; }
+table.cat-reg tr.brasil th { background: var(--marinho); } table.cat-reg tr.brasil td { background: var(--painel); font-weight: 600; }
+table.cat-reg tr.sel th { box-shadow: inset 4px 0 0 var(--vermelho); }
+table.cat-reg td.marca { font-weight: 800; letter-spacing: .02em; }
+table.cat-reg td.var { font-weight: 700; } table.cat-reg td.var.sobe { color: #1E7B4B; } table.cat-reg td.var.desce { color: #C0392B; }

@@ -42,6 +42,10 @@ export function renderCategorias(raiz, B, est, setUI, setF) {
 
   const kpi = (rot, v, d, unidD) => h("div", { class: "tile" }, h("div", { class: "tile-rot" }, rot), h("div", { class: "tile-num" }, v),
     h("span", { class: "chip " + (unidD === "neutro" ? "neutro-var" : fmt.classeVar(d)) }, d == null ? "—" : `${unidD === "pp" ? fmt.pp(d) : fmt.varPct(d)} vs ano passado`));
+  // caixa de variação: o número grande é a variação % de volume; embaixo, as toneladas de agora e de antes
+  const kvar = (rot, a, b, dica) => { const d = b > 0 ? var_(a, b) : null;
+    return h("div", { class: "tile" }, h("div", { class: "tile-rot" }, rot), h("div", { class: "tile-num " + fmt.classeVar(d) }, d == null ? "—" : fmt.varPct(d)),
+      h("span", { class: "chip" }, b > 0 ? `${fmt.t(a)} · era ${fmt.t(b)}` : fmt.t(a)), h("div", { class: "tile-dica" }, dica)); };
   const sh1 = M.razao(f1[campo], t1[campo]), sh0 = f0 ? M.razao(f0[campo], t0[campo]) : null;
 
   const gShare = div("grafico"), gAnos = div("grafico"), gPreco = div("grafico"), gDP = div("grafico g-reg"), gDN = div("grafico g-reg"), gPromo = div("grafico");
@@ -57,10 +61,10 @@ export function renderCategorias(raiz, B, est, setUI, setF) {
     h("div", { class: "barra-topo" }, botoes(Object.fromEntries(segs.map(s => [s, nome(s)])), cat, v => setUI({ cat: v })),
       h("span", { class: "sub" }, `${fmt.regiao(c.mercado)} · ${per} · uma categoria por vez${sel.length ? ` · em destaque: ${sel.join(", ")} (share sobre a categoria inteira)` : ""}`), irItens),
     h("div", { class: "tiles" },
-      kpi(`Volume ${nome(cat)} (t)`, fmt.t(t1.kg), t0 ? var_(t1.kg, t0.kg) : null),
-      kpi(`Valor ${nome(cat)} (R$)`, fmt.mi(t1.val), t0 ? var_(t1.val, t0.val) : null),
-      kpi("Preço ponderado da categoria (R$/kg)", fmt.preco(t1.val, t1.kg) || "—", t0 ? var_(t1.val / t1.kg, t0.val / t0.kg) : null, "neutro"),
-      kpi(`Share ${rotMed} ${c.focoNome} (%)`, fmt.pct(sh1), sh1 != null && sh0 != null ? sh1 - sh0 : null, "pp")),
+      kvar("Variação do Mercado Total", t1.kg, t0?.kg, `${nome(cat)} · todas as marcas · volume`),
+      kvar(`Variação Volume ${c.focoNome}`, f1.kg, f0?.kg, `${nome(cat)} · ${per}`),
+      kpi(`Share ${rotMed[0].toUpperCase() + rotMed.slice(1)} ${c.focoNome}`, fmt.pct(sh1), sh1 != null && sh0 != null ? sh1 - sh0 : null, "pp"),
+      kpi("Preço Ponderado da Categoria (R$/kg)", fmt.preco(t1.val, t1.kg) || "—", t0 ? var_(t1.val / t1.kg, t0.val / t0.kg) : null, "neutro")),
     h("div", { class: "grade2" },
       comBotao(cartao(`Share ${rotMed} por marca (%) — 13 meses`, `${est.f.marca.length ? "marca do filtro em destaque" : "Friboi total em linha grossa"} · % da categoria`, gShare,
         fora.length ? h("p", { class: "nota", title: fora.map(x => x[0]).join(", ") }, `Outros (${fmt.pct(shFora)}): ${fora.slice(0, 8).map(x => x[0]).join(", ")}${fora.length > 8 ? ` e mais ${fora.length - 8}` : ""}.`) : null), btMed()),
@@ -74,6 +78,7 @@ export function renderCategorias(raiz, B, est, setUI, setF) {
     ...prc.els,
     h("div", { class: "titulo-secao" }, h("h2", {}, `Evolução — ${nome(cat)}`)),
     evo.secao,
+    tabelaRegioes(B, c, cat, nome(cat), per),
   );
   prc.desenhar();
   evo.desenhar();
@@ -124,4 +129,36 @@ export function renderCategorias(raiz, B, est, setUI, setF) {
       largura: sel.includes(m) ? 4 : 2, opacidade: sel.length && !sel.includes(m) ? 0.3 : 1 }))
       .filter(s => s.dados.some(v => v != null)).map(s => ({ ...s, rotuloFim: true })), v => fmt.num(v, 0), { zero: true, un: " pts" });
   }
+}
+
+/** Categoria em Brasil e nas 7 regionais: preço ponderado, peso da região e as 3 maiores marcas com share volume e variação em p.p. */
+function tabelaRegioes(B, c, cat, nomeCat, per) {
+  const regs = M.REGIOES.filter(r => B.idx.mercado.has(r)), todos = ["T.BR", ...regs];
+  const G = { ...c.cat, mercados: todos }, porReg = r => B.dims.mercado[B.mercado[r]], chRM = (r, i) => `${porReg(r)}|${B.dims.marca[B.itemMarca[i]]}`;
+  const t1 = M.agregar(B, G, porReg), m1 = M.agregar(B, G, chRM);
+  const t0 = c.temLY ? M.agregar(B, { ...G, meses: c.mesesLY }, porReg) : new Map(), m0 = c.temLY ? M.agregar(B, { ...G, meses: c.mesesLY }, chRM) : new Map();
+  const soma7 = regs.reduce((a, r) => a + (t1.get(r)?.kg ?? 0), 0); // peso da região: sobre a soma das 7 regionais, nunca sobre o Brasil (que inclui o Norte)
+  // texto na cor da marca; cor clara (amarelo da Bordon) é escurecida para dar leitura sobre branco
+  const corTexto = m => { const n = parseInt(corMarca(m).slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255, l = 0.299 * r + 0.587 * g + 0.114 * b, k = l > 165 ? 0.72 : 1;
+    return `rgb(${Math.round(r * k)},${Math.round(g * k)},${Math.round(b * k)})`; };
+  const linha = reg => {
+    const tot = t1.get(reg), tot0 = t0.get(reg);
+    if (!tot || tot.kg <= 0) return null;
+    const marcas = [...m1].filter(([k, a]) => k.startsWith(reg + "|") && a.kg > 0).map(([k, a]) => ({ m: k.slice(reg.length + 1), a })).sort((x, y) => y.a.kg - x.a.kg).slice(0, 3);
+    const cels = [0, 1, 2].flatMap(i => {
+      const x = marcas[i];
+      if (!x) return [h("td", { class: "marca" }, "—"), h("td", {}, ""), h("td", {}, "")];
+      const s1 = M.razao(x.a.kg, tot.kg), a0 = m0.get(`${reg}|${x.m}`), s0 = tot0?.kg > 0 ? M.razao(a0?.kg ?? 0, tot0.kg) : null, d = s0 == null ? null : s1 - s0;
+      return [h("td", { class: "marca", style: `color:${corTexto(x.m)}` }, x.m), h("td", {}, fmt.pct(s1)), h("td", { class: "var " + fmt.classeVar(d) }, d == null ? "—" : fmt.pp(d))];
+    });
+    return h("tr", { class: reg === "T.BR" ? "brasil" : reg === c.mercado ? "sel" : null }, h("th", { scope: "row" }, reg === "T.BR" ? "Total Brasil" : fmt.regiao(reg)),
+      h("td", {}, fmt.preco(tot.val, tot.kg) || "—"), h("td", {}, reg === "T.BR" ? "—" : fmt.pct(M.razao(tot.kg, soma7))), ...cels);
+  };
+  const cab = ["Região", "Preço (R$/kg)", "Peso", ...[1, 2, 3].flatMap(i => [`Marca ${i}`, "Share", "Var. p.p."])];
+  return h("section", { class: "cartao bloco larga" },
+    h("header", {}, h("h2", {}, `${nomeCat}: Brasil e regiões`), h("span", { class: "sub" }, `${per}${c.temLY ? ` vs ${fmt.periodo(c.mesesLY)}` : ""} · share volume`)),
+    h("div", { class: "tabela-wrap alta" }, h("table", { class: "cat-reg" },
+      h("thead", {}, h("tr", {}, ...cab.map(t => h("th", {}, t)))),
+      h("tbody", {}, ...todos.map(linha).filter(Boolean)))),
+    h("p", { class: "nota" }, "Peso = participação da região no volume da categoria, sobre a soma das 7 regionais. Marcas 1 a 3 = as três maiores em volume em cada região."));
 }

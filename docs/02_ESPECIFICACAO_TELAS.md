@@ -502,3 +502,14 @@ Ajusta 0a-18.
 
 - Ordem da aba: caixas de share → Mercado Total (categoria e região) → Share por Fabricante / Marca → matriz região × categoria → **Detalhado (último)**.
 - Matriz: título "Share Volume Friboi e Variação do Share Friboi | Região × Categoria"; legenda de cor logo abaixo do título, antes da tabela.
+
+## 0a-22. Categorias — caixas do topo e tabela "Brasil e regiões" (15/12/2026)
+
+Pedido do John (ajusta 0a-15).
+
+- **Caixas do topo**: Variação do Mercado Total (volume da categoria, todas as marcas), Variação Volume Friboi, Share Volume Friboi
+  e Preço Ponderado da Categoria. As caixas de variação mostram a % em destaque e, embaixo, as toneladas de agora e de antes.
+  Saíram "Volume <categoria> (t)" e "Valor <categoria> (R$)".
+- **Tabela "<Categoria>: Brasil e regiões"** (fim da aba, modelo do Check): Total Brasil + 7 regionais; preço ponderado da categoria,
+  peso da região (volume da região ÷ soma das 7 regionais) e as 3 maiores marcas em volume com share volume e variação em p.p.
+  Nome da marca na cor da marca. Segue Mês, Período e Embalagem; mostra sempre todas as regiões.
