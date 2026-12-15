@@ -21,7 +21,7 @@ function titulos(el) {
   }
   const ts = [...new Set(cabs.map(c => limpo(c.querySelector("h2")?.textContent)).filter(Boolean))].reverse();
   const sub = cabs.map(c => limpo(c.querySelector(".sub")?.textContent)).filter(Boolean)[0] ?? "";
-  const extra = el.__opc?._exp?.titulo;
+  const extra = el.__opc?._exp?.titulo ?? (el.dataset?.filtro ? `filtrado por "${el.dataset.filtro}"` : null);
   return { titulo: [...ts, extra].filter(Boolean).join(" — ") || "Visualização", sub };
 }
 
@@ -113,7 +113,8 @@ export function abrirExportar() {
   const acao = (rotulo, fazer) => {
     const b = h("button", { type: "button", class: "btn-sec" }, rotulo);
     b.addEventListener("click", async () => {
-      const sel = escolhidos();
+      // a tela pode ter sido redesenhada com a caixa aberta (ex.: giro do celular): usa os elementos que estão na tela agora
+      const agora = itensDaAba(), sel = agora.length === itens.length ? agora.filter((_, k) => marcas[k].checked) : escolhidos();
       if (!sel.length) { aviso.textContent = "Marque pelo menos uma visualização."; return; }
       aviso.textContent = "Gerando…"; b.disabled = true;
       try { await fazer(sel); aviso.textContent = ""; } catch (e) { console.error(e); aviso.textContent = "Não foi possível gerar o arquivo."; }

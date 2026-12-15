@@ -39,4 +39,3 @@ export const cartao = (titulo, sub, ...corpo) =>
 /** Área em degradê sob uma linha. */
 export const degrade = (cor, a = 0.22) => ({ color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: cor + Math.round(a * 255).toString(16).padStart(2, "0") }, { offset: 1, color: cor + "00" }]) });
 export const div = (cls, estilo) => { const d = h("div", { class: cls }); if (estilo) d.style.cssText = estilo; return d; };
-export const vazio = txt => h("div", { class: "cartao vazio" }, txt);

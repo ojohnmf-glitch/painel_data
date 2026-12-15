@@ -1,5 +1,6 @@
 // Funções puras de cálculo (doc 03 §4). Recebem o recorte, devolvem números. Sem DOM aqui.
 import { chaveLinha } from "./dados.js";
+import { corMarca, corFab, COR } from "./cores.js";
 
 export const REGIOES = ["NE", "MG+ES+Int RJ", "Gde RJ", "Gde SP", "Int SP", "Sul", "CO"];
 export const FOCO_PADRAO = "FRIBOI";
@@ -65,23 +66,24 @@ export function contexto(B, f) {
   const cat = { ...base, marcas: null, itens: null };
   const marcasFab = fab => new Set([...B.marcaFab].filter(([, fb]) => fb === fab).map(([m]) => m));
   const focoMarcas = marcas ?? marcasFab(FOCO_PADRAO);
-  let focoNome = "Friboi";
+  let focoNome = "Friboi", corFoco = COR.friboi; // cor do foco: a da marca filtrada (ou do fabricante dela), nunca o azul Friboi para outra marca
   if (marcas) {
     const fabs = new Set([...marcas].map(m => B.marcaFab.get(m)));
     const fab = fabs.size === 1 ? [...fabs][0] : null;
     focoNome = marcas.size === 1 ? [...marcas][0]
       : fab && marcasFab(fab).size === marcas.size ? fab : "Seleção";
+    corFoco = marcas.size === 1 ? corMarca([...marcas][0]) : fab ? corFab(fab) : COR.anoAtual;
   }
   const foco = { ...base, marcas: focoMarcas };
-  const campo = f.medida === "Valor (R$)" ? "val" : "kg";
+  const campo = "kg"; // o filtro global de medida foi retirado: cada bloco tem o seu botão Volume / Valor
   // segmento único para DN/DP (vêm do export marca × segmento: nunca somar entre segmentos)
   let segFoco = segs && segs.size === 1 ? [...segs][0] : null;
   if (!segFoco) {
     const porSeg = agregar(B, foco, (r, i) => B.dims.seg[B.itemSeg[i]]);
     segFoco = [...porSeg].sort((a, b) => b[1].kg - a[1].kg)[0]?.[0] ?? null;
   }
-  return { corte, meses, mesesLY, temLY: temTodos(B, mesesLY), segs, marcas, embs, itens,
-    base, cat, foco, focoMarcas, focoNome, campo, segFoco, segUnico: !!(segs && segs.size === 1), mercado: f.mercado };
+  return { corte, meses, mesesLY, temLY: temTodos(B, mesesLY), temAtual: temTodos(B, meses), segs, marcas, embs, itens,
+    base, cat, foco, focoMarcas, focoNome, corFoco, campo, segFoco, segUnico: !!(segs && segs.size === 1), mercado: f.mercado };
 }
 
 /** DN/DP de marca × segmento (export marca × segmento). */
@@ -129,7 +131,8 @@ export function agregarAb(B, nomes, G, chave = null) {
   return out;
 }
 
-export const varP = (a, b) => (b > 0 ? (a / b - 1) * 100 : null);
+// nulo quando falta qualquer um dos lados (ex.: preço em branco por ter menos de 1 t): nunca "−100%" por falta de dado
+export const varP = (a, b) => (a != null && b > 0 ? (a / b - 1) * 100 : null);
 /** Preço R$/kg do agregado; nulo se < 1 t (regra do check). */
 export const precoKg = a => (a && a.kg >= 1000 ? a.val / a.kg : null);
 export const indice = (p, base) => (p != null && base ? (p / base) * 100 : null);
@@ -164,4 +167,10 @@ export function diagItem(kg1, kg0, ddp) {
   if (d >= 2) return "cresce";
   if (d > -2) return "estavel";
   return ddp == null ? "semdp" : Math.round(ddp) <= -LIM_DP ? "distribuicao" : "giro";
+}
+
+/** Aviso para blocos de DN/DP por marca: a distribuição vem do export marca × segmento, que inclui os itens excluídos das vendas pela regra do check. */
+export function notaExcluidos(B, marcas, seg) {
+  const its = (B.meta.regras?.itens_excluidos ?? []).filter(n => marcas.some(m => n.startsWith(m + " ")) && (!seg || n.includes(seg)));
+  return its.length ? `A distribuição de ${[...new Set(its.map(n => n.split(" ")[0]))].join(" e ")} inclui ${its.join(" e ")}, item fora das vendas pela regra do check (DN e DP vêm do export por marca).` : null;
 }

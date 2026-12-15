@@ -37,24 +37,26 @@ export function listaItens(B, c, Gf = c.foco) {
   const it1 = M.agregar(B, Gf, porItem), it0 = M.agregar(B, { ...Gf, meses: c.mesesLY }, porItem);
   const seg1 = M.agregar(B, c.cat, porSeg), seg0 = M.agregar(B, { ...c.cat, meses: c.mesesLY }, porSeg);
   const mes1 = M.agregar(B, { ...Gf, meses: [c.corte] }, porItem), mes0 = M.agregar(B, { ...Gf, meses: [M.anoAnt(c.corte)] }, porItem);
-  const totFoco = [...it1.values()].reduce((s, a) => s + a.kg, 0), totFoco0 = [...it0.values()].reduce((s, a) => s + a.kg, 0);
+  const totFoco = [...it1.values()].reduce((s, a) => s + a.kg, 0);
   if (totFoco <= 0) return null;
   return [...new Set([...it1.keys(), ...it0.keys()])].map(i => {
     const a1 = it1.get(i), a0 = it0.get(i), kg1 = a1?.kg ?? 0, kg0 = a0?.kg ?? 0, s = B.itemSeg[i];
     const d1 = M.distItem(B, c.mercado, c.corte, i), d0 = M.distItem(B, c.mercado, M.anoAnt(c.corte), i);
-    const ddp = d1 && d0 ? d1.dp - d0.dp : d0 && !d1 ? -d0.dp : null;
+    const dp1 = d1?.dp ?? null, dp0 = d0?.dp ?? null, ddp = dp1 != null && dp0 != null ? dp1 - dp0 : null;
+    // tinha DP no ano anterior e não tem registro no mês atual: conta como DP em queda (é o que o critério da leitura diz), qualquer que fosse o nível
+    const ddpLeitura = dp1 == null && dp0 > 0 ? -Infinity : ddp;
     const giro = (m, d) => (d && d.dp >= 1 && m?.kg > 0 ? m.kg / d.dp : null);
     const g1 = giro(mes1.get(i), d1), g0 = giro(mes0.get(i), d0);
     const sh1 = M.razao(kg1, seg1.get(s)?.kg ?? 0), sh0 = M.razao(kg0, seg0.get(s)?.kg ?? 0);
     const pr1 = kg1 > 0 ? ((a1.kgp || 0) / kg1) * 100 : null, pr0 = kg0 > 0 ? ((a0.kgp || 0) / kg0) * 100 : null;
-    return { i, nome: B.dims.item[i], seg: B.dims.seg[s], marca: B.dims.marca[B.itemMarca[i]], promo: pr1, dpromo: pr1 != null && pr0 != null ? pr1 - pr0 : null, kg1, kg0, d: kg1 - kg0, dv: M.varP(kg1, kg0), peso: (kg1 / totFoco) * 100, peso0: totFoco0 > 0 ? (kg0 / totFoco0) * 100 : null,
+    return { i, nome: B.dims.item[i], seg: B.dims.seg[s], marca: B.dims.marca[B.itemMarca[i]], promo: pr1, dpromo: pr1 != null && pr0 != null ? pr1 - pr0 : null, kg1, kg0, d: kg1 - kg0, dv: M.varP(kg1, kg0),
       sh1, dsh: sh1 != null && sh0 != null ? sh1 - sh0 : null, preco: M.precoKg(a1), idx: M.indice(M.precoKg(a1), M.precoKg(seg1.get(s))),
-      dp: d1?.dp ?? null, dp0: d0?.dp ?? null, ddp, aprox: !!B.itemMulti[i], g1, dg: g1 != null && g0 != null ? M.varP(g1, g0) : null, diag: M.diagItem(kg1, kg0, ddp) };
+      dp: dp1, dp0, ddp, aprox: !!B.itemMulti[i], g1, dg: g1 != null && g0 != null ? M.varP(g1, g0) : null, diag: M.diagItem(kg1, kg0, ddpLeitura) };
   });
 }
-export const LEITURA_ITEM = k => DIAG[k];
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
 
-export function renderItens(raiz, B, est, setUI) {
+export function renderItens(raiz, B, est, setUI, setF) {
   const nomeSeg = s => B.meta.segmentos?.[s] ?? s;
   // duas visões separadas: itens de Friboi e itens da concorrência. O filtro Fabricante / Marca restringe dentro da visão;
   // se ele só tiver marcas do outro lado (ex.: link vindo de Concorrência), a visão acompanha o filtro.
@@ -67,7 +69,9 @@ export function renderItens(raiz, B, est, setUI) {
   const c = M.contexto(B, { ...est.f, marca: marcasVisao });
   if (!doFiltro.length) c.focoNome = visao === "c" ? "concorrência" : "Friboi";
   const deQuem = visao === "c" && !doFiltro.length ? "da concorrência" : `da ${c.focoNome}`;
-  const btVisao = h("div", { class: "barra-topo visao-itens" }, botoes(VISOES, visao, v => setUI({ itv: v })));
+  const btVisao = h("div", { class: "barra-topo visao-itens" }, botoes(VISOES, visao,
+    // filtro de marca só com marcas do outro lado: trocar de visão limpa o filtro (senão o botão não faria nada)
+    v => ((v === "c" ? filtroC : filtroF).length || !est.f.marca.length ? setUI({ itv: v }) : setF({ marca: [], ui: { itv: v } }))));
   if (!c.temLY) { raiz.replaceChildren(btVisao, h("div", { class: "cartao vazio" }, "Sem base do ano anterior para o período escolhido.")); return; }
   const itens = listaItens(B, c);
   if (!itens) { raiz.replaceChildren(btVisao, h("div", { class: "cartao vazio" }, "Sem venda no recorte. Ajuste ou limpe os filtros.")); return; }
@@ -134,13 +138,15 @@ export function renderItens(raiz, B, est, setUI) {
       tr.hidden = !ok;
       if (ok) n++;
     }
+    tabela.dataset.filtro = busca.value.trim(); // a exportação leva só as linhas visíveis e diz isso no título
     contagem.textContent = termos.length ? `${n} de ${itens.length} itens` : `${itens.length} itens`;
   });
 
   const per = `${local} · ${perA} vs. ${perL}`;
   const ORIGEM = { overview: ["Visão geral", "recorte vindo da Visão geral"], regional: ["Regionais", "recorte vindo da matriz de Regionais"], concorrencia: ["Concorrência", "recorte vindo de Maiores avanços, em Concorrência"], categorias: ["Categorias", "recorte vindo de Categorias"] }[est.ui.de];
   const voltar = ORIGEM ? h("button", { type: "button", class: "btn-sec voltar" }, `← Voltar para ${ORIGEM[0]}`) : null;
-  voltar?.addEventListener("click", () => history.back());
+  // link aberto direto (sem histórico dentro do painel): volta para a aba de origem em vez de sair do site
+  voltar?.addEventListener("click", () => (est.podeVoltar ? history.back() : setF({ aba: est.ui.de })));
   const ordenar = () => botoes(ORDENS, ordem, v => setUI({ ito: v }));
   const tituloRank = ordem === "queda" ? "maiores quedas" : ordem === "alta" ? "maiores altas" : "maiores altas e maiores quedas";
   const cmp = comparador(B, est, setUI, nomeSeg);
@@ -151,7 +157,7 @@ export function renderItens(raiz, B, est, setUI) {
       h("section", { class: "cartao bloco larga" }, h("header", {}, h("h2", {}, `Todos os itens ${deQuem}`), h("span", { class: "sub" }, per)),
         h("div", { class: "barra-topo" }, ordenar(), busca, contagem),
         h("div", { class: "tabela-wrap longa" }, tabela),
-        h("p", { class: "nota" }, "≈ = DP do maior código de barras do item (tendência) · passe o mouse na leitura para ver o critério. Qualquer causa = [hipótese a validar com comercial/supply].")),
+        h("p", { class: "nota" }, "≈ = DP do maior código de barras do item (tendência) · Índice preço: categoria do item = 100 · passe o mouse na leitura para ver o critério. Qualquer causa = [hipótese a validar com comercial/supply].")),
       h("section", { class: "cartao bloco larga" },
         h("header", {}, h("h2", {}, `SKUs ${deQuem} que mais contribuíram para a variação de volume no varejo monitorado`),
           h("span", { class: "sub" }, `${per} · ${tituloRank}, em toneladas (Δ% ao lado)`)),
@@ -164,10 +170,10 @@ export function renderItens(raiz, B, est, setUI) {
   if (rank.length) {
     const lim = Math.max(...rank.map(x => Math.abs(x.d)), 1), temNeg = rank.some(x => x.d < 0), temPos = rank.some(x => x.d > 0);
     grafico(gRank, {
-      _exp: { serie: "Δ volume (t)", escala: 0.001, fmt: v => fmt.sinal(v, 1) + " t", eixo: "SKU" },
+      _exp: { serie: "Δ volume (t)", escala: 0.001, fmt: v => fmt.deltaMedida("kg", v * 1000), eixo: "SKU" },
       grid: { left: 6, right: 6, top: 6, bottom: 4, containLabel: true },
       tooltip: { trigger: "item", formatter: p => { const x = rank[p.dataIndex];
-        return `<b>${x.nome}</b><br>${nomeSeg(x.seg)}<br>Vendas ${perA}: ${fmt.t(x.kg1)}<br>Vendas ${perL}: ${fmt.t(x.kg0)}<br>Δ volume: ${fmt.deltaMedida("kg", x.d)} (${dPct(x)})<br>${DIAG[x.diag].desc}`; } },
+        return `<b>${esc(x.nome)}</b><br>${esc(nomeSeg(x.seg))}<br>Vendas ${perA}: ${fmt.t(x.kg1)}<br>Vendas ${perL}: ${fmt.t(x.kg0)}<br>Δ volume: ${fmt.deltaMedida("kg", x.d)} (${dPct(x)})<br>${DIAG[x.diag].desc}`; } },
       xAxis: { type: "value", min: temNeg ? (temPos ? -lim : undefined) : 0, max: temPos ? (temNeg ? lim : undefined) : 0, splitNumber: estreito ? 2 : 4, axisLabel: { fontSize: 12.5, formatter: v => (v === 0 ? "0" : fmt.t(v)) } },
       yAxis: [
         { type: "category", inverse: true, data: rank.map(x => (estreito ? x.nome.replace(/ LATA/, "") : x.nome)), axisTick: { show: false }, axisLine: { show: false },
@@ -193,9 +199,11 @@ function comparador(B, est, setUI, nomeSeg) {
   const marcaDe = i => B.dims.marca[B.itemMarca[i]], ehFriboi = i => B.marcaFab.get(marcaDe(i)) === M.FOCO_PADRAO;
   // sem escolha ainda: sugere o maior SKU de Friboi e o maior da concorrência no recorte
   const sugestao = [disp.find(ehFriboi), disp.find(i => !ehFriboi(i))].filter(i => i != null);
-  const bruto = est.ui.cmp ?? "";
-  const sel = (bruto === "" ? sugestao : bruto === "-" ? [] : bruto.split(".").map(Number).filter(i => disp.includes(i))).slice(0, MAX_CMP);
-  const gravar = l => setUI({ cmp: l.length ? l.join(".") : "-" });
+  // a escolha vai para a URL pelo nome do SKU (o número interno muda a cada atualização mensal); link antigo, com números, ainda abre
+  const bruto = est.ui.cmp ?? "", antigo = /^\d+(\.\d+)*$/.test(bruto);
+  const pedidos = bruto === "" ? sugestao : bruto === "-" ? [] : antigo ? bruto.split(".").map(Number) : bruto.split("|").map(n => B.dims.item.indexOf(n));
+  const sel = [...new Set(pedidos)].filter(i => disp.includes(i)).slice(0, MAX_CMP);
+  const gravar = l => setUI({ cmp: l.length ? l.map(i => B.dims.item[i]).join("|") : "-" });
   const met = MET_CMP[est.ui.cmm] ? est.ui.cmm : "kg";
 
   const marcas = [...new Set(disp.map(marcaDe))].sort((a, b) => (B.marcaFab.get(a) === M.FOCO_PADRAO ? 0 : 1) - (B.marcaFab.get(b) === M.FOCO_PADRAO ? 0 : 1) || a.localeCompare(b));
@@ -232,11 +240,11 @@ function comparador(B, est, setUI, nomeSeg) {
 
   const g = div("grafico g-reg");
   const el = h("section", { class: "cartao bloco larga" },
-    h("header", {}, h("h2", {}, "Comparar SKUs do mercado"), h("span", { class: "sub" }, `${fmt.regiao(c.mercado)} · qualquer marca · até ${MAX_CMP} SKUs`)),
+    h("header", {}, h("h2", {}, "Comparar SKUs do mercado"), h("span", { class: "sub" }, `${fmt.regiao(c.mercado)} · qualquer marca · até ${MAX_CMP} SKUs${est.f.emb.length || est.f.marca.length || est.f.item.trim() ? " · não segue os filtros de marca, embalagem e item (share sobre a categoria inteira)" : ""}`)),
     fichas,
     sel.length < 2 ? h("p", { class: "dica-abre" }, bruto === "" && sel.length ? "Sugestão inicial. Adicione ou troque os SKUs para comparar." : "Escolha dois ou mais SKUs para comparar.") : bruto === "" ? h("p", { class: "dica-abre" }, "Sugestão inicial: o maior SKU de Friboi e o maior da concorrência. Troque ou adicione outros.") : null,
     sel.length ? h("div", { class: "tabela-wrap alta" }, tabela) : null,
-    sel.length ? h("div", { class: "controles solta cmp-met" }, h("span", { class: "rot" }, "Mês a mês · 13 meses"), botoes(MET_CMP, met, v => setUI({ cmm: v }))) : null,
+    sel.length ? h("div", { class: "controles solta cmp-met" }, h("span", { class: "rot" }, `Mês a mês · ${janela13(B, c.corte).length} meses`), botoes(MET_CMP, met, v => setUI({ cmm: v }))) : null,
     sel.length ? g : null);
   const desenhar = () => {
     if (!sel.length) return;
@@ -250,7 +258,7 @@ function comparador(B, est, setUI, nomeSeg) {
       return met === "share" ? M.razao(a.kg, ps.get(`${p}|${B.itemSeg[i]}`)?.kg ?? 0) : met === "preco" ? M.precoKg(a) : a.kg / 1000;
     };
     linhas(g, meses.map(fmt.mes), sel.map((i, k) => ({ nome: curto(B.dims.item[i]), cor: estilo[k].cor, tracejado: estilo[k].tracejado, largura: 2.5, dados: meses.map(p => valor(p, i)) })),
-      v => fmt.num(v, met === "preco" ? 2 : met === "dp" ? 0 : 1), { un: met === "share" ? "%" : met === "kg" ? " t" : "", unEixo: met === "share" ? "%" : "", zero: met !== "preco" });
+      v => fmt.num(v, met === "preco" ? 2 : met === "dp" ? 0 : 1), { un: met === "share" ? "%" : met === "kg" ? " t" : "", unEixo: met === "share" ? "%" : "", zero: met !== "preco", _exp: { titulo: `${MET_CMP[met]}, mês a mês` } });
   };
   return { el, desenhar };
 }

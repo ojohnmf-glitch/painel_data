@@ -7,7 +7,6 @@ import { h, cartao, div, grafico, botoes } from "../ui.js";
 import { agrupadas } from "../graficos.js";
 import { ORDEM_SEG, janela13 } from "./categorias.js";
 
-const FABS = ["FRIBOI", "ODERICH", "MARFRIG", "FRISA"];
 const COR_ANOS = ["#BFBFBF", COR.anoAnt, COR.anoAtual];
 
 /** Decomposição do Δ valor (doc 03 §4): volume = (Σkg1 − Σkg0) × p0 total; preço = Σs (p1s − p0s) × kg1s; mix = resto. */
@@ -32,12 +31,11 @@ export function renderConcorrencia(raiz, B, est, setUI, setF) {
   const c = M.contexto(B, { ...est.f, marca: [], item: "" });
   const nome = s => B.meta.segmentos?.[s] ?? s;
   const campo = c.campo, rotMed = campo === "val" ? "valor" : "volume";
-  const fabs = FABS.filter(f => B.dims.fab.includes(f)), rivais = fabs.filter(f => f !== "FRIBOI");
   const cats = ORDEM_SEG.filter(s => B.dims.seg.includes(s) && (!c.segs || c.segs.has(s)));
   const regioes = M.REGIOES.filter(r => B.idx.mercado.has(r));
   const porFab = (r, i) => B.dims.fab[B.itemFab[i]], porSeg = (r, i) => B.dims.seg[B.itemSeg[i]], porMes = r => B.dims.periodo[B.periodo[r]], porReg = r => B.dims.mercado[B.mercado[r]];
   const onde = fmt.regiao(c.mercado);
-  const per = `${onde} · ${est.f.modo} ${c.meses.length > 1 ? fmt.mes(c.meses[0]) + "–" : ""}${fmt.mes(c.corte)}`;
+  const per = `${onde} · ${fmt.rotPeriodo(est.f.modo, c.meses)}`;
   const G = { ...c.base, marcas: null }, LY = Gx => ({ ...Gx, meses: c.mesesLY });
   const sh = (a, t, k = campo) => M.razao(a?.[k] ?? 0, t?.[k] ?? 0);
   const dif = (x, y) => (x != null && y != null ? x - y : null);
@@ -45,6 +43,9 @@ export function renderConcorrencia(raiz, B, est, setUI, setF) {
   // ---------- placar dos concorrentes ----------
   const f1 = M.agregar(B, G, porFab), t1 = M.total(M.agregar(B, G));
   const f0 = c.temLY ? M.agregar(B, LY(G), porFab) : new Map(), t0 = c.temLY ? M.total(M.agregar(B, LY(G))) : null;
+  // concorrentes = os 3 maiores fabricantes em volume no recorte, fora Friboi (a lista não é fixa: o 2º e o 3º mudam de regional para regional)
+  const rivais = [...f1].filter(([f, a]) => f !== "FRIBOI" && f !== "OUTROS" && a.kg > 0).sort((x, y) => y[1].kg - x[1].kg).slice(0, 3).map(x => x[0]);
+  const fabs = [...(B.dims.fab.includes("FRIBOI") ? ["FRIBOI"] : []), ...rivais];
   const tile = (rot, a1, a0) => {
     const s1 = sh(a1, t1), d = t0 ? dif(s1, sh(a0, t0)) : null, sv = sh(a1, t1, "val"), dv = t0 ? dif(sv, sh(a0, t0, "val")) : null;
     return h("div", { class: "tile" }, h("div", { class: "tile-rot" }, `Share ${rotMed} ${rot}`), h("div", { class: "tile-num" }, fmt.pct(s1)),
@@ -122,7 +123,7 @@ export function renderConcorrencia(raiz, B, est, setUI, setF) {
     nAv = linhas.length;
     linhas.sort(ordAv === "vol" ? (x, y) => y.dkg - x.dkg : (x, y) => y.d - x.d);
     const marcasDoFab = f => [...B.marcaFab].filter(([, fb]) => fb === f).map(([m]) => m);
-    const abrir = l => setF({ aba: "itens", de: "concorrencia", mercado: l.r, seg: [l.s], marca: marcasDoFab(l.f) });
+    const abrir = l => setF({ aba: "itens", de: "concorrencia", mercado: l.r, seg: [l.s], marca: marcasDoFab(l.f), item: "" });
     const th = (t, k, dica) => h("th", { class: k < 3 ? "txt" : null, title: dica ?? null }, t);
     tabAv = h("table", { class: "det simples resumo avancos" },
       h("thead", {}, h("tr", {}, th("Concorrente", 0), naRegiao ? null : th("Região", 1), th("Categoria", 2),
@@ -182,9 +183,9 @@ export function renderConcorrencia(raiz, B, est, setUI, setF) {
     larga(`Share ${rotMed} mensal dos concorrentes (%)`, `${onde} · % da categoria`,
       h("div", { class: "par-graf" },
         h("div", {}, h("div", { class: "sub solta" }, `Mês a mês · ${meses.length ? fmt.mes(meses[0]) + " a " + fmt.mes(meses.at(-1)) : ""}`), gMes),
-        h("div", {}, h("div", { class: "sub solta" }, `YTD jan–${fmt.mes(c.corte).slice(0, 3)} de cada ano · variação em p.p. vs ano anterior`), gYtd))),
+        h("div", {}, h("div", { class: "sub solta" }, `YTD ${+c.corte.slice(5) > 1 ? "jan–" : ""}${fmt.mes(c.corte).slice(0, 3)} de cada ano · variação em p.p. vs ano anterior`), gYtd))),
     comBotao(cartao(`Onde avançam — por categoria`, `${per} · share ${rotMed} (%) e variação em p.p.`, h("p", { class: "dica-abre" }, "Clique na categoria para abrir por região."), h("div", { class: "tabela-wrap alta" }, matCat), h("p", { class: "nota" }, leitura)), btNivel()),
-    comBotao(cartao(`Onde avançam — por região`, `${est.f.modo} ${fmt.mes(c.corte)} · share ${rotMed} (%) e variação em p.p.`, cats.length > 1 ? h("p", { class: "dica-abre" }, "Clique na região para abrir por categoria.") : null, h("div", { class: "tabela-wrap alta" }, matReg), h("p", { class: "nota" }, leitura + ` · "${FORA}" = Brasil menos a soma das regionais`)), btNivel()),
+    comBotao(cartao(`Onde avançam — por região`, `${fmt.rotPeriodo(est.f.modo, c.meses)} · share ${rotMed} (%) e variação em p.p.`, cats.length > 1 ? h("p", { class: "dica-abre" }, "Clique na região para abrir por categoria.") : null, h("div", { class: "tabela-wrap alta" }, matReg), h("p", { class: "nota" }, leitura + ` · "${FORA}" = Brasil menos a soma das regionais`)), btNivel()),
     cartao("Índice de preço por fabricante · Friboi = 100", per, h("div", { class: "tabela-wrap" }, tabIdx),
       h("p", { class: "nota" }, "Acima de 100 = mais caro por kg que Friboi.")),
     cartao("Volume em promoção por fabricante (% do volume do fabricante)", `${per} vs ano passado · ${catPromo ? nome(catPromo) : "todas as categorias"}`, btPromo, gPromo),

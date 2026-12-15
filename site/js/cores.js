@@ -8,8 +8,8 @@ export const COR_MARCA = {
 };
 // comparativos: uma cor para o foco (Friboi) e outra para o mercado/categoria, iguais em todas as abas
 export const COR = { friboi: "#0070C0", mercado: "#8C8C8C", anoAnt: "#7F7F7F", anoAtual: "#1F3864", sobe: "#2E8B57", desce: "#C0392B", neutro: "#A5A5A5" };
-export const corFab = f => COR_FAB[f] ?? COR_MARCA[f] ?? COR.neutro;
 // marca ou fabricante que ainda não está na paleta: cor de reserva escolhida pelo nome (sempre a mesma, em qualquer aba), para não cair todas no mesmo cinza
 const RESERVA = ["#008080", "#C55A11", "#7B7B00", "#9E480E", "#636363", "#AA4499", "#117733", "#882255", "#44AA99", "#6A51A3"];
 const reserva = n => { let x = 0; for (const ch of String(n)) x = (x * 31 + ch.codePointAt(0)) >>> 0; return RESERVA[x % RESERVA.length]; };
 export const corMarca = m => COR_MARCA[m] ?? (m && m !== "OUTROS" ? reserva(m) : COR.neutro);
+export const corFab = f => COR_FAB[f] ?? COR_MARCA[f] ?? (f && f !== "OUTROS" ? reserva(f) : COR.neutro);

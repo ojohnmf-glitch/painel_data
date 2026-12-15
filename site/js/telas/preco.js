@@ -7,20 +7,20 @@ import { h, cartao, div, grafico, seletor } from "../ui.js";
 import { linhas } from "../graficos.js";
 import { janela13 } from "./categorias.js";
 
-const ACENTO = COR.friboi; // cor do foco nos comparativos
 const cap = s => s[0] + s.slice(1).toLowerCase();
 
 /** Bloco de preço da aba Categorias: devolve { els, desenhar } para a categoria escolhida (f = filtros já ajustados pela aba). */
 export function blocoPreco(B, f, cat, ui = {}, setUI = null) {
   const nome = s => B.meta.segmentos?.[s] ?? s;
   const c = M.contexto(B, { ...f, seg: [cat], item: "" });
+  const ACENTO = c.corFoco; // cor do foco nos comparativos
   const G = { ...c.base, marcas: null, itens: null }; // categoria no recorte de região e período
   const Gf = { ...G, marcas: c.focoMarcas };
   const porMarca = (r, i) => B.dims.marca[B.itemMarca[i]];
   const tot = (Gx, meses) => M.total(M.agregar(B, { ...Gx, meses }));
   const t1 = tot(G, c.meses), f1 = tot(Gf, c.meses);
   const titulo = h("div", { class: "titulo-secao" }, h("h2", {}, `Preço — ${nome(cat)}`),
-    h("span", { class: "sub" }, `${fmt.regiao(c.mercado)} · ${f.modo} ${c.meses.length > 1 ? fmt.mes(c.meses[0]) + "–" : ""}${fmt.mes(c.corte)}`));
+    h("span", { class: "sub" }, `${fmt.regiao(c.mercado)} · ${fmt.rotPeriodo(f.modo, c.meses)}`));
   if (t1.kg <= 0 || f1.kg <= 0) return { els: [titulo, h("div", { class: "cartao vazio" }, "Sem venda no recorte.")], desenhar: () => {} };
   const LY = c.temLY, t0 = LY ? tot(G, c.mesesLY) : null, f0 = LY ? tot(Gf, c.mesesLY) : null;
   const m1 = M.agregar(B, G, porMarca), m0 = LY ? M.agregar(B, { ...G, meses: c.mesesLY }, porMarca) : new Map();
@@ -41,7 +41,7 @@ export function blocoPreco(B, f, cat, ui = {}, setUI = null) {
   const pos = i => (i == null ? "" : Math.abs(i - 100) < 0.5 ? "igual" : i > 100 ? `${fmt.num(i - 100, 0)}% mais caro` : `${fmt.num(100 - i, 0)}% mais barato`);
 
   const tile = (rot, v, d, txt, dica) => h("div", { class: "tile" }, h("div", { class: "tile-rot" }, rot), h("div", { class: "tile-num" }, v),
-    d == null ? h("span", { class: "chip" }, "sem base do ano anterior") : h("span", { class: "chip neutro-var" }, txt), dica ? h("div", { class: "tile-dica" }, dica) : null);
+    d == null ? h("span", { class: "chip" }, v === "—" ? "menos de 1 t no recorte" : "sem base do ano anterior") : h("span", { class: "chip neutro-var" }, txt), dica ? h("div", { class: "tile-dica" }, dica) : null);
   const tiles = h("div", { class: "tiles" },
     tile(`Preço ${c.focoNome}`, reais(pf), M.varP(pf, pf0), `${fmt.varPct(M.varP(pf, pf0))} vs ano passado`, "R$/kg · valor ÷ volume"),
     tile(`Preço da categoria`, reais(pc), M.varP(pc, pc0), `${fmt.varPct(M.varP(pc, pc0))} vs ano passado`, `${nome(cat)} · todas as marcas`),
@@ -72,7 +72,7 @@ export function blocoPreco(B, f, cat, ui = {}, setUI = null) {
   const grade = h("div", { class: "grade2" },
       cartao(`Régua de preço por marca (R$/kg) — ${nome(cat)}`, `${fmt.regiao(c.mercado)} · todas as gramaturas somadas · índice entre parênteses: Categoria = 100`, gRegua,
         h("p", { class: "nota" }, "Tracejado = preço da categoria (= 100). Só marcas com venda no período e no mês.")),
-      cartao("Preço mês a mês (R$/kg)", `13 meses · valor ÷ volume · ${c.focoNome}, 3 maiores concorrentes e categoria`, gEvo),
+      cartao("Preço mês a mês (R$/kg)", `${janela13(B, c.corte).length} meses · valor ÷ volume · ${c.focoNome}, maiores concorrentes e categoria · mês com menos de 1 t fica em branco`, gEvo),
       h("section", { class: "cartao bloco larga" }, h("header", {}, h("h2", {}, "Preço por região (R$/kg)"), h("span", { class: "sub" }, `${nome(cat)} · mesmo período`)),
         h("div", { class: "tabela-wrap alta" }, tabReg),
         null));
@@ -90,7 +90,7 @@ export function blocoPreco(B, f, cat, ui = {}, setUI = null) {
     xAxis: { type: "value", scale: true, min: v => Math.floor(v.min * 0.85), axisLabel: { fontSize: 12.5, formatter: v => fmt.num(v, 0) } },
     yAxis: { type: "category", inverse: true, data: marcas.map(x => x.m), axisLabel: { fontSize: 12.5 } },
     series: [{ type: "bar", barMaxWidth: 16, data: marcas.map(x => ({ value: x.p, itemStyle: { color: x.cor, borderRadius: [0, 5, 5, 0] } })),
-      label: { show: true, position: "right", fontSize: 12.5, formatter: p => `${fmt.num(p.value, 2)} (${fmt.num((p.value / pc) * 100, 0)})` },
+      label: { show: true, position: "right", fontSize: 12.5, formatter: p => fmt.num(p.value, 2) + (pc ? ` (${fmt.num((p.value / pc) * 100, 0)})` : "") },
       markLine: pc ? { silent: true, symbol: "none", lineStyle: { color: COR.mercado, type: "dashed" }, label: { formatter: "Categoria = 100", position: "start", fontSize: 12.5, color: "#566074" }, data: [{ xAxis: pc }] } : undefined }],
   });
 
@@ -102,7 +102,9 @@ export function blocoPreco(B, f, cat, ui = {}, setUI = null) {
   const serieP = mapa => meses.map(p => M.precoKg(mapa.get(p)));
   linhas(gEvo, meses.map(fmt.mes), [
     { nome: c.focoNome, cor: ACENTO, largura: 3.5, dados: serieP(sFoco), rotulos: true },
-    ...rivais.slice(0, 3).map(m => ({ nome: m, cor: corMarca(m), dados: meses.map(p => M.precoKg(sMarca.get(`${p}|${m}`))) })),
+    // o concorrente de referência entra sempre; marca sem nenhum mês com 1 t (linha vazia) não entra
+    ...[...new Set([rival, ...rivais].filter(Boolean))].map(m => ({ nome: m, cor: corMarca(m), dados: meses.map(p => M.precoKg(sMarca.get(`${p}|${m}`))) }))
+      .filter(s => s.nome === rival ? s.dados.some(v => v != null) : s.dados.filter(v => v != null).length >= 2).slice(0, 3),
     { nome: "Categoria", cor: COR.mercado, tracejado: true, semPontos: true, dados: serieP(sCat) },
   ], v => fmt.num(v, 2), { un: " R$/kg" });
 

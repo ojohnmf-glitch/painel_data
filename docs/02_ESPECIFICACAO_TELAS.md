@@ -566,3 +566,38 @@ aba aberta, com os filtros da tela; a pessoa marca o que quer e escolhe:
 Limites conhecidos: no PowerPoint as linhas tracejadas saem contínuas e só gráficos com até 2 linhas levam rótulo em todos os pontos
 (a biblioteca não permite por série); caixas de número (KPI) não são exportadas. O arquivo exportado carrega o rodapé
 "uso interno JBS — confidencial" em toda página.
+
+## 0a-26. Auditoria completa do painel (15/12/2026)
+
+**O que foi conferido**
+- Tratamento: os 5 exports NIQ lidos até o fim; `fatos.json` recalculado de forma independente a partir do export (17.194 linhas, diferença só de
+  arredondamento); `distrib.json` e `abertura.json` idênticos ao export; as 3 âncoras do check batem (volume YTD do Brasil, share volume Friboi e preço médio; números só em `scripts/ancoras.json`, fora do Git).
+- Tela: 10 combinações de filtros × 5 abas, cada número de caixa, gráfico e tabela comparado com um cálculo independente em pandas
+  (14.706 valores; nenhuma divergência de cálculo). 180 combinações de filtro/aba/largura sem erro nem rolagem horizontal. Exportação PPT/PDF das 5 abas.
+
+**Correções aplicadas**
+- Números e formato: variação de preço não mostra mais −100% quando o preço atual fica em branco (< 1 t); arredondamento e sinal de menos
+  únicos em todo o painel (cor ▲▼ segue o número arredondado; "±0,0" sem cor).
+- Fabricantes: listas fixas (Friboi, Oderich, Marfrig, Frisa) trocadas pelos **maiores em volume no recorte** em Share por Fabricante, Regionais
+  e Concorrência (ex.: Superbom é o 2º em Grande SP e não aparecia). Fabricante/marca fora da paleta recebe cor de reserva fixa.
+- Foco diferente de Friboi (filtro de marca): cor do foco passa a ser a da marca/fabricante (`c.corFoco`), botão "Comparar com <foco>",
+  destaque das linhas e lista de concorrentes pelo fabricante do foco.
+- Visão geral · Detalhado: por Região mostra o foco em cada regional (antes share 100% em todas), total rotulado "Soma das 7 regionais";
+  DN/DP com o mês no cabeçalho; "—" sempre no fim da ordenação; quem vendeu só no ano anterior tem linha (−100%); mensagem quando não há linha.
+- Share: 7 maiores marcas na medida do cartão (volume ou valor); mês sem venda do grupo = 0% e não buraco; legendas e textos corrigidos.
+- Categorias/Preço/Série longa: títulos com o número real de anos e meses; variação do preço da categoria com a regra de 1 t; "Outros" com o
+  período; concorrente de referência sempre no gráfico mês a mês; séries sem nenhum ponto não entram; opção "Volume (t)" no lugar de "Nível (volume ou valor)".
+- Regionais: textos "no recorte" quando há Canal; nota da abertura diz quando os recortes se sobrepõem ou não cobrem o autosserviço
+  (ex.: formatos do Grande RJ); série de preço vazia não entra.
+- Itens: item sem DP no mês atual (e com DP no ano anterior) é lido como "Queda · DP em queda", como diz o critério; comparador grava os SKUs
+  pelo nome na URL (link sobrevive à atualização mensal; link antigo ainda abre) e sem repetição; trocar de visão com filtro de marca do outro lado
+  limpa o filtro; "Voltar" funciona em link aberto direto; exportação da tabela filtrada pela busca diz o termo no título.
+- Distribuição: nota quando o DN/DP da marca inclui item excluído das vendas (FRISA SALSICHA LATA 180GX24, SX FIAMBRE LATA 320G).
+- Filtros e URL: valor inválido no link (marca, categoria, embalagem, período, regional, canal) é descartado em vez de travar a tela; aviso
+  "Período incompleto" quando o período começa antes do primeiro mês da base; "recorte vindo de…" some ao mudar filtro; a regional mostrada na
+  aba Regionais vai para o link (`reg=`); girar/rolar no celular não redesenha a tela (só mudança de largura); um único redesenho ao navegar.
+- Rótulos de período padronizados (`fmt.rotPeriodo`) e código morto retirado.
+
+**Mantido como está (regra documentada, não é erro)**
+- Régua de preço só com marcas com venda no período e no mês de corte; caixas de categoria sem venda ficam ocultas.
+- DN/DP de marca vem do export Marca × Segmento, então inclui os itens excluídos das vendas (agora com nota na tela).

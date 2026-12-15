@@ -5,13 +5,14 @@ import * as fmt from "../formato.js";
 import { h, botoes, grafico, div } from "../ui.js";
 import { COR } from "../cores.js";
 
-const MODOS = { m: "Só mercado", f: "Comparar com Friboi" };
 // par mais antigo em tom claro, par atual em tom cheio
-const TONS = { mercado: ["#C9C9C9", COR.mercado], foco: ["#8DBFE6", COR.friboi] };
+const claro = hex => "#" + [1, 3, 5].map(k => Math.round(parseInt(hex.slice(k, k + 2), 16) * 0.45 + 255 * 0.55).toString(16).padStart(2, "0")).join("");
 
 const MEDIDAS = { kg: "Volume", val: "Valor" };
 
 export function blocoMercado(B, c, est, setUI, ordemSeg) {
+  const MODOS = { m: "Só mercado", f: `Comparar com ${c.focoNome}` };
+  const TONS = { mercado: ["#C9C9C9", COR.mercado], foco: [claro(c.corFoco), c.corFoco] };
   const nomeSeg = s => B.meta.segmentos?.[s] ?? s;
   const ytd = est.f.modo === "YTD";
   // mesmos meses do período escolhido, em até 3 anos (só entra o ano que tem todos os meses na base)
@@ -31,15 +32,14 @@ export function blocoMercado(B, c, est, setUI, ordemSeg) {
 
   /** linhas = [{ rot, forte, val(lado, meses, campo) }] */
   let maxLinhas = 0; // os dois cartões ficam com a mesma altura: vale o que tem mais linhas
-  const cartaoVar = (titulo, sub, linhas, uiK, nota) => {
+  const cartaoVar = (titulo, sub, linhas, uiK) => {
     const campo = est.ui[uiK] === "val" ? "val" : "kg";
     const g = div("graf");
     const el = h("section", { class: "cartao bloco mercado-total" },
       h("header", {}, h("h2", {}, titulo), h("span", { class: "sub" }, sub)),
       h("div", { class: "controles solta" }, botoes(MEDIDAS, campo, x => setUI({ [uiK]: x })), botoes(MODOS, comp ? "f" : "m", x => setUI({ mvf: x })), btPares()),
       pares.length ? h("div", { class: "legenda" }, ...ordem.map(o => item(TONS[o.lado][tom(o.k)], o.nome))) : null,
-      pares.length ? g : h("p", { class: "vazio" }, "Sem base do ano anterior."),
-      null);
+      pares.length ? g : h("p", { class: "vazio" }, "Sem base do ano anterior."));
     const desenhar = () => {
       if (!pares.length) return;
       g.style.height = Math.max(220, maxLinhas * ordem.length * 18 + maxLinhas * 14 + 20) + "px";
@@ -48,7 +48,8 @@ export function blocoMercado(B, c, est, setUI, ordemSeg) {
           return { value: x, itemStyle: { borderRadius: x < 0 ? [4, 0, 0, 4] : [0, 4, 4, 0] }, label: { position: x < 0 ? "left" : "right", color: x > 0 ? "#0E9F6E" : x < 0 ? "#E0483D" : "#5C667A" } }; }),
         label: { show: true, fontSize: 12.5, fontWeight: 600, formatter: p => (p.value == null ? "" : fmt.sinal(p.value) + "%") } }));
       series[0].markLine = { silent: true, symbol: "none", label: { show: false }, lineStyle: { color: "#9AA3B2", type: "solid", width: 1 }, data: [{ xAxis: 0 }] };
-      const folga = x => Math.max((Math.max(0, x.max) - Math.min(0, x.min)) * 0.32, 1);
+      const lim = x => (Number.isFinite(x) ? x : 0); // sem nenhum valor o ECharts devolve ±Infinity
+      const folga = x => Math.max((Math.max(0, lim(x.max)) - Math.min(0, lim(x.min))) * 0.32, 1);
       const fortes = new Set(linhas.filter(l => l.forte).map(l => l.rot));
       grafico(g, {
         grid: { left: 112, right: 8, top: 4, bottom: 6 },
@@ -56,7 +57,7 @@ export function blocoMercado(B, c, est, setUI, ordemSeg) {
         yAxis: { type: "category", data: linhas.map(l => l.rot), inverse: true, axisTick: { show: false }, axisLine: { show: false },
           axisLabel: { fontSize: 12.5, interval: 0, formatter: n => (fortes.has(n) ? `{b|${n}}` : n), rich: { b: { fontWeight: 700, fontSize: 12.5, color: "#1D2433" } } },
           splitLine: { show: true, lineStyle: { color: "#EEF1F5" } } },
-        xAxis: { type: "value", show: false, min: x => Math.min(0, x.min) - folga(x), max: x => Math.max(0, x.max) + folga(x) },
+        xAxis: { type: "value", show: false, min: x => Math.min(0, lim(x.min)) - folga(x), max: x => Math.max(0, lim(x.max)) + folga(x) },
         series,
       });
     };
@@ -70,7 +71,6 @@ export function blocoMercado(B, c, est, setUI, ordemSeg) {
     if (!memo.has(id)) memo.set(id, M.agregar(B, { ...Gde(lado), meses: ms, ...(mercados ? { mercados } : {}) }, chave));
     return memo.get(id);
   };
-  const filtroCat = c.segs ? " das categorias filtradas" : "";
   const per = fmt.rotPeriodo(est.f.modo, c.meses);
 
   // por categoria, no mercado do filtro de Regional
@@ -80,15 +80,14 @@ export function blocoMercado(B, c, est, setUI, ordemSeg) {
   const somaSeg = (lado, ms, campo) => segs.reduce((a, s) => a + (mSeg(lado, ms).get(s)?.[campo] ?? 0), 0);
   const linhasCat = [...(segs.length > 1 ? [{ rot: "Mercado total", forte: true, val: somaSeg }] : []),
     ...segs.map(s => ({ rot: nomeSeg(s), val: (lado, ms, campo) => mSeg(lado, ms).get(s)?.[campo] ?? 0 }))];
-  const cCat = cartaoVar("Mercado Total | Variação x Categoria", `${fmt.regiao(c.mercado)} · ${per} · % vs ano anterior`, linhasCat, "mcv", `Mercado = todas as marcas${filtroCat}.`);
+  const cCat = cartaoVar("Mercado Total | Variação x Categoria", `${fmt.regiao(c.mercado)} · ${per} · % vs ano anterior`, linhasCat, "mcv");
 
   // por região: Brasil e as 7 regionais, sempre todas (qualquer que seja o filtro de Regional)
   const regs = ["T.BR", ...M.REGIOES.filter(r => B.idx.mercado.has(r))];
   const porReg = r => B.dims.mercado[B.mercado[r]];
   const mReg = (lado, ms) => mapa(lado, ms, "reg", porReg, regs);
   const linhasReg = regs.map(r => ({ rot: fmt.regiao(r), forte: r === "T.BR" || r === c.mercado, val: (lado, ms, campo) => mReg(lado, ms).get(r)?.[campo] ?? 0 }));
-  const cReg = cartaoVar("Mercado Total | Variação x Região", `Brasil e 7 regionais · ${per} · % vs ano anterior`, linhasReg, "mrv",
-    `Mercado = todas as marcas${filtroCat}. Mostra sempre todas as regiões, qualquer que seja a regional escolhida no topo; o Brasil inclui o Norte, que não é lido por região.`);
+  const cReg = cartaoVar("Mercado Total | Variação x Região", `Brasil e 7 regionais · ${per} · % vs ano anterior`, linhasReg, "mrv");
 
   maxLinhas = Math.max(linhasCat.length, linhasReg.length);
   return { els: [h("div", { class: "grade2 par-mercado" }, cCat.el, cReg.el)], desenhar() { cCat.desenhar(); cReg.desenhar(); } };

@@ -3,7 +3,7 @@
 import { carregar, sair } from "./dados.js";
 import { mes, regiao } from "./formato.js";
 import { abrirExportar } from "./exportar.js";
-import { REGIOES } from "./metricas.js";
+import { REGIOES, contexto } from "./metricas.js";
 import { renderOverview } from "./telas/overview.js";
 import { renderCategorias } from "./telas/categorias.js";
 import { renderRegional } from "./telas/regional.js";
@@ -38,8 +38,26 @@ function lerHash() {
   }
   for (const [k, v] of Object.entries(PADRAO_UI)) est.ui[k] = p.get(k) ?? v;
   // link antigo: a regional do detalhamento era um parâmetro próprio; hoje é o filtro de Região
-  if (p.get("reg") && !p.get("mercado")) est.f.mercado = p.get("reg");
+  // "reg" = regional mostrada na aba Regionais enquanto o filtro geral está em Brasil (em link antigo, era a regional do detalhamento)
+  if (p.get("reg") && !p.get("mercado")) { if (est.aba === "regional") est.regAba = p.get("reg"); else est.f.mercado = p.get("reg"); }
+  sanear();
 }
+/** Valor de filtro que não existe na base (link antigo, digitado à mão ou de outro mês) é descartado, em vez de travar a tela ou zerar tudo sem aviso. */
+function sanear() {
+  if (!B) return;
+  const D = B.dims, f = est.f;
+  if (!D.mercado.includes(f.mercado)) f.mercado = PADRAO_F.mercado;
+  if (!D.periodo.includes(f.corte)) f.corte = "";
+  if (!MODOS.includes(f.modo)) f.modo = PADRAO_F.modo;
+  f.seg = f.seg.filter(s => D.seg.includes(s));
+  f.marca = f.marca.filter(m => B.marcaFab.has(m));
+  f.emb = f.emb.filter(e => D.emb.includes(e));
+  // canal: só recortes da mesma regional, do mesmo grupo e sem sobreposição (a soma só faz sentido assim)
+  const AB = B.ab, fica = [];
+  for (const n of f.canal) { const m = AB?.mercados[n]; if (m && fica.every(x => AB.mercados[x].pai === m.pai && AB.mercados[x].grupo === m.grupo && !sobrepoe(AB.mercados[x].rot, m.rot))) fica.push(n); }
+  f.canal = fica;
+}
+const sobrepoe = (a, b) => a !== b && (a.startsWith(b + " ") || b.startsWith(a + " "));
 function gravarHash(empilhar = false) {
   const p = new URLSearchParams({ aba: est.aba });
   for (const [k, v] of Object.entries(PADRAO_F)) {
@@ -47,6 +65,7 @@ function gravarHash(empilhar = false) {
     if (Array.isArray(x) ? x.length : x !== v) p.set(k, Array.isArray(x) ? x.join(",") : x);
   }
   for (const [k, v] of Object.entries(PADRAO_UI)) if (est.ui[k] !== v) p.set(k, est.ui[k]);
+  if (est.aba === "regional" && est.f.mercado === "T.BR" && est.regAba) p.set("reg", est.regAba); // o link leva a regional que está na tela
   history[empilhar ? "pushState" : "replaceState"](null, "", "#" + p.toString());
 }
 
@@ -86,7 +105,7 @@ function multi(id, rotulo, grupos, selecionados, aoMudar) {
   const todos = grupos.flatMap(g => g.itens.map(([v]) => v));
   const sel = new Set(selecionados);
   const resumo = () => (sel.size === 0 || sel.size === todos.length ? "Todos"
-    : sel.size === 1 ? grupos.flatMap(g => g.itens).find(([v]) => sel.has(v))[1] : `${sel.size} selecionados`);
+    : sel.size === 1 ? grupos.flatMap(g => g.itens).find(([v]) => sel.has(v))?.[1] ?? "1 selecionado" : `${sel.size} selecionados`);
   const sum = el("summary", { id }, resumo());
   // "Todos" no topo da lista: marcado quando não há seleção (ou todas marcadas); clicar nele limpa a seleção
   const cTodos = el("input", { type: "checkbox" });
@@ -117,22 +136,20 @@ function montarFiltros() {
   const box = document.getElementById("filtros");
   if (!B) { box.replaceChildren(); document.getElementById("regionais").replaceChildren(); return; }
   const D = B.dims, nomeSeg = s => B.meta.segmentos?.[s] ?? s;
-  const mercados = ["T.BR", ...REGIOES.filter(r => D.mercado.includes(r))];
   const periodos = [...D.periodo].reverse();
   const fabs = [...new Set(B.marcaFab.values())].sort((a, b) => (a === "FRIBOI" ? -1 : b === "FRIBOI" ? 1 : a.localeCompare(b)));
-  const mudar = (k, v) => { est.f[k] = v; if (k === "mercado") { lembrarRegiao(v); montarFiltros(); } gravarHash(); render(); };
+  const mudar = (k, v) => { est.f[k] = v; est.ui.de = ""; gravarHash(); render(); };
   montarRegionais();
   // Canal (canal, formato, UF, região metropolitana da regional): vem do export de abertura, por marca × categoria. Vale na aba Regionais.
   // A soma só faz sentido dentro de um grupo e sem sobreposição (ex.: BA está dentro de BA + SE): ao marcar, saem os de outro grupo e os que se sobrepõem.
   const AB = B.ab, paiCanal = est.aba === "regional" ? est.regAba : null;
   const subs = AB && paiCanal ? Object.entries(AB.mercados).filter(([, m]) => m.pai === paiCanal) : [];
   est.f.canal = est.f.canal.filter(n => !AB || !paiCanal || AB.mercados[n]?.pai === paiCanal);
-  const sobrepoe = (a, b) => a !== b && (a.startsWith(b + " ") || b.startsWith(a + " "));
   const mudarCanal = v => {
     const antes = new Set(est.f.canal), novos = v.filter(n => !antes.has(n));
     let fica = v.filter(n => antes.has(n));
     for (const n of novos) { const m = AB.mercados[n]; fica = fica.filter(x => AB.mercados[x].grupo === m.grupo && !sobrepoe(AB.mercados[x].rot, m.rot)); fica.push(n); }
-    est.f.canal = fica; gravarHash(); if (fica.length !== v.length) montarFiltros(); render();
+    est.f.canal = fica; est.ui.de = ""; gravarHash(); if (fica.length !== v.length) montarFiltros(); render();
   };
   const fCanal = subs.length
     ? multi("f-canal", "Canal", Object.entries(AB.grupos).map(([g, rot]) => ({ nome: rot, soRotulo: true, itens: subs.filter(([, m]) => m.grupo === g).map(([n, m]) => [n, m.rot]) })).filter(g => g.itens.length), est.f.canal, mudarCanal)
@@ -141,7 +158,7 @@ function montarFiltros() {
   let t;
   item.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => mudar("item", item.value), 300); });
   const limpar = el("button", { type: "button" }, "Limpar filtros");
-  limpar.addEventListener("click", () => { est.f = { ...PADRAO_F, seg: [], marca: [], emb: [], canal: [] }; maisFiltros = false; lembrarRegiao("T.BR"); /* limpar volta tudo ao padrão, inclusive a regional (Brasil) */ gravarHash(); montarFiltros(); render(); });
+  limpar.addEventListener("click", () => { est.f = { ...PADRAO_F, seg: [], marca: [], emb: [], canal: [] }; est.ui.de = ""; maisFiltros = false; lembrarRegiao("T.BR"); /* limpar volta tudo ao padrão, inclusive a regional (Brasil) */ gravarHash(); montarFiltros(); render(); });
   const exportar = botaoExportar();
   const fMarca =
     multi("f-marca", "Fabricante / Marca", fabs.map(f => ({
@@ -185,7 +202,7 @@ function montarRegionais() {
     ...mercados.map(m => {
       const fora = soRegionais && m === "T.BR";
       const b = el("button", { type: "button", "aria-pressed": String(ativo === m), disabled: fora ? "" : null, title: fora ? "A aba Regionais mostra uma regional por vez. Brasil está na Visão geral." : null }, regiao(m));
-      b.addEventListener("click", () => { est.f.mercado = m; lembrarRegiao(m); montarFiltros(); gravarHash(); render(); });
+      b.addEventListener("click", () => { est.f.mercado = m; est.ui.de = ""; lembrarRegiao(m); montarFiltros(); gravarHash(); render(); });
       return b;
     }), botaoExportar());
 }
@@ -198,6 +215,9 @@ function avisoFiltros() {
     : "a busca restringe só os números da marca (caixas e tabelas); mercado, share por marca e distribuição seguem com a categoria inteira."]);
   if (f.marca.length && a === "concorrencia") linhas.push(["Fabricante / Marca", "não se aplica nesta aba: ela sempre compara Friboi com os concorrentes."]);
   if (f.modo !== "YTD" && a !== "itens") linhas.push(["Período", "gráficos mês a mês mostram sempre 13 meses até o mês escolhido; gráficos de 3 anos com \"YTD\" no título são sempre acumulado do ano."]);
+  // período que começa antes do primeiro mês da base: os totais somam só os meses que existem
+  const c = contexto(B, f), faltam = c.meses.filter(p => !B.idx.periodo.has(p));
+  if (faltam.length) linhas.unshift(["Período incompleto", `a base começa em ${mes(B.dims.periodo[0])}; ${faltam.length === 1 ? "falta 1 mês" : `faltam ${faltam.length} meses`} do período escolhido (${ROT_MODO[f.modo].toLowerCase()} até ${mes(c.corte)}). Os números somam só os meses disponíveis.`]);
   if (!linhas.length) return null;
   return el("div", { class: "aviso aviso-filtros" }, el("b", {}, "Como os filtros valem aqui"), el("ul", {}, ...linhas.map(([k, t]) => el("li", {}, el("b", {}, k + ": "), t))));
 }
@@ -218,7 +238,8 @@ function render() {
   aba.render(raiz, B, est, mudancas => { Object.assign(est.ui, mudancas); gravarHash(); render(); },
     // setF: muda filtros; com { aba } também troca de aba, empilhando no histórico para o botão Voltar do navegador devolver o recorte anterior
     ({ aba: destino, de, ui, ...mudancas }) => {
-      if (destino) { gravarHash(); est.ui.de = de ?? ""; est.aba = destino; }
+      if (destino) { gravarHash(); est.ui.de = de ?? ""; est.aba = destino; est.podeVoltar = true; }
+      else if (Object.keys(mudancas).length) est.ui.de = "";
       if (ui) Object.assign(est.ui, ui);
       Object.assign(est.f, mudancas); if (mudancas.mercado) lembrarRegiao(mudancas.mercado); gravarHash(!!destino); montarFiltros(); render(); window.scrollTo({ top: 0 });
     });
@@ -264,23 +285,25 @@ async function iniciar() {
     return;
   }
   B = r.B;
+  sanear();
   if (semRecorte) { const m = regiaoLembrada(); if (m && B.dims.mercado.includes(m)) est.f.mercado = m; }
   if (r.cifrado) {
     const bSair = el("button", { type: "button", class: "sair", title: "Apaga a chave guardada neste navegador" }, "Sair");
     bSair.addEventListener("click", () => { sair(); location.reload(); });
     document.querySelector(".topo").append(bSair);
   }
+  montarFiltros(); // define a regional da aba Regionais antes de gravar a URL
   gravarHash();
-  montarFiltros();
   montarRodape();
   render();
 }
 
 const aoNavegar = () => { lerHash(); montarFiltros(); render(); };
-window.addEventListener("hashchange", aoNavegar);
-window.addEventListener("popstate", aoNavegar);
-let tm;
+window.addEventListener("hashchange", aoNavegar); // voltar/avançar do navegador e link colado (pushState/replaceState não disparam)
+let tm, largura = window.innerWidth;
 window.addEventListener("resize", () => {
+  if (window.innerWidth === largura) return; // no celular, teclado e barra de endereço mudam só a altura: não redesenha (apagaria o que está sendo digitado)
+  largura = window.innerWidth;
   clearTimeout(tm);
   tm = setTimeout(() => { if (B) render(); }, 200); // redesenha: há gráficos que escolhem rótulos e folgas pela largura
 });

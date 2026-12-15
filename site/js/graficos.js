@@ -18,7 +18,8 @@ export function linhas(el, xs, series, fmtV, opc = {}) {
     if (vistos.every(v => Math.abs(v - fim(x)) >= faixa * 0.07)) { comFim.add(x); vistos.push(fim(x)); }
   }
   grafico(el, {
-    grid: { left: 44, right: opc.semRotuloFim ? 14 : 54, top: 34, bottom: opc.zoom ? 56 : 24 },
+    _exp: opc._exp,
+    grid: { left: 44, right: opc.semRotuloFim ? 14 : 54, top: series.some(s => s.rotulos) ? 48 : 34, bottom: opc.zoom ? 56 : 24 },
     legend: { top: 0, type: "scroll", itemWidth: 14, itemHeight: 8, textStyle: { fontSize: 12.5 } },
     tooltip: { trigger: "axis", valueFormatter: v => (v == null ? "—" : fmtV(v) + (opc.un ?? "")) },
     xAxis: { ...eixoCat(xs, { interval: "auto" }), boundaryGap: false },
@@ -42,6 +43,7 @@ export function agrupadas(el, cats, series, fmtV, opc = {}) {
   // muitas barras lado a lado: rótulo na vertical para caber com fonte maior
   if (opc.vertical == null && cats.length * series.length > 10) opc = { ...opc, vertical: true };
   grafico(el, {
+    _exp: opc._exp,
     grid: { left: opc.semEixo ? 8 : 40, right: 8, top: 30, bottom: opc.rotacao ? 46 : 24 },
     legend: { top: 0, itemWidth: 10, itemHeight: 10, textStyle: { fontSize: 12.5 } },
     tooltip: { trigger: "axis", valueFormatter: v => (v == null ? "—" : fmtV(v) + (opc.un ?? "")) },

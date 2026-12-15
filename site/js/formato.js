@@ -7,7 +7,10 @@ const nf = d => {
 const ok = x => x != null && Number.isFinite(x);
 const MES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 
-export const num = (x, d = 0) => (ok(x) ? nf(d).format(x) : "—");
+// um só arredondamento em todo o painel (o do Intl, meio para cima) e um só sinal de menos (U+2212)
+export const num = (x, d = 0) => (ok(x) ? nf(d).format(x).replace(/^-/, "−") : "—");
+/** Sinal do número já arredondado em d casas: 0 quando arredonda para zero. */
+const sinalDe = (x, d) => (/[1-9]/.test(nf(d).format(Math.abs(x))) ? Math.sign(x) : 0);
 export const casasT = v => (Math.abs(v) < 100 ? 1 : 0);
 // abaixo de 100 kg a tonelada com 1 casa viraria "0,0 t": mostra em kg
 const miudo = kg => kg !== 0 && Math.abs(kg) < 100;
@@ -17,11 +20,11 @@ export const mi = val => (!ok(val) ? "—" : pouco(val) ? "R$ " + num(val / 1000
 export const pct = x => (ok(x) ? num(x, 1) + "%" : "—");
 export const sinal = (x, d = 1) => {
   if (!ok(x)) return "—";
-  const r = Number(x.toFixed(d));
-  return (r > 0 ? "+" : r < 0 ? "−" : "±") + num(Math.abs(r), d);
+  const s = sinalDe(x, d);
+  return (s > 0 ? "+" : s < 0 ? "−" : "±") + nf(d).format(Math.abs(x));
 };
 export const pp = x => (ok(x) ? sinal(x) + " p.p." : "—");
-export const ppt = x => (ok(x) ? sinal(x) + " p.p." : "—"); // grafia usada na Visão geral
+export const ppt = pp;
 export const varPct = x => (ok(x) ? sinal(x) + "%" : "—");
 export const preco = (val, kg) => (kg >= 1000 ? "R$ " + num(val / kg, 2) : "");
 export const mes = p => `${MES[+p.slice(5) - 1]}/${p.slice(2, 4)}`;
@@ -30,7 +33,7 @@ export const periodo = ms => (!ms?.length ? "—" : ms.length === 1 ? mes(ms[0])
   : ms[0].slice(0, 4) === ms.at(-1).slice(0, 4) ? `${MES[+ms[0].slice(5) - 1]}–${mes(ms.at(-1))}` : `${mes(ms[0])}–${mes(ms.at(-1))}`);
 /** Rótulo do período escolhido. "YTD" só para o acumulado do ano. */
 export const rotPeriodo = (modo, ms) => (modo === "YTD" ? "YTD " : modo === "Últimos 3 meses" ? "últimos 3 meses, " : modo === "12 meses móveis" ? "últimos 12 meses, " : "") + periodo(ms);
-export const classeVar = (x, d = 1) => (!ok(x) ? "" : Number(x.toFixed(d)) > 0 ? "sobe" : Number(x.toFixed(d)) < 0 ? "desce" : "");
+export const classeVar = (x, d = 1) => (!ok(x) ? "" : sinalDe(x, d) > 0 ? "sobe" : sinalDe(x, d) < 0 ? "desce" : "");
 // valor de uma medida: kg -> t, val -> R$ mi
 export const medida = (campo, v) => (campo === "val" ? mi(v) : t(v));
 export const deltaMedida = (campo, d) =>

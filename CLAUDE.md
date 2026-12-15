@@ -84,6 +84,7 @@ referencias/        imagem do Power BI e prints do check
 - Escala de fontes única em todas as abas (bloco "padronização de fontes" no fim de `site/css/style.css`): título de cartão 16/700,
   título de seção 18/700, rótulo de caixa 14,5/700 escuro, número de caixa 30, corpo e tabela 13,5, apoio 12,5.
 - Cor de marca só por `corMarca()` / `corFab()` de `site/js/cores.js`; marca nova fora da paleta recebe cor de reserva fixa pelo nome.
+  Cor do foco (Friboi ou a marca filtrada) só por `c.corFoco` do contexto. Listas de fabricantes nunca fixas no código: sempre os maiores em volume no recorte (auditoria de 15/12/2026, doc 02 §0a-26).
 - Desktop primeiro (1366×768 sem rolagem horizontal), legível no celular.
 - "Ver em tabela" e Exportar (15/12/2026): todo gráfico passa por `grafico()` de `site/js/ui.js`, que o registra em `site/js/exportar.js`;
   daí saem o link "ver em tabela" e a exportação da aba em PowerPoint (gráficos nativos editáveis, PptxGenJS em `site/vendor/`) ou PDF

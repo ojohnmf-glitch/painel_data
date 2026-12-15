@@ -105,4 +105,5 @@ export function montar(meta, fatos, distrib, sinais = null, abertura = null) {
   return B;
 }
 
-export const chaveLinha = (m, p, i) => m * 1e6 + p * 1e3 + i;
+// sem colisão até 4.096 meses e 1.048.576 itens (a base tem dezenas de meses e centenas de itens)
+export const chaveLinha = (m, p, i) => (m * 4096 + p) * 1048576 + i;
