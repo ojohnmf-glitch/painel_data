@@ -35,13 +35,16 @@ button, select, input { font: inherit; color: inherit; }
 /* ---------- filtros ---------- */
 .filtros { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px 14px; padding: 12px 24px 16px; align-items: end; background: var(--cartao); box-shadow: 0 2px 4px rgba(16, 24, 40, .08); position: relative; z-index: 5; }
 .filtros label, .filtros .campo { display: flex; flex-direction: column; gap: 6px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--suave); position: relative; min-width: 0; }
-.filtros select, .filtros input, .filtros > button, details.multi summary {
+.filtros select, .filtros input, details.multi summary {
   height: 40px; padding: 0 12px; border: 1px solid var(--borda-forte); border-radius: 8px; background: var(--cartao);
   font-size: 14px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--texto); min-width: 0; width: 100%;
 }
-.filtros select, .filtros > button, details.multi summary { cursor: pointer; }
-.filtros > button { font-weight: 700; color: var(--marinho); border: 1.5px solid var(--marinho); }
-.filtros > button:hover { background: var(--marinho); color: #fff; }
+.filtros select, details.multi summary { cursor: pointer; }
+/* ações dos filtros: discretas, em texto, para não disputar com os filtros */
+.filtros .acoes { display: flex; align-items: center; gap: 14px; height: 40px; min-width: 0; }
+@media (max-width: 700px) { .filtros .acoes { grid-column: 1 / -1; height: auto; } }
+.filtros .acoes button { padding: 4px 0; border: 0; background: none; font: inherit; font-size: 12.5px; font-weight: 500; color: var(--suave); cursor: pointer; text-decoration: underline; text-decoration-color: var(--borda-forte); text-underline-offset: 3px; white-space: nowrap; }
+.filtros .acoes button:hover { color: var(--marinho); text-decoration-color: var(--marinho); }
 details.multi { position: relative; }
 details.multi summary { list-style: none; display: flex; align-items: center; padding-right: 26px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 details.multi summary::-webkit-details-marker { display: none; }

@@ -133,14 +133,15 @@ function montarFiltros() {
   item.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => mudar("item", item.value), 300); });
   const limpar = el("button", { type: "button" }, "Limpar filtros");
   limpar.addEventListener("click", () => { est.f = { ...PADRAO_F, mercado: est.f.mercado, seg: [], marca: [], emb: [] }; maisFiltros = false; /* a regional não é "filtro": continua a escolhida */ gravarHash(); montarFiltros(); render(); });
-  const avancados = [
+  const fMarca =
     multi("f-marca", "Fabricante / Marca", fabs.map(f => ({
       nome: f, itens: [...B.marcaFab].filter(([, fb]) => fb === f).map(([m]) => [m, m]).sort((a, b) => a[0].localeCompare(b[0])),
-    })), est.f.marca, v => mudar("marca", v)),
+    })), est.f.marca, v => mudar("marca", v));
+  const avancados = [
     multi("f-emb", "Embalagem", [{ itens: [...D.emb].sort((a, b) => parseFloat(a) - parseFloat(b)).map(e => [e, e]) }], est.f.emb, v => mudar("emb", v)),
     el("label", { for: "f-item" }, "Item", item),
   ];
-  const nAtivos = (est.f.marca.length ? 1 : 0) + (est.f.emb.length ? 1 : 0) + (est.f.item ? 1 : 0);
+  const nAtivos = (est.f.emb.length ? 1 : 0) + (est.f.item ? 1 : 0);
   if (nAtivos) maisFiltros = true;
   const mais = el("button", { type: "button", class: "sec", "aria-expanded": String(maisFiltros) }, maisFiltros ? "Menos filtros" : `Mais filtros${nAtivos ? ` (${nAtivos})` : ""}`);
   mais.addEventListener("click", () => { maisFiltros = !maisFiltros; montarFiltros(); });
@@ -148,8 +149,9 @@ function montarFiltros() {
     select("f-corte", "Mês", periodos.map(p => [p, mes(p)]), est.f.corte || periodos[0], v => mudar("corte", v)),
     select("f-modo", "Período", MODOS.map(m => [m, ROT_MODO[m]]), est.f.modo, v => mudar("modo", v)),
     multi("f-seg", "Categoria", [{ itens: D.seg.map(s => [s, nomeSeg(s)]) }], est.f.seg, v => mudar("seg", v)),
+    fMarca,
     ...(maisFiltros ? avancados : []),
-    mais, limpar,
+    el("div", { class: "acoes" }, mais, limpar),
   );
 }
 

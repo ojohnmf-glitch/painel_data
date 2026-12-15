@@ -199,6 +199,9 @@ A pedido do John (substitui o que o §0 diz sobre o filtro Medida e o aviso da r
   volume; valor continua onde tem visão própria (share valor, botão Volume / Valor dos cartões de share, colunas de valor das tabelas,
   variação de valor do mercado). Link antigo com `medida=` na URL é ignorado.
 
+- (mesmo dia, depois) **Fabricante / Marca** passou a ficar sempre visível, ao lado de Categoria; "Mais filtros" abre só Embalagem e
+  Item. "Mais/Menos filtros" e "Limpar filtros" viraram links de texto discretos (cinza, sublinhado), para não disputar com os filtros.
+
 ## 0b. Resumo (aba inicial, para o comercial) — HISTÓRICO, aba removida em 07/12/2026 — incluída em 04/12/2026 a pedido do John
 Objetivo: responder em 10 segundos "como estamos vendendo, onde e contra quem", sem jargão.
 - Frase de abertura gerada dos números (vendas do foco, variação vs ano passado, share "de cada 100 kg", mercado). Só descreve.
