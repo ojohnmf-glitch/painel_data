@@ -197,6 +197,7 @@ export function renderConcorrencia(raiz, B, est, setUI, setF) {
   const serie = f => meses.map(p => { const t = tm.get(p); return t?.[campo] > 0 ? M.razao(fm.get(`${p}|${f}`)?.[campo] ?? 0, t[campo]) : null; });
   const estreito = gMes.clientWidth < 600;
   grafico(gMes, {
+    _exp: { titulo: "13 meses" },
     grid: { left: 16, right: 24, top: 36, bottom: 26 },
     legend: { top: 0, textStyle: { fontSize: 12.5 } },
     tooltip: { trigger: "axis", valueFormatter: v => (v == null ? "—" : fmt.pct(v)) },
@@ -218,6 +219,7 @@ export function renderConcorrencia(raiz, B, est, setUI, setF) {
     const porAno = anos.map(a => { const Ga = { ...G, meses: mesesAno(a) }; return { a, f: M.agregar(B, Ga, porFab), t: M.total(M.agregar(B, Ga)) }; });
     const riv3 = rivais.slice(0, 3), v = (x, f) => M.razao(x.f.get(f)?.[campo] ?? 0, x.t[campo]);
     grafico(gYtd, {
+      _exp: { titulo: "YTD, 3 anos" },
       grid: { left: 8, right: 8, top: 34, bottom: 24 },
       legend: { top: 0, itemWidth: 10, itemHeight: 10, textStyle: { fontSize: 12.5 } },
       tooltip: { trigger: "axis", valueFormatter: x => (x == null ? "—" : fmt.pct(x)) },

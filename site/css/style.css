@@ -496,3 +496,47 @@ table.itens .txt .ponto { margin-right: 7px; }
 select.cmp-add { height: 34px; max-width: 320px; border-style: dashed; font-weight: 600; color: var(--marinho); }
 .cmp-met { margin-top: 16px; }
 table.itens:not(.cmp) th, table.itens:not(.cmp) td { padding-left: 7px; padding-right: 7px; } table.itens:not(.cmp) .txt { max-width: 215px; }
+
+/* ---------- "ver em tabela", caixa de diálogo e exportação ---------- */
+.ver-tabela { display: block; margin: 2px 0 0 auto; padding: 2px 0; border: 0; background: none; font: inherit; font-size: 12px; color: var(--suave); cursor: pointer; text-decoration: underline; text-decoration-color: var(--borda-forte); text-underline-offset: 3px; }
+.ver-tabela:hover { color: var(--marinho); text-decoration-color: var(--marinho); }
+.filtros .acoes button.exportar { margin-left: 6px; padding: 6px 14px; border: 1.5px solid var(--marinho); border-radius: 8px; background: #fff; color: var(--marinho); font-weight: 700; text-decoration: none; }
+.filtros .acoes button.exportar:hover { background: var(--marinho); color: #fff; }
+dialog.caixa { width: min(860px, 94vw); max-height: 88vh; padding: 0; border: 0; border-radius: 14px; box-shadow: 0 24px 60px rgba(16,24,40,.28); color: var(--texto); }
+dialog.caixa[open] { display: flex; flex-direction: column; }
+dialog.caixa::backdrop { background: rgba(18,26,86,.38); }
+dialog.caixa > header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 18px 20px 10px; }
+dialog.caixa > header h2 { margin: 0 0 3px; font-size: 16px; font-weight: 700; } dialog.caixa > header .sub { font-size: 12.5px; color: var(--suave); }
+dialog.caixa .fechar { flex: none; width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--painel); font-size: 20px; line-height: 1; cursor: pointer; color: var(--suave); }
+dialog.caixa .fechar:hover { background: var(--borda); color: var(--texto); }
+dialog.caixa .corpo-caixa { margin: 0 20px; }
+dialog.caixa > .tabela-wrap, dialog.caixa > div { overflow: auto; min-height: 0; }
+dialog.caixa > footer { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; padding: 12px 20px 16px; border-top: 1px solid var(--borda); margin-top: 12px; }
+dialog.caixa > footer .sub { font-size: 12px; color: var(--suave); } .acoes-caixa { display: flex; gap: 10px; flex-wrap: wrap; }
+dialog.caixa .btn-sec { height: 36px; padding: 0 16px; } dialog.caixa .btn-sec:disabled { opacity: .5; cursor: default; }
+table.dados-graf th i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+table.dados-graf thead th { position: sticky; top: 0; background: var(--cartao); }
+.exp-topo { display: flex; gap: 16px; align-items: center; margin: 0 20px 8px; } .exp-aviso { margin-left: auto; font-size: 12.5px; color: var(--marinho); font-weight: 600; }
+button.ligacao { padding: 0; border: 0; background: none; font: inherit; font-size: 12.5px; color: var(--suave); text-decoration: underline; cursor: pointer; }
+.exp-lista { display: grid; gap: 2px; border: 1px solid var(--borda); border-radius: 10px; padding: 6px; max-height: 46vh; overflow: auto; }
+.exp-lista label { display: grid; grid-template-columns: 18px 62px 1fr; gap: 10px; align-items: center; padding: 7px 8px; border-radius: 7px; font-size: 13.5px; cursor: pointer; }
+.exp-lista label:hover { background: var(--painel); } .exp-lista .tipo { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--suave); }
+#folha-pdf { display: none; }
+@media print {
+  @page { size: A4 landscape; margin: 10mm; }
+  body.imprimindo { background: #fff; }
+  body.imprimindo > *:not(#folha-pdf) { display: none !important; }
+  body.imprimindo #folha-pdf { display: block; }
+  #folha-pdf .pg { break-after: page; break-inside: auto; border-top: 5px solid #121A56; padding-top: 8px; }
+  #folha-pdf .pg:last-child { break-after: auto; }
+  #folha-pdf h1 { margin: 0 0 2px; font-size: 18px; color: #121A56; } #folha-pdf .sub { margin: 0 0 8px; font-size: 11px; color: #5B6478; }
+  #folha-pdf img { display: block; width: 100%; max-height: 150mm; object-fit: contain; }
+  #folha-pdf table { width: 100%; font-size: 10.5px; } #folha-pdf table th, #folha-pdf table td { padding: 4px 6px; white-space: normal; max-width: none; position: static; } #folha-pdf tr { break-inside: avoid; }
+  #folha-pdf .leg { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11px; margin-bottom: 6px; } #folha-pdf .leg i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
+  #folha-pdf .fonte { margin: 8px 0 0; font-size: 9.5px; color: #5B6478; }
+  #folha-pdf * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+.regioes button.exportar { margin-left: auto; height: 36px; padding: 0 18px; border: 1.5px solid var(--marinho); border-radius: 8px; background: #fff; color: var(--marinho); font-size: 13px; font-weight: 700; }
+.regioes button.exportar:hover { background: var(--marinho); color: #fff; }
+.filtros .acoes button.exportar { display: none; }
+@media (max-width: 700px) { .regioes button.exportar { display: none; } .filtros .acoes button.exportar { display: inline-block; } }

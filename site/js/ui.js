@@ -1,4 +1,5 @@
 // Componentes de tela compartilhados entre as abas.
+import { anotar } from "./exportar.js";
 export const h = (tag, attrs = {}, ...filhos) => {
   const n = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) if (v != null) n.setAttribute(k, v);
@@ -27,7 +28,10 @@ echarts.registerTheme("painel", {
 });
 export const grafico = (el, opcao) => {
   const ch = echarts.getInstanceByDom(el) || echarts.init(el, "painel", { renderer: "canvas" });
-  ch.setOption({ animation: false, textStyle: { fontFamily: "Inter, Segoe UI, system-ui, sans-serif" }, ...opcao }, true);
+  // _exp = dados só para "ver em tabela" e exportação (título extra, formato, escala); não vai para o ECharts
+  const { _exp, ...opc } = opcao;
+  ch.setOption({ animation: false, textStyle: { fontFamily: "Inter, Segoe UI, system-ui, sans-serif" }, ...opc }, true);
+  anotar(el, opcao);
   return ch;
 };
 export const cartao = (titulo, sub, ...corpo) =>

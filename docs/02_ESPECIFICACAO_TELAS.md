@@ -544,3 +544,25 @@ confundir com as outras linhas); as demais ficam só com o rótulo do último m�
   Categorias, a marca clicada na legenda/seleção quando houver.
 - Aplicado em Regionais (share, preço, DN, DP) e Categorias (preço por marca, DN, DP), além dos três que já seguiam a regra.
 - Fora da regra: comparador de SKUs (Itens), onde nenhum SKU é o principal.
+
+## 0a-25. "Ver em tabela" e Exportar (PowerPoint editável / PDF) (15/12/2026)
+
+Pedido do John. Um mecanismo único em `site/js/exportar.js`, alimentado pelo `grafico()` de `site/js/ui.js` (que guarda no elemento a
+opção do ECharts já desenhada). Nenhuma regra de negócio nova: só se lê o que a tela calculou.
+
+**Ver em tabela.** Todo gráfico do painel (linhas e barras; hoje são todos) ganha um link discreto "ver em tabela" logo abaixo. Abre
+uma caixa com categorias nas linhas e séries nas colunas, no mesmo formato de número do gráfico, rodapé de fonte e botão "Copiar para
+o Excel" (números sem unidade, vírgula decimal). Gráfico novo entra sozinho; se precisar de título extra, formato ou escala própria,
+passar `_exp: { titulo, fmt, escala, serie, eixo }` na opção.
+
+**Exportar.** Botão "Exportar" à direita da faixa de regionais (no celular, junto de "Limpar filtros"). Lista os gráficos e tabelas da
+aba aberta, com os filtros da tela; a pessoa marca o que quer e escolhe:
+- **PowerPoint (.pptx)**: um slide por visualização, 16:9, título, recorte e rodapé de fonte. Gráfico = gráfico nativo do PowerPoint
+  (editável: dados, cores, rótulos), com as cores de marca. Tabela = tabela nativa, 14 linhas por slide, com as cores de fundo da tela.
+  Biblioteca PptxGenJS 4.0.1 (MIT) copiada em `site/vendor/pptxgen.bundle.js`, carregada só na hora de exportar.
+- **PDF**: monta uma folha de impressão (A4 deitado, uma visualização por página) e abre a impressão do navegador; a pessoa escolhe
+  "Salvar como PDF". Sem biblioteca extra.
+
+Limites conhecidos: no PowerPoint as linhas tracejadas saem contínuas e só gráficos com até 2 linhas levam rótulo em todos os pontos
+(a biblioteca não permite por série); caixas de número (KPI) não são exportadas. O arquivo exportado carrega o rodapé
+"uso interno JBS — confidencial" em toda página.

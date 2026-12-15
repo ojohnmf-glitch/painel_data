@@ -85,6 +85,9 @@ referencias/        imagem do Power BI e prints do check
   título de seção 18/700, rótulo de caixa 14,5/700 escuro, número de caixa 30, corpo e tabela 13,5, apoio 12,5.
 - Cor de marca só por `corMarca()` / `corFab()` de `site/js/cores.js`; marca nova fora da paleta recebe cor de reserva fixa pelo nome.
 - Desktop primeiro (1366×768 sem rolagem horizontal), legível no celular.
+- "Ver em tabela" e Exportar (15/12/2026): todo gráfico passa por `grafico()` de `site/js/ui.js`, que o registra em `site/js/exportar.js`;
+  daí saem o link "ver em tabela" e a exportação da aba em PowerPoint (gráficos nativos editáveis, PptxGenJS em `site/vendor/`) ou PDF
+  (impressão do navegador). Gráfico novo: usar `grafico()`/`linhas()`/`agrupadas()` e ele entra sozinho.
 
 ## Convenções técnicas
 - Ler exports NIQ: cabeçalho é a linha cuja coluna A == "Markets"; dados até a linha em branco antes do rodapé "Exportado:".

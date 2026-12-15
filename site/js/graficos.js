@@ -1,12 +1,13 @@
 // Gráficos reutilizáveis (ECharts). Formatação sempre pt-BR via fmtV.
 import { grafico, h, degrade } from "./ui.js";
 import { COR } from "./cores.js";
+import { desanotar } from "./exportar.js";
 
 const eixoCat = (dados, extra = {}) => ({ type: "category", data: dados, axisTick: { show: false }, axisLabel: { fontSize: 12.5, interval: 0, ...extra } });
 const eixoVal = (fmtV, extra = {}) => ({ type: "value", axisLabel: { fontSize: 12.5, formatter: v => fmtV(v) }, splitLine: { lineStyle: { color: "#eee" } }, ...extra });
 // eixo com unidade: "%" sem casas sobrando (60% e não 60,0%)
 const comUn = (fmtV, un) => (un === "%" ? v => String(+v.toFixed(1)).replace(".", ",") + "%" : v => fmtV(v) + (un ?? ""));
-const semDado = el => { echarts.getInstanceByDom(el)?.dispose(); el.replaceChildren(h("p", { class: "vazio" }, "Sem dado no recorte.")); };
+const semDado = el => { desanotar(el); echarts.getInstanceByDom(el)?.dispose(); el.replaceChildren(h("p", { class: "vazio" }, "Sem dado no recorte.")); };
 
 export function linhas(el, xs, series, fmtV, opc = {}) {
   if (!series.length) return semDado(el);

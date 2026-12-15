@@ -2,6 +2,7 @@
 // Regra de negócio fica no Python; aqui só agregação do que já veio tratado.
 import { carregar, sair } from "./dados.js";
 import { mes, regiao } from "./formato.js";
+import { abrirExportar } from "./exportar.js";
 import { REGIOES } from "./metricas.js";
 import { renderOverview } from "./telas/overview.js";
 import { renderCategorias } from "./telas/categorias.js";
@@ -141,6 +142,7 @@ function montarFiltros() {
   item.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => mudar("item", item.value), 300); });
   const limpar = el("button", { type: "button" }, "Limpar filtros");
   limpar.addEventListener("click", () => { est.f = { ...PADRAO_F, seg: [], marca: [], emb: [], canal: [] }; maisFiltros = false; lembrarRegiao("T.BR"); /* limpar volta tudo ao padrão, inclusive a regional (Brasil) */ gravarHash(); montarFiltros(); render(); });
+  const exportar = botaoExportar();
   const fMarca =
     multi("f-marca", "Fabricante / Marca", fabs.map(f => ({
       nome: f, itens: [...B.marcaFab].filter(([, fb]) => fb === f).map(([m]) => [m, m]).sort((a, b) => a[0].localeCompare(b[0])),
@@ -159,12 +161,18 @@ function montarFiltros() {
     multi("f-seg", "Categoria", [{ itens: D.seg.map(s => [s, nomeSeg(s)]) }], est.f.seg, v => mudar("seg", v)),
     fMarca, fCanal,
     ...(maisFiltros ? avancados : []),
-    el("div", { class: "acoes" }, mais, limpar),
+    el("div", { class: "acoes" }, mais, limpar, exportar),
   );
 }
 
 // A regional é a entrada do painel para o gerente comercial: fica em botões, sempre visível, e o navegador lembra a escolha.
 // Na aba Regionais não existe leitura de Brasil: o botão fica desativado e vale a última regional usada (est.regAba).
+// Exportar: no desktop fica à direita da faixa de regionais; no celular, junto das ações dos filtros (o estilo mostra um ou outro)
+function botaoExportar() {
+  const b = el("button", { type: "button", class: "exportar", title: "Baixar gráficos e tabelas desta aba em PowerPoint (editável) ou PDF" }, "Exportar");
+  b.addEventListener("click", abrirExportar);
+  return b;
+}
 function montarRegionais() {
   if (!B) return;
   const mercados = ["T.BR", ...REGIOES.filter(r => B.dims.mercado.includes(r))];
@@ -179,7 +187,7 @@ function montarRegionais() {
       const b = el("button", { type: "button", "aria-pressed": String(ativo === m), disabled: fora ? "" : null, title: fora ? "A aba Regionais mostra uma regional por vez. Brasil está na Visão geral." : null }, regiao(m));
       b.addEventListener("click", () => { est.f.mercado = m; lembrarRegiao(m); montarFiltros(); gravarHash(); render(); });
       return b;
-    }));
+    }), botaoExportar());
 }
 
 // Filtro ativo que, por natureza do dado, não vale para algum bloco da aba: avisa no topo, em vez de deixar o número parecer filtrado.
