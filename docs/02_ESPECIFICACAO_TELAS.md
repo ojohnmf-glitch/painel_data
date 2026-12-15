@@ -601,3 +601,11 @@ Limites conhecidos: no PowerPoint as linhas tracejadas saem contínuas e só gr�
 **Mantido como está (regra documentada, não é erro)**
 - Régua de preço só com marcas com venda no período e no mês de corte; caixas de categoria sem venda ficam ocultas.
 - DN/DP de marca vem do export Marca × Segmento, então inclui os itens excluídos das vendas (agora com nota na tela).
+
+## 0a-27. Tela de login ativada (15/12/2026)
+
+- O painel passa a abrir na tela "Acesso restrito": senha única do time, opção "Lembrar neste computador" e botão "Sair" no cabeçalho.
+- Dados publicados só cifrados (`site/data/*.enc`, AES-256-GCM, chave por PBKDF2-SHA256 com 600.000 iterações); os `.json` em claro saíram do site.
+- Link com recorte (aba e filtros) é respeitado depois do login. Senha errada mostra "Senha incorreta." e não abre nada.
+- Limites: senha única (sem login por pessoa nem registro de acesso); o que foi publicado em claro antes continua no histórico do Git.
+- Trocar a senha: `python scripts/cifrar.py --nova-senha` e novo push (doc 04).

@@ -26,7 +26,9 @@ Leia antes de qualquer tarefa:
   permitida e vai pôr senha depois. Enquanto isso, `site/data/*.json` (tratados, sem UPC) vão para o Git e o site abre direto.
   Ao ativar a senha: `python scripts/cifrar.py --nova-senha` (gera `.enc` e apaga os `.json`). Avisado: o que já foi publicado em
   claro fica no histórico do Git e pode ter sido copiado; a senha protege só as publicações seguintes.
-- Regra anterior (vale de novo quando a senha for ativada): nada em claro no Git. Só vão para o repositório os arquivos `site/data/*.enc`. `entrada/`, `.xlsx`,
+- **Senha ativada em 15/12/2026 (a pedido do John).** O site abre na tela "Acesso restrito" e só `site/data/*.enc` são publicados;
+  os `.json` em claro saíram de `site/data/`. As publicações anteriores continuam no histórico do Git.
+- Regra em vigor: nada em claro no Git. Só vão para o repositório os arquivos `site/data/*.enc`. `entrada/`, `.xlsx`,
   `*.json` de dados em claro (`build/`) e a senha **nunca** são commitados. O repositório pode ser público (GitHub Free)
   ou privado (GitHub Pro); trate-o sempre como público.
 - A senha fica só na cabeça do John e num arquivo local fora do Git (`.senha_painel`, no `.gitignore`) ou na variável
