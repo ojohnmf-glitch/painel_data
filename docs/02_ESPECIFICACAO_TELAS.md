@@ -632,3 +632,10 @@ Limites conhecidos: no PowerPoint as linhas tracejadas saem contínuas e só gr�
   6. **Gap de preço** = preço da marca − preço da categoria e − preço do maior concorrente do recorte, em R$/kg, ao lado dos índices.
 - Conferido contra cálculo independente (Brasil, Fiambre, nov/26 e YTD 26): share valor, DP e os dois efeitos de Kitut; contribuição,
   inflação, preço e gap de Bordon. Todos iguais aos da tela (números não ficam no doc: dado NIQ não vai em claro para o Git).
+
+## 0a-29. Rótulos da linha de destaque só no primeiro e no último mês (16/12/2026)
+
+- Substitui o trecho de 0a-24 que mandava rotular todos os pontos da linha de destaque: agora ela leva rótulo **só no primeiro e no
+  último mês com dado**; as demais linhas continuam só com o rótulo do último mês. Os valores intermediários seguem no tooltip e em "ver em tabela".
+- Regra única em `linhas()` de `site/js/graficos.js`, então vale para Regionais, Categorias, Concorrência/Preço e Marketing.
+  A Visão geral não tem gráfico de linha com rótulo em todos os pontos e não muda.

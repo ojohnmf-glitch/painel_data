@@ -17,6 +17,8 @@ export function linhas(el, xs, series, fmtV, opc = {}) {
   for (const x of [...series].filter(x => fim(x) != null).sort((a, b) => (b.largura ?? 2) - (a.largura ?? 2) || fim(b) - fim(a))) {
     if (vistos.every(v => Math.abs(v - fim(x)) >= faixa * 0.07)) { comFim.add(x); vistos.push(fim(x)); }
   }
+  // linha de destaque: rótulo só no primeiro e no último mês com dado (pedido de 16/12/2026)
+  const pri = s => s.dados.findIndex(v => v != null), ult = s => s.dados.findLastIndex(v => v != null);
   grafico(el, {
     _exp: opc._exp,
     grid: { left: 44, right: opc.semRotuloFim ? 14 : 54, top: series.some(s => s.rotulos) ? 48 : 34, bottom: opc.zoom ? 56 : 24 },
@@ -30,10 +32,11 @@ export function linhas(el, xs, series, fmtV, opc = {}) {
       name: s.nome, type: "line", data: s.dados, connectNulls: false, symbolSize: 4,
       lineStyle: { width: s.largura ?? 2, color: s.cor, type: s.tracejado ? "dashed" : "solid", opacity: s.opacidade ?? 1 }, itemStyle: { color: s.cor, opacity: s.opacidade ?? 1 }, z: s.opacidade != null && s.opacidade < 1 ? 1 : 3,
       areaStyle: s.area ? degrade(s.cor, 0.2) : undefined, showSymbol: !s.semPontos,
-      // rótulo do último ponto em todas as linhas (as que se encostam são afastadas na vertical); a linha principal pode rotular todos os pontos
-      label: s.rotulos ? { show: true, position: "top", distance: 6, fontSize: 12.5, fontWeight: 600, color: "#1D2433", textBorderColor: "#fff", textBorderWidth: 3, formatter: p => (p.value == null ? "" : fmtV(p.value)) }
+      // rótulo do último ponto em todas as linhas (as que se encostam são afastadas na vertical); a linha principal leva rótulo também no primeiro mês
+      label: s.rotulos ? { show: true, position: "top", distance: 6, fontSize: 12.5, fontWeight: 600, color: "#1D2433", textBorderColor: "#fff", textBorderWidth: 3, formatter: p => (p.value == null || (p.dataIndex !== pri(s) && p.dataIndex !== ult(s)) ? "" : fmtV(p.value)) }
         : opc.semRotuloFim ? undefined : { show: true, position: "right", fontSize: 12.5, fontWeight: 600, color: "#1D2433", formatter: p => (p.dataIndex === s.dados.length - 1 && p.value != null && comFim.has(s) ? fmtV(p.value) : "") },
-      labelLayout: s.rotulos ? { hideOverlap: true } : undefined,
+      // o rótulo do primeiro mês vai um pouco para a direita, para não cair sobre os números do eixo
+      labelLayout: s.rotulos ? p => (p.dataIndex === pri(s) ? { dx: 18 } : {}) : undefined,
     })),
   });
 }
@@ -59,7 +62,7 @@ export function agrupadas(el, cats, series, fmtV, opc = {}) {
 
 /** Cascata: inicio, passos [{nome, v}], fim. */
 
-/** Padrão dos gráficos de linha: uma linha de destaque por gráfico leva rótulo em todos os pontos; as demais, só no último mês.
+/** Padrão dos gráficos de linha: uma linha de destaque por gráfico leva rótulo no primeiro e no último mês; as demais, só no último mês.
  *  O destaque é a primeira série (na ordem recebida, em geral por volume) que atende ao critério. */
 export function destacar(series, ehFoco) {
   const alvo = series.find(s => ehFoco(s.nome));
