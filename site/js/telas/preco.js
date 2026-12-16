@@ -5,7 +5,6 @@ import * as fmt from "../formato.js";
 import { corMarca, COR } from "../cores.js";
 import { h, cartao, div, grafico, seletor } from "../ui.js";
 import { linhas } from "../graficos.js";
-import { janela13 } from "./categorias.js";
 
 const cap = s => s[0] + s.slice(1).toLowerCase();
 
@@ -68,11 +67,12 @@ export function blocoPreco(B, f, cat, ui = {}, setUI = null) {
         h("td", {}, fmt.preco(b?.val, b?.kg)), celIdx(M.indice(M.precoKg(a), M.precoKg(b)), null));
     })));
 
-  const gRegua = div("grafico g-alta"), gEvo = div("grafico g-alta");
+  const gRegua = div("grafico g-alta");
+  const larga = sec => { sec.classList.add("larga"); return sec; };
   const grade = h("div", { class: "grade2" },
-      cartao(`Régua de preço por marca (R$/kg) — ${nome(cat)}`, `${fmt.regiao(c.mercado)} · todas as gramaturas somadas · índice entre parênteses: Categoria = 100`, gRegua,
-        h("p", { class: "nota" }, "Tracejado = preço da categoria (= 100). Só marcas com venda no período e no mês.")),
-      cartao("Preço mês a mês (R$/kg)", `${janela13(B, c.corte).length} meses · valor ÷ volume · ${c.focoNome}, maiores concorrentes e categoria · mês com menos de 1 t fica em branco`, gEvo),
+      // ocupa a largura toda: o gráfico "Preço mês a mês" saiu em 16/12/2026 (repetia a evolução do preço por marca, no bloco de cima)
+      larga(cartao(`Régua de preço por marca (R$/kg) — ${nome(cat)}`, `${fmt.regiao(c.mercado)} · todas as gramaturas somadas · índice entre parênteses: Categoria = 100`, gRegua,
+        h("p", { class: "nota" }, "Tracejado = preço da categoria (= 100). Só marcas com venda no período e no mês."))),
       h("section", { class: "cartao bloco larga" }, h("header", {}, h("h2", {}, "Preço por região (R$/kg)"), h("span", { class: "sub" }, `${nome(cat)} · mesmo período`)),
         h("div", { class: "tabela-wrap alta" }, tabReg),
         null));
@@ -93,21 +93,6 @@ export function blocoPreco(B, f, cat, ui = {}, setUI = null) {
       label: { show: true, position: "right", fontSize: 12.5, formatter: p => fmt.num(p.value, 2) + (pc ? ` (${fmt.num((p.value / pc) * 100, 0)})` : "") },
       markLine: pc ? { silent: true, symbol: "none", lineStyle: { color: COR.mercado, type: "dashed" }, label: { formatter: "Categoria = 100", position: "start", fontSize: 12.5, color: "#566074" }, data: [{ xAxis: pc }] } : undefined }],
   });
-
-  // 13 meses
-  const meses = janela13(B, c.corte), porMes = r => B.dims.periodo[B.periodo[r]];
-  const G13 = { ...G, meses };
-  const sFoco = M.agregar(B, { ...G13, marcas: c.focoMarcas }, porMes), sCat = M.agregar(B, G13, porMes);
-  const sMarca = M.agregar(B, G13, (r, i) => `${porMes(r)}|${porMarca(r, i)}`);
-  const serieP = mapa => meses.map(p => M.precoKg(mapa.get(p)));
-  linhas(gEvo, meses.map(fmt.mes), [
-    { nome: c.focoNome, cor: ACENTO, largura: 3.5, dados: serieP(sFoco), rotulos: true },
-    // o concorrente de referência entra sempre; marca sem nenhum mês com 1 t (linha vazia) não entra
-    ...[...new Set([rival, ...rivais].filter(Boolean))].map(m => ({ nome: m, cor: corMarca(m), dados: meses.map(p => M.precoKg(sMarca.get(`${p}|${m}`))) }))
-      .filter(s => s.nome === rival ? s.dados.some(v => v != null) : s.dados.filter(v => v != null).length >= 2).slice(0, 3),
-    { nome: "Categoria", cor: COR.mercado, tracejado: true, semPontos: true, dados: serieP(sCat) },
-  ], v => fmt.num(v, 2), { un: " R$/kg" });
-
   };
   return { els: [titulo, tiles, grade], desenhar };
 }

@@ -684,3 +684,13 @@ Limites conhecidos: no PowerPoint as linhas tracejadas saem contínuas e só gr�
   marca (Friboi primeiro), com as toneladas do período ao lado. A pesquisa ignora acento e maiúsculas e aceita várias palavras em
   qualquer ordem, no nome do SKU ou da marca ("feijoada bordon").
 - Enter adiciona o primeiro resultado; setas percorrem a lista; Esc ou clique fora fecha. O restante do comparador não muda.
+
+## 0a-35. Categorias — retirada de visualizações repetidas (16/12/2026)
+
+Do mapeamento de gráficos e tabelas (48 no painel), saíram três repetições, todas na aba Categorias:
+- **"Preço mês a mês (R$/kg)"** retirado: repetia "Evolução do preço ponderado por marca". A linha "FRIBOI (total)" passou para esse
+  gráfico (some quando o filtro tem uma marca só). A régua de preço passa a ocupar a largura toda.
+- **Promoção**: saiu o botão Marca / Fabricante; em Categorias fica só por marca. Por fabricante continua na aba Concorrência.
+  Link antigo com `cpg=fab` abre por marca.
+- **"<Categoria>: Brasil e regiões"**: saiu a coluna "Preço (R$/kg)", que repetia "Preço da categoria" da tabela "Preço por região".
+- Mantido por decisão do John: DN e DP por marca continuam em Regionais e em Categorias.
