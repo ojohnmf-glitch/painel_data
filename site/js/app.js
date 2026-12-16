@@ -89,7 +89,8 @@ function montarAbas() {
   document.getElementById("abas").dataset.nome = ABAS.find(a => a.id === est.aba)?.nome ?? "";
   document.getElementById("abas").replaceChildren(...ABAS.filter(a => !a.oculta).map(a => {
     const link = el("a", { href: "#aba=" + a.id, "aria-current": a.id === est.aba ? "page" : null }, a.nome);
-    link.addEventListener("click", ev => { ev.preventDefault(); est.aba = a.id; est.ui.de = ""; gravarHash(); montarFiltros(); render(); });
+    // toda aba abre em Brasil (16/12/2026); a Regionais não tem Brasil e fica na última regional usada (est.regAba)
+    link.addEventListener("click", ev => { ev.preventDefault(); if (est.f.mercado !== "T.BR") { if (a.id === "regional") est.regAba = est.f.mercado; est.f.mercado = "T.BR"; } est.aba = a.id; est.ui.de = ""; gravarHash(); montarFiltros(); render(); });
     return link;
   }));
   // no celular a faixa de abas rola de lado: deixa a aba ativa à vista
@@ -275,7 +276,6 @@ function pedirSenha(erro) {
 }
 
 async function iniciar() {
-  const semRecorte = location.hash.length <= 1; // link "limpo": abre na regional lembrada; link com recorte é respeitado como veio
   lerHash();
   montarAbas();
   montarRodape();
@@ -291,7 +291,6 @@ async function iniciar() {
   }
   B = r.B;
   sanear();
-  if (semRecorte) { const m = regiaoLembrada(); if (m && B.dims.mercado.includes(m)) est.f.mercado = m; }
   if (r.cifrado) {
     const bSair = el("button", { type: "button", class: "sair", title: "Apaga a chave guardada neste navegador" }, "Sair");
     bSair.addEventListener("click", () => { sair(); location.reload(); });

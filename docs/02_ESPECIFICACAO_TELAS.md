@@ -657,3 +657,11 @@ Limites conhecidos: no PowerPoint as linhas tracejadas saem contínuas e só gr�
   Não depende do botão Volume / Valor.
 - Cor: azul para alta e laranja para queda, saturando em ±20% — preço não é bom nem ruim por si, então verde/vermelho ficam só
   para share e volume. Mesma função (`cartaoMatriz` em `site/js/telas/regional.js`) para a Visão geral.
+
+## 0a-32. Toda aba abre em Brasil (16/12/2026)
+
+- Ao trocar de aba pela faixa de abas, o filtro Regional volta para **Brasil**. Exceção: Regionais, que não tem leitura de Brasil
+  e abre na última regional usada. Os demais filtros (mês, período, categoria, marca) continuam valendo entre abas.
+- Abrir o site sem recorte no link também começa em Brasil (antes abria na última regional usada neste navegador).
+- Continuam respeitados: link com regional explícita (`mercado=` na URL) e os atalhos que levam a regional de propósito
+  (clique na matriz região × categoria e "Visão por SKUs" abrem Itens já na regional). Dentro da aba, a regional ainda pode ser trocada.
