@@ -68,6 +68,7 @@ referencias/        imagem do Power BI e prints do check
 - Léxico: share, DP, DN, YTD, p.p. (grafia na tela desde 08/12/2026); volume em toneladas; 1 casa decimal em % e p.p.; R$ mi com 1 casa; separador decimal vírgula.
 - Marcas não são intercambiáveis. "Shopper" no PDV, "consumidor" em B2C.
 - Rodapé fixo em toda tela: "Fonte: NielsenIQ RMS, AS Mod + C&C · corte <mês/aa> · uso interno JBS — confidencial".
+  Exceção (16/12/2026, a pedido do John): a tela de login mostra só o título do painel, sem abas e sem rodapé.
 
 ## Visual
 - Paleta: Friboi 0070C0, Oderich ED7D31, Marfrig 00B050, Frisa 7030A0; Kitut FF0000, Bordon FFC000, Anglo 002060,

@@ -315,6 +315,7 @@ async function iniciar() {
     return;
   }
   B = r.B;
+  document.body.classList.remove("fora"); // abas e rodapé só aparecem com o painel aberto
   sanear();
   if (r.cifrado) {
     const bSair = el("button", { type: "button", class: "sair", title: "Apaga a chave guardada neste navegador" }, "Sair");

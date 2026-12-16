@@ -616,3 +616,5 @@ html { scroll-padding-top: 56px; }
   table.itens:not(.cmp) .txt:first-child, table.itens.cmp .txt:first-child { min-width: 146px; max-width: 146px; white-space: normal; line-height: 1.25; }
   table.itens td.txt:first-child { font-size: 12.5px; }
 }
+/* tela de login (e carregando/erro): só a faixa do título; abas e rodapé aparecem com o painel aberto (16/12/2026) */
+body.fora .abas, body.fora .regioes, body.fora .filtros, body.fora .rodape { display: none; }

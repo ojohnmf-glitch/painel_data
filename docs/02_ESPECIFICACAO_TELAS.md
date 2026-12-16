@@ -728,3 +728,9 @@ Três melhorias escolhidas pelo John depois da revisão do §0a-36:
   tabela não cabe. `site/js/tabelas.js` marca a caixa `.tabela-wrap` com `.rola` (só quando há rolagem lateral) e o estilo fixa a coluna.
   Tabela que cabe na tela fica como era. Nas tabelas de itens, no celular, o nome do item quebra em até duas ou três linhas numa coluna
   de 146 px, para sobrar espaço para os números. Vale também para a tabela do "ver em tabela".
+
+## 0a-38. Tela de login só com o título (16/12/2026)
+
+A pedido do John: na tela "Acesso restrito" aparece só a faixa do título do painel. A faixa de abas e o rodapé "Fonte: NielsenIQ…"
+ficam ocultos até o painel abrir (vale também para "Carregando…" e para a mensagem de dados não encontrados). O `<body>` nasce com a
+classe `fora`, que o `app.js` retira quando os dados abrem; "Sair" recarrega a página e a classe volta.
