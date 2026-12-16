@@ -207,10 +207,45 @@ function comparador(B, est, setUI, nomeSeg) {
   const met = MET_CMP[est.ui.cmm] ? est.ui.cmm : "kg";
 
   const marcas = [...new Set(disp.map(marcaDe))].sort((a, b) => (B.marcaFab.get(a) === M.FOCO_PADRAO ? 0 : 1) - (B.marcaFab.get(b) === M.FOCO_PADRAO ? 0 : 1) || a.localeCompare(b));
-  const escolher = h("select", { "aria-label": "Adicionar SKU à comparação", class: "cmp-add" }, h("option", { value: "" }, sel.length >= MAX_CMP ? `Máximo de ${MAX_CMP} SKUs` : "+ Adicionar SKU…"),
-    ...marcas.map(m => h("optgroup", { label: m }, ...disp.filter(i => marcaDe(i) === m && !sel.includes(i)).map(i => h("option", { value: String(i) }, `${B.dims.item[i]} · ${fmt.t(vend.get(i)?.kg ?? 0)}`)))));
-  escolher.disabled = sel.length >= MAX_CMP;
-  escolher.addEventListener("change", () => { if (escolher.value) gravar([...sel, +escolher.value]); });
+  // seletor com busca (a lista de SKUs é longa): botão que abre uma caixa com campo de pesquisa e os SKUs agrupados por marca
+  const cheio = sel.length >= MAX_CMP, semAcento = t => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const bAdd = h("button", { type: "button", class: "cmp-add-btn", "aria-haspopup": "listbox", "aria-expanded": "false" }, cheio ? `Máximo de ${MAX_CMP} SKUs` : "+ Adicionar SKU…");
+  bAdd.disabled = cheio;
+  const busca = h("input", { type: "search", placeholder: "Pesquisar SKU ou marca…", "aria-label": "Pesquisar SKU", autocomplete: "off" });
+  const semRes = h("p", { class: "cmp-vazio", hidden: "" }, "Nenhum SKU encontrado.");
+  const grupos = marcas.map(m => {
+    const ops = disp.filter(i => marcaDe(i) === m && !sel.includes(i)).map(i => {
+      const o = h("button", { type: "button", role: "option", class: "cmp-op" }, h("span", {}, B.dims.item[i]), h("small", {}, fmt.t(vend.get(i)?.kg ?? 0)));
+      o.dataset.txt = semAcento(`${m} ${B.dims.item[i]}`);
+      o.addEventListener("click", () => { fechar(); gravar([...sel, i]); });
+      return o;
+    });
+    return ops.length ? { cab: h("div", { class: "cmp-grp" }, m), ops } : null;
+  }).filter(Boolean);
+  const pop = h("div", { class: "cmp-pop", hidden: "" }, busca, h("div", { class: "cmp-lista", role: "listbox" }, ...grupos.flatMap(g => [g.cab, ...g.ops]), semRes));
+  const escolher = h("div", { class: "cmp-add" }, bAdd, pop);
+  const filtrar = () => {
+    const termos = semAcento(busca.value).split(/\s+/).filter(Boolean);
+    let n = 0;
+    for (const g of grupos) { let v = 0; for (const o of g.ops) { const ok = termos.every(t => o.dataset.txt.includes(t)); o.hidden = !ok; if (ok) v++; } g.cab.hidden = !v; n += v; }
+    semRes.hidden = n > 0;
+  };
+  const fora = e => { if (!escolher.contains(e.target)) fechar(); };
+  function fechar() { pop.hidden = true; bAdd.setAttribute("aria-expanded", "false"); document.removeEventListener("mousedown", fora); }
+  bAdd.addEventListener("click", () => {
+    if (!pop.hidden) return fechar();
+    pop.hidden = false; bAdd.setAttribute("aria-expanded", "true"); busca.value = ""; filtrar(); busca.focus();
+    document.addEventListener("mousedown", fora);
+  });
+  busca.addEventListener("input", filtrar);
+  escolher.addEventListener("keydown", e => {
+    if (e.key === "Escape") { fechar(); bAdd.focus(); }
+    else if (e.key === "Enter" && e.target === busca) { e.preventDefault(); pop.querySelector(".cmp-op:not([hidden])")?.click(); }
+    else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      const vis = [...pop.querySelectorAll(".cmp-op:not([hidden])")], k = vis.indexOf(document.activeElement);
+      e.preventDefault(); (e.key === "ArrowDown" ? vis[k + 1] ?? vis[0] : vis[k - 1] ?? busca)?.focus();
+    }
+  });
   // dois SKUs da mesma marca: mesma cor, o segundo em tracejado
   const vistos = new Map(), estilo = sel.map(i => { const m = marcaDe(i), n = vistos.get(m) ?? 0; vistos.set(m, n + 1); return { cor: corMarca(m), tracejado: n > 0 }; });
   const fichas = h("div", { class: "cmp-fichas" }, ...sel.map((i, k) => {

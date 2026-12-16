@@ -677,3 +677,10 @@ Limites conhecidos: no PowerPoint as linhas tracejadas saem contínuas e só gr�
   (menos de 1%) não contam. A decisão é refeita a cada desenho, então o mesmo gráfico pode mudar de modo conforme o filtro.
 - Regra única em `linhas()` de `site/js/graficos.js`: Regionais, Categorias, Itens, Concorrência e Marketing. A Visão geral usa
   gráficos próprios e não muda. A série longa com zoom segue sem rótulos.
+
+## 0a-34. Itens — "Adicionar SKU" com campo de pesquisa (16/12/2026)
+
+- No comparador de SKUs (0a-23), o botão "+ Adicionar SKU…" abre uma caixa com **campo de pesquisa** e a lista de SKUs agrupada por
+  marca (Friboi primeiro), com as toneladas do período ao lado. A pesquisa ignora acento e maiúsculas e aceita várias palavras em
+  qualquer ordem, no nome do SKU ou da marca ("feijoada bordon").
+- Enter adiciona o primeiro resultado; setas percorrem a lista; Esc ou clique fora fecha. O restante do comparador não muda.

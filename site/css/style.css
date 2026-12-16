@@ -493,7 +493,17 @@ table.itens .txt .ponto { margin-right: 7px; }
 .cmp-ficha i { width: 14px; height: 4px; border-radius: 2px; flex: none; } .cmp-ficha i.trac { background-image: linear-gradient(90deg, transparent 40%, var(--painel) 40%, var(--painel) 60%, transparent 60%) !important; }
 .cmp-ficha button { width: 20px; height: 20px; border: 0; border-radius: 50%; background: transparent; color: var(--suave); font-size: 15px; line-height: 1; cursor: pointer; }
 .cmp-ficha button:hover { background: var(--borda); color: var(--texto); }
-select.cmp-add { height: 34px; max-width: 320px; border-style: dashed; font-weight: 600; color: var(--marinho); }
+.cmp-add { position: relative; }
+.cmp-add-btn { height: 34px; padding: 0 14px; border: 1.5px dashed var(--borda-forte); border-radius: 999px; background: #fff; font: inherit; font-size: 13px; font-weight: 600; color: var(--marinho); cursor: pointer; }
+.cmp-add-btn:hover:not(:disabled) { border-color: var(--marinho); } .cmp-add-btn:disabled { opacity: .55; cursor: default; }
+.cmp-pop { position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; width: min(420px, calc(100vw - 48px)); padding: 10px; border: 1px solid var(--borda-forte); border-radius: 12px; background: #fff; box-shadow: 0 12px 32px rgba(18,26,86,.18); }
+.cmp-pop input { width: 100%; height: 36px; padding: 0 10px; border: 1px solid var(--borda-forte); border-radius: 8px; font: inherit; font-size: 13.5px; box-sizing: border-box; }
+.cmp-pop input:focus { outline: 2px solid var(--acento); outline-offset: 1px; }
+.cmp-lista { max-height: 300px; overflow: auto; margin-top: 8px; }
+.cmp-grp { position: sticky; top: 0; padding: 6px 8px 4px; background: #fff; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--suave); }
+.cmp-op { display: flex; justify-content: space-between; gap: 12px; width: 100%; padding: 7px 8px; border: 0; border-radius: 7px; background: none; font: inherit; font-size: 13px; text-align: left; cursor: pointer; color: var(--texto); }
+.cmp-op:hover, .cmp-op:focus { background: var(--painel); outline: none; } .cmp-op small { flex: none; color: var(--suave); font-size: 12px; }
+.cmp-op[hidden], .cmp-grp[hidden] { display: none; } .cmp-vazio { margin: 10px 8px; font-size: 13px; color: var(--suave); }
 .cmp-met { margin-top: 16px; }
 table.itens:not(.cmp) th, table.itens:not(.cmp) td { padding-left: 7px; padding-right: 7px; } table.itens:not(.cmp) .txt { max-width: 215px; }
 
