@@ -665,3 +665,15 @@ Limites conhecidos: no PowerPoint as linhas tracejadas saem contínuas e só gr�
 - Abrir o site sem recorte no link também começa em Brasil (antes abria na última regional usada neste navegador).
 - Continuam respeitados: link com regional explícita (`mercado=` na URL) e os atalhos que levam a regional de propósito
   (clique na matriz região × categoria e "Visão por SKUs" abrem Itens já na regional). Dentro da aba, a regional ainda pode ser trocada.
+
+## 0a-33. Rótulos dos gráficos de linha — regra automática (16/12/2026, substitui 0a-24 e 0a-29)
+
+- Vale para todas as linhas do gráfico (não há mais "linha de destaque" com rótulo diferente; o destaque só engrossa a linha):
+  - **linhas afastadas** e gráfico com largura suficiente (38 px ou mais por mês): rótulo em **todos os meses de todas as linhas**;
+    rótulos que se sobrepõem (linhas coincidentes) são ocultados e ficam no tooltip;
+  - **linhas próximas** ou gráfico estreito (celular): rótulo só no **primeiro e no último mês de cada linha**, à esquerda e à direita,
+    afastados na vertical quando se encostam.
+- "Próximas" = em mais de 15% dos meses há duas linhas a menos de 7% da altura do eixo uma da outra; linhas praticamente coincidentes
+  (menos de 1%) não contam. A decisão é refeita a cada desenho, então o mesmo gráfico pode mudar de modo conforme o filtro.
+- Regra única em `linhas()` de `site/js/graficos.js`: Regionais, Categorias, Itens, Concorrência e Marketing. A Visão geral usa
+  gráficos próprios e não muda. A série longa com zoom segue sem rótulos.
