@@ -676,7 +676,8 @@ Limites conhecidos: no PowerPoint as linhas tracejadas saem contínuas e só gr�
 - "Próximas" = em mais de 15% dos meses há duas linhas a menos de 7% da altura do eixo uma da outra; linhas praticamente coincidentes
   (menos de 1%) não contam. A decisão é refeita a cada desenho, então o mesmo gráfico pode mudar de modo conforme o filtro.
 - Regra única em `linhas()` de `site/js/graficos.js`: Regionais, Categorias, Itens, Concorrência e Marketing. A Visão geral usa
-  gráficos próprios e não muda. A série longa com zoom segue sem rótulos.
+  gráficos próprios e não muda; o gráfico "Share mensal dos concorrentes" (Concorrência) também é próprio (rótulo em caixa, como a
+  Visão geral) e não segue esta regra. A série longa com zoom (Categorias) passa por `linhas()` e segue a regra.
 
 ## 0a-34. Itens — "Adicionar SKU" com campo de pesquisa (16/12/2026)
 
@@ -694,3 +695,22 @@ Do mapeamento de gráficos e tabelas (48 no painel), saíram três repetições,
   Link antigo com `cpg=fab` abre por marca.
 - **"<Categoria>: Brasil e regiões"**: saiu a coluna "Preço (R$/kg)", que repetia "Preço da categoria" da tabela "Preço por região".
 - Mantido por decisão do John: DN e DP por marca continuam em Regionais e em Categorias.
+
+## 0a-36. Revisão de navegação e leitura, web e celular (16/12/2026)
+
+Varredura das 6 abas em 1366, 1024, 768 e 390 px, mais um roteiro de navegação (login, filtros, cliques que levam a outra aba, exportar, sair).
+Correções feitas:
+- **Canal só vale em Regionais**: ao sair de Regionais o filtro Canal é zerado (antes seguia no endereço e ia junto em "Visão por SKUs",
+  sem efeito na tela). Voltar pelo navegador devolve a Regionais com o canal escolhido. Link de outra aba com `canal=` ignora o canal.
+- **Lista dos filtros** (Categoria, Fabricante / Marca, Canal, Embalagem): quando não cabe à direita do campo, desloca para a esquerda até
+  caber na tela; largura máxima = largura da tela menos 24 px; no celular o texto das opções quebra linha.
+- **"Mercado Total"** (barras de variação): a folga dos rótulos passa a depender da largura do gráfico; no celular o nome da linha e o
+  percentual não se sobrepõem mais.
+- **Tabelas de itens no celular**: o título do grupo de colunas ("Vendas, share, preço e promoção", "Distribuição") fica à esquerda e
+  acompanha a rolagem lateral (antes a faixa aparecia vazia).
+- **Itens no desktop**: etiqueta da coluna "Leitura" em fonte menor para caber inteira sem rolagem lateral em 1366; margem direita do
+  gráfico de contribuição para o maior percentual não cortar.
+- **Toque**: "Mais filtros", "Limpar filtros", "ver em tabela" e o × das fichas do comparador ganharam área de toque maior em tela de toque.
+
+Sabido e mantido: filtro não entra no histórico do navegador (Voltar só desfaz a troca de aba feita por clique em dado); tabelas largas
+rolam de lado no celular; abas e filtros não ficam fixos no topo.

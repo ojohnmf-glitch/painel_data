@@ -49,7 +49,9 @@ export function blocoMercado(B, c, est, setUI, ordemSeg) {
         label: { show: true, fontSize: 12.5, fontWeight: 600, formatter: p => (p.value == null ? "" : fmt.sinal(p.value) + "%") } }));
       series[0].markLine = { silent: true, symbol: "none", label: { show: false }, lineStyle: { color: "#9AA3B2", type: "solid", width: 1 }, data: [{ xAxis: 0 }] };
       const lim = x => (Number.isFinite(x) ? x : 0); // sem nenhum valor o ECharts devolve ±Infinity
-      const folga = x => Math.max((Math.max(0, lim(x.max)) - Math.min(0, lim(x.min))) * 0.32, 1);
+      // folga de cada lado para o rótulo da barra (uns 56 px): em gráfico estreito (celular) ela precisa ser proporcionalmente maior, senão o número cai sobre o nome da linha
+      const largPlot = Math.max((g.clientWidth || 600) - 120, 130), fracao = Math.min(Math.max(0.32, 56 / Math.max(largPlot - 112, 40)), 1.4);
+      const folga = x => Math.max((Math.max(0, lim(x.max)) - Math.min(0, lim(x.min))) * fracao, 1);
       const fortes = new Set(linhas.filter(l => l.forte).map(l => l.rot));
       grafico(g, {
         grid: { left: 112, right: 8, top: 4, bottom: 6 },

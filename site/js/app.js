@@ -50,6 +50,7 @@ function sanear() {
   if (!B) return;
   const D = B.dims, f = est.f;
   if (!D.mercado.includes(f.mercado)) f.mercado = PADRAO_F.mercado;
+  if (est.aba !== "regional") f.canal = []; // Canal só existe na aba Regionais
   if (!D.periodo.includes(f.corte)) f.corte = "";
   if (!MODOS.includes(f.modo)) f.modo = PADRAO_F.modo;
   f.seg = f.seg.filter(s => D.seg.includes(s));
@@ -62,6 +63,8 @@ function sanear() {
 }
 const sobrepoe = (a, b) => a !== b && (a.startsWith(b + " ") || b.startsWith(a + " "));
 function gravarHash(empilhar = false) {
+  // o filtro Canal só existe na aba Regionais: fora dela não fica na URL nem segue para outra aba parecendo aplicado
+  if (est.aba !== "regional" && est.f.canal.length) est.f.canal = [];
   const p = new URLSearchParams({ aba: est.aba });
   for (const [k, v] of Object.entries(PADRAO_F)) {
     const x = est.f[k];
@@ -134,6 +137,13 @@ function multi(id, rotulo, grupos, selecionados, aoMudar) {
     return el("div", { class: "grupo" }, el("label", { class: "op grp" }, cg, g.nome), ...g.itens.map(([v, t]) => caixa(v, t)));
   }));
   const det = el("details", { class: "multi" }, sum, painel);
+  // lista mais larga que o espaço à direita do campo (tela estreita): desloca para a esquerda até caber na tela
+  det.addEventListener("toggle", () => {
+    painel.style.left = "";
+    if (!det.open) return;
+    const r = painel.getBoundingClientRect(), sobra = r.right - (document.documentElement.clientWidth - 12);
+    if (sobra > 0) painel.style.left = -Math.min(sobra, Math.max(0, r.left - 12)) + "px";
+  });
   return el("div", { class: "campo" }, el("span", { class: "rot" }, rotulo), det);
 }
 

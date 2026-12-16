@@ -125,7 +125,7 @@ export function renderItens(raiz, B, est, setUI, setF) {
       h("td", { class: "ini dist" + (x.dp == null ? " sem-base" : ""), title: x.dp == null ? `Sem registro de DP do item em ${mesA} neste mercado` : x.aprox ? REGRA_APROX : x.dp0 == null ? `Sem DP em ${mesL}: variação não disponível` : null },
         x.dp == null ? "sem DP" : (x.aprox ? "≈ " : "") + fmt.num(x.dp, 0), x.dp == null ? null : delta(x.ddp, 0)),
       h("td", { class: "dist" }, x.g1 == null ? "—" : fmt.num(x.g1, 0) + " kg", x.dg == null ? null : h("small", { class: fmt.classeVar(x.dg) }, ` ${fmt.varPct(x.dg)}`)),
-      h("td", { class: "txt", title: `${DIAG[x.diag].desc}. Critério: ${DIAG[x.diag].crit}` }, h("span", { class: "chip " + DIAG[x.diag].cls }, DIAG[x.diag].rot))))));
+      h("td", { class: "txt leit", title: `${DIAG[x.diag].desc}. Critério: ${DIAG[x.diag].crit}` }, h("span", { class: "chip " + DIAG[x.diag].cls }, DIAG[x.diag].rot))))));
 
   // busca na tabela: filtra as linhas na hora, sem redesenhar a aba (aceita mais de uma palavra, em qualquer ordem)
   const busca = h("input", { type: "search", class: "busca", placeholder: "Buscar item, marca ou categoria", "aria-label": "Buscar item na tabela" });
@@ -171,7 +171,7 @@ export function renderItens(raiz, B, est, setUI, setF) {
     const lim = Math.max(...rank.map(x => Math.abs(x.d)), 1), temNeg = rank.some(x => x.d < 0), temPos = rank.some(x => x.d > 0);
     grafico(gRank, {
       _exp: { serie: "Δ volume (t)", escala: 0.001, fmt: v => fmt.deltaMedida("kg", v * 1000), eixo: "SKU" },
-      grid: { left: 6, right: 6, top: 6, bottom: 4, containLabel: true },
+      grid: { left: 6, right: 16, top: 6, bottom: 4, containLabel: true },
       tooltip: { trigger: "item", formatter: p => { const x = rank[p.dataIndex];
         return `<b>${esc(x.nome)}</b><br>${esc(nomeSeg(x.seg))}<br>Vendas ${perA}: ${fmt.t(x.kg1)}<br>Vendas ${perL}: ${fmt.t(x.kg0)}<br>Δ volume: ${fmt.deltaMedida("kg", x.d)} (${dPct(x)})<br>${DIAG[x.diag].desc}`; } },
       xAxis: { type: "value", min: temNeg ? (temPos ? -lim : undefined) : 0, max: temPos ? (temNeg ? lim : undefined) : 0, splitNumber: estreito ? 2 : 4, axisLabel: { fontSize: 12.5, formatter: v => (v === 0 ? "0" : fmt.t(v)) } },
