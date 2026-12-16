@@ -648,3 +648,12 @@ Limites conhecidos: no PowerPoint as linhas tracejadas saem contínuas e só gr�
   Sem seleção, a barra avisa "Clique em pelo menos um gráfico ou tabela.".
 - Enquanto o modo está ligado, abas, regionais e filtros ficam travados e os botões dentro da aba não respondem (a seleção não se
   perde por um clique errado). O arquivo gerado é o mesmo de antes (0a-25). Código em `abrirExportar()` de `site/js/exportar.js`.
+
+## 0a-31. Matriz região × categoria — terceira leitura: variação de preço (16/12/2026)
+
+- Além de "Share e Δ share (p.p.)" e "Δ volume (ou valor) do foco", a matriz ganha o botão **"Δ preço (%)"** (`mx=preco` na URL).
+- Célula: variação % do preço do foco (R$/kg) contra o mesmo período do ano anterior, com o preço atual embaixo. Preço = valor ÷ kg
+  do agregado da célula (a coluna Total recalcula do total, não é média); em branco com menos de 1 t no período atual ou no anterior.
+  Não depende do botão Volume / Valor.
+- Cor: azul para alta e laranja para queda, saturando em ±20% — preço não é bom nem ruim por si, então verde/vermelho ficam só
+  para share e volume. Mesma função (`cartaoMatriz` em `site/js/telas/regional.js`) para a Visão geral.

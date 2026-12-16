@@ -20,50 +20,57 @@ function base(B, c, mercados) {
   const soma = (mapa, reg, segs) => segs.reduce((s, sg) => s + (mapa.get(`${reg}|${sg}`)?.[c.campo] ?? 0), 0);
   return (reg, segs) => {
     const c1 = soma(a.c1, reg, segs), c0 = soma(a.c0, reg, segs), f1 = soma(a.f1, reg, segs), f0 = soma(a.f0, reg, segs);
-    return { c1, c0, f1, f0, e: M.efeitos(f1, f0, c1, c0) };
+    // preço do foco (valor ÷ kg do agregado; em branco com menos de 1 t), independente da medida escolhida
+    const pk = mapa => M.precoKg({ kg: segs.reduce((s, sg) => s + (mapa.get(`${reg}|${sg}`)?.kg ?? 0), 0), val: segs.reduce((s, sg) => s + (mapa.get(`${reg}|${sg}`)?.val ?? 0), 0) });
+    const p1 = pk(a.f1), p0 = pk(a.f0);
+    return { c1, c0, f1, f0, p1, p0, dp: p1 != null && p0 != null ? M.varP(p1, p0) : null, e: M.efeitos(f1, f0, c1, c0) };
   };
 }
 const catsDe = (B, c) => ORDEM_SEG.filter(s => B.dims.seg.includes(s) && (!c.segs || c.segs.has(s)));
 
 const LEITURAS = { share: "Share e Δ share (p.p.)" };
 
-/** Matriz região × categoria com duas leituras: share atual + Δ share (p.p.) ou Δ do foco em t (ou R$ mi).
+/** Matriz região × categoria com três leituras: share atual + Δ share (p.p.), Δ do foco em t (ou R$ mi) ou Δ % do preço do foco (R$/kg).
  *  A cor é sempre a variação, com zero como referência. Clique na célula abre Itens já filtrado. */
 export function cartaoMatriz(B, c, est, setUI, setF, sel) {
   if (!c.temLY) return null;
   const nome = s => B.meta.segmentos?.[s] ?? s, val = c.campo === "val", rotMed = val ? "valor" : "volume", un = val ? "R$ mi" : "t";
-  const leitura = est.ui.mx === "vol" ? "vol" : "share";
+  const leitura = ["vol", "preco"].includes(est.ui.mx) ? est.ui.mx : "share";
   const regioes = M.REGIOES.filter(r => B.idx.mercado.has(r)), cats = catsDe(B, c), celula = base(B, c, regioes);
   const colunas = [...cats.map(s => ({ rot: nome(s), segs: [s], seg: s })), ...(cats.length > 1 ? [{ rot: "Total", segs: cats }] : [])];
   const dados = regioes.map(reg => colunas.map(k => celula(reg, k.segs)));
   // escala de cor: p.p. satura em ±5; em volume satura no maior movimento de uma célula de categoria (Total fica de fora da régua)
   const maxVol = Math.max(1, ...dados.flatMap(l => l.filter((x, j) => colunas[j].seg || colunas.length === 1).map(x => Math.abs(x.f1 - x.f0))));
-  const teto = leitura === "vol" ? maxVol : 5;
-  const corDe = d => { if (d == null || d === 0) return "transparent"; const a = Math.min(Math.abs(d) / teto, 1) * 0.6 + 0.06; return d > 0 ? `rgba(46,139,87,${a})` : `rgba(192,57,43,${a})`; };
+  const teto = leitura === "vol" ? maxVol : leitura === "preco" ? 20 : 5;
+  // preço não é bom nem ruim por si: azul para alta e laranja para queda (verde/vermelho ficam para share e volume)
+  const corDe = d => { if (d == null || d === 0) return "transparent"; const a = Math.min(Math.abs(d) / teto, 1) * 0.6 + 0.06; if (leitura === "preco") return d > 0 ? `rgba(47,111,237,${a})` : `rgba(230,126,34,${a})`; return d > 0 ? `rgba(46,139,87,${a})` : `rgba(192,57,43,${a})`; };
   const per = fmt.rotPeriodo(est.f.modo, c.meses), perLY = fmt.periodo(c.mesesLY);
   const matriz = h("table", { class: "matriz clicavel" },
     h("thead", {}, h("tr", {}, h("th", {}, "Região"), ...colunas.map(k => h("th", {}, k.rot)))),
     h("tbody", {}, ...regioes.map((reg, i) => h("tr", { class: reg === sel ? "sel" : null }, h("th", { scope: "row" }, fmt.regiao(reg)), ...colunas.map((k, j) => {
       const x = dados[i][j], e = x.e, dv = x.f1 - x.f0, tem = x.f1 > 0 || x.f0 > 0;
-      const td = !tem ? h("td", {}, "—") : leitura === "vol"
+      const td = !tem ? h("td", {}, "—") : leitura === "preco"
+        ? h("td", {}, h("b", {}, x.dp == null ? "—" : fmt.varPct(x.dp)), x.p1 == null ? null : h("small", {}, `R$ ${fmt.num(x.p1, 2)}/kg`))
+        : leitura === "vol"
         ? h("td", {}, h("b", {}, fmt.deltaMedida(c.campo, dv)), h("small", {}, `hoje ${fmt.medida(c.campo, x.f1)}`))
         : h("td", {}, e ? h("b", {}, fmt.pct(e.share)) : "—", e ? h("small", {}, fmt.ppt(e.dshare)) : null);
-      td.style.background = corDe(!tem ? null : leitura === "vol" ? dv : e?.dshare);
+      td.style.background = corDe(!tem ? null : leitura === "preco" ? x.dp : leitura === "vol" ? dv : e?.dshare);
       if (tem) {
         const ir = () => setF({ aba: "itens", de: est.aba, mercado: reg, ...(k.seg ? { seg: [k.seg] } : {}) });
         td.tabIndex = 0; td.setAttribute("role", "button");
-        td.title = `${fmt.regiao(reg)} · ${k.rot}: share ${rotMed} ${e ? fmt.pct(e.share) : "—"} (${e ? fmt.ppt(e.dshare) : "—"}) · ${c.focoNome} ${fmt.deltaMedida(c.campo, dv)} · clique para ver os itens`;
+        td.title = `${fmt.regiao(reg)} · ${k.rot}: share ${rotMed} ${e ? fmt.pct(e.share) : "—"} (${e ? fmt.ppt(e.dshare) : "—"}) · ${c.focoNome} ${fmt.deltaMedida(c.campo, dv)}${x.p1 == null ? "" : ` · preço R$ ${fmt.num(x.p1, 2)}/kg${x.p0 == null ? "" : ` (era R$ ${fmt.num(x.p0, 2)})`}`} · clique para ver os itens`;
         td.addEventListener("click", ir); td.addEventListener("keydown", ev => { if (ev.key === "Enter") ir(); });
       }
       return td;
     })))));
-  const fmtTeto = leitura === "vol" ? fmt.deltaMedida(c.campo, teto).replace(/^[+−±]/, "") : `${fmt.num(teto, 0)} p.p.`;
-  const legenda = h("div", { class: "mx-leg" }, h("span", { class: "mx-leg-txt" }, leitura === "vol" ? `cor = variação de ${rotMed} de ${c.focoNome} (${un})` : "cor = variação do share em p.p."), h("span", {}, `−${fmtTeto}${leitura === "vol" ? "" : " ou menos"}`), h("i", {}), h("span", { class: "zero" }, "0"), h("i", { class: "pos" }), h("span", {}, `+${fmtTeto}${leitura === "vol" ? "" : " ou mais"}`));
+  const fmtTeto = leitura === "vol" ? fmt.deltaMedida(c.campo, teto).replace(/^[+−±]/, "") : leitura === "preco" ? `${teto}%` : `${fmt.num(teto, 0)} p.p.`;
+  const legenda = h("div", { class: "mx-leg" }, h("span", { class: "mx-leg-txt" }, leitura === "preco" ? `cor = variação do preço de ${c.focoNome} (R$/kg) · em branco com menos de 1 t` : leitura === "vol" ? `cor = variação de ${rotMed} de ${c.focoNome} (${un})` : "cor = variação do share em p.p."), h("span", {}, `−${fmtTeto}${leitura === "vol" ? "" : " ou menos"}`), h("i", {}), h("span", { class: "zero" }, "0"), h("i", { class: "pos" }), h("span", {}, `+${fmtTeto}${leitura === "vol" ? "" : " ou mais"}`));
     
-  const titulo = leitura === "vol" ? `Δ ${rotMed} ${c.focoNome} (${un}) por região × categoria` : `Share ${rotMed[0].toUpperCase() + rotMed.slice(1)} ${c.focoNome} e Variação do Share ${c.focoNome} | Região × Categoria`;
+  if (leitura === "preco") { const [neg, pos] = legenda.querySelectorAll("i"); neg.style.background = "linear-gradient(90deg, rgba(230,126,34,.66), rgba(230,126,34,.06))"; pos.style.background = "linear-gradient(90deg, rgba(47,111,237,.06), rgba(47,111,237,.66))"; }
+  const titulo = leitura === "preco" ? `Variação do preço ${c.focoNome} (R$/kg) por região × categoria` : leitura === "vol" ? `Δ ${rotMed} ${c.focoNome} (${un}) por região × categoria` : `Share ${rotMed[0].toUpperCase() + rotMed.slice(1)} ${c.focoNome} e Variação do Share ${c.focoNome} | Região × Categoria`;
   return h("section", { class: "cartao bloco" },
     h("header", {}, h("h2", {}, titulo), h("span", { class: "sub" }, `${per} vs. ${perLY}`),
-      botoes({ share: LEITURAS.share, vol: `Δ ${rotMed} ${c.focoNome} (${un})` }, leitura, v => setUI({ mx: v }))),
+      botoes({ share: LEITURAS.share, vol: `Δ ${rotMed} ${c.focoNome} (${un})`, preco: "Δ preço (%)" }, leitura, v => setUI({ mx: v }))),
     legenda, h("div", { class: "tabela-wrap alta" }, matriz),
     h("p", { class: "nota" }, "Clique numa célula para abrir os itens da região e categoria."));
 }
