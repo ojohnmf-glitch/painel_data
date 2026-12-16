@@ -639,3 +639,12 @@ Limites conhecidos: no PowerPoint as linhas tracejadas saem contínuas e só gr�
   último mês com dado**; as demais linhas continuam só com o rótulo do último mês. Os valores intermediários seguem no tooltip e em "ver em tabela".
 - Regra única em `linhas()` de `site/js/graficos.js`, então vale para Regionais, Categorias, Concorrência/Preço e Marketing.
   A Visão geral não tem gráfico de linha com rótulo em todos os pontos e não muda.
+
+## 0a-30. Exportar — escolha clicando na tela, sem lista (16/12/2026)
+
+- Substitui a caixa com lista de caixas de seleção de 0a-25. O botão Exportar põe a aba em **modo de seleção**: cada gráfico e cada
+  tabela ganha contorno tracejado e um círculo no canto; o clique marca (contorno azul e ✓) ou desmarca. Nada vem marcado.
+- Barra fixa no rodapé: contagem, "Selecionar todos", "Limpar", "PowerPoint (.pptx)", "PDF" e "Cancelar" (Esc também cancela).
+  Sem seleção, a barra avisa "Clique em pelo menos um gráfico ou tabela.".
+- Enquanto o modo está ligado, abas, regionais e filtros ficam travados e os botões dentro da aba não respondem (a seleção não se
+  perde por um clique errado). O arquivo gerado é o mesmo de antes (0a-25). Código em `abrirExportar()` de `site/js/exportar.js`.

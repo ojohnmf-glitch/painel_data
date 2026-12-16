@@ -91,7 +91,8 @@ referencias/        imagem do Power BI e prints do check
 - Desktop primeiro (1366×768 sem rolagem horizontal), legível no celular.
 - "Ver em tabela" e Exportar (15/12/2026): todo gráfico passa por `grafico()` de `site/js/ui.js`, que o registra em `site/js/exportar.js`;
   daí saem o link "ver em tabela" e a exportação da aba em PowerPoint (gráficos nativos editáveis, PptxGenJS em `site/vendor/`) ou PDF
-  (impressão do navegador). Gráfico novo: usar `grafico()`/`linhas()`/`agrupadas()` e ele entra sozinho.
+  (impressão do navegador). Desde 16/12/2026 o Exportar não abre lista: a aba entra em modo de seleção e o usuário clica nos gráficos e tabelas
+  que quer levar (barra fixa no rodapé com as ações). Gráfico novo: usar `grafico()`/`linhas()`/`agrupadas()` e ele entra sozinho.
 
 ## Convenções técnicas
 - Ler exports NIQ: cabeçalho é a linha cuja coluna A == "Markets"; dados até a linha em branco antes do rodapé "Exportado:".

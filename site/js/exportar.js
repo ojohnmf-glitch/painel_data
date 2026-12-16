@@ -100,32 +100,69 @@ function itensDaAba() {
 const nomeAba = () => limpo(document.querySelector('#abas [aria-current="page"]')?.textContent) || document.getElementById("abas")?.dataset.nome || "Painel";
 const nomeArquivo = ext => `Painel_Nielsen_${nomeAba().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\W+/g, "_")}_${(rodape().match(/corte (\S+)/)?.[1] ?? "").replace("/", "-")}.${ext}`;
 
+// Escolha clicando na própria tela (16/12/2026): a aba entra em "modo de seleção", cada gráfico ou tabela vira um alvo clicável
+// e uma barra fixa no rodapé reúne a contagem e as ações. Sem lista.
+const alvoDe = it => (it.graf ? it.el : it.el.closest(".tabela-wrap") ?? it.el);
+let sairModo = null;
 export function abrirExportar() {
+  if (sairModo) return;
   const itens = itensDaAba();
   if (!itens.length) { abrirCaixa("Exportar", "", h("p", { class: "corpo-caixa" }, "Não há gráfico nem tabela nesta aba com os filtros atuais."), []); return; }
-  const marcas = itens.map(it => h("input", { type: "checkbox", checked: "" }));
-  const lista = h("div", { class: "exp-lista corpo-caixa" }, ...itens.map((it, k) => h("label", {}, marcas[k], h("span", { class: "tipo" }, it.graf ? "Gráfico" : "Tabela"), h("span", {}, it.titulo))));
-  const todos = h("button", { type: "button", class: "ligacao" }, "marcar todos"), nenhum = h("button", { type: "button", class: "ligacao" }, "desmarcar todos");
-  todos.addEventListener("click", () => marcas.forEach(m => (m.checked = true)));
-  nenhum.addEventListener("click", () => marcas.forEach(m => (m.checked = false)));
-  const aviso = h("span", { class: "sub exp-aviso" }, "");
-  const escolhidos = () => itens.filter((_, k) => marcas[k].checked);
-  const acao = (rotulo, fazer) => {
-    const b = h("button", { type: "button", class: "btn-sec" }, rotulo);
-    b.addEventListener("click", async () => {
-      // a tela pode ter sido redesenhada com a caixa aberta (ex.: giro do celular): usa os elementos que estão na tela agora
-      const agora = itensDaAba(), sel = agora.length === itens.length ? agora.filter((_, k) => marcas[k].checked) : escolhidos();
-      if (!sel.length) { aviso.textContent = "Marque pelo menos uma visualização."; return; }
-      aviso.textContent = "Gerando…"; b.disabled = true;
-      try { await fazer(sel); aviso.textContent = ""; } catch (e) { console.error(e); aviso.textContent = "Não foi possível gerar o arquivo."; }
-      b.disabled = false;
-    });
-    return b;
+  const sel = new Set();
+  const travar = ["abas", "regionais", "filtros"].map(id => document.getElementById(id)).filter(Boolean);
+  const conta = h("strong", {}, ""), aviso = h("span", { class: "exp-aviso" }, "");
+  // a tela pode ser redesenhada com o modo ligado (ex.: giro do celular): os alvos são sempre os elementos que estão na tela agora
+  let atuais = itens;
+  const pintar = () => {
+    const agora = itensDaAba();
+    if (agora.length === itens.length) atuais = agora;
+    atuais.forEach((it, k) => { const a = alvoDe(it); a.classList.add("exp-alvo"); a.classList.toggle("exp-tab", !it.graf); a.classList.toggle("exp-sel", sel.has(k)); a.dataset.exp = k; });
+    conta.textContent = sel.size === 1 ? "1 selecionado" : `${sel.size} selecionados`;
+    aviso.textContent = "";
   };
-  abrirCaixa(`Exportar — ${nomeAba()}`, "Escolha as visualizações. O arquivo sai com os filtros que estão na tela.",
-    h("div", {}, h("div", { class: "exp-topo" }, todos, nenhum, aviso), lista,
-      h("p", { class: "nota corpo-caixa" }, "PowerPoint: cada gráfico vira um gráfico nativo, editável (dados, cores e rótulos); cada tabela vira tabela editável. PDF: abre a janela de impressão — escolha \"Salvar como PDF\".")),
-    [acao("Baixar PowerPoint (.pptx)", gerarPptx), acao("Gerar PDF", gerarPdf)]);
+  const clique = e => {
+    if (e.target.closest(".exp-barra")) return;
+    e.preventDefault(); e.stopPropagation();
+    const a = e.target.closest(".exp-alvo");
+    if (!a) return;
+    const k = +a.dataset.exp;
+    sel.has(k) ? sel.delete(k) : sel.add(k);
+    pintar();
+  };
+  const tecla = e => { if (e.key === "Escape") sair(); };
+  let espera;
+  const redesenho = () => { clearTimeout(espera); espera = setTimeout(pintar, 500); };
+  const sair = () => {
+    clearTimeout(espera);
+    document.querySelectorAll(".exp-alvo").forEach(a => { a.classList.remove("exp-alvo", "exp-sel", "exp-tab"); delete a.dataset.exp; });
+    document.body.classList.remove("escolhendo");
+    travar.forEach(n => (n.inert = false));
+    document.removeEventListener("click", clique, true); document.removeEventListener("keydown", tecla); removeEventListener("resize", redesenho); removeEventListener("hashchange", sair);
+    barra.remove(); sairModo = null;
+  };
+  const botao = (rotulo, classe, fazer, dica) => { const b = h("button", { type: "button", class: classe, title: dica }, rotulo); b.addEventListener("click", fazer); return b; };
+  const acao = (rotulo, fazer, dica) => botao(rotulo, "exp-acao", async () => {
+    pintar();
+    const escolhidos = atuais.filter((_, k) => sel.has(k));
+    if (!escolhidos.length) { aviso.textContent = "Clique em pelo menos um gráfico ou tabela."; return; }
+    aviso.textContent = "Gerando…";
+    sair();
+    try { await fazer(escolhidos); } catch (e) { console.error(e); abrirCaixa("Exportar", "", h("p", { class: "corpo-caixa" }, "Não foi possível gerar o arquivo."), []); }
+  }, dica);
+  const barra = h("div", { class: "exp-barra", role: "region", "aria-label": "Exportar" },
+    h("div", { class: "exp-txt" }, h("span", {}, `Exportar — ${nomeAba()}: clique nos gráficos e tabelas que quer levar`), conta, aviso),
+    h("div", { class: "exp-botoes" },
+      botao("Selecionar todos", "exp-leve", () => { atuais.forEach((_, k) => sel.add(k)); pintar(); }),
+      botao("Limpar", "exp-leve", () => { sel.clear(); pintar(); }),
+      acao("PowerPoint (.pptx)", gerarPptx, "Cada gráfico vira um gráfico nativo, editável; cada tabela vira tabela editável"),
+      acao("PDF", gerarPdf, "Abre a janela de impressão — escolha \"Salvar como PDF\""),
+      botao("Cancelar", "exp-leve", () => sair())));
+  document.body.append(barra);
+  document.body.classList.add("escolhendo");
+  travar.forEach(n => (n.inert = true));
+  document.addEventListener("click", clique, true); document.addEventListener("keydown", tecla); addEventListener("resize", redesenho); addEventListener("hashchange", sair);
+  sairModo = sair;
+  pintar();
 }
 
 // ---------- PowerPoint ----------

@@ -516,11 +516,26 @@ dialog.caixa > footer .sub { font-size: 12px; color: var(--suave); } .acoes-caix
 dialog.caixa .btn-sec { height: 36px; padding: 0 16px; } dialog.caixa .btn-sec:disabled { opacity: .5; cursor: default; }
 table.dados-graf th i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
 table.dados-graf thead th { position: sticky; top: 0; background: var(--cartao); }
-.exp-topo { display: flex; gap: 16px; align-items: center; margin: 0 20px 8px; } .exp-aviso { margin-left: auto; font-size: 12.5px; color: var(--marinho); font-weight: 600; }
 button.ligacao { padding: 0; border: 0; background: none; font: inherit; font-size: 12.5px; color: var(--suave); text-decoration: underline; cursor: pointer; }
-.exp-lista { display: grid; gap: 2px; border: 1px solid var(--borda); border-radius: 10px; padding: 6px; max-height: 46vh; overflow: auto; }
-.exp-lista label { display: grid; grid-template-columns: 18px 62px 1fr; gap: 10px; align-items: center; padding: 7px 8px; border-radius: 7px; font-size: 13.5px; cursor: pointer; }
-.exp-lista label:hover { background: var(--painel); } .exp-lista .tipo { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--suave); }
+/* Exportar: modo de seleção na própria tela (clicar nos gráficos e tabelas) */
+body.escolhendo { padding-bottom: 96px; }
+body.escolhendo .exp-alvo { position: relative; cursor: pointer; outline: 2px dashed #B9C2D6; outline-offset: 5px; border-radius: 10px; transition: outline-color .12s, background-color .12s; }
+body.escolhendo .exp-alvo > * { pointer-events: none; }
+body.escolhendo .exp-alvo:hover { outline-color: var(--acento); background: rgba(47,111,237,.04); }
+body.escolhendo .exp-alvo.exp-sel { outline: 3px solid var(--acento); background: rgba(47,111,237,.07); }
+body.escolhendo .exp-alvo::after { content: ""; position: absolute; top: -15px; right: 10px; z-index: 5; width: 26px; height: 26px; border-radius: 50%; border: 2px solid #B9C2D6; background: #fff; box-sizing: border-box; font-size: 15px; font-weight: 700; line-height: 22px; text-align: center; color: #fff; }
+/* a tabela fica numa caixa com rolagem, que cortaria o círculo para fora: nela ele vai por dentro, menor */
+body.escolhendo .exp-alvo.exp-tab::after { top: 3px; right: 3px; width: 20px; height: 20px; font-size: 12px; line-height: 16px; }
+body.escolhendo .exp-alvo.exp-sel::after { content: "✓"; border-color: var(--acento); background: var(--acento); }
+body.escolhendo .ver-tabela, body.escolhendo #conteudo button, body.escolhendo #conteudo select, body.escolhendo #conteudo a { opacity: .45; }
+.exp-barra { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; padding: 12px 24px; background: var(--marinho); color: #fff; box-shadow: 0 -6px 24px rgba(18,26,86,.25); }
+.exp-barra .exp-txt { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; font-size: 13.5px; } .exp-barra .exp-txt strong { font-size: 14.5px; }
+.exp-barra .exp-aviso { margin: 0; color: #FFD66B; font-weight: 600; font-size: 13px; }
+.exp-barra .exp-botoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.exp-barra button { height: 36px; padding: 0 14px; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.exp-barra .exp-leve { border: 1.5px solid rgba(255,255,255,.45); background: transparent; color: #fff; } .exp-barra .exp-leve:hover { background: rgba(255,255,255,.14); }
+.exp-barra .exp-acao { border: 1.5px solid #fff; background: #fff; color: var(--marinho); } .exp-barra .exp-acao:hover { background: #E6E9F0; }
+@media (max-width: 700px) { body.escolhendo { padding-bottom: 170px; } .exp-barra { padding: 10px 12px; } .exp-barra button { padding: 0 10px; } }
 #folha-pdf { display: none; }
 @media print {
   @page { size: A4 landscape; margin: 10mm; }
