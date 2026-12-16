@@ -714,3 +714,17 @@ Correções feitas:
 
 Sabido e mantido: filtro não entra no histórico do navegador (Voltar só desfaz a troca de aba feita por clique em dado); tabelas largas
 rolam de lado no celular; abas e filtros não ficam fixos no topo.
+
+## 0a-37. Usabilidade: abas fixas, filtros recolhidos no celular, primeira coluna fixa (16/12/2026)
+
+Três melhorias escolhidas pelo John depois da revisão do §0a-36:
+- **Abas fixas no topo.** A faixa de abas acompanha a rolagem em qualquer largura (o título e os filtros rolam com a página).
+  Clicar numa aba abre a aba nova do começo. Custo: cerca de 50 px de altura a menos para o conteúdo (41 px no celular).
+- **Filtros recolhidos no celular (até 700 px).** No lugar dos campos aparece uma linha com o botão "Filtros", que mostra o recorte em uso
+  (mês · período · quantos filtros ligados, ex.: "nov/26 · YTD · 1 filtro"), e o botão Exportar. O toque abre os campos; continuam abertos
+  enquanto o usuário escolhe e fecham com outro toque. A faixa de regionais segue sempre à vista. O conteúdo passa a começar em 229 px
+  (antes 451 px). O estado aberto/fechado não vai para o endereço. No desktop nada muda.
+- **Primeira coluna fixa** em toda tabela que rola de lado (o nome da linha não some): vale no celular e também no tablet/desktop quando a
+  tabela não cabe. `site/js/tabelas.js` marca a caixa `.tabela-wrap` com `.rola` (só quando há rolagem lateral) e o estilo fixa a coluna.
+  Tabela que cabe na tela fica como era. Nas tabelas de itens, no celular, o nome do item quebra em até duas ou três linhas numa coluna
+  de 146 px, para sobrar espaço para os números. Vale também para a tabela do "ver em tabela".

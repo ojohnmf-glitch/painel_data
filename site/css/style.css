@@ -510,8 +510,6 @@ table.itens:not(.cmp) th, table.itens:not(.cmp) td { padding-left: 7px; padding-
 /* ---------- "ver em tabela", caixa de diálogo e exportação ---------- */
 .ver-tabela { display: block; margin: 2px 0 0 auto; padding: 2px 0; border: 0; background: none; font: inherit; font-size: 12px; color: var(--suave); cursor: pointer; text-decoration: underline; text-decoration-color: var(--borda-forte); text-underline-offset: 3px; }
 .ver-tabela:hover { color: var(--marinho); text-decoration-color: var(--marinho); }
-.filtros .acoes button.exportar { margin-left: 6px; padding: 6px 14px; border: 1.5px solid var(--marinho); border-radius: 8px; background: #fff; color: var(--marinho); font-weight: 700; text-decoration: none; }
-.filtros .acoes button.exportar:hover { background: var(--marinho); color: #fff; }
 dialog.caixa { width: min(860px, 94vw); max-height: 88vh; padding: 0; border: 0; border-radius: 14px; box-shadow: 0 24px 60px rgba(16,24,40,.28); color: var(--texto); }
 dialog.caixa[open] { display: flex; flex-direction: column; }
 dialog.caixa::backdrop { background: rgba(18,26,86,.38); }
@@ -563,8 +561,7 @@ body.escolhendo .ver-tabela, body.escolhendo #conteudo button, body.escolhendo #
 }
 .regioes button.exportar { margin-left: auto; height: 36px; padding: 0 18px; border: 1.5px solid var(--marinho); border-radius: 8px; background: #fff; color: var(--marinho); font-size: 13px; font-weight: 700; }
 .regioes button.exportar:hover { background: var(--marinho); color: #fff; }
-.filtros .acoes button.exportar { display: none; }
-@media (max-width: 700px) { .regioes button.exportar { display: none; } .filtros .acoes button.exportar { display: inline-block; } }
+@media (max-width: 700px) { .regioes button.exportar { display: none; } }
 
 /* ---------- aba Marketing (oculta, só pelo link) ---------- */
 .mk-par { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 18px; align-items: start; }
@@ -580,11 +577,42 @@ table.itens td.leit .chip { font-size: 11.5px; padding: 2px 6px; gap: 3px; }
   details.multi .painel { min-width: min(300px, calc(100vw - 24px)); }
   /* faixa de grupo das tabelas de itens: o título acompanha a rolagem lateral em vez de ficar centrado fora da vista */
   table.itens thead tr.grupos th.grp { text-align: left; }
-  table.itens thead tr.grupos th.grp b, table.itens thead tr.grupos th.grp span { position: sticky; left: 8px; display: block; width: max-content; }
+  table.itens thead tr.grupos th.grp b, table.itens thead tr.grupos th.grp span { position: sticky; left: calc(var(--col1, 0px) + 8px); display: block; width: max-content; }
 }
 /* alvos de toque maiores em tela de toque */
 @media (pointer: coarse), (max-width: 700px) {
   .filtros .acoes button { padding: 9px 4px; }
   .ver-tabela { padding: 9px 0 9px 14px; }
   .cmp-ficha button { width: 28px; height: 28px; font-size: 17px; }
+}
+
+/* ---------- usabilidade (16/12/2026): abas fixas, filtros recolhidos no celular, primeira coluna fixa ---------- */
+/* 1. a faixa de abas acompanha a rolagem: trocar de aba não exige voltar ao topo */
+.abas { position: sticky; top: 0; z-index: 40; box-shadow: 0 2px 8px rgba(18, 26, 86, .16); }
+html { scroll-padding-top: 56px; }
+/* 2. celular: os campos de filtro ficam atrás do botão "Filtros", que mostra o recorte em uso */
+.filtros-topo { display: none; }
+@media (max-width: 700px) {
+  .filtros-topo { display: flex; align-items: center; gap: 10px; grid-column: 1 / -1; min-width: 0; }
+  .filtros.fechado { padding-top: 8px; padding-bottom: 10px; }
+  .filtros.fechado > :not(.filtros-topo) { display: none; }
+  .filtros-topo .alternar { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border: 1px solid var(--borda-forte); border-radius: 8px; background: #fff; text-align: left; cursor: pointer; }
+  .filtros-topo .alternar b { font-size: 12.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--marinho); }
+  .filtros-topo .alternar span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--suave); }
+  .filtros-topo .alternar::after { content: "▾"; font-size: 13px; color: var(--marinho); }
+  .filtros-topo .alternar[aria-expanded="true"]::after { content: "▴"; }
+  .filtros-topo button.exportar { flex: none; height: 40px; padding: 0 14px; border: 1.5px solid var(--marinho); border-radius: 8px; background: #fff; color: var(--marinho); font-size: 13px; font-weight: 700; cursor: pointer; }
+}
+/* 3. tabela que rola de lado (.rola, marcada por js/tabelas.js): a primeira coluna fica parada para o nome da linha não sumir */
+.tabela-wrap.rola :is(td, th):first-child { position: sticky; left: 0; z-index: 1; }
+.tabela-wrap.rola thead th { z-index: 2; }
+.tabela-wrap.rola thead th:first-child, .tabela-wrap.rola tfoot td:first-child { z-index: 3; }
+.tabela-wrap.rola tr.total td:first-child { bottom: auto; }
+.rola td:first-child { background-color: var(--cartao); box-shadow: inset -1px 0 0 var(--borda); }
+.tabela-wrap.rola table.det thead th:first-child { box-shadow: inset -1px 0 0 var(--borda); }
+.rola table.matriz th:first-child { background-color: var(--cartao); box-shadow: 0 0 0 4px var(--cartao); }
+@media (max-width: 700px) {
+  /* nome do item em até duas linhas, para a coluna fixa não tomar a tela */
+  table.itens:not(.cmp) .txt:first-child, table.itens.cmp .txt:first-child { min-width: 146px; max-width: 146px; white-space: normal; line-height: 1.25; }
+  table.itens td.txt:first-child { font-size: 12.5px; }
 }

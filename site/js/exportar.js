@@ -2,6 +2,7 @@
 // Tudo sai do que já está desenhado na tela: a opção do ECharts guardada pelo grafico() de ui.js e as tabelas da aba.
 // Nenhuma regra de negócio aqui: só leitura do que a tela já calculou.
 import * as fmt from "./formato.js";
+import { marcarRolagem } from "./tabelas.js";
 
 const h = (tag, attrs = {}, ...filhos) => {
   const n = document.createElement(tag);
@@ -51,6 +52,7 @@ function abrirCaixa(titulo, sub, corpo, acoes) {
   fechar.addEventListener("click", () => caixa.close());
   caixa.replaceChildren(h("header", {}, h("div", {}, h("h2", {}, titulo), sub ? h("span", { class: "sub" }, sub) : null), fechar), corpo, h("footer", {}, h("span", { class: "sub" }, rodape()), h("div", { class: "acoes-caixa" }, ...acoes)));
   if (!caixa.open) caixa.showModal();
+  marcarRolagem(caixa);
   caixa.onclick = e => { if (e.target === caixa) caixa.close(); };
 }
 
