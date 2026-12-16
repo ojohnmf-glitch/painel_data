@@ -610,3 +610,25 @@ Limites conhecidos: no PowerPoint as linhas tracejadas saem contínuas e só gr�
 - Link com recorte (aba e filtros) é respeitado depois do login. Login ou senha errados mostram "Login ou senha incorretos." e não abrem nada.
 - Limites: um login só para todos (sem login por pessoa nem registro de acesso); o que foi publicado em claro antes continua no histórico do Git.
 - Trocar login ou senha: `python scripts/cifrar.py --nova-senha` (pede os dois) e novo push (doc 04). Ficam em `.login_painel` e `.senha_painel`, fora do Git.
+
+## 0a-28. Aba oculta "Marketing" (16/12/2026)
+
+- **Acesso só pelo link** `…/#aba=marketing`: não há botão na faixa de abas. Passa pela mesma tela de login. "Oculta" é só ausência de botão:
+  quem tem o login e o link abre; não é uma segunda camada de segurança.
+- Uma categoria por vez (botões no topo). Segue Regional, Mês, Período, Categoria e Fabricante / Marca (define o foco); não segue Item.
+  Código em `site/js/telas/marketing.js`; fórmulas em `site/js/metricas.js` (bloco "aba Marketing").
+- Blocos (glossário de métricas NIQ, só o que a base atual permite):
+  1. **Share valor e distribuição ponderada** — por marca (regional do filtro) ou por regional (uma marca). Mês de corte vs. mesmo mês do ano anterior.
+     Share valor, DP, share ÷ DP × 100 e a variação do share repartida em efeito DP e efeito share ÷ DP (ponto médio; os dois somam a variação).
+     **Limite:** share ÷ DP não é o fato NIQ "Share nas lojas vendedoras" — a DP do export é média semanal e ponderada pela base da NIQ, e a razão
+     passa de 100 em 39% dos casos da base (ex.: Kitut Fiambre Brasil nov/26 = 110). Ler a direção, não o nível. Para o fato exato, pedir à NIQ
+     "Share Valor nas Lojas Vendedoras" no export.
+  2. **Qualidade da distribuição** = DP ÷ DN, 13 meses e mês vs. ano anterior (em branco com DN < 1 ponto).
+  3. **Venda por ponto de DP** = kg do mês ÷ DP do mês, por marca (em branco com DP < 1 ponto). Mês inteiro, sem dividir por semanas.
+  4. **Contribuição ao crescimento** = variação absoluta da marca ÷ total da categoria no ano anterior × 100 (as barras somam a variação da
+     categoria), em volume ou valor; e **inflação** = Δ% valor − Δ% volume, por marca e categoria.
+  5. **Desempenho regional contra o Brasil** = crescimento da regional − crescimento do Brasil (p.p.), mercado e foco; "Diferença" = venda do
+     ano anterior × essa diferença.
+  6. **Gap de preço** = preço da marca − preço da categoria e − preço do maior concorrente do recorte, em R$/kg, ao lado dos índices.
+- Conferido contra cálculo independente (Brasil, Fiambre, nov/26 e YTD 26): share valor, DP e os dois efeitos de Kitut; contribuição,
+  inflação, preço e gap de Bordon. Todos iguais aos da tela (números não ficam no doc: dado NIQ não vai em claro para o Git).

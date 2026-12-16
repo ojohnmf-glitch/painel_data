@@ -9,6 +9,7 @@ import { renderCategorias } from "./telas/categorias.js";
 import { renderRegional } from "./telas/regional.js";
 import { renderConcorrencia } from "./telas/concorrencia.js";
 import { renderItens } from "./telas/itens.js";
+import { renderMarketing } from "./telas/marketing.js";
 
 const ABAS = [
   { id: "overview", nome: "Visão geral", render: renderOverview },
@@ -16,10 +17,12 @@ const ABAS = [
   { id: "categorias", nome: "Categorias", render: renderCategorias },
   { id: "itens", nome: "Itens", render: renderItens },
   { id: "concorrencia", nome: "Concorrência", render: renderConcorrencia },
+  // aba oculta: sem botão na faixa de abas, abre só pelo link (#aba=marketing)
+  { id: "marketing", nome: "Marketing", render: renderMarketing, oculta: true },
 ];
 const MODOS = ["Mês", "YTD", "Últimos 3 meses", "12 meses móveis"];
 const PADRAO_F = { mercado: "T.BR", corte: "", modo: "YTD", seg: [], marca: [], emb: [], item: "", canal: [] };
-const PADRAO_UI = { det: "fab", detord: "val", detdir: "desc", cat: "FIAMBRE", evm: "nivel", rmarca: "", ito: "impacto", mx: "share", avo: "share", mvf: "m", shf: "kg", shm: "kg", rev: "kg", rsg: "fab", rsm: "kg", rpg: "fab", rdn: "", rdp: "", rab: "", csm: "kg", cpg: "marca", crv: "", evb: "", cng: "fab", cxc: "", cxr: "", cpc: "", mcv: "kg", mrv: "kg", mpa: "1", itv: "", cmp: "", cmm: "kg", de: "" };
+const PADRAO_UI = { det: "fab", detord: "val", detdir: "desc", cat: "FIAMBRE", evm: "nivel", rmarca: "", ito: "impacto", mx: "share", avo: "share", mvf: "m", shf: "kg", shm: "kg", rev: "kg", rsg: "fab", rsm: "kg", rpg: "fab", rdn: "", rdp: "", rab: "", csm: "kg", cpg: "marca", crv: "", evb: "", cng: "fab", cxc: "", cxr: "", cpc: "", mcv: "kg", mrv: "kg", mpa: "1", itv: "", cmp: "", cmm: "kg", mkc: "", mkd: "marca", mkm: "", mkv: "kg", de: "" };
 const LISTAS = new Set(["seg", "marca", "emb", "canal"]);
 
 let B = null;
@@ -83,7 +86,8 @@ function lembrarRegiao(m) { try { localStorage.setItem(CHAVE_REG, m); } catch { 
 function regiaoLembrada() { try { return localStorage.getItem(CHAVE_REG); } catch { return null; } }
 
 function montarAbas() {
-  document.getElementById("abas").replaceChildren(...ABAS.map(a => {
+  document.getElementById("abas").dataset.nome = ABAS.find(a => a.id === est.aba)?.nome ?? "";
+  document.getElementById("abas").replaceChildren(...ABAS.filter(a => !a.oculta).map(a => {
     const link = el("a", { href: "#aba=" + a.id, "aria-current": a.id === est.aba ? "page" : null }, a.nome);
     link.addEventListener("click", ev => { ev.preventDefault(); est.aba = a.id; est.ui.de = ""; gravarHash(); montarFiltros(); render(); });
     return link;
@@ -211,7 +215,7 @@ function montarRegionais() {
 function avisoFiltros() {
   const f = est.f, a = est.aba, linhas = [];
   if (f.emb.length) linhas.push(["Embalagem", `mercado, share e preço consideram só ${f.emb.join(", ")} (share dentro dessas embalagens). Distribuição (DN/DP)${a === "regional" ? ", abertura da regional e recorte de canal" : ""} não têm abertura por embalagem e seguem com todas.`]);
-  if (f.item.trim() && a !== "itens") linhas.push(["Item", a === "categorias" || a === "concorrencia" ? "a busca por item não se aplica nesta aba; use a aba Itens."
+  if (f.item.trim() && a !== "itens") linhas.push(["Item", a === "categorias" || a === "concorrencia" || a === "marketing" ? "a busca por item não se aplica nesta aba; use a aba Itens."
     : "a busca restringe só os números da marca (caixas e tabelas); mercado, share por marca e distribuição seguem com a categoria inteira."]);
   if (f.marca.length && a === "concorrencia") linhas.push(["Fabricante / Marca", "não se aplica nesta aba: ela sempre compara Friboi com os concorrentes."]);
   if (f.modo !== "YTD" && a !== "itens") linhas.push(["Período", "gráficos mês a mês mostram sempre 13 meses até o mês escolhido; gráficos de 3 anos com \"YTD\" no título são sempre acumulado do ano."]);

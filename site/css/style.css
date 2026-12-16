@@ -540,3 +540,8 @@ button.ligacao { padding: 0; border: 0; background: none; font: inherit; font-si
 .regioes button.exportar:hover { background: var(--marinho); color: #fff; }
 .filtros .acoes button.exportar { display: none; }
 @media (max-width: 700px) { .regioes button.exportar { display: none; } .filtros .acoes button.exportar { display: inline-block; } }
+
+/* ---------- aba Marketing (oculta, só pelo link) ---------- */
+.mk-par { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 18px; align-items: start; }
+table.det th.grp-mk { text-align: center; font-weight: 700; color: var(--texto); border-bottom: 1px solid var(--borda); }
+@media (max-width: 900px) { .mk-par { grid-template-columns: 1fr; } }

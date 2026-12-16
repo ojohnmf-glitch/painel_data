@@ -97,7 +97,7 @@ function itensDaAba() {
     return { el, graf, ...titulos(el) };
   }).filter(Boolean);
 }
-const nomeAba = () => limpo(document.querySelector('#abas [aria-current="page"]')?.textContent) || "Painel";
+const nomeAba = () => limpo(document.querySelector('#abas [aria-current="page"]')?.textContent) || document.getElementById("abas")?.dataset.nome || "Painel";
 const nomeArquivo = ext => `Painel_Nielsen_${nomeAba().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\W+/g, "_")}_${(rodape().match(/corte (\S+)/)?.[1] ?? "").replace("/", "-")}.${ext}`;
 
 export function abrirExportar() {

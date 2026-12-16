@@ -174,3 +174,22 @@ export function notaExcluidos(B, marcas, seg) {
   const its = (B.meta.regras?.itens_excluidos ?? []).filter(n => marcas.some(m => n.startsWith(m + " ")) && (!seg || n.includes(seg)));
   return its.length ? `A distribuição de ${[...new Set(its.map(n => n.split(" ")[0]))].join(" e ")} inclui ${its.join(" e ")}, item fora das vendas pela regra do check (DN e DP vêm do export por marca).` : null;
 }
+
+// ---------- aba Marketing (doc 02 §0a-28): leituras do glossário de métricas NIQ ----------
+const LIM_PT = 1; // abaixo de 1 ponto de DN ou DP as razões ficam instáveis: célula em branco
+/** Qualidade da distribuição = DP ÷ DN. Nulo sem dado ou com menos de 1 ponto de DN. */
+export const qualidadeDist = d => (d && d.dn >= LIM_PT && d.dp != null ? d.dp / d.dn : null);
+/** Venda por ponto de DP = volume do mês ÷ DP do mês. Nulo sem venda ou com menos de 1 ponto de DP. */
+export const vendaPorDP = (kg, d) => (kg > 0 && d && d.dp >= LIM_PT ? kg / d.dp : null);
+/** Variação do share (p.p.) repartida entre DP e relação share ÷ DP (r = share ÷ DP × 100), pelo ponto médio: porDP + porRel = s1 − s0. */
+export function shareDP(s1, dp1, s0, dp0) {
+  if (s1 == null || !(dp1 >= LIM_PT)) return null;
+  const r1 = (s1 / dp1) * 100;
+  if (s0 == null || !(dp0 >= LIM_PT)) return { r1, r0: null, porDP: null, porRel: null };
+  const r0 = (s0 / dp0) * 100;
+  return { r1, r0, porDP: ((dp1 - dp0) * (r1 + r0)) / 200, porRel: ((r1 - r0) * (dp1 + dp0)) / 200 };
+}
+/** Contribuição ao crescimento (p.p.) = variação absoluta do recorte ÷ total do benchmark no ano anterior × 100. */
+export const contribuicao = (a1, a0, base0) => (base0 > 0 ? (((a1 ?? 0) - (a0 ?? 0)) / base0) * 100 : null);
+/** Diferença por crescer acima ou abaixo do benchmark = venda do ano anterior × diferença de crescimento (p.p.) ÷ 100. */
+export const oportunidade = (venda0, difPP) => (venda0 > 0 && difPP != null ? (venda0 * difPP) / 100 : null);
