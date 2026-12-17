@@ -890,3 +890,6 @@ folga de cada bloco); aumentado só onde não gera sobreposição, quebra de lin
 - **Visão geral, limpeza de 17/12/2026** (a pedido do John): "Mercado x Friboi (t)" virou "Variação volume | Mercado x Friboi", sem a linha de
   Δ share sob cada categoria; a tabela de Preço médio perdeu a nota de rodapé ("Preço = valor ÷ volume…"); as caixas de
   "Share volume de Friboi em cada categoria" não mostram mais a linha "em valor". Isto substitui o que 0a-39 descreve nesses três pontos.
+- **Celular, botões de alternância** (17/12/2026, a pedido do John): grupo de 3 ou mais botões quebrava deixando um botão solto numa linha.
+  Agora vira grade de largura total com colunas iguais (3 = uma linha; 4 = 2 + 2; 5 = 3 + 2; 6 = 3 + 3) e o texto longo quebra dentro do botão.
+  Vale para todo `.botoes` (regra única no fim de `site/css/style.css`); no desktop nada muda.

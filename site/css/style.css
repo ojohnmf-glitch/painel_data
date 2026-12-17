@@ -679,6 +679,18 @@ table.preco-cm td b { font-size: 15.5px; } table.preco-cm td small { font-size: 
   .caixas-share .tile.menor .chip { font-size: 11px; padding: 2px 6px; white-space: nowrap; }
   .caixas-share .tile.menor .tile-dica { font-size: 11px; margin-top: 4px; line-height: 1.35; }
 }
+/* celular: grupo de 3 botões de alternância (17/12/2026) — quebrava em 2 + 1, com o terceiro solto numa linha.
+   Vira uma linha só, de largura total, com 3 colunas iguais; o texto longo quebra dentro do botão. */
+@media (max-width: 700px) {
+  /* 2 botões: nunca quebram em duas linhas; o texto longo quebra dentro do botão */
+  .botoes { flex-wrap: nowrap; max-width: 100%; }
+  .botoes > button { white-space: normal; line-height: 1.25; text-align: center; min-width: 0; }
+  /* 3 ou mais: grade de largura total com colunas iguais — 3 = uma linha; 4 = 2 + 2; 5 = 3 + 2; 6 = 3 + 3 */
+  .botoes:has(> button:nth-child(3)) { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); width: 100%; }
+  .botoes:has(> button:nth-child(3)) > button { grid-column: span 2; padding: 8px 6px; }
+  .botoes:has(> button:nth-child(4)):not(:has(> button:nth-child(5))) > button,
+  .botoes:has(> button:nth-child(5)):not(:has(> button:nth-child(6))) > button:nth-child(n+4) { grid-column: span 3; }
+}
 @media (max-width: 360px) { /* tela de 320 px: o valor e a variação "em valor" quebram em linhas separadas em vez de vazar da caixa */
   .caixas-share .cats-grade > .tile { padding: 8px 6px; }
   .caixas-share .tile.menor .tile-dica span { display: block; white-space: nowrap; }
