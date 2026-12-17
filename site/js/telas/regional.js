@@ -4,7 +4,7 @@ import * as M from "../metricas.js";
 import * as fmt from "../formato.js";
 import { COR, corFab, corMarca } from "../cores.js";
 import { h, cartao, botoes, seletor, div, rec, recorteDe } from "../ui.js";
-import { linhas, destacar } from "../graficos.js";
+import { linhas, destacar, agrupadas } from "../graficos.js";
 import { ORDEM_SEG, janela13 } from "./categorias.js";
 
 const chip = (txt, d) => h("span", { class: "chip " + fmt.classeVar(d) }, txt);
@@ -174,17 +174,17 @@ export function renderRegional(raiz, B, est, setUI, setF) {
   const semBase = () => h("span", { class: "chip" }, "sem base do ano anterior");
   const shV = sh(s1, k1, "kg"), shR = sh(s1, k1, "val"), shV0 = sh(s0, k0, "kg"), shR0 = sh(s0, k0, "val");
   const dShV = dif(shV, shV0), dShR = dif(shR, shR0);
-  const dVol = M.varP(s1.kg, s0.kg), dVal = M.varP(s1.val, s0.val), mVol = M.varP(k1.kg, k0.kg), mVal = M.varP(k1.val, k0.val);
-  const p1 = M.precoKg(s1), p0 = M.precoKg(s0), pk = M.precoKg(k1);
+  const dVol = M.varP(s1.kg, s0.kg), dVal = M.varP(s1.val, s0.val);
+  const p1 = M.precoKg(s1), p0 = M.precoKg(s0);
   const numVar = d => h("span", { class: fmt.classeVar(d) }, d == null ? "—" : fmt.varPct(d));
   const tiles = h("div", { class: "tiles tiles5 com-ir" },
     tile(`Share volume ${nomeSel}`, fmt.pct(shV), dShV == null ? semBase() : chip(fmt.pp(dShV), dShV), shV0 == null ? null : `era ${fmt.pct(shV0)} em ${perLY}`),
     tile(`Share valor ${nomeSel}`, fmt.pct(shR), dShR == null ? semBase() : chip(fmt.pp(dShR), dShR), shR0 == null ? null : `era ${fmt.pct(shR0)} em ${perLY}`),
-    tile(`Variação volume ${nomeSel}`, numVar(dVol), h("span", { class: "chip" }, `${fmt.t(s1.kg)} · era ${fmt.t(s0.kg)}`), [emCanal ? "mercado no recorte: " : "mercado na região: ", h("b", { class: fmt.classeVar(mVol) }, mVol == null ? "—" : fmt.varPct(mVol))]),
-    tile(`Variação valor ${nomeSel}`, numVar(dVal), h("span", { class: "chip" }, `${fmt.mi(s1.val)} · era ${fmt.mi(s0.val)}`), [emCanal ? "mercado no recorte: " : "mercado na região: ", h("b", { class: fmt.classeVar(mVal) }, mVal == null ? "—" : fmt.varPct(mVal))]),
+    tile(`Variação volume ${nomeSel}`, numVar(dVol), h("span", { class: "chip" }, `${fmt.t(s1.kg)} · era ${fmt.t(s0.kg)}`)),
+    tile(`Variação valor ${nomeSel}`, numVar(dVal), h("span", { class: "chip" }, `${fmt.mi(s1.val)} · era ${fmt.mi(s0.val)}`)),
     // preço: variação em cor neutra — alta de preço, por si só, não é melhora de desempenho
     tile(`Preço ponderado ${nomeSel} (R$/kg)`, p1 == null ? "—" : "R$ " + fmt.num(p1, 2),
-      p1 == null ? h("span", { class: "chip" }, "menos de 1 t no recorte") : M.varP(p1, p0) == null ? semBase() : h("span", { class: "chip neutro-var" }, `${fmt.varPct(M.varP(p1, p0))} vs. ${perLY}`), pk == null ? "valor ÷ volume" : `categoria ${emCanal ? "no recorte" : "na região"}: R$ ${fmt.num(pk, 2)}`));
+      p1 == null ? h("span", { class: "chip" }, "menos de 1 t no recorte") : M.varP(p1, p0) == null ? semBase() : h("span", { class: "chip neutro-var" }, `${fmt.varPct(M.varP(p1, p0))} vs. ${perLY}`)));
 
   // por marca (clique filtra)
   const tabMarca = h("table", { class: "det simples resumo compacta" },
@@ -243,9 +243,14 @@ export function renderRegional(raiz, B, est, setUI, setF) {
 
   // 2) share mensal: fabricantes ou marcas, volume ou valor
   const shG = ui.rsg === "marca" ? "marca" : "fab", shM = ui.rsm === "val" ? "val" : "kg";
-  const gShare = div("grafico g-reg");
-  const cShare = h("section", { class: "cartao bloco" }, h("header", {}, h("h2", {}, "Share mensal (%)", tag()), bt(FM, shG, "rsg"), bt(VV, shM, "rsm")),
-    h("div", { class: "sub solta" }, `share ${shM === "val" ? "valor" : "volume"} sobre a categoria ${emCanal ? "no recorte" : "na região"} · ${meses.length} meses`), gShare);
+  // ao lado do mês a mês, o acumulado do ano (jan até o corte) contra o mesmo intervalo do ano anterior (17/12/2026)
+  const gShare = div("grafico g-reg"), gShareYtd = div("grafico g-reg");
+  const nMesYtd = +c.corte.slice(5), rotYtd = `${nMesYtd > 1 ? "jan–" : ""}${fmt.mes(c.corte).slice(0, 3)}`;
+  const cShare = h("section", { class: "cartao bloco" }, h("header", {}, h("h2", {}, "Share mensal e acumulado YTD (%)", tag()), bt(FM, shG, "rsg"), bt(VV, shM, "rsm")),
+    h("div", { class: "sub solta" }, `share ${shM === "val" ? "valor" : "volume"} sobre a categoria ${emCanal ? "no recorte" : "na região"}`),
+    h("div", { class: "par-graf" },
+      h("div", {}, h("div", { class: "sub solta" }, `Mês a mês · ${meses.length} meses`), gShare),
+      h("div", {}, h("div", { class: "sub solta" }, `Acumulado YTD · ${rotYtd} de cada ano`), gShareYtd)));
 
   // 3) preço ponderado: fabricante ou marca
   const prG = ui.rpg === "marca" ? "marca" : "fab";
@@ -287,7 +292,7 @@ export function renderRegional(raiz, B, est, setUI, setF) {
   const aviso = emCanal ? h("p", { class: "aviso" }, h("b", {}, `Recorte de canal: ${rotCanal}. `), "Caixas, gráficos de mercado, share e preço e as tabelas mostram só esse recorte. Distribuição (DN/DP) e a aba Itens continuam na regional inteira; Embalagem e Item não se aplicam aqui.") : null;
   const abert = cartaoAbertura(B, c, est, sel, Gs.marcas, nomeSel, setUI);
   raiz.replaceChildren(aviso ?? "", tiles,
-    h("div", { class: "grade2" }, cEvo, cShare, h("div", { class: "larga" }, cPreco), abert ? h("div", { class: "larga" }, abert) : null, ...dist.map(d => d.el), h("div", { class: "larga par-tabelas" }, cMarcas, cCats)),
+    h("div", { class: "grade2" }, h("div", { class: "larga" }, cShare), cEvo, cPreco, abert ? h("div", { class: "larga" }, abert) : null, ...dist.map(d => d.el), h("div", { class: "larga par-tabelas" }, cMarcas, cCats)),
     h("p", { class: "nota legenda" }, "Preço, promoção e distribuição são sinais associados ao volume; o dado não prova causa. Qualquer causa = [hipótese a validar com comercial/supply]."));
 
   // ---------- gráficos ----------
@@ -319,7 +324,17 @@ export function renderRegional(raiz, B, est, setUI, setF) {
     const v = (p, k) => { const a = mm.get(`${p}|${k}`), t = km.get(p); return a && t ? M.razao(a[shM], t[shM]) : t ? 0 : null; };
     const outros = meses.map(p => { const t = km.get(p); return t ? Math.max(0, 100 - nomes.reduce((s, k) => s + (v(p, k) ?? 0), 0)) : null; });
     linhas(gShare, xs, [...destacar(nomes.map(k => ({ nome: k, cor: cor(k), largura: ehFoco(shG)(k) ? 3 : 2, dados: meses.map(p => v(p, k)) })), ehFoco(shG)),
-      ...(outros.some(x => x > 0.05) ? [{ nome: "OUTROS", cor: COR.neutro, largura: 2, tracejado: true, dados: outros }] : [])], x => fmt.num(x, 1), { un: "%", unEixo: "%", zero: true });
+      ...(outros.some(x => x > 0.05) ? [{ nome: "OUTROS", cor: COR.neutro, largura: 2, tracejado: true, dados: outros }] : [])], x => fmt.num(x, 1), { un: "%", unEixo: "%", zero: true, _exp: { titulo: "Mês a mês" } });
+    // acumulado YTD: mesmos nomes e mesma medida do mês a mês; ano sem venda no recorte não entra
+    const ano = +c.corte.slice(0, 4), mesesAno = a => Array.from({ length: nMesYtd }, (_, i) => `${a}-${String(i + 1).padStart(2, "0")}`);
+    const kk = shG === "fab" ? K.fab : K.marca;
+    const anos = [ano - 1, ano].map(a => { const Ga = { ...Gc, meses: mesesAno(a) }; return { a, completo: emCanal || M.temTodos(B, mesesAno(a)), n: agr(Ga, kk), t: tot(Ga) }; }).filter(x => x.completo && x.t[shM] > 0);
+    const sy = (x, k) => M.razao(x.n.get(k)?.[shM] ?? 0, x.t[shM]);
+    const temOutros = outros.some(x => x > 0.05), cats2 = [...nomes, ...(temOutros ? ["OUTROS"] : [])];
+    const estreito = gShareYtd.clientWidth < 360 || cats2.length > 6;
+    agrupadas(gShareYtd, cats2, anos.map((x, i) => ({ nome: `YTD ${String(x.a).slice(2)}`, cor: i === anos.length - 1 ? COR.anoAtual : COR.anoAnt,
+      dados: cats2.map(k => (k === "OUTROS" ? Math.max(0, 100 - nomes.reduce((s, n) => s + (sy(x, n) ?? 0), 0)) : sy(x, k))) })),
+      x => fmt.num(x, 1), { un: "%", semEixo: true, vertical: estreito, rotacao: estreito || cats2.length > 5 ? 30 : 0, _exp: { titulo: "Acumulado YTD" } });
   }
   {
     const nomes = nomesDe(prG), mm = mesE(prG === "fab" ? K.fab : K.marca), cor = corDe(prG);

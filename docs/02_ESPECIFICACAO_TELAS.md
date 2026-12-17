@@ -893,3 +893,6 @@ folga de cada bloco); aumentado só onde não gera sobreposição, quebra de lin
 - **Celular, botões de alternância** (17/12/2026, a pedido do John): grupo de 3 ou mais botões quebrava deixando um botão solto numa linha.
   Agora vira grade de largura total com colunas iguais (3 = uma linha; 4 = 2 + 2; 5 = 3 + 2; 6 = 3 + 3) e o texto longo quebra dentro do botão.
   Vale para todo `.botoes` (regra única no fim de `site/css/style.css`); no desktop nada muda.
+- **Regionais, caixas e share** (17/12/2026, a pedido do John): as caixas de variação de volume e de valor deixam de mostrar a linha do mercado na região, e a de preço ponderado deixa de mostrar o preço da categoria.
+  O cartão de share passa a ocupar a largura toda, com o mês a mês à esquerda e, à direita, barras do acumulado YTD (jan até o corte, ano atual contra o anterior; mesmos nomes e mesma medida dos botões Fabricantes/Marcas e Volume/Valor).
+  "Evolução do mercado total e das categorias" desce e divide a linha com "Evolução do preço ponderado".
