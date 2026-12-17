@@ -830,6 +830,33 @@ publicados decifrados e comparados com `build/`; varredura de 174 cenários de f
   - `sinais.py`: "queda de X compensada por Y" saía mesmo quando a perda de uma marca era bem maior que o ganho da
     outra e o fabricante perdia share. A frase agora só descreve os dois movimentos e o share do fabricante. Vale a partir da próxima atualização.
 
-Ficam para decisão do John (não alterados): item `PAMPEANO CARNE BOVINO ENLATADA 198G 24UN` com preço por kg muito abaixo da
+- **Números NIQ reais em `docs/`**: os registros de conferência das seções anteriores traziam os valores (share, volume, preço).
+  Como o Pages serve a raiz do repositório, `docs/` fica aberto na internet sem senha. Os valores saíram do texto; o histórico do Git
+  ainda os guarda (limpar o histórico só com confirmação do John, doc 01). Regra nova no `CLAUDE.md`: conferência cita o que foi
+  conferido, sem o valor.
+- **Exibição em recortes raros** (apontados por dois revisores independentes de JS; nenhum erro de cálculo):
+  - Marketing, "Share ÷ DP": a coluna Δ mostrava o próprio nível, em verde, quando faltava o mês do ano anterior. Agora "—".
+    Subtítulo "undefined" quando nenhuma marca tem 1 t no recorte: agora diz isso.
+  - Marketing, "Contribuição ao crescimento": o subtítulo (período, volume ou valor) não ia para o "ver em tabela" nem para o slide.
+  - Concorrência, promoção por fabricante: subtítulo dizia "todas as categorias" com filtro de Categoria ligado.
+  - Regionais com filtro Item: a tabela Marcas misturava o foco filtrado com as outras marcas sem filtro. Agora o filtro vale para todas
+    (o denominador do share continua sendo a categoria).
+  - Regionais, "Evolução do mercado total e das categorias": categoria pequena aparecia "0 t" (sem casa decimal acima de 2 t no pico).
+    Agora 1 casa abaixo de 100 t, como no resto do painel. Caixa "Preço ponderado" com menos de 1 t diz "menos de 1 t no recorte".
+  - Visão geral, "Share por Fabricante / Marca": ficavam em branco com período incompleto (12 meses móveis ou 3 meses em mês antigo);
+    agora somam os meses que existem, como as caixas do topo. "Valor | Mercado total" em recorte abaixo de R$ 100 mil sai em R$ mil
+    (antes "0,0 mi"); volume abaixo de 100 kg, em kg.
+  - Categorias: dica solta " que PAMPEANO…" quando o foco tem menos de 1 t; "Régua de preço" sem nenhuma marca mostra mensagem.
+  - Itens: colunas ocultas (§0a-40) valem para a tabela nas três visões e com filtro de marca (chave fixa `data-cols` no `.tabela-wrap`);
+    dois SKUs que só diferem por " LATA" não ficam mais com o mesmo nome no comparador.
+  - Exportar: casas decimais dos rótulos do gráfico no PowerPoint saíam só do primeiro valor ("+3" em vez de "+3,4"); agora o maior
+    número de casas entre os valores.
+  - Filtros: texto digitado em Item não "volta" depois de Limpar filtros ou de trocar de regional em menos de 300 ms.
+  - Link montado à mão com `det=` ou `de=` inválido não quebra mais a tela.
+- `validar_dados.py` passa a falhar com categoria nova no export (a ordem das categorias é fixa no site e alguns blocos a ignorariam).
+
+Ficam para decisão do John (não alterados): na Visão geral, o Detalhado por Segmento e por Item chama de "Share volume" o peso sobre o
+total de todas as categorias (coluna "%" do Power BI), enquanto as caixas do topo usam a categoria como denominador; a aba Regionais
+fica inteira indisponível sem ano anterior (qualquer mês de 2024 em YTD); item `PAMPEANO CARNE BOVINO ENLATADA 198G 24UN` com preço por kg muito abaixo da
 categoria no último mês do T.BR, sem leitura regional (as âncoras do check só fecham com ele dentro); eixo da "Régua de preço por marca" começando em 85% do menor valor; rótulo
 "GO interior" para o mercado `Interno AS GO` (confirmar com a NIQ se é o estado inteiro).

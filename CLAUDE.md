@@ -34,6 +34,8 @@ Leia antes de qualquer tarefa:
 - Regra em vigor: nada em claro no Git. Só vão para o repositório os arquivos `site/data/*.enc`. `entrada/`, `.xlsx`,
   `*.json` de dados em claro (`build/`) e a senha **nunca** são commitados. O repositório pode ser público (GitHub Free)
   ou privado (GitHub Pro); trate-o sempre como público.
+- Número NIQ real também não entra em `docs/`, comentário de código nem mensagem de commit (17/12/2026): registro de conferência diz o que foi
+  conferido, sem o valor. O Pages serve a raiz do repositório, então `docs/` e este arquivo ficam abertos na internet, sem senha.
 - A senha fica só na cabeça do John e num arquivo local fora do Git (`.senha_painel`, no `.gitignore`) ou na variável
   de ambiente `PAINEL_SENHA`. Nunca imprimir a senha em log, commit ou mensagem.
 
