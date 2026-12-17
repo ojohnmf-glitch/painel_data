@@ -608,7 +608,7 @@ Limites conhecidos: no PowerPoint as linhas tracejadas saem contínuas e só gr�
 - Dados publicados só cifrados (`site/data/*.enc`, AES-256-GCM, chave por PBKDF2-SHA256 com 600.000 iterações); os `.json` em claro saíram do site.
 - A chave sai de "login + senha" juntos (login sem diferenciar maiúsculas): os dois precisam estar certos; não há lista de usuários no site.
 - Link com recorte (aba e filtros) é respeitado depois do login. Login ou senha errados mostram "Login ou senha incorretos." e não abrem nada.
-- Limites: um login só para todos (sem login por pessoa nem registro de acesso); o que foi publicado em claro antes continua no histórico do Git.
+- Limites: um login só para todos (sem login por pessoa nem registro de acesso); o que foi publicado em claro antes ficou no histórico do Git até a reescrita de 17/12/2026 (§0a-42).
 - Trocar login ou senha: `python scripts/cifrar.py --nova-senha` (pede os dois) e novo push (doc 04). Ficam em `.login_painel` e `.senha_painel`, fora do Git.
 
 ## 0a-28. Aba oculta "Marketing" (16/12/2026)
@@ -831,8 +831,12 @@ publicados decifrados e comparados com `build/`; varredura de 174 cenários de f
     outra e o fabricante perdia share. A frase agora só descreve os dois movimentos e o share do fabricante. Vale a partir da próxima atualização.
 
 - **Números NIQ reais em `docs/`**: os registros de conferência das seções anteriores traziam os valores (share, volume, preço).
-  Como o Pages serve a raiz do repositório, `docs/` fica aberto na internet sem senha. Os valores saíram do texto; o histórico do Git
-  ainda os guarda (limpar o histórico só com confirmação do John, doc 01). Regra nova no `CLAUDE.md`: conferência cita o que foi
+  Como o Pages serve a raiz do repositório, `docs/` fica aberto na internet sem senha. Os valores saíram do texto e, com a confirmação do John,
+  o histórico foi reescrito no mesmo dia (`git filter-repo`, push forçado no `main` e no ramo de trabalho): saíram de todos os commits
+  esses números, os `site/data/*.json` publicados abertos de 04 a 15/12 e o `scripts/ancoras.json`. Os 91 commits, autores, datas e
+  mensagens foram mantidos; o conteúdo atual não mudou e os `.enc` são os mesmos (ninguém precisa entrar de novo). Limite: o GitHub
+  ainda responde pelos commits antigos por hash até a limpeza interna dele (só o suporte do GitHub força isso), e cópia feita antes não
+  volta. Regra nova no `CLAUDE.md`: conferência cita o que foi
   conferido, sem o valor.
 - **Exibição em recortes raros** (apontados por dois revisores independentes de JS; nenhum erro de cálculo):
   - Marketing, "Share ÷ DP": a coluna Δ mostrava o próprio nível, em verde, quando faltava o mês do ano anterior. Agora "—".

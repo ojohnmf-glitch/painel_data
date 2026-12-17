@@ -82,6 +82,8 @@ Com Pro, o repo pode ser privado, mas a regra continua igual (o site publicado �
 - Hook de pré-commit (`scripts/hooks/pre-commit`, em Python; ativar uma vez por clone com `git config core.hooksPath scripts/hooks`)
   que bloqueia commit com .xlsx, qualquer coisa em `site/data/` que não seja `.enc` (desde 17/12/2026; antes o `.json` passava), ou
   arquivo contendo cabeçalho de export NIQ ("Vendas (KG)", "Distribuição Ponderada", "Vendas Valor") fora de `docs/` e `scripts/`.
+- Feito uma vez, em 17/12/2026: histórico reescrito para tirar os `site/data/*.json` da fase aberta, o `scripts/ancoras.json` e números
+  NIQ escritos em `docs/`. Depois do push forçado, os commits antigos ainda respondem no GitHub por hash até a limpeza interna dele.
 - Se algo em claro for commitado por engano: não basta apagar no commit seguinte; o histórico guarda. Reescrever o histórico
   (`git filter-repo`), forçar push e **trocar a senha**. O Claude Code deve avisar e pedir confirmação antes.
 

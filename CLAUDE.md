@@ -28,7 +28,8 @@ Leia antes de qualquer tarefa:
   claro fica no histórico do Git e pode ter sido copiado; a senha protege só as publicações seguintes.
 - **Login e senha ativados em 15/12/2026 (a pedido do John).** Login único do time em `.login_painel` ou `PAINEL_LOGIN` (fora do Git, como a senha);
   a chave é derivada de "login\nsenha". O site abre na tela "Acesso restrito" e só `site/data/*.enc` são publicados;
-  os `.json` em claro saíram de `site/data/`. As publicações anteriores continuam no histórico do Git.
+  os `.json` em claro saíram de `site/data/`.
+- Histórico reescrito em 17/12/2026 (a pedido do John): os `site/data/*.json` antigos, o `scripts/ancoras.json` e os números em `docs/` saíram de todos os commits dos ramos. O que foi copiado antes disso não volta, e o GitHub ainda pode responder pelos commits antigos por endereço direto (hash) até a limpeza interna dele.
 - Instalável no celular (17/12/2026): `site/manifest.json` + ícones `site/img/app-*.png` (marinho com o logotipo enviado pelo John). Sem service worker,
   de propósito: nada fica guardado para uso sem rede. Passo a passo de instalação no doc 01.
 - Regra em vigor: nada em claro no Git. Só vão para o repositório os arquivos `site/data/*.enc`. `entrada/`, `.xlsx`,
