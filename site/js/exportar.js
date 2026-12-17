@@ -217,8 +217,9 @@ function slideGrafico(pptx, it) {
 }
 const POR_SLIDE = 14;
 function slidesTabela(pptx, it) {
+  const cels = r => [...r.cells].filter(c => !c.classList.contains("col-oculta")); // coluna oculta pelo botão "Colunas" não vai para o slide
   const tb = it.el, cab = [...(tb.tHead?.rows ?? [])], corpo = [...tb.tBodies].flatMap(b => [...b.rows]).filter(r => !r.hidden && visivel(r));
-  const nCol = Math.max(...[...cab, ...corpo].map(r => [...r.cells].reduce((a, c) => a + c.colSpan, 0)));
+  const nCol = Math.max(...[...cab, ...corpo].map(r => cels(r).reduce((a, c) => a + c.colSpan, 0)));
   const fonte = nCol > 9 ? 9 : nCol > 6 ? 10 : 11;
   const celula = (c, cabecalho) => {
     // o fundo pode estar na célula, num bloco dentro dela (mapa de calor) ou na linha (linha em destaque)
@@ -230,14 +231,14 @@ function slidesTabela(pptx, it) {
   };
   // largura das colunas proporcional ao texto mais longo de cada uma (linhas sem célula mesclada)
   const larg = Array(nCol).fill(4);
-  for (const r of [...cab, ...corpo]) if (r.cells.length === nCol) [...r.cells].forEach((c, k) => { larg[k] = Math.max(larg[k], Math.min(textoDe(c).length, 34)); });
+  for (const r of [...cab, ...corpo]) if (cels(r).length === nCol) cels(r).forEach((c, k) => { larg[k] = Math.max(larg[k], Math.min(textoDe(c).length, 34)); });
   const soma = larg.reduce((a, b) => a + b, 0), colW = larg.map(l => +((l / soma) * 12.5).toFixed(3));
-  const linhasCab = cab.map(r => [...r.cells].map(c => celula(c, true)));
+  const linhasCab = cab.map(r => cels(r).map(c => celula(c, true)));
   const pags = Math.max(1, Math.ceil(corpo.length / POR_SLIDE));
   for (let p = 0; p < pags; p++) {
     const s = slideBase(pptx, it, pags > 1 ? ` (${p + 1}/${pags})` : "");
     s.addText(it.sub, { x: 0.4, y: 0.8, w: 12.5, h: 0.3, fontSize: 12, color: "6B7385", fontFace: "Calibri" });
-    s.addTable([...linhasCab, ...corpo.slice(p * POR_SLIDE, (p + 1) * POR_SLIDE).map(r => [...r.cells].map(c => celula(c, c.tagName === "TH" && r.cells.length === 1)))],
+    s.addTable([...linhasCab, ...corpo.slice(p * POR_SLIDE, (p + 1) * POR_SLIDE).map(r => cels(r).map(c => celula(c, c.tagName === "TH" && cels(r).length === 1)))],
       { x: 0.4, y: 1.2, w: 12.5, colW, rowH: 0.3, margin: [2, 5, 2, 5] });
   }
 }

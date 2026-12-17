@@ -39,7 +39,8 @@ cartaoMatriz(B, c, est, setUI, setF, M.REGIOES.includes(est.f.mercado) ? est.f.m
     + (ui.det === "reg" ? " · o Brasil inclui o Norte, que não é lido por região: a soma das 7 regionais é menor que o Brasil" : "") + ".";
   if (!det.linhas.length) tabela.replaceChildren(h("tbody", {}, h("tr", {}, h("td", { class: "txt" }, "Sem venda no recorte. Ajuste ou limpe os filtros."))));
   copiar.addEventListener("click", async () => {
-    const tsv = [det.colunas.map(x => x.rot), ...det.linhas.concat([det.total]).map(l => det.colunas.map(x => x.txt(l)))]
+    const visiveis = det.colunas.filter((x, k) => !tabela.tHead?.rows[0]?.cells[k]?.classList.contains("col-oculta")); // coluna oculta pelo botão "Colunas" não é copiada
+    const tsv = [visiveis.map(x => x.rot), ...det.linhas.concat([det.total]).map(l => visiveis.map(x => x.txt(l)))]
       .map(l => l.join("\t")).join("\n");
     try { await navigator.clipboard.writeText(tsv); copiar.textContent = "Copiado ✓"; }
     catch { copiar.textContent = "Não foi possível copiar"; }

@@ -758,3 +758,25 @@ A pedido do John, com a imagem do Check Nielsen como referência.
 - Conferido contra a imagem do check (Brasil, YTD nov/26): volume e valor de Fiambre e de Carne, variação do mercado, variação de
   Carne no mercado e em Friboi, preço de Anglo Almôndegas em três meses e Total ALP de Kitut. Todos iguais.
 - Exportar: barras empilhadas em valor absoluto levam `_exp.livre` (o PowerPoint não trava o eixo em 100).
+
+## 0a-40. Ocultar colunas em qualquer tabela; Regionais aceita qualquer marca do mercado (17/12/2026)
+
+A pedido do John.
+
+- **Controle "Colunas"** (`site/js/tabelas.js`, o mesmo módulo da primeira coluna fixa): toda tabela dentro de `.tabela-wrap` na área das abas
+  ganha o link "Colunas" acima dela, à direita. Abre a lista das colunas com caixa de marcar; desmarcar oculta a coluna, "Mostrar todas" devolve.
+  - A primeira coluna (o nome da linha) nunca entra na lista. Em cabeçalho de dois andares, a lista traz as colunas de baixo
+    ("Grupo: rótulo" quando o rótulo se repete) e o cabeçalho de cima encolhe junto; ocultar todas as de um grupo esconde o grupo.
+  - A escolha vale por tabela e fica guardada neste navegador até fechar a aba do navegador (`sessionStorage`, chave = aba + título da
+    tabela sem a parte que muda com o filtro). Sobrevive a troca de aba, de filtro e de regional. **Não vai no link**: quem recebe o link
+    vê a tabela inteira.
+  - Coluna oculta fica de fora do Exportar (PowerPoint e PDF) e do "Copiar tabela" do Detalhado. O "ver em tabela" dos gráficos não tem o controle.
+  - Tabela nova: usar `.tabela-wrap` e o controle entra sozinho.
+- **Regionais — marca da página**: o seletor "Marca" e a tabela "Marcas em <regional>" passam a trazer todas as marcas com venda no recorte,
+  em dois grupos: as do foco (como antes) e "Outras marcas do mercado", por volume. Escolher uma marca de fora do foco (por clique na linha
+  ou pelo seletor) faz a página inteira ler essa marca: caixas do topo, share, preço, Abertura da regional e Categorias.
+  - Nos gráficos de DN e DP a marca escolhida vem em linha cheia e as 3 maiores marcas dos outros fabricantes em tracejado; os botões de
+    categoria mostram só as categorias em que a marca escolhida tem distribuição na base (sem nenhuma, o gráfico mostra as demais com aviso).
+  - Share, preço e variação seguem as regras de sempre (share = marca ÷ categoria na regional; preço = valor ÷ volume, em branco com menos de 1 t).
+- Conferido (Nordeste, YTD nov/26): share volume de Friboi, Oderich (com variação de volume e preço) e Frisa; Oderich no Sul. Todos
+  iguais ao cálculo independente. Ocultar coluna testado nas 21 tabelas das 6 abas, em 1366 e 390 px.

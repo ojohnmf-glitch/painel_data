@@ -630,3 +630,21 @@ table.preco-cm td b { display: block; font-size: 15px; font-weight: 700; color: 
 table.preco-cm td small { display: block; font-size: 12px; color: var(--suave); }
 table.preco-cm thead th .ponto { margin-right: 6px; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .85); }
 table.preco-cm tr.brasil td b { font-size: 15.5px; }
+/* ---------- tabelas: botão "Colunas" para ocultar colunas (17/12/2026; js/tabelas.js) ---------- */
+.col-oculta { display: none !important; }
+details.cols { position: relative; display: block; width: max-content; max-width: 100%; margin: 0 0 4px auto; align-self: flex-end; }
+details.cols summary { list-style: none; cursor: pointer; padding: 2px 0; font-size: 12.5px; color: var(--suave); text-decoration: underline; text-decoration-color: var(--borda-forte); text-underline-offset: 3px; user-select: none; }
+details.cols summary::-webkit-details-marker { display: none; }
+details.cols summary::after { content: " ▾"; font-size: 11px; }
+details.cols summary:hover, details.cols[open] summary { color: var(--marinho); text-decoration-color: var(--marinho); }
+details.cols.com-oculta summary { color: var(--acento); font-weight: 600; }
+details.cols .painel { position: absolute; z-index: 20; top: calc(100% + 4px); right: 0; min-width: 210px; max-width: min(320px, calc(100vw - 48px)); max-height: 300px; overflow: auto;
+  background: var(--cartao); border: 1px solid var(--borda); border-radius: 12px; box-shadow: 0 12px 28px rgba(16, 24, 40, .12); padding: 8px; }
+details.cols .painel .op { white-space: normal; }
+details.cols .todas { display: block; width: 100%; margin-top: 6px; padding: 7px 8px; border: 0; border-top: 1px solid var(--linha); background: none; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--acento); text-align: left; cursor: pointer; }
+details.cols .todas[hidden] { display: none; }
+body.escolhendo details.cols { visibility: hidden; }
+@media (pointer: coarse), (max-width: 700px) { details.cols summary { padding: 8px 0; } details.cols .painel .op { padding: 8px; } }
+/* tabela com linha de título de grupo (Regionais: marcas do foco e demais marcas do mercado) */
+table.resumo tr.grupo td { background: var(--painel); font-weight: 700; font-size: 12.5px; color: var(--suave); text-align: left; letter-spacing: .04em; text-transform: uppercase; padding: 7px 8px; }
+@media print { details.cols { display: none !important; } }

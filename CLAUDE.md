@@ -95,6 +95,8 @@ referencias/        imagem do Power BI e prints do check
 - Desktop primeiro (1366×768 sem rolagem horizontal), legível no celular.
 - Navegação (16/12/2026): faixa de abas fixa no topo ao rolar; no celular os filtros ficam atrás do botão "Filtros" (mostra o recorte em uso);
   tabela que rola de lado tem a primeira coluna fixa (`site/js/tabelas.js` marca `.tabela-wrap.rola`). Tabela nova: usar `.tabela-wrap` e entra sozinha.
+- Ocultar colunas (17/12/2026): o mesmo `site/js/tabelas.js` põe o link "Colunas" acima de toda tabela em `.tabela-wrap`; a escolha fica só
+  neste navegador (não vai no link) e a coluna oculta sai do Exportar e do "Copiar tabela". A primeira coluna nunca é ocultável.
 - "Ver em tabela" e Exportar (15/12/2026): todo gráfico passa por `grafico()` de `site/js/ui.js`, que o registra em `site/js/exportar.js`;
   daí saem o link "ver em tabela" e a exportação da aba em PowerPoint (gráficos nativos editáveis, PptxGenJS em `site/vendor/`) ou PDF
   (impressão do navegador). Desde 16/12/2026 o Exportar não abre lista: a aba entra em modo de seleção e o usuário clica nos gráficos e tabelas

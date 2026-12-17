@@ -7,7 +7,9 @@ export const h = (tag, attrs = {}, ...filhos) => {
   return n;
 };
 export const seletor = (opcoes, valor, aoMudar, rotulo) => {
-  const s = h("select", { "aria-label": rotulo }, ...Object.entries(opcoes).map(([k, v]) => h("option", { value: k }, v)));
+  // valor em objeto = grupo de opções (rótulo do grupo na chave)
+  const op = ([k, v]) => (v && typeof v === "object" ? h("optgroup", { label: k }, ...Object.entries(v).map(op)) : h("option", { value: k }, v));
+  const s = h("select", { "aria-label": rotulo }, ...Object.entries(opcoes).map(op));
   s.value = valor;
   s.addEventListener("change", () => aoMudar(s.value));
   return s;

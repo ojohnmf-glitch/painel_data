@@ -155,7 +155,10 @@ export function renderRegional(raiz, B, est, setUI, setF) {
   const LYde = G => ({ ...G, meses: c.mesesLY });
   const m1 = agr(Gf, K.marca), m0 = agr(LYde(Gf), K.marca);
   const marcasFoco = [...m1].filter(([, a]) => a.kg > 0).sort((x, y) => y[1].kg - x[1].kg).map(x => x[0]);
-  const marca = marcasFoco.includes(est.ui.rmarca) ? est.ui.rmarca : "";
+  // todas as marcas com venda no recorte (17/12/2026): a página pode mostrar qualquer uma, não só as do foco
+  const todas = agr(Gc, K.marca), todas0 = agr(LYde(Gc), K.marca);
+  const outrasMarcas = [...todas].filter(([m, a]) => a.kg > 0 && !marcasFoco.includes(m)).sort((x, y) => y[1].kg - x[1].kg).map(x => x[0]);
+  const marca = marcasFoco.includes(est.ui.rmarca) || outrasMarcas.includes(est.ui.rmarca) ? est.ui.rmarca : "";
   const nomeSel = marca || c.focoNome;
   const Gs = marca ? { ...Gf, marcas: new Set([marca]) } : Gf;
   const tot = G => M.total(agr(G));
@@ -183,8 +186,9 @@ export function renderRegional(raiz, B, est, setUI, setF) {
   // por marca (clique filtra)
   const tabMarca = h("table", { class: "det simples resumo compacta" },
     cab(["Marca", "Vendas", "Share vol.", "vs AA", "Share valor", "vs AA", "Preço R$/kg"]),
-    h("tbody", {}, ...["", ...marcasFoco].map(m => {
-      const a1 = m ? m1.get(m) : tot(Gf), a0 = m ? m0.get(m) : tot(LYde(Gf));
+    h("tbody", {}, ...["", ...marcasFoco, ...(outrasMarcas.length ? [null, ...outrasMarcas] : [])].map(m => {
+      if (m === null) return h("tr", { class: "grupo" }, h("td", { colspan: "7" }, "Outras marcas do mercado"));
+      const a1 = m ? m1.get(m) ?? todas.get(m) : tot(Gf), a0 = m ? m0.get(m) ?? todas0.get(m) : tot(LYde(Gf));
       const dv = dif(sh(a1, k1, "kg"), sh(a0 ?? { kg: 0, val: 0 }, k0, "kg")), dr = dif(sh(a1, k1, "val"), sh(a0 ?? { kg: 0, val: 0 }, k0, "val"));
       const tr = h("tr", { class: "clicavel" + (m === marca ? " sel" : "") + (m ? "" : " total"), tabindex: "0", title: m ? `Ver só ${m}` : "Ver o total" },
         h("td", { class: "txt" }, m || `${c.focoNome} (total)`), h("td", {}, fmt.t(a1.kg)),
@@ -216,9 +220,10 @@ export function renderRegional(raiz, B, est, setUI, setF) {
 
   const rotCanal = canal.map(n => B.ab.mercados[n].rot).join(" + ");
   const nSel = fmt.regiao(sel) + (emCanal ? ` · ${rotCanal}` : ""), nReg = fmt.regiao(sel);
-  const todas = agr(Gc, K.marca);
-  // concorrente = marca de outro fabricante (com filtro numa marca Friboi, as outras marcas Friboi não viram "concorrentes")
-  const fabsFoco = new Set([...c.focoMarcas].map(m => B.marcaFab.get(m)));
+  // concorrente = marca de outro fabricante (com filtro numa marca Friboi, as outras marcas Friboi não viram "concorrentes");
+  // com uma marca de fora do foco escolhida na página, a referência passa a ser o fabricante dela
+  const fabsFoco = marca && !c.focoMarcas.has(marca) ? new Set([B.marcaFab.get(marca)]) : new Set([...c.focoMarcas].map(m => B.marcaFab.get(m)));
+  const ehSel = m => (marca ? m === marca : c.focoMarcas.has(m));
   const rivais = [...todas].filter(([m, a]) => !fabsFoco.has(B.marcaFab.get(m)) && a.kg >= 1000).sort((x, y) => y[1].kg - x[1].kg).slice(0, 3).map(x => x[0]);
   const meses = janela13(B, c.corte), xs = meses.map(fmt.mes);
   const mesE = k => agr({ ...Gc, meses }, { n: (r, i) => `${porMes(r)}|${k.n(r, i)}`, a: (m, s, p) => `${p}|${k.a(m, s, p)}` });
@@ -245,7 +250,12 @@ export function renderRegional(raiz, B, est, setUI, setF) {
     h("div", { class: "sub solta" }, `${meses.length} meses · mês com menos de 1 t fica em branco${cats.length > 1 ? " · mistura categorias: filtre uma para comparar" : ""}`), gPreco);
 
   // 4) distribuição por marca, uma categoria por vez (DN e DP nunca se somam entre marcas nem entre categorias)
-  const catsDist = cats.filter(s => todas.size && [...marcasFoco, ...rivais].some(m => M.distMarca(B, sel, c.corte, m, s)));
+  const marcasDist = [...new Set([...(marca ? [marca] : marcasFoco), ...rivais])]; // a marca escolhida na página (ou as do foco) e os 3 maiores concorrentes
+  const catsTodas = cats.filter(s => todas.size && marcasDist.some(m => M.distMarca(B, sel, c.corte, m, s)));
+  // com uma marca escolhida, só as categorias em que ela tem distribuição (senão o gráfico abriria sem a própria marca)
+  const catsDaMarca = marca ? catsTodas.filter(s => meses.some(p => M.distMarca(B, sel, p, marca, s))) : catsTodas;
+  const catsDist = catsDaMarca.length ? catsDaMarca : catsTodas;
+  const semDist = marca && catsTodas.length && !catsDaMarca.length ? `${marca} não tem distribuição por marca em ${nReg} na base; o gráfico mostra as demais marcas.` : null;
   const catDe = v => (catsDist.includes(v) ? v : catsDist[0]);
   const opsCat = Object.fromEntries(catsDist.map(s => [s, nome(s)]));
   const dist = [["dn", "numérica (DN)", "rdn", "DN = % das lojas que têm a marca."], ["dp", "ponderada (DP)", "rdp", "DP = % do volume da categoria que passa por lojas que têm a marca."]].map(([k, rot, uiK, nota]) => {
@@ -253,13 +263,15 @@ export function renderRegional(raiz, B, est, setUI, setF) {
     const el = h("section", { class: "cartao bloco" }, h("header", {}, h("h2", {}, `Evolução da distribuição ${rot} por marca`)),
       catsDist.length ? h("div", { class: "controles solta" }, bt(opsCat, cat, uiK)) : null,
       h("div", { class: "sub solta" }, `${nReg}${emCanal ? " inteira (não há distribuição por canal)" : ""} · pontos · ${meses.length} meses`), g,
-      (() => { const t = cat && M.notaExcluidos(B, [...marcasFoco, ...rivais], cat); return t ? h("p", { class: "nota" }, t) : null; })());
+      semDist ? h("p", { class: "nota" }, semDist) : null,
+      (() => { const t = cat && M.notaExcluidos(B, marcasDist, cat); return t ? h("p", { class: "nota" }, t) : null; })());
     return { k, cat, g, el };
   });
 
   const irItens = h("button", { type: "button", class: "ir-skus", title: `Abrir a aba Itens filtrada em ${nReg}` }, h("b", {}, "Visão por SKUs"), h("span", {}, nReg), h("i", {}, "→"));
   irItens.addEventListener("click", () => setF({ aba: "itens", de: "regional", mercado: sel }));
-  const marcasOp = { "": `${c.focoNome} (total)`, ...Object.fromEntries(marcasFoco.map(m => [m, m])) };
+  const grupoOp = ms => Object.fromEntries(ms.map(m => [m, m]));
+  const marcasOp = { "": `${c.focoNome} (total)`, ...(outrasMarcas.length ? { [`Marcas de ${c.focoNome}`]: grupoOp(marcasFoco), "Outras marcas do mercado": grupoOp(outrasMarcas) } : grupoOp(marcasFoco)) };
   const cMarcas = h("section", { class: "cartao bloco" }, h("header", {}, h("h2", {}, `Marcas em ${nSel}`), h("span", { class: "sub" }, `${per} vs. ${perLY}`)),
     h("div", { class: "controles solta" }, h("span", { class: "rot" }, "Página mostrando"), seletor(marcasOp, marca, v => setUI({ rmarca: v }), "Marca"), h("span", { class: "rot" }, "· clique na marca para ver só ela")),
     h("div", { class: "tabela-wrap alta" }, tabMarca));
@@ -310,8 +322,8 @@ export function renderRegional(raiz, B, est, setUI, setF) {
   }
   for (const d of dist) {
     if (!d.cat) { d.g.replaceChildren(h("p", { class: "vazio" }, "Sem distribuição por marca neste recorte.")); continue; }
-    const marcas = [...(marca ? [marca] : marcasFoco), ...rivais].filter(m => meses.some(p => M.distMarca(B, sel, p, m, d.cat)?.[d.k] != null));
-    linhas(d.g, xs, destacar(marcas.map(m => ({ nome: m, cor: corMarca(m), largura: c.focoMarcas.has(m) ? 3 : 2, tracejado: !c.focoMarcas.has(m),
-      dados: meses.map(p => M.distMarca(B, sel, p, m, d.cat)?.[d.k] ?? null) })), m => c.focoMarcas.has(m)), x => fmt.num(x, 0), { un: " pts", zero: true });
+    const marcas = marcasDist.filter(m => meses.some(p => M.distMarca(B, sel, p, m, d.cat)?.[d.k] != null));
+    linhas(d.g, xs, destacar(marcas.map(m => ({ nome: m, cor: corMarca(m), largura: ehSel(m) ? 3 : 2, tracejado: !ehSel(m),
+      dados: meses.map(p => M.distMarca(B, sel, p, m, d.cat)?.[d.k] ?? null) })), ehSel), x => fmt.num(x, 0), { un: " pts", zero: true });
   }
 }
