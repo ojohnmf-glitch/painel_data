@@ -883,3 +883,5 @@ folga de cada bloco); aumentado só onde não gera sobreposição, quebra de lin
   Brasil e regiões). Fonte maior ali sobrepõe números ou cria rolagem.
 - **Como usar em bloco novo**: `linhas()` e `agrupadas()` aceitam `fonte` nas opções (padrão 12,5); tabela larga recebe a classe `maior`.
 - No celular nada mudou de comportamento: as tabelas que já rolavam de lado continuam rolando, com a primeira coluna fixa.
+- **Celular, botão "Filtros"** (17/12/2026, a pedido do John): a seta que abre e fecha os filtros passou de um caractere de 13 px para um
+  círculo marinho de 26 px com a seta branca; gira ao abrir.
