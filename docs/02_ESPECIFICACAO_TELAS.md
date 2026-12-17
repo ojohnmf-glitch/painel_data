@@ -887,3 +887,6 @@ folga de cada bloco); aumentado só onde não gera sobreposição, quebra de lin
   círculo marinho de 26 px com a seta branca; gira ao abrir.
 - **Celular, "Share volume de Friboi em cada categoria"** (17/12/2026, a pedido do John): as 5 caixas ficavam em 3 linhas, com a última sozinha.
   Agora são 2 linhas (3 + 2; com 4 categorias, 2 + 2), com número em 19 px e apoio em 11 px. Em tela de 320 px a variação "em valor" desce para a linha de baixo.
+- **Visão geral, limpeza de 17/12/2026** (a pedido do John): "Mercado x Friboi (t)" virou "Variação volume | Mercado x Friboi", sem a linha de
+  Δ share sob cada categoria; a tabela de Preço médio perdeu a nota de rodapé ("Preço = valor ÷ volume…"); as caixas de
+  "Share volume de Friboi em cada categoria" não mostram mais a linha "em valor". Isto substitui o que 0a-39 descreve nesses três pontos.

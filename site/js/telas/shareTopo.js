@@ -119,12 +119,11 @@ export function caixasShare(B, c, ordemSeg, modo, setF) {
     f0: c.temLY ? M.agregar(B, { ...c.foco, meses: c.mesesLY }, porSeg) : new Map(), k0: c.temLY ? M.agregar(B, { ...c.cat, meses: c.mesesLY }, porSeg) : new Map() };
   const z = { kg: 0, val: 0 };
   const cats = ordemSeg.filter(s => (a.k1.get(s)?.kg ?? 0) > 0).map(s => {
-    const vol = sh(a.f1.get(s) ?? z, a.k1.get(s), "kg"), val = sh(a.f1.get(s) ?? z, a.k1.get(s), "val");
-    const dvol = c.temLY && a.k0.get(s) ? dif(vol, sh(a.f0.get(s) ?? z, a.k0.get(s), "kg")) : null, dval = c.temLY && a.k0.get(s) ? dif(val, sh(a.f0.get(s) ?? z, a.k0.get(s), "val")) : null;
+    const vol = sh(a.f1.get(s) ?? z, a.k1.get(s), "kg");
+    const dvol = c.temLY && a.k0.get(s) ? dif(vol, sh(a.f0.get(s) ?? z, a.k0.get(s), "kg")) : null;
     const cx = h("div", { class: "tile menor" + (setF ? " clicavel" : ""), ...(setF ? { role: "link", tabindex: "0" } : {}), title: `Variação do share dentro da categoria: mudança da participação de ${c.focoNome} em ${nomeSeg(s)}, em p.p. Não é a contribuição para o share total.${setF ? " Clique para abrir a categoria." : ""}` },
       h("div", { class: "tile-rot" }, nomeSeg(s)), h("div", { class: "tile-num" }, fmt.pct(vol)),
-      dvol == null ? h("span", { class: "chip" }, "sem base") : h("span", { class: "chip " + fmt.classeVar(dvol) }, fmt.ppt(dvol)),
-      h("div", { class: "tile-dica" }, "em valor ", h("b", {}, fmt.pct(val)), dval == null ? null : h("span", { class: fmt.classeVar(dval) }, ` ${fmt.ppt(dval)}`)));
+      dvol == null ? h("span", { class: "chip" }, "sem base") : h("span", { class: "chip " + fmt.classeVar(dvol) }, fmt.ppt(dvol)));
     if (setF) { const ir = () => setF({ aba: "categorias", ui: { cat: s } }); cx.addEventListener("click", ir); cx.addEventListener("keydown", e => { if (e.key === "Enter") ir(); }); }
     return cx;
   });

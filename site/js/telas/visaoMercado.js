@@ -60,8 +60,8 @@ export function blocoVisaoMercado(B, c, est, ordemSeg) {
   });
   const fmtT = v => fmt.sinal(v, fmt.casasT(v)) + " t";
   const cMF = h("section", { class: "cartao bloco visao-mercado" },
-    h("header", {}, h("h2", {}, `Mercado x ${c.focoNome} (t)`, tag()), h("span", { class: "sub" }, `${onde} · ${per}${contra}`)),
-    h("div", { class: "vm-var" }, h("span", { class: "sub" }, `Δ volume em toneladas · sob a categoria, Δ share volume de ${c.focoNome} em p.p.`)),
+    h("header", {}, h("h2", {}, `Variação volume | Mercado x ${c.focoNome}`, tag()), h("span", { class: "sub" }, `${onde} · ${per}${contra}`)),
+    h("div", { class: "vm-var" }, h("span", { class: "sub" }, "Δ volume em toneladas")),
     c.temLY ? gMF : h("p", { class: "vazio" }, "Sem base do ano anterior."));
   if (c.temLY) desenhos.push(() => {
     gMF.style.height = Math.max(300, linhas.length * 54 + 40) + "px";
@@ -78,8 +78,7 @@ export function blocoVisaoMercado(B, c, est, ordemSeg) {
       tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, valueFormatter: v => (v == null ? "—" : fmtT(v)) },
       xAxis: { type: "value", show: false, min: x => Math.min(0, lim(x.min)) - folga(x), max: x => Math.max(0, lim(x.max)) + folga(x) },
       yAxis: { type: "category", inverse: true, data: linhas.map(l => l.nome), axisTick: { show: false }, axisLine: { show: false }, splitLine: { show: true, lineStyle: { color: "#EEF1F5" } },
-        axisLabel: { interval: 0, formatter: (n, k) => { const x = linhas[k]?.dsh; return `{n|${n}}\n{${x == null ? "z" : fmt.classeVar(x) || "z"}|share ${x == null ? "—" : fmt.pp(x)}}`; },
-          rich: { n: { fontSize: 13, fontWeight: 600, color: "#1D2433", lineHeight: 18 }, sobe: { fontSize: 12, color: COR.sobe, lineHeight: 16 }, desce: { fontSize: 12, color: COR.desce, lineHeight: 16 }, z: { fontSize: 12, color: "#5C667A", lineHeight: 16 } } } },
+        axisLabel: { interval: 0, fontSize: 13, fontWeight: 600, color: "#1D2433" } },
       series,
     });
   });
@@ -105,8 +104,7 @@ export function blocoVisaoMercado(B, c, est, ordemSeg) {
       h("thead", {}, h("tr", {}, h("th", {}, "Categoria \\ Marca"), ...marcas.map(m => h("th", {}, h("span", { class: "ponto", style: `background:${corMarca(m)}` }), m)))),
       h("tbody", {}, ...segs.map(s => h("tr", {}, h("th", { scope: "row" }, nomeSeg(s)), ...marcas.map(m => celula(s, m)))),
         segs.length > 1 ? h("tr", { class: "brasil" }, h("th", { scope: "row" }, todasCats ? "Total ALP" : "Total das categorias"), ...marcas.map(m => celula(null, m))) : null)))
-      : h("p", { class: "vazio" }, "Sem venda no recorte."),
-    h("p", { class: "nota" }, `Preço = valor ÷ volume do mês, em R$/kg; em branco quando a marca vendeu menos de 1 t na categoria no mês. Marcas: as ${N_MARCAS} maiores em volume no recorte (${per}). O filtro de Período não muda esta tabela: ela é sempre do mês.`));
+      : h("p", { class: "vazio" }, "Sem venda no recorte."));
 
   return { els: [h("div", { class: "grade3" }, cVol, cVal, cMF), cPreco], desenhar() { desenhos.forEach(f => f()); } };
 }
