@@ -885,3 +885,5 @@ folga de cada bloco); aumentado só onde não gera sobreposição, quebra de lin
 - No celular nada mudou de comportamento: as tabelas que já rolavam de lado continuam rolando, com a primeira coluna fixa.
 - **Celular, botão "Filtros"** (17/12/2026, a pedido do John): a seta que abre e fecha os filtros passou de um caractere de 13 px para um
   círculo marinho de 26 px com a seta branca; gira ao abrir.
+- **Celular, "Share volume de Friboi em cada categoria"** (17/12/2026, a pedido do John): as 5 caixas ficavam em 3 linhas, com a última sozinha.
+  Agora são 2 linhas (3 + 2; com 4 categorias, 2 + 2), com número em 19 px e apoio em 11 px. Em tela de 320 px a variação "em valor" desce para a linha de baixo.
