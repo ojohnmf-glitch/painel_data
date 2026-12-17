@@ -29,6 +29,8 @@ Leia antes de qualquer tarefa:
 - **Login e senha ativados em 15/12/2026 (a pedido do John).** Login único do time em `.login_painel` ou `PAINEL_LOGIN` (fora do Git, como a senha);
   a chave é derivada de "login\nsenha". O site abre na tela "Acesso restrito" e só `site/data/*.enc` são publicados;
   os `.json` em claro saíram de `site/data/`. As publicações anteriores continuam no histórico do Git.
+- Instalável no celular (17/12/2026): `site/manifest.json` + ícones `site/img/app-*.png` (marinho com o logotipo enviado pelo John). Sem service worker,
+  de propósito: nada fica guardado para uso sem rede. Passo a passo de instalação no doc 01.
 - Regra em vigor: nada em claro no Git. Só vão para o repositório os arquivos `site/data/*.enc`. `entrada/`, `.xlsx`,
   `*.json` de dados em claro (`build/`) e a senha **nunca** são commitados. O repositório pode ser público (GitHub Free)
   ou privado (GitHub Pro); trate-o sempre como público.

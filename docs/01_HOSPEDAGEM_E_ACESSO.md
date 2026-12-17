@@ -86,3 +86,14 @@ Com Pro, o repo pode ser privado, mas a regra continua igual (o site publicado �
 - Não dá para saber quem acessou nem revogar uma pessoa; só trocar a senha de todo mundo.
 - Quem já baixou um `.enc` pode guardar e tentar abrir depois. Trocar a senha protege só as publicações seguintes.
 - Mandar link e senha por canais diferentes (ex.: link no e-mail, senha no Teams).
+
+## Instalar no celular como aplicativo (17/12/2026)
+
+O painel pode ser instalado na tela inicial do celular a partir do mesmo link (não há loja de aplicativos nem outro endereço):
+- **Android (Chrome):** abrir o link → menu ⋮ → "Adicionar à tela inicial" / "Instalar app".
+- **iPhone (Safari):** abrir o link → botão Compartilhar → "Adicionar à Tela de Início". No iPhone precisa ser pelo Safari.
+
+O que é: o mesmo site, aberto em tela cheia, com ícone próprio (`site/manifest.json` e `site/img/app-*.png`: fundo marinho 121A56 com o
+logotipo enviado pelo John, sem redesenho). O que não muda: pede login e senha como no navegador; os dados continuam cifrados; a cada
+publicação o app instalado já abre a versão nova. Não há service worker: o painel não funciona sem rede e nada fica guardado para uso
+sem conexão, de propósito (dado confidencial e sempre atualizado). Sem barra de endereço, o link do recorte não fica à vista para copiar.
