@@ -46,6 +46,11 @@ export function renderCategorias(raiz, B, est, setUI, setF) {
   const kvar = (rot, a, b, dica) => { const d = b > 0 ? var_(a, b) : null;
     return h("div", { class: "tile" }, h("div", { class: "tile-rot" }, rot), h("div", { class: "tile-num " + fmt.classeVar(d) }, d == null ? "—" : fmt.varPct(d)),
       h("span", { class: "chip" }, b > 0 ? `${fmt.t(a)} · era ${fmt.t(b)}` : fmt.t(a)), h("div", { class: "tile-dica" }, dica)); };
+  // preço do foco (Friboi ou a marca do filtro) contra o da categoria (17/12/2026): os dois em R$/kg e o índice (categoria = 100)
+  const kpreco = () => { const pf = M.precoKg(f1), pf0 = f0 ? M.precoKg(f0) : null, pc = M.precoKg(t1), d = M.varP(pf, pf0), ix = M.indice(pf, pc);
+    return h("div", { class: "tile" }, h("div", { class: "tile-rot" }, `Preço Ponderado ${c.focoNome} (R$/kg)`), h("div", { class: "tile-num" }, pf == null ? "—" : "R$ " + fmt.num(pf, 2)),
+      h("span", { class: "chip neutro-var" }, pf == null ? "menos de 1 t no recorte" : d == null ? "—" : `${fmt.varPct(d)} vs ano passado`),
+      h("div", { class: "tile-dica", title: "Índice = preço do foco ÷ preço da categoria × 100 (categoria = 100)" }, pc == null ? "categoria: —" : ["categoria: ", h("b", {}, "R$ " + fmt.num(pc, 2)), ix == null ? "" : ` · índice ${fmt.num(ix, 0)}`])); };
   const sh1 = M.razao(f1[campo], t1[campo]), sh0 = f0 ? M.razao(f0[campo], t0[campo]) : null;
 
   const gShare = div("grafico"), gAnos = div("grafico"), gPreco = div("grafico"), gDP = div("grafico g-reg"), gDN = div("grafico g-reg"), gPromo = div("grafico");
@@ -65,7 +70,7 @@ export function renderCategorias(raiz, B, est, setUI, setF) {
       kvar("Variação do Mercado Total", t1.kg, t0?.kg, `${nome(cat)} · todas as marcas · volume`),
       kvar(`Variação Volume ${c.focoNome}`, f1.kg, f0?.kg, `${nome(cat)} · ${per}`),
       kpi(`Share ${rotMed[0].toUpperCase() + rotMed.slice(1)} ${c.focoNome}`, fmt.pct(sh1), sh1 != null && sh0 != null ? sh1 - sh0 : null, "pp"),
-      kpi("Preço Ponderado da Categoria (R$/kg)", fmt.preco(t1.val, t1.kg) || "—", M.varP(M.precoKg(t1), M.precoKg(t0)), "neutro")),
+      kpreco()),
     h("div", { class: "grade2" },
       comBotao(cartao([`Share ${rotMed} por marca (%) — ${janela13(B, c.corte).length} meses`, tag()], `${est.f.marca.length ? "marca do filtro em destaque" : "Friboi total em linha grossa"} · % da categoria`, gShare,
         fora.length ? h("p", { class: "nota", title: fora.map(x => x[0]).join(", ") }, `Outros (${fmt.pct(shFora)} no período, ${per}): ${fora.slice(0, 8).map(x => x[0]).join(", ")}${fora.length > 8 ? ` e mais ${fora.length - 8}` : ""}.`) : null), btMed()),
