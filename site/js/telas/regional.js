@@ -127,7 +127,9 @@ function cartaoAbertura(B, c, est, sel, marcasSel, nomeSel, setUI) {
     g === "canal" ? null : h("p", { class: "nota" }, (() => {
       // os recortes de autosserviço não são uma partição da regional: podem se sobrepor ou deixar parte dela de fora
       const rots = linhas.map(l => l.rot), dentro = rots.find(a => rots.some(b => b !== a && b.startsWith(a + " "))), soma = linhas.reduce((s, l) => s + (l.peso ?? 0), 0);
-      return dentro ? `Os recortes se sobrepõem (${dentro} está dentro de ${rots.find(b => b !== dentro && b.startsWith(dentro + " "))}): não some as linhas.`
+      // "BA" está dentro de "BA + SE"; já "PR interior" é que está dentro de "PR"
+      const maior = dentro && rots.find(b => b !== dentro && b.startsWith(dentro + " ")), soma2 = maior && maior.startsWith(dentro + " + ");
+      return dentro ? `Os recortes se sobrepõem (${soma2 ? dentro : maior} está dentro de ${soma2 ? maior : dentro}): não some as linhas.`
         : soma < 97 ? `Os recortes lidos somam ${fmt.pct(soma)} do autosserviço da regional: o restante não tem abertura neste nível, então as linhas não fecham com o total.`
         : "Recortes do autosserviço da regional (não incluem cash & carry).";
     })()));

@@ -91,7 +91,7 @@ export function renderMarketing(raiz, B, est, setUI) {
     h("tbody", {}, ...marcas.map(m => {
       const d1 = M.distMarca(B, c.mercado, mes1, m, cat), d0 = M.distMarca(B, c.mercado, mes0, m, cat);
       const q1 = M.qualidadeDist(d1), q0 = M.qualidadeDist(d0), g1 = M.vendaPorDP(a1m.get(m)?.kg, d1), g0 = M.vendaPorDP(a0m.get(m)?.kg, d0), dg = M.varP(g1, g0);
-      return h("tr", {}, tdMarca(m), cel(n1(d1?.dn, 0)), cel(n1(d1?.dp, 0)), cel(n1(q1, 1)), cel(dif(q1, q0) == null ? "—" : fmt.sinal(q1 - q0, 1), dif(q1, q0)),
+      return h("tr", {}, tdMarca(m), cel(n1(d1?.dn, d1?.dn < 10 ? 1 : 0)), cel(n1(d1?.dp, d1?.dp < 10 ? 1 : 0)), cel(n1(q1, 1)), cel(dif(q1, q0) == null ? "—" : fmt.sinal(q1 - q0, 1), dif(q1, q0)),
         cel(fmt.t(a1m.get(m)?.kg ?? 0)), cel(g1 == null ? "—" : fmt.num(g1, 0) + " kg"), cel(dg == null ? "—" : fmt.varPct(dg), dg));
     })));
   const notaExc = M.notaExcluidos(B, marcas, cat);

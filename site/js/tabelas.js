@@ -49,6 +49,12 @@ const titulo = w => limpo(semRec(w.closest("section")?.querySelector("h2"))).rep
 
 function controle(w, t, cols, chave) {
   const assin = chave + "|" + cols.map(x => x.id).join("|");
+  // em grade ou em linha flexível o link viraria uma célula e empurraria a tabela para a célula seguinte: os dois passam a dividir a mesma célula
+  const pai = w.parentElement, ep = getComputedStyle(pai);
+  if (!pai.classList.contains("cols-cx") && (ep.display.includes("grid") || (ep.display.includes("flex") && !ep.flexDirection.startsWith("column")))) {
+    const cx = el("div", { class: "cols-cx" });
+    w.replaceWith(cx); cx.append(w);
+  }
   let d = w.previousElementSibling?.matches("details.cols") ? w.previousElementSibling : null;
   if (d?.dataset.assin === assin) return;
   d?.remove();

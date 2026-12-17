@@ -653,3 +653,4 @@ table.resumo tr.grupo td { background: var(--painel); font-weight: 700; font-siz
 h2 .recs { display: inline-block; max-width: 100%; margin-left: .28em; }
 h2 .rec { font-weight: 400; color: var(--suave); white-space: nowrap; }
 h2 .rec b { display: inline-block; padding: 1px 9px; border-radius: 999px; background: var(--acento-suave); color: #1F3FA8; font-weight: 700; font-size: .9em; line-height: 1.45; vertical-align: 1px; white-space: normal; }
+.cols-cx { min-width: 0; display: flex; flex-direction: column; }
