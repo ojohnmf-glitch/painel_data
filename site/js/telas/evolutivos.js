@@ -2,7 +2,7 @@
 import * as M from "../metricas.js";
 import * as fmt from "../formato.js";
 import { COR, corMarca } from "../cores.js";
-import { h, seletor, cartao, div } from "../ui.js";
+import { h, seletor, cartao, div, rec, recorteDe } from "../ui.js";
 import { linhas } from "../graficos.js";
 
 const METRICAS = { nivel: "Volume (t)", share: "Share volume", preco: "Preço R$/kg", promo: "% volume em promoção" };
@@ -31,7 +31,7 @@ export function blocoEvolutivo(B, f, ui, setUI, rotulo = "", marcasOp = null, ma
   const casas = m === "preco" ? 2 : m === "nivel" && topo >= 20 ? 0 : 1;
   const g = div("grafico g-alta2");
   const secao = h("section", { class: "cartao bloco larga" },
-    h("header", {}, h("h2", {}, `Série longa — ${c.focoNome}${rotulo ? " em " + rotulo : ""}`), h("span", { class: "sub" }, `${fmt.regiao(c.mercado)} · ${unidade} · ${fmt.mes(eixo[0])}–${fmt.mes(eixo.at(-1))}`),
+    h("header", {}, h("h2", {}, `Série longa — ${c.focoNome}`, rec(recorteDe(B, f).reg, rotulo || recorteDe(B, f).seg)), h("span", { class: "sub" }, `${fmt.regiao(c.mercado)} · ${unidade} · ${fmt.mes(eixo[0])}–${fmt.mes(eixo.at(-1))}`),
       ...(marcasOp ? [h("span", { class: "rot-sel" }, "Ver"), seletor(marcasOp, marcaSel, v => setUI({ evb: v }), "Marca")] : []),
       seletor(METRICAS, m, v => setUI({ evm: v }), "Métrica")),
     g);

@@ -1,10 +1,25 @@
 // Componentes de tela compartilhados entre as abas.
 import { anotar } from "./exportar.js";
+import { regiao } from "./formato.js";
+import { ORDEM_SEG } from "./metricas.js";
 export const h = (tag, attrs = {}, ...filhos) => {
   const n = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) if (v != null) n.setAttribute(k, v);
-  n.append(...filhos.flat().filter(x => x != null));
+  n.append(...filhos.flat(Infinity).filter(x => x != null));
   return n;
+};
+/** Recorte de região e de categoria em destaque no fim do título: "Volume (t) | Mercado total | Nordeste".
+ *  Cada bloco passa só o que de fato usa: bloco que mostra todas as regiões não recebe a região. Nulo = não entra. */
+export const rec = (...partes) => {
+  const ps = partes.flat().filter(Boolean); // um grupo só: se não couber ao lado do título, desce inteiro para a linha de baixo
+  return ps.length ? h("span", { class: "recs" }, ps.map(p => h("span", { class: "rec" }, " | ", h("b", {}, p)))) : null;
+};
+/** Rótulos do recorte escolhido nos filtros do topo: { reg, seg }; nulo = sem filtro (Brasil, todas as categorias). */
+export const recorteDe = (B, f) => {
+  const pos = s => { const k = ORDEM_SEG.indexOf(s); return k < 0 ? 99 : k; };
+  const segs = [...(f.seg ?? [])].sort((a, b) => pos(a) - pos(b)).map(s => B.meta.segmentos?.[s] ?? s);
+  return { reg: f.mercado && f.mercado !== "T.BR" ? regiao(f.mercado) : null,
+    seg: !segs.length ? null : segs.length <= 3 ? segs.join(" + ") : `${segs.length} categorias` };
 };
 export const seletor = (opcoes, valor, aoMudar, rotulo) => {
   // valor em objeto = grupo de opções (rótulo do grupo na chave)

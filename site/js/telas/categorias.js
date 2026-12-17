@@ -2,12 +2,12 @@
 import * as M from "../metricas.js";
 import * as fmt from "../formato.js";
 import { corMarca, COR } from "../cores.js";
-import { h, botoes, cartao, div } from "../ui.js";
+import { h, botoes, cartao, div, rec, recorteDe } from "../ui.js";
 import { linhas, agrupadas, destacar } from "../graficos.js";
 import { blocoEvolutivo } from "./evolutivos.js";
 import { blocoPreco } from "./preco.js";
 
-export const ORDEM_SEG = ["FIAMBRE", "SALSICHA", "FEIJOADA", "CARNE", "ALMONDEGAS"];
+export const ORDEM_SEG = M.ORDEM_SEG;
 const COR_ANOS = ["#BFBFBF", COR.anoAnt, COR.anoAtual];
 
 export const mesesAno = (ano, mm) => Array.from({ length: mm }, (_, k) => `${ano}-${String(k + 1).padStart(2, "0")}`);
@@ -57,6 +57,7 @@ export function renderCategorias(raiz, B, est, setUI, setF) {
   const notaDist = () => { const t = M.notaExcluidos(B, comSel(6), cat); return t ? h("p", { class: "nota" }, t) : null; };
   const VV = { kg: "Volume", val: "Valor" }, btMed = () => botoes(VV, campo, v => setUI({ csm: v }));
   const comBotao = (sec, bt) => { sec.querySelector("header").append(bt); return sec; };
+  const R = recorteDe(B, est.f), tag = () => rec(R.reg, nome(cat)); // a aba lê uma categoria por vez: ela vai sempre no título, com a região do filtro
   raiz.replaceChildren(
     h("div", { class: "barra-topo" }, botoes(Object.fromEntries(segs.map(s => [s, nome(s)])), cat, v => setUI({ cat: v })),
       h("span", { class: "sub" }, `${fmt.regiao(c.mercado)} · ${per} · uma categoria por vez${sel.length ? ` · em destaque: ${sel.join(", ")} (share sobre a categoria inteira)` : ""}`), irItens),
@@ -66,15 +67,15 @@ export function renderCategorias(raiz, B, est, setUI, setF) {
       kpi(`Share ${rotMed[0].toUpperCase() + rotMed.slice(1)} ${c.focoNome}`, fmt.pct(sh1), sh1 != null && sh0 != null ? sh1 - sh0 : null, "pp"),
       kpi("Preço Ponderado da Categoria (R$/kg)", fmt.preco(t1.val, t1.kg) || "—", M.varP(M.precoKg(t1), M.precoKg(t0)), "neutro")),
     h("div", { class: "grade2" },
-      comBotao(cartao(`Share ${rotMed} por marca (%) — ${janela13(B, c.corte).length} meses`, `${est.f.marca.length ? "marca do filtro em destaque" : "Friboi total em linha grossa"} · % da categoria`, gShare,
+      comBotao(cartao([`Share ${rotMed} por marca (%) — ${janela13(B, c.corte).length} meses`, tag()], `${est.f.marca.length ? "marca do filtro em destaque" : "Friboi total em linha grossa"} · % da categoria`, gShare,
         fora.length ? h("p", { class: "nota", title: fora.map(x => x[0]).join(", ") }, `Outros (${fmt.pct(shFora)} no período, ${per}): ${fora.slice(0, 8).map(x => x[0]).join(", ")}${fora.length > 8 ? ` e mais ${fora.length - 8}` : ""}.`) : null), btMed()),
-      comBotao(cartao(`Share ${rotMed} YTD por marca (%)${anos.length > 1 ? ` — ${anos.length} anos` : ""}`, mm > 1 ? `jan–${fmt.mes(c.corte).slice(0, 3)} de cada ano` : `${fmt.mes(c.corte).slice(0, 3)} de cada ano`, gAnos), btMed()),
-      cartao("Evolução do preço ponderado por marca (R$/kg)", `${janela13(B, c.corte).length} meses · mês com menos de 1 t fica em branco`, gPreco),
-      cartao("Volume em promoção por marca (% do volume)", `${per} vs ano passado`, gPromo),
-      cartao("Evolução da distribuição numérica (DN) por marca", `${fmt.regiao(c.mercado)} · pontos · ${janela13(B, c.corte).length} meses`, gDN, notaDist()),
-      cartao("Evolução da distribuição ponderada (DP) por marca", `${fmt.regiao(c.mercado)} · pontos · ${janela13(B, c.corte).length} meses`, gDP, notaDist())),
+      comBotao(cartao([`Share ${rotMed} YTD por marca (%)${anos.length > 1 ? ` — ${anos.length} anos` : ""}`, tag()], mm > 1 ? `jan–${fmt.mes(c.corte).slice(0, 3)} de cada ano` : `${fmt.mes(c.corte).slice(0, 3)} de cada ano`, gAnos), btMed()),
+      cartao(["Evolução do preço ponderado por marca (R$/kg)", tag()], `${janela13(B, c.corte).length} meses · mês com menos de 1 t fica em branco`, gPreco),
+      cartao(["Volume em promoção por marca (% do volume)", tag()], `${per} vs ano passado`, gPromo),
+      cartao(["Evolução da distribuição numérica (DN) por marca", tag()], `${fmt.regiao(c.mercado)} · pontos · ${janela13(B, c.corte).length} meses`, gDN, notaDist()),
+      cartao(["Evolução da distribuição ponderada (DP) por marca", tag()], `${fmt.regiao(c.mercado)} · pontos · ${janela13(B, c.corte).length} meses`, gDP, notaDist())),
     ...prc.els,
-    h("div", { class: "titulo-secao" }, h("h2", {}, `Evolução — ${nome(cat)}`)),
+    h("div", { class: "titulo-secao" }, h("h2", {}, "Evolução", tag())),
     evo.secao,
     tabelaRegioes(B, c, cat, nome(cat), per),
   );
@@ -151,7 +152,7 @@ function tabelaRegioes(B, c, cat, nomeCat, per) {
   };
   const cab = ["Região", "Peso", ...[1, 2, 3].flatMap(i => [`Marca ${i}`, "Share", "Var. p.p."])];
   return h("section", { class: "cartao bloco larga" },
-    h("header", {}, h("h2", {}, `${nomeCat}: Brasil e regiões`), h("span", { class: "sub" }, `${per}${c.temLY ? ` vs ${fmt.periodo(c.mesesLY)}` : ""} · share volume`)),
+    h("header", {}, h("h2", {}, "Brasil e regiões", rec(nomeCat)), h("span", { class: "sub" }, `${per}${c.temLY ? ` vs ${fmt.periodo(c.mesesLY)}` : ""} · share volume`)),
     h("div", { class: "tabela-wrap alta" }, h("table", { class: "cat-reg" },
       h("thead", {}, h("tr", {}, ...cab.map(t => h("th", {}, t)))),
       h("tbody", {}, ...todos.map(linha).filter(Boolean)))),

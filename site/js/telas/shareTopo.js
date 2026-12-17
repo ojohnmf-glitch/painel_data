@@ -4,7 +4,7 @@
 import * as M from "../metricas.js";
 import * as fmt from "../formato.js";
 import { corFab, corMarca, COR } from "../cores.js";
-import { h, div, grafico, botoes } from "../ui.js";
+import { h, div, grafico, botoes, rec, recorteDe } from "../ui.js";
 import { janela13 } from "./categorias.js";
 
 const OUTROS = "OUTROS";
@@ -23,6 +23,7 @@ export function blocoShare(B, c, est, setUI) {
   const meses = janela13(B, c.corte);
   const porMes = r => B.dims.periodo[B.periodo[r]];
   const totMes = M.agregar(B, { ...G, meses }, porMes);
+  const R = recorteDe(B, est.f);
 
   // um cartão = barras de 3 anos + linha mensal, na medida escolhida no botão Volume / Valor (uma escolha por cartão, guardada na URL)
   const montar = (rotulo, chave, nomes, cor, nLinhas, uiK) => {
@@ -45,7 +46,7 @@ export function blocoShare(B, c, est, setUI) {
       sel.size ? h("small", {}, `em destaque: ${[...sel].join(", ")} · share sempre sobre a categoria inteira`) : null,
       selFora.length ? h("small", {}, `${selFora.join(", ")} está dentro de Outros`) : null);
     const el = h("section", { class: "cartao share-topo" },
-      h("div", { class: "cab" }, h("h2", {}, `Share por ${rotulo} (%)`),
+      h("div", { class: "cab" }, h("h2", {}, `Share por ${rotulo} (%)`, rec(R.reg, R.seg)),
         h("div", { class: "medida" }, botoes(MEDIDAS, medida, v => setUI({ [uiK]: v }))),
         h("span", { class: "sub" }, `${fmt.regiao(c.mercado)} · participação na categoria`)),
       legenda,

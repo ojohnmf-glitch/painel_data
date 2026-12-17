@@ -20,10 +20,13 @@ function titulos(el) {
     const cab = [...n.children].find(f => f.matches("header, .cab"));
     if (cab) cabs.push(cab);
   }
-  const ts = [...new Set(cabs.map(c => limpo(c.querySelector("h2")?.textContent)).filter(Boolean))].reverse();
+  // recorte de região/categoria (.rec) sai do meio e vai para o fim: "Cartão — Gráfico | Nordeste | Fiambre"
+  const semRec = t => { if (!t) return ""; const k = t.cloneNode(true); k.querySelectorAll(".rec").forEach(x => x.remove()); return limpo(k.textContent); };
+  const recs = [...new Set(cabs.flatMap(c => [...(c.querySelector("h2")?.querySelectorAll(".rec b") ?? [])].map(b => limpo(b.textContent))))];
+  const ts = [...new Set(cabs.map(c => semRec(c.querySelector("h2"))).filter(Boolean))].reverse();
   const sub = cabs.map(c => limpo(c.querySelector(".sub")?.textContent)).filter(Boolean)[0] ?? "";
   const extra = el.__opc?._exp?.titulo ?? (el.dataset?.filtro ? `filtrado por "${el.dataset.filtro}"` : null);
-  return { titulo: [...ts, extra].filter(Boolean).join(" — ") || "Visualização", sub };
+  return { titulo: ([...ts, extra].filter(Boolean).join(" — ") || "Visualização") + recs.map(r => " | " + r).join(""), sub };
 }
 
 /** Lê categorias, séries, cores e formato de um gráfico já desenhado. */

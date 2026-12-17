@@ -4,6 +4,8 @@ import { corMarca, corFab, COR } from "./cores.js";
 
 export const REGIOES = ["NE", "MG+ES+Int RJ", "Gde RJ", "Gde SP", "Int SP", "Sul", "CO"];
 export const FOCO_PADRAO = "FRIBOI";
+/** Ordem fixa das categorias em todo o painel. */
+export const ORDEM_SEG = ["FIAMBRE", "SALSICHA", "FEIJOADA", "CARNE", "ALMONDEGAS"];
 
 export function deslocar(p, k) {
   const t = +p.slice(0, 4) * 12 + (+p.slice(5) - 1) + k;

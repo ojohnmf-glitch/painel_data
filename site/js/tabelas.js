@@ -44,7 +44,8 @@ function aplicar(t, fora) {
 
 // a tabela é reconhecida pela aba e pelo título do cartão sem a parte que muda com o filtro ("Marcas em Nordeste" → "Marcas")
 const aba = () => document.getElementById("abas")?.dataset.nome ?? "";
-const titulo = w => limpo(w.closest("section")?.querySelector("h2")?.textContent).replace(/^[^:|]{1,22}: /, "").split(/ — | em | · /)[0];
+const semRec = t => { if (!t) return ""; const k = t.cloneNode(true); k.querySelectorAll(".rec").forEach(x => x.remove()); return k.textContent; }; // o recorte em destaque no título muda com o filtro: fica fora da chave
+const titulo = w => limpo(semRec(w.closest("section")?.querySelector("h2"))).replace(/^[^:|]{1,22}: /, "").split(/ — | em | · /)[0];
 
 function controle(w, t, cols, chave) {
   const assin = chave + "|" + cols.map(x => x.id).join("|");

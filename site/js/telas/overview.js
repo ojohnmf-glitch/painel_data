@@ -1,7 +1,7 @@
 // Aba inicial — Visão geral (doc 02 §1): caixas de share, mercado total (volume, valor, mercado × foco e preço por marca), share por fabricante e por marca, matriz e tabela detalhada.
 import * as M from "../metricas.js";
 import * as fmt from "../formato.js";
-import { h, seletor } from "../ui.js";
+import { h, seletor, rec, recorteDe } from "../ui.js";
 import { blocoShare, caixasShare } from "./shareTopo.js";
 import { ORDEM_SEG } from "./categorias.js";
 import { blocoVisaoMercado } from "./visaoMercado.js";
@@ -18,6 +18,7 @@ export function renderOverview(raiz, B, est, setUI, setF) {
   }
   // por Região a tabela ignora o filtro de Regional: mostra o foco (Friboi ou a marca filtrada) em cada uma das 7 regionais
   const subtit = ui.det === "reg" ? `${c.focoNome} em cada regional · ${fmt.rotPeriodo(est.f.modo, c.meses)}` : `${fmt.regiao(est.f.mercado)} · ${fmt.rotPeriodo(est.f.modo, c.meses)}`;
+  const R = recorteDe(B, est.f); // agrupado por região a tabela traz todas as regionais: só a categoria entra no título
   const tabela = h("table", { class: "det" }), detNota = h("p", { class: "nota" });
   const copiar = h("button", { type: "button", class: "btn-sec" }, "Copiar tabela");
 
@@ -26,7 +27,7 @@ export function renderOverview(raiz, B, est, setUI, setF) {
   raiz.replaceChildren(caixasShare(B, c, ORDEM_SEG, est.f.modo, setF), ...merc.els, ...topo.els,
 cartaoMatriz(B, c, est, setUI, setF, M.REGIOES.includes(est.f.mercado) ? est.f.mercado : null) ?? "",
     h("section", { class: "cartao bloco" },
-      h("header", {}, h("h2", {}, "Detalhado"), h("span", { class: "sub" }, subtit), seletor(DET, ui.det, v => setUI({ det: v, detord: "val" }), "Agrupar por"), copiar),
+      h("header", {}, h("h2", {}, "Detalhado", rec(ui.det === "reg" ? null : R.reg, R.seg)), h("span", { class: "sub" }, subtit), seletor(DET, ui.det, v => setUI({ det: v, detord: "val" }), "Agrupar por"), copiar),
       h("div", { class: "tabela-wrap longa" }, tabela), detNota));
   merc.desenhar();
   topo.desenhar();

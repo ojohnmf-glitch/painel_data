@@ -2,7 +2,7 @@
 // nos dois pares de anos (o mais recente primeiro), com Friboi opcional ao lado do mercado em cada período.
 import * as M from "../metricas.js";
 import * as fmt from "../formato.js";
-import { h, botoes, grafico, div } from "../ui.js";
+import { h, botoes, grafico, div, rec, recorteDe } from "../ui.js";
 import { COR } from "../cores.js";
 
 // par mais antigo em tom claro, par atual em tom cheio
@@ -32,11 +32,11 @@ export function blocoMercado(B, c, est, setUI, ordemSeg) {
 
   /** linhas = [{ rot, forte, val(lado, meses, campo) }] */
   let maxLinhas = 0; // os dois cartões ficam com a mesma altura: vale o que tem mais linhas
-  const cartaoVar = (titulo, sub, linhas, uiK) => {
+  const cartaoVar = (titulo, sub, linhas, uiK, tags) => {
     const campo = est.ui[uiK] === "val" ? "val" : "kg";
     const g = div("graf");
     const el = h("section", { class: "cartao bloco mercado-total" },
-      h("header", {}, h("h2", {}, titulo), h("span", { class: "sub" }, sub)),
+      h("header", {}, h("h2", {}, titulo, tags), h("span", { class: "sub" }, sub)),
       h("div", { class: "controles solta" }, botoes(MEDIDAS, campo, x => setUI({ [uiK]: x })), botoes(MODOS, comp ? "f" : "m", x => setUI({ mvf: x })), btPares()),
       pares.length ? h("div", { class: "legenda" }, ...ordem.map(o => item(TONS[o.lado][tom(o.k)], o.nome))) : null,
       pares.length ? g : h("p", { class: "vazio" }, "Sem base do ano anterior."));
@@ -73,7 +73,7 @@ export function blocoMercado(B, c, est, setUI, ordemSeg) {
     if (!memo.has(id)) memo.set(id, M.agregar(B, { ...Gde(lado), meses: ms, ...(mercados ? { mercados } : {}) }, chave));
     return memo.get(id);
   };
-  const per = fmt.rotPeriodo(est.f.modo, c.meses);
+  const per = fmt.rotPeriodo(est.f.modo, c.meses), R = recorteDe(B, est.f);
 
   // por categoria, no mercado do filtro de Regional
   const porSeg = (r, i) => B.dims.seg[B.itemSeg[i]];
@@ -82,14 +82,14 @@ export function blocoMercado(B, c, est, setUI, ordemSeg) {
   const somaSeg = (lado, ms, campo) => segs.reduce((a, s) => a + (mSeg(lado, ms).get(s)?.[campo] ?? 0), 0);
   const linhasCat = [...(segs.length > 1 ? [{ rot: "Mercado total", forte: true, val: somaSeg }] : []),
     ...segs.map(s => ({ rot: nomeSeg(s), val: (lado, ms, campo) => mSeg(lado, ms).get(s)?.[campo] ?? 0 }))];
-  const cCat = cartaoVar("Mercado Total | Variação x Categoria", `${fmt.regiao(c.mercado)} · ${per} · % vs ano anterior`, linhasCat, "mcv");
+  const cCat = cartaoVar("Mercado Total | Variação x Categoria", `${fmt.regiao(c.mercado)} · ${per} · % vs ano anterior`, linhasCat, "mcv", rec(R.reg, R.seg));
 
   // por região: Brasil e as 7 regionais, sempre todas (qualquer que seja o filtro de Regional)
   const regs = ["T.BR", ...M.REGIOES.filter(r => B.idx.mercado.has(r))];
   const porReg = r => B.dims.mercado[B.mercado[r]];
   const mReg = (lado, ms) => mapa(lado, ms, "reg", porReg, regs);
   const linhasReg = regs.map(r => ({ rot: fmt.regiao(r), forte: r === "T.BR" || r === c.mercado, val: (lado, ms, campo) => mReg(lado, ms).get(r)?.[campo] ?? 0 }));
-  const cReg = cartaoVar("Mercado Total | Variação x Região", `Brasil e 7 regionais · ${per} · % vs ano anterior`, linhasReg, "mrv");
+  const cReg = cartaoVar("Mercado Total | Variação x Região", `Brasil e 7 regionais · ${per} · % vs ano anterior`, linhasReg, "mrv", rec(R.seg)); // todas as regiões: só a categoria
 
   maxLinhas = Math.max(linhasCat.length, linhasReg.length);
   return { els: [h("div", { class: "grade2 par-mercado" }, cCat.el, cReg.el)], desenhar() { cCat.desenhar(); cReg.desenhar(); } };

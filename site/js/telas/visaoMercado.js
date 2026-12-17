@@ -3,7 +3,7 @@
 // por categoria × marca. Só descreve; não explica causa.
 import * as M from "../metricas.js";
 import * as fmt from "../formato.js";
-import { h, grafico, div } from "../ui.js";
+import { h, grafico, div, rec, recorteDe } from "../ui.js";
 import { COR, COR_SEG, corMarca } from "../cores.js";
 
 const lim = x => (Number.isFinite(x) ? x : 0);
@@ -18,6 +18,7 @@ export function blocoVisaoMercado(B, c, est, ordemSeg) {
   const d = M.mercadoFocoPorSeg(B, c);
   const segs = ordemSeg.filter(s => (d.cat1.get(s)?.kg ?? 0) > 0 || (d.cat0.get(s)?.kg ?? 0) > 0);
   const desenhos = [];
+  const R = recorteDe(B, est.f), tag = () => rec(R.reg, R.seg); // região e categoria do filtro, em destaque no título
 
   // ---------- volume e valor do mercado: período vs. ano anterior, empilhado por categoria ----------
   const cartaoPilha = (campo, titulo, esc, fmtV, un) => {
@@ -26,7 +27,7 @@ export function blocoVisaoMercado(B, c, est, ordemSeg) {
     const cols = [...(c.temLY ? [{ rot: rot(c.mesesLY), m: d.cat0 }] : []), { rot: rot(c.meses), m: d.cat1 }].map(x => ({ ...x, t: soma(x.m) / esc }));
     const dv = c.temLY ? M.varP(soma(d.cat1), soma(d.cat0)) : null, teto = Math.max(...cols.map(x => x.t), 0);
     const el = h("section", { class: "cartao bloco visao-mercado" },
-      h("header", {}, h("h2", {}, titulo), h("span", { class: "sub" }, `${onde} · ${per}`)),
+      h("header", {}, h("h2", {}, titulo, tag()), h("span", { class: "sub" }, `${onde} · ${per}`)),
       h("div", { class: "vm-var" }, dv == null ? h("span", { class: "chip" }, "sem base do ano anterior") : h("span", { class: "chip " + fmt.classeVar(dv) }, `${fmt.varPct(dv)}${contra}`)), g);
     desenhos.push(() => grafico(g, {
       _exp: { fmt: fmtV, eixo: "Período", livre: true },
@@ -55,7 +56,7 @@ export function blocoVisaoMercado(B, c, est, ordemSeg) {
   });
   const fmtT = v => fmt.sinal(v, fmt.casasT(v)) + " t";
   const cMF = h("section", { class: "cartao bloco visao-mercado" },
-    h("header", {}, h("h2", {}, `Mercado x ${c.focoNome} (t)`), h("span", { class: "sub" }, `${onde} · ${per}${contra}`)),
+    h("header", {}, h("h2", {}, `Mercado x ${c.focoNome} (t)`, tag()), h("span", { class: "sub" }, `${onde} · ${per}${contra}`)),
     h("div", { class: "vm-var" }, h("span", { class: "sub" }, `Δ volume em toneladas · sob a categoria, Δ share volume de ${c.focoNome} em p.p.`)),
     c.temLY ? gMF : h("p", { class: "vazio" }, "Sem base do ano anterior."));
   if (c.temLY) desenhos.push(() => {
@@ -94,7 +95,7 @@ export function blocoVisaoMercado(B, c, est, ordemSeg) {
   };
   const todasCats = segs.length === ordemSeg.filter(s => B.dims.seg.includes(s)).length;
   const cPreco = h("section", { class: "cartao bloco visao-mercado" },
-    h("header", {}, h("h2", {}, "Preço médio (R$/kg) | Categoria × Marca"),
+    h("header", {}, h("h2", {}, "Preço médio (R$/kg) | Categoria × Marca", tag()),
       h("span", { class: "sub" }, `${onde} · ${fmt.mes(mes1)} em destaque${temAnt || temMesLY ? ` · abaixo, ${[temAnt ? fmt.mes(mesAnt) : null, temMesLY ? fmt.mes(mesLY) : null].filter(Boolean).join(" e ")}` : ""}`)),
     marcas.length ? h("div", { class: "tabela-wrap alta" }, h("table", { class: "cat-reg preco-cm" },
       h("thead", {}, h("tr", {}, h("th", {}, "Categoria \\ Marca"), ...marcas.map(m => h("th", {}, h("span", { class: "ponto", style: `background:${corMarca(m)}` }), m)))),

@@ -3,7 +3,7 @@
 import * as M from "../metricas.js";
 import * as fmt from "../formato.js";
 import { corMarca, COR } from "../cores.js";
-import { h, cartao, div, grafico, seletor } from "../ui.js";
+import { h, cartao, div, grafico, seletor, rec, recorteDe } from "../ui.js";
 import { linhas } from "../graficos.js";
 
 const cap = s => s[0] + s.slice(1).toLowerCase();
@@ -18,7 +18,8 @@ export function blocoPreco(B, f, cat, ui = {}, setUI = null) {
   const porMarca = (r, i) => B.dims.marca[B.itemMarca[i]];
   const tot = (Gx, meses) => M.total(M.agregar(B, { ...Gx, meses }));
   const t1 = tot(G, c.meses), f1 = tot(Gf, c.meses);
-  const titulo = h("div", { class: "titulo-secao" }, h("h2", {}, `Preço — ${nome(cat)}`),
+  const tag = () => rec(recorteDe(B, f).reg, nome(cat));
+  const titulo = h("div", { class: "titulo-secao" }, h("h2", {}, "Preço", tag()),
     h("span", { class: "sub" }, `${fmt.regiao(c.mercado)} · ${fmt.rotPeriodo(f.modo, c.meses)}`));
   if (t1.kg <= 0 || f1.kg <= 0) return { els: [titulo, h("div", { class: "cartao vazio" }, "Sem venda no recorte.")], desenhar: () => {} };
   const LY = c.temLY, t0 = LY ? tot(G, c.mesesLY) : null, f0 = LY ? tot(Gf, c.mesesLY) : null;
@@ -71,9 +72,9 @@ export function blocoPreco(B, f, cat, ui = {}, setUI = null) {
   const larga = sec => { sec.classList.add("larga"); return sec; };
   const grade = h("div", { class: "grade2" },
       // ocupa a largura toda: o gráfico "Preço mês a mês" saiu em 16/12/2026 (repetia a evolução do preço por marca, no bloco de cima)
-      larga(cartao(`Régua de preço por marca (R$/kg) — ${nome(cat)}`, `${fmt.regiao(c.mercado)} · todas as gramaturas somadas · índice entre parênteses: Categoria = 100`, gRegua,
+      larga(cartao(["Régua de preço por marca (R$/kg)", tag()], `${fmt.regiao(c.mercado)} · todas as gramaturas somadas · índice entre parênteses: Categoria = 100`, gRegua,
         h("p", { class: "nota" }, "Tracejado = preço da categoria (= 100). Só marcas com venda no período e no mês."))),
-      h("section", { class: "cartao bloco larga" }, h("header", {}, h("h2", {}, "Preço por região (R$/kg)"), h("span", { class: "sub" }, `${nome(cat)} · mesmo período`)),
+      h("section", { class: "cartao bloco larga" }, h("header", {}, h("h2", {}, "Preço por região (R$/kg)", rec(nome(cat))), h("span", { class: "sub" }, `${nome(cat)} · mesmo período`)),
         h("div", { class: "tabela-wrap alta" }, tabReg),
         null));
   const desenhar = () => {

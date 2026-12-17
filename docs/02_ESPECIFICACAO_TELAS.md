@@ -780,3 +780,28 @@ A pedido do John.
   - Share, preço e variação seguem as regras de sempre (share = marca ÷ categoria na regional; preço = valor ÷ volume, em branco com menos de 1 t).
 - Conferido (Nordeste, YTD nov/26): share volume de Friboi, Oderich (com variação de volume e preço) e Frisa; Oderich no Sul. Todos
   iguais ao cálculo independente. Ocultar coluna testado nas 21 tabelas das 6 abas, em 1366 e 390 px.
+
+## 0a-41. Região e categoria em destaque no título dos gráficos e tabelas (17/12/2026)
+
+A pedido do John: com um filtro de região ou de categoria aplicado, o título do bloco mostra o recorte no fim, em destaque
+(pílula azul-claro): "Volume (t) | Mercado total" vira "Volume (t) | Mercado total | Nordeste"; com os dois, "… | Nordeste | Fiambre".
+
+- **Regra**: o título leva só o recorte que o bloco **de fato usa**. Sem filtro (Brasil, todas as categorias), nada entra.
+  - Bloco que mostra todas as regiões lado a lado não recebe a região, só a categoria: matriz Região × Categoria, Detalhado agrupado
+    por Região, "Variação x Região", "Brasil e regiões", "Preço por região", "Onde avançam — por região", "Maiores avanços" em Brasil,
+    "Desempenho regional contra o Brasil" e "Share valor e distribuição ponderada" na visão por regional.
+  - Abas que leem **uma categoria por vez** (Categorias e Marketing) mostram sempre a categoria escolhida nos botões da aba, mesmo sem
+    filtro de Categoria no topo. O bloco "Mercado total" da Marketing segue o filtro do topo, não o botão da aba.
+  - A aba **Regionais** mostra sempre a regional (ela não tem Brasil); com o filtro Canal, "Nordeste · Cash & carry". DN, DP e a
+    Abertura da regional não têm canal: levam só a regional. DN e DP levam a categoria do botão do próprio gráfico.
+  - Bloco com botão próprio de categoria (promoção por fabricante, na Concorrência) leva a categoria do botão.
+  - Mais de uma categoria no filtro: "Fiambre + Salsicha" até 3; acima disso, "4 categorias".
+- **Títulos que já traziam o recorte no texto** passaram para o mesmo formato, sem repetir: "Marcas em Nordeste" → "Marcas | Nordeste";
+  "Categorias — Friboi em Nordeste" → "Categorias — Friboi | Nordeste"; "Share mensal em Nordeste (%)" → "Share mensal (%) | Nordeste";
+  "Preço — Fiambre" → "Preço | Fiambre"; "Fiambre: Brasil e regiões" → "Brasil e regiões | Fiambre"; os da Marketing ("… — Fiambre") idem.
+- **Como fazer em bloco novo** (`site/js/ui.js`): `recorteDe(B, est.f)` devolve `{ reg, seg }` do filtro do topo e `rec(...)` monta o destaque;
+  o título fica `h("h2", {}, "Texto", rec(R.reg, R.seg))` ou `cartao(["Texto", rec(...)], sub, ...)`. Passar nulo no que o bloco não usa.
+- **Exportar e "ver em tabela"**: o recorte vai no fim do título do slide ("Share por Fabricante (%) — Share volume · YTD | Nordeste | Fiambre").
+  A chave das colunas ocultas (§0a-40) ignora o recorte: a coluna continua oculta ao trocar de região ou de categoria.
+- Caixas de número (topo das abas) e subtítulos não mudaram: o subtítulo continua trazendo região e período.
+- Conferido nas 6 abas em 4 cenários (sem filtro, Nordeste, Fiambre, Nordeste + Fiambre e Salsicha), em 1366 e 390 px.

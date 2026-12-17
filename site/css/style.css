@@ -648,3 +648,8 @@ body.escolhendo details.cols { visibility: hidden; }
 /* tabela com linha de título de grupo (Regionais: marcas do foco e demais marcas do mercado) */
 table.resumo tr.grupo td { background: var(--painel); font-weight: 700; font-size: 12.5px; color: var(--suave); text-align: left; letter-spacing: .04em; text-transform: uppercase; padding: 7px 8px; }
 @media print { details.cols { display: none !important; } }
+
+/* Recorte de região e de categoria em destaque no fim do título (17/12/2026): "Volume (t) | Mercado total | Nordeste" */
+h2 .recs { display: inline-block; max-width: 100%; margin-left: .28em; }
+h2 .rec { font-weight: 400; color: var(--suave); white-space: nowrap; }
+h2 .rec b { display: inline-block; padding: 1px 9px; border-radius: 999px; background: var(--acento-suave); color: #1F3FA8; font-weight: 700; font-size: .9em; line-height: 1.45; vertical-align: 1px; white-space: normal; }

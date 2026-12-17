@@ -3,7 +3,7 @@
 import * as M from "../metricas.js";
 import * as fmt from "../formato.js";
 import { corMarca } from "../cores.js";
-import { h, div, grafico, botoes } from "../ui.js";
+import { h, div, grafico, botoes, rec, recorteDe } from "../ui.js";
 import { linhas } from "../graficos.js";
 import { janela13 } from "./categorias.js";
 
@@ -150,16 +150,17 @@ export function renderItens(raiz, B, est, setUI, setF) {
   const ordenar = () => botoes(ORDENS, ordem, v => setUI({ ito: v }));
   const tituloRank = ordem === "queda" ? "maiores quedas" : ordem === "alta" ? "maiores altas" : "maiores altas e maiores quedas";
   const cmp = comparador(B, est, setUI, nomeSeg);
+  const R = recorteDe(B, est.f), tag = () => rec(R.reg, R.seg);
   raiz.replaceChildren(
     voltar ? h("div", { class: "barra-voltar" }, voltar, h("span", { class: "sub" }, `Itens ${deQuem} · ${local}${c.segs ? " · " + [...c.segs].map(nomeSeg).join(", ") : ""} — ${ORIGEM[1]}`)) : "",
     btVisao,
     h("div", { class: "grade2" },
-      h("section", { class: "cartao bloco larga" }, h("header", {}, h("h2", {}, `Todos os itens ${deQuem}`), h("span", { class: "sub" }, per)),
+      h("section", { class: "cartao bloco larga" }, h("header", {}, h("h2", {}, `Todos os itens ${deQuem}`, tag()), h("span", { class: "sub" }, per)),
         h("div", { class: "barra-topo" }, ordenar(), busca, contagem),
         h("div", { class: "tabela-wrap longa" }, tabela),
         h("p", { class: "nota" }, "≈ = DP do maior código de barras do item (tendência) · Índice preço: categoria do item = 100 · passe o mouse na leitura para ver o critério. Qualquer causa = [hipótese a validar com comercial/supply].")),
       h("section", { class: "cartao bloco larga" },
-        h("header", {}, h("h2", {}, `SKUs ${deQuem} que mais contribuíram para a variação de volume no varejo monitorado`),
+        h("header", {}, h("h2", {}, `SKUs ${deQuem} que mais contribuíram para a variação de volume no varejo monitorado`, tag()),
           h("span", { class: "sub" }, `${per} · ${tituloRank}, em toneladas (Δ% ao lado)`)),
         h("div", { class: "barra-topo" }, ordenar()),
         rank.length ? gRank : h("p", { class: "nota" }, "Nenhum item com variação de volume nesse critério."),
@@ -275,7 +276,7 @@ function comparador(B, est, setUI, nomeSeg) {
 
   const g = div("grafico g-reg");
   const el = h("section", { class: "cartao bloco larga" },
-    h("header", {}, h("h2", {}, "Comparar SKUs do mercado"), h("span", { class: "sub" }, `${fmt.regiao(c.mercado)} · qualquer marca · até ${MAX_CMP} SKUs${est.f.emb.length || est.f.marca.length || est.f.item.trim() ? " · não segue os filtros de marca, embalagem e item (share sobre a categoria inteira)" : ""}`)),
+    h("header", {}, h("h2", {}, "Comparar SKUs do mercado", rec(recorteDe(B, est.f).reg, recorteDe(B, est.f).seg)), h("span", { class: "sub" }, `${fmt.regiao(c.mercado)} · qualquer marca · até ${MAX_CMP} SKUs${est.f.emb.length || est.f.marca.length || est.f.item.trim() ? " · não segue os filtros de marca, embalagem e item (share sobre a categoria inteira)" : ""}`)),
     fichas,
     sel.length < 2 ? h("p", { class: "dica-abre" }, bruto === "" && sel.length ? "Sugestão inicial. Adicione ou troque os SKUs para comparar." : "Escolha dois ou mais SKUs para comparar.") : bruto === "" ? h("p", { class: "dica-abre" }, "Sugestão inicial: o maior SKU de Friboi e o maior da concorrência. Troque ou adicione outros.") : null,
     sel.length ? h("div", { class: "tabela-wrap alta" }, tabela) : null,
