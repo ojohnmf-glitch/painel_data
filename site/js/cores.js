@@ -6,6 +6,8 @@ export const COR_MARCA = {
   // fora da paleta do CLAUDE.md (escolhidas aqui; ajustar se o time preferir)
   SWIFT: "#843C0C", BERTIN: "#2F5597", FLUMINENSE: "#9DC3E6", HEREFORD: "#548235", PALATARE: "#A9D18E", SX: "#A5A5A5",
 };
+// categorias (barras empilhadas do mercado total, Visão geral): escala de um tom só, do escuro ao claro, para não repetir cor de marca
+export const COR_SEG = { FIAMBRE: "#134E5E", SALSICHA: "#2C7A7B", FEIJOADA: "#5FA8A3", CARNE: "#A3CFC9", ALMONDEGAS: "#D6EBE7" };
 // comparativos: uma cor para o foco (Friboi) e outra para o mercado/categoria, iguais em todas as abas
 export const COR = { friboi: "#0070C0", mercado: "#8C8C8C", anoAnt: "#7F7F7F", anoAtual: "#1F3864", sobe: "#2E8B57", desce: "#C0392B", neutro: "#A5A5A5" };
 // marca ou fabricante que ainda não está na paleta: cor de reserva escolhida pelo nome (sempre a mesma, em qualquer aba), para não cair todas no mesmo cinza

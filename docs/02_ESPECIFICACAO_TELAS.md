@@ -734,3 +734,27 @@ Três melhorias escolhidas pelo John depois da revisão do §0a-36:
 A pedido do John: na tela "Acesso restrito" aparece só a faixa do título do painel. A faixa de abas e o rodapé "Fonte: NielsenIQ…"
 ficam ocultos até o painel abrir (vale também para "Carregando…" e para a mensagem de dados não encontrados). O `<body>` nasce com a
 classe `fora`, que o `app.js` retira quando os dados abrem; "Sair" recarrega a página e a classe volta.
+
+## 0a-39. Visão geral — mercado total no desenho do check; variação % vai para a aba Marketing (17/12/2026)
+
+A pedido do John, com a imagem do Check Nielsen como referência.
+- **Saem da Visão geral e vão para a aba oculta Marketing** (no fim da aba, seção "Mercado total — variação por categoria e por região"):
+  "Mercado Total | Variação x Categoria" e "Mercado Total | Variação x Região", com os mesmos botões. Na Marketing eles valem para todas
+  as categorias do filtro, não só para a categoria do botão do topo da aba.
+- **Entram no lugar** (`site/js/telas/visaoMercado.js`, logo abaixo das caixas de share):
+  1. **Volume (t) | Mercado total** e **Valor (R$ mi) | Mercado total**: duas barras empilhadas por categoria, período do filtro e mesmo
+     período do ano anterior (em YTD, "YTD 25" e "YTD 26"), com o total sob cada barra e a variação % do total em etiqueta.
+     Mercado = categoria do recorte (regional, categoria e embalagem do filtro; o filtro de marca não reduz o mercado).
+  2. **Mercado x Friboi (t)**: por categoria, variação em toneladas do mercado (cinza) e do foco (cor do foco: Friboi ou a marca filtrada)
+     contra o ano anterior; sob o nome da categoria, a variação do share volume do foco em p.p. (verde/vermelho).
+  3. **Preço médio (R$/kg) | Categoria × Marca**: preço do mês de corte em destaque e, abaixo, o mês anterior e o mesmo mês do ano anterior.
+     Preço = valor ÷ volume do mês (`M.precoSegMarca`), em branco com menos de 1 t. Linha "Total ALP" = todas as categorias do recorte somadas.
+     Colunas = as 7 maiores marcas em volume no recorte (as do foco primeiro; marca filtrada sempre entra), nunca lista fixa.
+     É sempre do mês: o filtro de Período não muda a tabela.
+- **Cores das categorias** (`COR_SEG` em `site/js/cores.js`): escala de um tom só (petróleo, do escuro ao claro), para não repetir as cores
+  fixas de marca. O check usa vermelho, rosa, roxo, laranja e marinho nas categorias, que aqui são Kitut, Carioca, Frisa, Oderich e Anglo.
+- Diferenças para o deck: a regra de preço em branco com menos de 1 t vale também aqui (o deck mostra o preço mesmo com volume mínimo);
+  os destaques tracejados do deck são manuais e não entram.
+- Conferido contra a imagem do check (Brasil, YTD nov/26): volume e valor de Fiambre e de Carne, variação do mercado, variação de
+  Carne no mercado e em Friboi, preço de Anglo Almôndegas em três meses e Total ALP de Kitut. Todos iguais.
+- Exportar: barras empilhadas em valor absoluto levam `_exp.livre` (o PowerPoint não trava o eixo em 100).

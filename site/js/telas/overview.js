@@ -1,10 +1,10 @@
-// Aba inicial — Visão geral (doc 02 §1): caixas de share, variação do mercado total, share por fabricante e por marca, matriz e tabela detalhada.
+// Aba inicial — Visão geral (doc 02 §1): caixas de share, mercado total (volume, valor, mercado × foco e preço por marca), share por fabricante e por marca, matriz e tabela detalhada.
 import * as M from "../metricas.js";
 import * as fmt from "../formato.js";
 import { h, seletor } from "../ui.js";
 import { blocoShare, caixasShare } from "./shareTopo.js";
 import { ORDEM_SEG } from "./categorias.js";
-import { blocoMercado } from "./mercadoTotal.js";
+import { blocoVisaoMercado } from "./visaoMercado.js";
 import { cartaoMatriz } from "./regional.js";
 
 const DET = { fab: "Fabricante", marca: "Marca", seg: "Segmento", item: "Item", reg: "Região" };
@@ -22,7 +22,7 @@ export function renderOverview(raiz, B, est, setUI, setF) {
   const copiar = h("button", { type: "button", class: "btn-sec" }, "Copiar tabela");
 
   const topo = blocoShare(B, c, est, setUI);
-  const merc = blocoMercado(B, c, est, setUI, ORDEM_SEG);
+  const merc = blocoVisaoMercado(B, c, est, ORDEM_SEG);
   raiz.replaceChildren(caixasShare(B, c, ORDEM_SEG, est.f.modo, setF), ...merc.els, ...topo.els,
 cartaoMatriz(B, c, est, setUI, setF, M.REGIOES.includes(est.f.mercado) ? est.f.mercado : null) ?? "",
     h("section", { class: "cartao bloco" },

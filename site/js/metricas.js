@@ -113,6 +113,22 @@ export function abertura(B, pai, { meses, segs = null, marcas = null }) {
   return out;
 }
 
+// ---------- Visão geral: mercado total por categoria e preço do mês por categoria × marca ----------
+/** Categoria (mercado) e foco por segmento, no período do recorte e no mesmo período do ano anterior. Devolve mapas seg -> {kg, val}. */
+export function mercadoFocoPorSeg(B, c) {
+  const porSeg = (r, i) => B.dims.seg[B.itemSeg[i]];
+  const ly = G => (c.temLY ? agregar(B, { ...G, meses: c.mesesLY }, porSeg) : new Map());
+  return { cat1: agregar(B, c.cat, porSeg), cat0: ly(c.cat), foco1: agregar(B, c.foco, porSeg), foco0: ly(c.foco) };
+}
+/** Preço (valor ÷ volume, R$/kg) de marca em categoria, mês a mês, no recorte G (sem filtro de marca nem de item).
+ *  Devolve p(mes, seg, marca); seg nulo = todas as categorias do recorte somadas. Nulo com menos de 1 t (regra do preço em branco). */
+export function precoSegMarca(B, G, meses) {
+  const cel = agregar(B, { ...G, meses, marcas: null, itens: null }, (r, i) => `${B.dims.periodo[B.periodo[r]]}|${B.dims.seg[B.itemSeg[i]]}|${B.dims.marca[B.itemMarca[i]]}`);
+  const tot = new Map();
+  for (const [k, a] of cel) { const [p, , m] = k.split("|"), id = `${p}|${m}`, t = tot.get(id) ?? tot.set(id, { kg: 0, val: 0 }).get(id); t.kg += a.kg; t.val += a.val; }
+  return (mes, seg, marca) => { const a = seg == null ? tot.get(`${mes}|${marca}`) : cel.get(`${mes}|${seg}|${marca}`); return a && a.kg >= 1000 ? a.val / a.kg : null; };
+}
+
 // ---------- leituras derivadas (abas Regionais, Itens, Preço e ponte de share) ----------
 /** Abertura: soma dos submercados `nomes` (canal, formato, UF ou RM) agrupando por chave(marca, seg, periodo). G = {meses, segs, marcas}.
  *  Só existe por marca × segmento: não tem item nem embalagem. Quem chama garante que os submercados não se sobrepõem. */

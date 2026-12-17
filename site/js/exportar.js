@@ -41,7 +41,7 @@ export function extrair(el) {
   const series = o.series.map(s => ({ nome: s.name ?? m.serie ?? "Valor", linha: s.type === "line", empilha: !!s.stack, cor: cor(s),
     dados: cats.map((_, k) => val(s.data[k])), cores: cats.map((_, k) => s.data[k]?.itemStyle?.color ?? null) }));
   const vf = m.fmt ?? o.tooltip?.valueFormatter ?? (v => fmt.num(v, 1));
-  return { cats, series, horizontal, inverso: !!eixo.inverse, fmtV: v => (v == null ? "—" : vf(v)), eixo: m.eixo ?? (/^[a-zç]{3}\/\d\d$/i.test(cats[0]) ? "Mês" : "") };
+  return { cats, series, horizontal, inverso: !!eixo.inverse, livre: !!m.livre, /* pilha em valor absoluto (não soma 100) */ fmtV: v => (v == null ? "—" : vf(v)), eixo: m.eixo ?? (/^[a-zç]{3}\/\d\d$/i.test(cats[0]) ? "Mês" : "") };
 }
 
 // ---------- caixa única (ver em tabela e exportar) ----------
@@ -213,7 +213,7 @@ function slideGrafico(pptx, it) {
   if (linha) s.addChart(pptx.charts.LINE, dados, { ...base, lineSize: 2.25, lineDataSymbolSize: 5, showValue: d.series.length <= 2, dataLabelPosition: "t" });
   else s.addChart(pptx.charts.BAR, dados, { ...base, barDir: d.horizontal ? "bar" : "col", barGrouping: empilha ? "stacked" : "clustered", barGapWidthPct: 60, showValue: true,
     dataLabelPosition: empilha ? "ctr" : "outEnd", dataLabelColor: empilha ? "FFFFFF" : "1D2433", catAxisOrientation: d.horizontal && d.inverso ? "maxMin" : "minMax",
-    catAxisLabelPos: "low", ...(empilha ? { valAxisMaxVal: 100, valAxisHidden: true, valGridLine: { style: "none" } } : {}), ...(d.horizontal ? { valAxisHidden: true, valGridLine: { style: "none" } } : {}) });
+    catAxisLabelPos: "low", ...(empilha ? { ...(d.livre ? {} : { valAxisMaxVal: 100 }), valAxisHidden: true, valGridLine: { style: "none" } } : {}), ...(d.horizontal ? { valAxisHidden: true, valGridLine: { style: "none" } } : {}) });
 }
 const POR_SLIDE = 14;
 function slidesTabela(pptx, it) {
