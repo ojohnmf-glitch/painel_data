@@ -98,7 +98,7 @@ export function renderCategorias(raiz, B, est, setUI, setF) {
   const porAno = anos.map(a => ({ a, m: porMarca(mesesAno(a, mm)), t: M.total(M.agregar(B, { ...G, meses: mesesAno(a, mm) })) }));
   const top8 = comSel(8);
   agrupadas(gAnos, top8, porAno.map((x, k) => ({ nome: `YTD ${String(x.a).slice(2)}`, cor: COR_ANOS[k + 3 - porAno.length],
-    dados: top8.map(m => M.razao(x.m.get(m)?.[campo] ?? 0, x.t[campo])) })), v => fmt.num(v, 1), { rotacao: top8.length > 5 ? 30 : 0, un: "%", unEixo: "%" });
+    dados: top8.map(m => M.razao(x.m.get(m)?.[campo] ?? 0, x.t[campo])) })), v => fmt.num(v, 1), { rotacao: top8.length > 5 ? 30 : 0, un: "%", unEixo: "%", fonte: 14 });
   // preço mês a mês por marca (as 6 maiores e a categoria)
   const top6p = comSel(6);
   linhas(gPreco, meses13.map(fmt.mes), [
@@ -116,7 +116,7 @@ export function renderCategorias(raiz, B, est, setUI, setF) {
   agrupadas(gPromo, nomesP, [
     ...(c.temLY ? [{ nome: "Ano passado", cor: COR.anoAnt, dados: nomesP.map(m => pctPromo(antP.get(m))) }] : []),
     { nome: "Ano atual", cor: COR.anoAtual, dados: nomesP.map(m => pctPromo(atualP.get(m))) },
-  ], v => fmt.num(v, 1), { rotacao: nomesP.length > 5 ? 30 : 0, un: "%", unEixo: "%" });
+  ], v => fmt.num(v, 1), { rotacao: nomesP.length > 5 ? 30 : 0, un: "%", unEixo: "%", fonte: 14 });
 
   // DP e DN
   const top6 = comSel(6);

@@ -864,3 +864,22 @@ total de todas as categorias (coluna "%" do Power BI), enquanto as caixas do top
 fica inteira indisponível sem ano anterior (qualquer mês de 2024 em YTD); item `PAMPEANO CARNE BOVINO ENLATADA 198G 24UN` com preço por kg muito abaixo da
 categoria no último mês do T.BR, sem leitura regional (as âncoras do check só fecham com ele dentro); eixo da "Régua de preço por marca" começando em 85% do menor valor; rótulo
 "GO interior" para o mercado `Interno AS GO` (confirmar com a NIQ se é o estado inteiro).
+
+## 0a-43. Números maiores onde há espaço (17/12/2026)
+
+A pedido do John: revisão de todos os gráficos e tabelas para aumentar a fonte dos números onde cabe. Medido em 1366 px (fonte e
+folga de cada bloco); aumentado só onde não gera sobreposição, quebra de linha nem rolagem lateral no desktop.
+
+- **Caixas de número da aba Regionais**: 26 → 30 px no desktop, iguais às das outras abas.
+- **Gráficos de barra com poucos pontos**, rótulo 12,5 → 14: Volume e Valor do Mercado total (e o total sob a coluna), Share YTD 3 anos,
+  Volume em promoção (Categorias e Concorrência), YTD dos concorrentes, Contribuição ao crescimento, Variação x Categoria e x Região,
+  Régua de preço. Mercado x Friboi e Desempenho regional contra o Brasil: 13,5.
+- **Linhas em largura total**, 12,5 → 13,5: Preço ponderado (Regionais), Share por Fabricante mensal, Comparar SKUs.
+- **Tabelas largas com folga**, 13,5 → 14,5 (classe `maior` na `<table>`): Detalhado, Preço por região, Maiores avanços, Índice de preço,
+  De onde vem a variação de valor, Qualidade da distribuição, Gap de preço. Matriz região × categoria: valor 14,5 → 15,5.
+  Preço médio Categoria × Marca: valor 15,5 e meses de apoio 13.
+- **Não mudou, de propósito**: linhas de 13 meses em meia largura (4 a 6 séries × 13 rótulos), Share por Marca em barras de 3 anos,
+  Série longa e as tabelas sem folga (Marcas e Categorias da Regionais, Onde avançam, Crescimento e inflação, Todos os itens,
+  Brasil e regiões). Fonte maior ali sobrepõe números ou cria rolagem.
+- **Como usar em bloco novo**: `linhas()` e `agrupadas()` aceitam `fonte` nas opções (padrão 12,5); tabela larga recebe a classe `maior`.
+- No celular nada mudou de comportamento: as tabelas que já rolavam de lado continuam rolando, com a primeira coluna fixa.

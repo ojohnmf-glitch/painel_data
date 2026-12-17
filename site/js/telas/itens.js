@@ -296,7 +296,7 @@ function comparador(B, est, setUI, nomeSeg) {
       return met === "share" ? M.razao(a.kg, ps.get(`${p}|${B.itemSeg[i]}`)?.kg ?? 0) : met === "preco" ? M.precoKg(a) : a.kg / 1000;
     };
     linhas(g, meses.map(fmt.mes), sel.map((i, k) => ({ nome: curto(B.dims.item[i]), cor: estilo[k].cor, tracejado: estilo[k].tracejado, largura: 2.5, dados: meses.map(p => valor(p, i)) })),
-      v => fmt.num(v, met === "preco" ? 2 : met === "dp" ? 0 : 1), { un: met === "share" ? "%" : met === "kg" ? " t" : "", unEixo: met === "share" ? "%" : "", zero: met !== "preco", _exp: { titulo: `${MET_CMP[met]}, mês a mês` } });
+      v => fmt.num(v, met === "preco" ? 2 : met === "dp" ? 0 : 1), { un: met === "share" ? "%" : met === "kg" ? " t" : "", unEixo: met === "share" ? "%" : "", zero: met !== "preco", fonte: 13.5, _exp: { titulo: `${MET_CMP[met]}, mês a mês` } });
   };
   return { el, desenhar };
 }

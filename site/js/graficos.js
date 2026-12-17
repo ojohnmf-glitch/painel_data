@@ -29,7 +29,7 @@ export function linhas(el, xs, series, fmtV, opc = {}) {
   const modo = opc.semRotuloFim ? "nenhum" : faixa > 0 && apertados <= comDado * 0.15 && largura / Math.max(xs.length, 1) >= 38 ? "todos" : "pontas";
   const pri = s => s.dados.findIndex(v => v != null), ult = s => s.dados.findLastIndex(v => v != null);
   const FOLGA = modo === "pontas" ? 40 : 0; // faixa entre os números do eixo e o gráfico, para os rótulos do primeiro mês
-  const rot = { show: true, fontSize: 12.5, fontWeight: 600, color: "#1D2433", textBorderColor: "#fff", textBorderWidth: 3 };
+  const rot = { show: true, fontSize: opc.fonte ?? 12.5, fontWeight: 600, color: "#1D2433", textBorderColor: "#fff", textBorderWidth: 3 };
   const ch = grafico(el, {
     _exp: opc._exp,
     grid: { left: 44 + FOLGA, right: modo === "nenhum" ? 14 : 54, top: modo === "todos" ? 48 : 34, bottom: opc.zoom ? 56 : 24 },
@@ -92,7 +92,7 @@ export function agrupadas(el, cats, series, fmtV, opc = {}) {
     yAxis: { ...eixoVal(comUn(fmtV, opc.unEixo), { max: opc.max ?? (opc.vertical ? v => v.max * 1.22 : undefined) }), show: !opc.semEixo },
     series: series.map(s => ({
       name: s.nome, type: "bar", data: s.dados, barMaxWidth: 26, barGap: "12%", itemStyle: { color: s.cor },
-      label: { show: opc.rotulos !== false, position: "top", fontSize: 12.5, formatter: p => (p.value == null ? "" : fmtV(p.value)),
+      label: { show: opc.rotulos !== false, position: "top", fontSize: opc.fonte ?? 12.5, formatter: p => (p.value == null ? "" : fmtV(p.value)),
         ...(opc.vertical ? { rotate: 90, align: "left", verticalAlign: "middle", distance: 4 } : {}) },
     })),
   });

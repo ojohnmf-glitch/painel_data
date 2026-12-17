@@ -654,3 +654,11 @@ h2 .recs { display: inline-block; max-width: 100%; margin-left: .28em; }
 h2 .rec { font-weight: 400; color: var(--suave); white-space: nowrap; }
 h2 .rec b { display: inline-block; padding: 1px 9px; border-radius: 999px; background: var(--acento-suave); color: #1F3FA8; font-weight: 700; font-size: .9em; line-height: 1.45; vertical-align: 1px; white-space: normal; }
 .cols-cx { min-width: 0; display: flex; flex-direction: column; }
+
+/* ---------- números maiores onde há espaço (17/12/2026, doc 02 §0a-43) ----------
+   tabela larga com folga: classe "maior" na <table>; caixas de número da aba Regionais iguais às das outras abas */
+table.det.maior td, table.resumo.maior td { font-size: 14.5px; }
+table.matriz.maior td b { font-size: 15.5px; } table.matriz.maior td small { font-size: 13px; }
+table.matriz.maior tr.sub td b { font-size: 14px; }
+table.preco-cm td b { font-size: 15.5px; } table.preco-cm td small { font-size: 13px; } table.preco-cm tr.brasil td b { font-size: 16px; }
+@media (min-width: 1101px) { .tiles5 .tile-num { font-size: 30px; } }

@@ -85,7 +85,7 @@ export function renderMarketing(raiz, B, est, setUI) {
   const kgMes = M.agregar(B, { ...G, meses }, (r, i) => `${porMes(r)}|${porMarca(r, i)}`);
   const gQual = div("grafico g-reg"), gGiro = div("grafico g-reg");
   const a1m = mesMarca(c.mercado, mes1), a0m = mesMarca(c.mercado, mes0);
-  const tabDist = h("table", { class: "det simples resumo" },
+  const tabDist = h("table", { class: "det simples resumo maior" },
     cab(["Marca", ["DN", `Distribuição numérica em ${fmt.mes(mes1)}`], ["DP", `Distribuição ponderada em ${fmt.mes(mes1)}`], ["DP ÷ DN", "Acima de 1: as lojas onde a marca vende pesam mais na categoria do que em número"], "Δ",
       ["Vendas no mês", `Volume em ${fmt.mes(mes1)}`], ["kg por ponto de DP", `Volume de ${fmt.mes(mes1)} ÷ DP de ${fmt.mes(mes1)}`], "Δ %"]),
     h("tbody", {}, ...marcas.map(m => {
@@ -161,7 +161,7 @@ export function renderMarketing(raiz, B, est, setUI) {
     return h("tr", { class: cls }, m ? tdMarca(m) : h("td", { class: "txt" }, rot), h("td", {}, reais(p)), h("td", {}, dp == null ? "—" : fmt.varPct(dp)),
       h("td", {}, a1 === t1 ? "—" : reais(dif(p, pc), true)), h("td", {}, ix == null ? "—" : fmt.num(ix, 0)), h("td", {}, m === rival ? "—" : reais(dif(p, pr), true)), h("td", {}, m === rival ? "—" : n1(M.indice(p, pr), 0)));
   };
-  const tabGap = h("table", { class: "det simples resumo" },
+  const tabGap = h("table", { class: "det simples resumo maior" },
     cab(["Marca", "Preço (R$/kg)", "Δ vs. ano anterior", ["Gap vs. categoria (R$/kg)", "Preço da marca menos o preço ponderado da categoria"], "Índice (categoria = 100)",
       rival ? [`Gap vs. ${rival} (R$/kg)`, "Preço da marca menos o preço do maior concorrente no recorte"] : "Gap vs. concorrente", rival ? `Índice (${rival} = 100)` : "Índice"]),
     h("tbody", {}, c.focoMarcas.size > 1 ? linhaGap(`${c.focoNome} (total)`, f1, f0, "total") : null,
@@ -204,7 +204,7 @@ export function renderMarketing(raiz, B, est, setUI) {
       yAxis: { type: "category", inverse: true, data: linhasOut.map(l => fmt.regiao(l.reg)), axisTick: { show: false }, axisLine: { show: false }, axisLabel: { fontSize: 12.5 } },
       series: fortes.map(s => ({ name: s.nome, type: "bar", barMaxWidth: 14, itemStyle: { color: s.cor },
         data: linhasOut.map(l => ({ value: l[s.k] == null ? null : +l[s.k].toFixed(1), itemStyle: { borderRadius: l[s.k] < 0 ? [4, 0, 0, 4] : [0, 4, 4, 0] }, label: { position: l[s.k] < 0 ? "left" : "right" } })),
-        label: { show: true, fontSize: 12, formatter: p => (p.value == null ? "" : fmt.sinal(p.value)) } })),
+        label: { show: true, fontSize: 13.5, formatter: p => (p.value == null ? "" : fmt.sinal(p.value)) } })),
     });
   }
 }
@@ -222,7 +222,7 @@ function barraH(el, barras, serie) {
     yAxis: { type: "category", inverse: true, data: barras.map(b => b.rot), axisTick: { show: false }, axisLine: { show: false }, axisLabel: { fontSize: 12.5 } },
     series: [{ type: "bar", barMaxWidth: 16,
       data: barras.map(b => ({ value: +b.v.toFixed(2), itemStyle: { color: b.cor, borderRadius: b.v < 0 ? [4, 0, 0, 4] : [0, 4, 4, 0] }, label: { position: b.v < 0 ? "left" : "right" } })),
-      label: { show: true, fontSize: 12.5, fontWeight: 600, formatter: p => fmt.sinal(p.value) },
+      label: { show: true, fontSize: 14, fontWeight: 600, formatter: p => fmt.sinal(p.value) },
       markLine: { silent: true, symbol: "none", label: { show: false }, lineStyle: { color: "#9AA3B2", type: "solid", width: 1 }, data: [{ xAxis: 0 }] } }],
   });
 }

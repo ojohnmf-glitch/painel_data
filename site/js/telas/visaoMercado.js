@@ -35,13 +35,13 @@ export function blocoVisaoMercado(B, c, est, ordemSeg) {
       legend: { top: 0, data: segs.map(nomeSeg), itemWidth: 10, itemHeight: 10, itemGap: 12, textStyle: { fontSize: 12.5 } },
       tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, valueFormatter: v => (v == null ? "—" : fmtV(v) + un) },
       xAxis: { type: "category", data: cols.map(x => x.rot), axisTick: { show: false },
-        axisLabel: { interval: 0, formatter: (n, k) => `{b|${n}}\n{t|${fmtV(cols[k].t)}${un}}`, rich: { b: { fontSize: 13, fontWeight: 700, color: "#1D2433", lineHeight: 18 }, t: { fontSize: 12.5, color: "#5C667A", lineHeight: 16 } } } },
+        axisLabel: { interval: 0, formatter: (n, k) => `{b|${n}}\n{t|${fmtV(cols[k].t)}${un}}`, rich: { b: { fontSize: 13, fontWeight: 700, color: "#1D2433", lineHeight: 18 }, t: { fontSize: 14, color: "#5C667A", lineHeight: 18 } } } },
       yAxis: { type: "value", show: false, max: teto * 1.02 || 1 },
       // a pilha sobe na ordem das séries: a última categoria da ordem padrão fica embaixo e a primeira em cima, como na legenda
       series: [...segs].reverse().map(s => ({ name: nomeSeg(s), type: "bar", stack: "t", barWidth: "52%",
         itemStyle: { color: COR_SEG[s] ?? COR.neutro, borderRadius: 0, borderColor: "#fff", borderWidth: 1 },
         data: cols.map(x => +(((x.m.get(s)?.[campo] ?? 0) / esc).toFixed(3))),
-        label: { show: true, fontSize: 12.5, fontWeight: 600, color: sobre(COR_SEG[s] ?? COR.neutro), formatter: p => (teto > 0 && p.value / teto < 0.045 ? "" : fmtV(p.value)) } })),
+        label: { show: true, fontSize: 14, fontWeight: 600, color: sobre(COR_SEG[s] ?? COR.neutro), formatter: p => (teto > 0 && p.value / teto < 0.045 ? "" : fmtV(p.value)) } })),
     }));
     return el;
   };
@@ -68,7 +68,7 @@ export function blocoVisaoMercado(B, c, est, ordemSeg) {
     const estreito = (gMF.clientWidth || 400) < 360, folga = x => Math.max((Math.max(0, lim(x.max)) - Math.min(0, lim(x.min))) * (estreito ? 0.5 : 0.3), 1);
     const serie = (nome, cor, k) => ({ name: nome, type: "bar", barMaxWidth: 14, barGap: "15%", itemStyle: { color: cor },
       data: linhas.map(l => ({ value: +l[k].toFixed(2), itemStyle: { borderRadius: l[k] < 0 ? [4, 0, 0, 4] : [0, 4, 4, 0] }, label: { position: l[k] < 0 ? "left" : "right" } })),
-      label: { show: true, fontSize: 12.5, fontWeight: 600, color: "#3A4254", formatter: p => fmt.sinal(p.value, fmt.casasT(p.value)) } });
+      label: { show: true, fontSize: 13.5, fontWeight: 600, color: "#3A4254", formatter: p => fmt.sinal(p.value, fmt.casasT(p.value)) } });
     const series = [serie("Mercado", COR.mercado, "dm"), serie(c.focoNome, c.corFoco, "df")];
     series[0].markLine = { silent: true, symbol: "none", label: { show: false }, lineStyle: { color: "#9AA3B2", type: "solid", width: 1 }, data: [{ xAxis: 0 }] };
     grafico(gMF, {

@@ -46,7 +46,7 @@ export function blocoMercado(B, c, est, setUI, ordemSeg) {
       const series = ordem.map(o => ({ name: o.nome, type: "bar", barMaxWidth: 20, barGap: "12%", barCategoryGap: "22%", itemStyle: { color: TONS[o.lado][tom(o.k)] },
         data: linhas.map(l => { const x = v(l.val(o.lado, pares[o.k].ms, campo), l.val(o.lado, pares[o.k].ant, campo));
           return { value: x, itemStyle: { borderRadius: x < 0 ? [4, 0, 0, 4] : [0, 4, 4, 0] }, label: { position: x < 0 ? "left" : "right", color: x > 0 ? "#0E9F6E" : x < 0 ? "#E0483D" : "#5C667A" } }; }),
-        label: { show: true, fontSize: 12.5, fontWeight: 600, formatter: p => (p.value == null ? "" : fmt.sinal(p.value) + "%") } }));
+        label: { show: true, fontSize: 14, fontWeight: 600, formatter: p => (p.value == null ? "" : fmt.sinal(p.value) + "%") } }));
       series[0].markLine = { silent: true, symbol: "none", label: { show: false }, lineStyle: { color: "#9AA3B2", type: "solid", width: 1 }, data: [{ xAxis: 0 }] };
       const lim = x => (Number.isFinite(x) ? x : 0); // sem nenhum valor o ECharts devolve ±Infinity
       // folga de cada lado para o rótulo da barra (uns 56 px): em gráfico estreito (celular) ela precisa ser proporcionalmente maior, senão o número cai sobre o nome da linha

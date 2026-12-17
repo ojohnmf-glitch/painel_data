@@ -60,7 +60,7 @@ export function blocoPreco(B, f, cat, ui = {}, setUI = null) {
   const rg = { c: M.agregar(B, todos, porMerc), f: M.agregar(B, { ...todos, marcas: c.focoMarcas }, porMerc),
     r: rival ? M.agregar(B, { ...todos, marcas: new Set([rival]) }, porMerc) : new Map(),
     c0: LY ? M.agregar(B, { ...todos, meses: c.mesesLY }, porMerc) : new Map(), f0: LY ? M.agregar(B, { ...todos, marcas: c.focoMarcas, meses: c.mesesLY }, porMerc) : new Map() };
-  const tabReg = h("table", { class: "det simples resumo" },
+  const tabReg = h("table", { class: "det simples resumo maior" },
     cab(["Região", `Preço ${c.focoNome} (R$/kg)`, "Preço da categoria (R$/kg)", "Índice (Categoria = 100)", rival ? `Preço ${rival} (R$/kg)` : "Concorrente", rival ? `Índice (${base})` : "Índice"]),
     h("tbody", {}, ...regs.map(reg => {
       const a = rg.f.get(reg), k = rg.c.get(reg), b = rg.r.get(reg);
@@ -93,7 +93,7 @@ export function blocoPreco(B, f, cat, ui = {}, setUI = null) {
     xAxis: { type: "value", scale: true, min: v => Math.floor(v.min * 0.85), axisLabel: { fontSize: 12.5, formatter: v => fmt.num(v, 0) } },
     yAxis: { type: "category", inverse: true, data: marcas.map(x => x.m), axisLabel: { fontSize: 12.5 } },
     series: [{ type: "bar", barMaxWidth: 16, data: marcas.map(x => ({ value: x.p, itemStyle: { color: x.cor, borderRadius: [0, 5, 5, 0] } })),
-      label: { show: true, position: "right", fontSize: 12.5, formatter: p => fmt.num(p.value, 2) + (pc ? ` (${fmt.num((p.value / pc) * 100, 0)})` : "") },
+      label: { show: true, position: "right", fontSize: 14, formatter: p => fmt.num(p.value, 2) + (pc ? ` (${fmt.num((p.value / pc) * 100, 0)})` : "") },
       markLine: pc ? { silent: true, symbol: "none", lineStyle: { color: COR.mercado, type: "dashed" }, label: { formatter: "Categoria = 100", position: "start", fontSize: 12.5, color: "#566074" }, data: [{ xAxis: pc }] } : undefined }],
   });
   };

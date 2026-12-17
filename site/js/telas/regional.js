@@ -45,7 +45,7 @@ export function cartaoMatriz(B, c, est, setUI, setF, sel) {
   // preço não é bom nem ruim por si: azul para alta e laranja para queda (verde/vermelho ficam para share e volume)
   const corDe = d => { if (d == null || d === 0) return "transparent"; const a = Math.min(Math.abs(d) / teto, 1) * 0.6 + 0.06; if (leitura === "preco") return d > 0 ? `rgba(47,111,237,${a})` : `rgba(230,126,34,${a})`; return d > 0 ? `rgba(46,139,87,${a})` : `rgba(192,57,43,${a})`; };
   const per = fmt.rotPeriodo(est.f.modo, c.meses), perLY = fmt.periodo(c.mesesLY);
-  const matriz = h("table", { class: "matriz clicavel" },
+  const matriz = h("table", { class: "matriz clicavel maior" },
     h("thead", {}, h("tr", {}, h("th", {}, "Região"), ...colunas.map(k => h("th", {}, k.rot)))),
     h("tbody", {}, ...regioes.map((reg, i) => h("tr", { class: reg === sel ? "sel" : null }, h("th", { scope: "row" }, fmt.regiao(reg)), ...colunas.map((k, j) => {
       const x = dados[i][j], e = x.e, dv = x.f1 - x.f0, tem = x.f1 > 0 || x.f0 > 0;
@@ -324,7 +324,7 @@ export function renderRegional(raiz, B, est, setUI, setF) {
   {
     const nomes = nomesDe(prG), mm = mesE(prG === "fab" ? K.fab : K.marca), cor = corDe(prG);
     linhas(gPreco, xs, [...destacar(nomes.map(k => ({ nome: k, cor: cor(k), largura: ehFoco(prG)(k) ? 3 : 2, dados: meses.map(p => M.precoKg(mm.get(`${p}|${k}`))) })).filter(comDado), ehFoco(prG)),
-      { nome: "Categoria (todas as marcas)", cor: COR.mercado, largura: 2, tracejado: true, dados: meses.map(p => M.precoKg(km.get(p))) }], x => fmt.num(x, 2), { un: " R$/kg" });
+      { nome: "Categoria (todas as marcas)", cor: COR.mercado, largura: 2, tracejado: true, dados: meses.map(p => M.precoKg(km.get(p))) }], x => fmt.num(x, 2), { un: " R$/kg", fonte: 13.5 });
   }
   for (const d of dist) {
     if (!d.cat) { d.g.replaceChildren(h("p", { class: "vazio" }, "Sem distribuição por marca neste recorte.")); continue; }

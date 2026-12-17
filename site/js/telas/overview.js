@@ -19,7 +19,7 @@ export function renderOverview(raiz, B, est, setUI, setF) {
   // por Região a tabela ignora o filtro de Regional: mostra o foco (Friboi ou a marca filtrada) em cada uma das 7 regionais
   const subtit = ui.det === "reg" ? `${c.focoNome} em cada regional · ${fmt.rotPeriodo(est.f.modo, c.meses)}` : `${fmt.regiao(est.f.mercado)} · ${fmt.rotPeriodo(est.f.modo, c.meses)}`;
   const R = recorteDe(B, est.f); // agrupado por região a tabela traz todas as regionais: só a categoria entra no título
-  const tabela = h("table", { class: "det" }), detNota = h("p", { class: "nota" });
+  const tabela = h("table", { class: "det maior" }), detNota = h("p", { class: "nota" });
   const copiar = h("button", { type: "button", class: "btn-sec" }, "Copiar tabela");
 
   const topo = blocoShare(B, c, est, setUI);

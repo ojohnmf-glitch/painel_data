@@ -125,7 +125,7 @@ export function renderConcorrencia(raiz, B, est, setUI, setF) {
     const marcasDoFab = f => [...B.marcaFab].filter(([, fb]) => fb === f).map(([m]) => m);
     const abrir = l => setF({ aba: "itens", de: "concorrencia", mercado: l.r, seg: [l.s], marca: marcasDoFab(l.f), item: "" });
     const th = (t, k, dica) => h("th", { class: k < 3 ? "txt" : null, title: dica ?? null }, t);
-    tabAv = h("table", { class: "det simples resumo avancos" },
+    tabAv = h("table", { class: "det simples resumo avancos maior" },
       h("thead", {}, h("tr", {}, th("Concorrente", 0), naRegiao ? null : th("Região", 1), th("Categoria", 2),
         th(`Share ${rotMed} (%)`, 3, `Share do concorrente na região e categoria em ${perA}`),
         th("Δ share (p.p.)", 4, `Share em ${perA} menos share em ${perLY}`), th("Δ volume (t)", 5, `Toneladas em ${perA} menos toneladas em ${perLY}`),
@@ -150,7 +150,7 @@ export function renderConcorrencia(raiz, B, est, setUI, setF) {
   const fabSeg = fs1, fabTot = f1;
   const indice = (f, s) => M.indice(M.precoKg(s ? fabSeg.get(`${f}|${s}`) : fabTot.get(f)), M.precoKg(s ? fabSeg.get(`FRIBOI|${s}`) : fabTot.get("FRIBOI")));
   const linhasIdx = [...cats.map(s => ({ rot: nome(s), s })), ...(cats.length > 1 ? [{ rot: "Total", s: null }] : [])];
-  const tabIdx = h("table", { class: "det simples" },
+  const tabIdx = h("table", { class: "det simples maior" },
     h("thead", {}, h("tr", {}, h("th", { class: "txt" }, "Categoria"), ...fabs.map(f => h("th", {}, f)))),
     h("tbody", {}, ...linhasIdx.map(l => h("tr", { class: l.s ? null : "total" }, h("td", { class: "txt" }, l.rot), ...fabs.map(f => {
       const v = indice(f, l.s);
@@ -166,7 +166,7 @@ export function renderConcorrencia(raiz, B, est, setUI, setF) {
     const marcasDe = f => new Set([...B.marcaFab].filter(([, fb]) => fb === f).map(([m]) => m));
     const linhas = [["Mercado", decompor(...segDe(c.cat))], ...fabs.map(f => [f, decompor(...segDe({ ...c.base, marcas: marcasDe(f) }))])].filter(l => l[1]);
     const mi1 = v => fmt.num(v / 1e6, 1), dmi = v => h("span", { class: fmt.classeVar(v / 1e6) }, fmt.sinal(v / 1e6, 1));
-    tabDec = h("table", { class: "det simples" },
+    tabDec = h("table", { class: "det simples maior" },
       h("thead", {}, h("tr", {}, ...["", "Valor ano passado", "Valor atual", "Variação", "Efeito volume", "Efeito preço", "Efeito mix"].map((t, i) => h("th", { class: i ? null : "txt" }, t)))),
       h("tbody", {}, ...linhas.map(([rot, d], i) => h("tr", { class: i ? null : "total" }, h("td", { class: "txt" }, rot), h("td", {}, mi1(d.v0)), h("td", {}, mi1(d.v1)),
         h("td", {}, h("b", {}, dmi(d.v1 - d.v0))), h("td", {}, dmi(d.volume)), h("td", {}, dmi(d.preco)), h("td", {}, dmi(d.mix))))));
@@ -230,7 +230,7 @@ export function renderConcorrencia(raiz, B, est, setUI, setF) {
       series: porAno.map((x, k) => ({
         name: `YTD ${String(x.a).slice(2)}`, type: "bar", barMaxWidth: 34, barGap: "10%", itemStyle: { color: COR_ANOS[k + 3 - porAno.length] },
         data: riv3.map(f => { const at = v(x, f), d = k > 0 && at != null ? dif(at, v(porAno[k - 1], f)) : null; return { value: at, d }; }),
-        label: { show: true, position: "top", fontSize: 12.5, fontWeight: 600, lineHeight: 15,
+        label: { show: true, position: "top", fontSize: 14, fontWeight: 600, lineHeight: 17,
           formatter: p => (p.value == null ? "" : fmt.num(p.value, 1) + (p.data.d == null ? "" : `\n{${fmt.classeVar(p.data.d) || "n"}|${fmt.sinal(p.data.d)}}`)),
           rich: { sobe: { color: "#1E7B4B", fontSize: 12.5, fontWeight: 600 }, desce: { color: "#B3362A", fontSize: 12.5, fontWeight: 600 }, n: { color: "#566074", fontSize: 12.5 } } },
       })),
@@ -241,6 +241,6 @@ export function renderConcorrencia(raiz, B, est, setUI, setF) {
     const Gp = catPromo ? { ...G, segs: new Set([catPromo]) } : G;
     const p1 = catPromo ? M.agregar(B, Gp, porFab) : f1, p0 = catPromo ? (c.temLY ? M.agregar(B, LY(Gp), porFab) : new Map()) : f0;
     const promo = mapa => fabs.map(f => { const a = mapa.get(f); return a?.kg ? (a.kgp / a.kg) * 100 : null; });
-    agrupadas(gPromo, fabs, [...(c.temLY ? [{ nome: "Ano passado", cor: COR.anoAnt, dados: promo(p0) }] : []), { nome: "Ano atual", cor: COR.anoAtual, dados: promo(p1) }], v => fmt.num(v, 1), { un: "%", unEixo: "%" });
+    agrupadas(gPromo, fabs, [...(c.temLY ? [{ nome: "Ano passado", cor: COR.anoAnt, dados: promo(p0) }] : []), { nome: "Ano atual", cor: COR.anoAtual, dados: promo(p1) }], v => fmt.num(v, 1), { un: "%", unEixo: "%", fonte: 14 });
   }
 }
