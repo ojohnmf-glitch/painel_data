@@ -87,7 +87,10 @@ def gerar(pasta):
         perde, ganha = fri[fri.dsh <= -LIM["share_ytd_pp"]], fri[fri.dsh >= LIM["share_ytd_pp"]]
         if len(perde) and len(ganha):
             p, g = perde.dsh.idxmin(), ganha.dsh.idxmax()
-            frases.append((abs(perde.dsh.min()) + 0.5, f"Troca interna Friboi: queda de {p} ({num(perde.dsh.min())} pp) compensada por {g} ({num(ganha.dsh.max())} pp)."))
+            tf = mk[mk.fab == "FRIBOI"]
+            saldo = tf.kg1.sum() / cat1.kg * 100 - tf.kg0.sum() / cat0.kg * 100
+            # só os dois movimentos e o saldo do fabricante: dizer que um "compensa" o outro é conclusão que os números nem sempre sustentam
+            frases.append((abs(perde.dsh.min()) + 0.5, f"Troca interna Friboi: {p} perde {num(perde.dsh.min())} pp e {g} ganha {num(ganha.dsh.max())} pp; share do fabricante Friboi {num(saldo)} pp YTD."))
         fsh1 = mk[mk.fab == "FRIBOI"].kg1.sum() / cat1.kg * 100
         fsh0 = mk[mk.fab == "FRIBOI"].kg0.sum() / cat0.kg * 100
         if dvol > 0 and fsh1 - fsh0 <= -LIM["share_ytd_pp"]:

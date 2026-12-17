@@ -45,6 +45,8 @@ Formato colunar com dicionários, para ficar pequeno (meta: < 3 MB no total) e r
 { "corte": "2026-11", "atualizado_em": "2026-12-05", "fonte": "NielsenIQ RMS, AS Mod + C&C",
   "exclusoes": { "linhas": 0, "kg": 0 }, "avisos": ["..."], "regioes_lidas": [...], "versao_dados": 12 }
 
+// exclusoes.linhas conta as linhas do export (T.BR + regionais); exclusoes.kg é só o do T.BR (somar T.BR com regional conta duas vezes)
+
 // metas.json (opcional) e ne.json (fase 3) seguem a mesma lógica
 ```
 
@@ -85,6 +87,11 @@ Falha = não publica.
   check do mesmo mês (tolerância 0,05 pp / 0,1%). Os valores de referência ficam em `scripts/ancoras.json`, preenchidos pelo John
   a cada mês (3 números) — é o que prova que o painel e o check contam a mesma história.
 - Tamanho total de `site/data/` < 5 MB.
+- Reforço de 17/12/2026 (a revisão mostrou que o validador passava com dado errado): a janela de 13 meses é exigida no T.BR **e em
+  cada regional**; o corte do `meta.json` tem de ser o último mês de `fatos.json`; a cobertura regional é recalculada da base (e soma
+  das regionais maior que o T.BR é falha); `distrib.json` é conferido em duplicidade (mercado × mês × marca × segmento), DN/DP entre
+  0 e 100 e último mês; `abertura.json` e `sinais.json` são abertos e conferidos no corte. YTD do ano anterior incompleto é aviso
+  (o painel já esconde a comparação). Testado com sete erros simulados: todos param a publicação.
 
 
 ## Abertura das regionais (incluída em 08/12/2026)

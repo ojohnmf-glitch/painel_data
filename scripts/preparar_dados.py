@@ -109,11 +109,12 @@ def main():
         avisos.append(f"Marca nova de fabricante JBS fora da lista Friboi: {novas} (tratada como FRIBOI; confirmar).")
     bruto["motivo"] = [regras.motivo_exclusao(m, i, k) for m, i, k in zip(bruto.marca, bruto.item, bruto.kg)]
     excl = bruto[bruto.motivo.notna()]
+    # linhas: todas as do export (T.BR + regionais); kg: só o T.BR, porque somar T.BR com regional conta o volume duas vezes
+    kg_tbr = lambda g: round(float(g.loc[g.mercado == regras.MERCADO_TOTAL, "kg"].clip(lower=0).sum()), 1)  # noqa: E731
     exclusoes = {
         "linhas": int(len(excl)),
-        "kg": round(float(excl.kg.clip(lower=0).sum()), 1),
-        "por_motivo": {m: {"linhas": int(len(g)), "kg": round(float(g.kg.clip(lower=0).sum()), 1)}
-                       for m, g in excl.groupby("motivo")},
+        "kg": kg_tbr(excl),
+        "por_motivo": {m: {"linhas": int(len(g)), "kg": kg_tbr(g)} for m, g in excl.groupby("motivo")},
     }
     base = bruto[bruto.motivo.isna()].copy()
 
@@ -144,12 +145,15 @@ def main():
         d = d[~d.marca.isin(regras.MARCAS_EXCLUIDAS)]
         sem_item = sorted(set(d.marca) - set(base.marca))
         if sem_item:
-            avisos.append(f"Marcas sem nenhum item válido no export UPC retiradas do DN/DP: {", ".join(sem_item)}.")
+            lista = ", ".join(sem_item)  # fora da f-string: aspas iguais dentro dela quebram no Python 3.11
+            avisos.append(f"Marcas sem nenhum item válido no export UPC retiradas do DN/DP: {lista}.")
             d = d[~d.marca.isin(sem_item)]
         ult = d.periodo.max()
-        if ult != corte:
-            avisos.append(f"Export Marca × Segmento vai até {ult} e o UPC até {corte}: corte = {min(ult, corte)}; "
-                          "meses fora da faixa do UPC descartados.")
+        if ult < corte:
+            avisos.append(f"Export Marca × Segmento vai só até {ult} e o UPC até {corte}: "
+                          f"sem DN/DP por marca de {ult} em diante. Refazer o export Marca × Segmento no mesmo corte.")
+        elif ult > corte:
+            avisos.append(f"Export Marca × Segmento vai até {ult} e o UPC até {corte}: meses depois de {corte} descartados.")
         d = d[(d.periodo >= base.periodo.min()) & (d.periodo <= corte)]
         distrib = d
 
@@ -219,9 +223,9 @@ def main():
 
     print(f"\n== Base: corte {corte}; {len(meta['periodos'])} meses ({meta['periodos'][0]} a {corte}); "
           f"{len(regioes_lidas)} regionais + T.BR; {len(dims['item'])} itens ({len(multi)} com mais de um UPC)")
-    print(f"   linhas de fato: {len(fatos):,}; excluídas: {exclusoes['linhas']:,} linhas / {exclusoes['kg']/1000:,.1f} t")
+    print(f"   linhas de fato: {len(fatos):,}; excluídas: {exclusoes['linhas']:,} linhas / {exclusoes['kg']/1000:,.1f} t no T.BR")
     for m, v in exclusoes["por_motivo"].items():
-        print(f"     - {m}: {v['linhas']:,} linhas, {v['kg']/1000:,.1f} t")
+        print(f"     - {m}: {v['linhas']:,} linhas, {v['kg']/1000:,.1f} t no T.BR")
     for av in avisos:
         print("   AVISO:", av)
 
@@ -232,6 +236,11 @@ def main():
     if status == "falha":
         print("\nValidação FALHOU: build/ não foi alterado.")
         sys.exit(1)
+    gerados = {f.name for f in novo.iterdir()}
+    for velho in saida.glob("*.json"):  # export que faltou este mês não pode deixar o arquivo do mês passado para ser publicado
+        if velho.name not in gerados:
+            velho.unlink()
+            print(f"   AVISO: {velho.name} do processamento anterior apagado (não foi gerado desta vez).")
     for f in novo.iterdir():
         shutil.move(str(f), saida / f.name)
     novo.rmdir()

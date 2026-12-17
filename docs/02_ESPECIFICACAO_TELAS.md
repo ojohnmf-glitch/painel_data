@@ -805,3 +805,31 @@ A pedido do John: com um filtro de região ou de categoria aplicado, o título d
   A chave das colunas ocultas (§0a-40) ignora o recorte: a coluna continua oculta ao trocar de região ou de categoria.
 - Caixas de número (topo das abas) e subtítulos não mudaram: o subtítulo continua trazendo região e período.
 - Conferido nas 6 abas em 4 cenários (sem filtro, Nordeste, Fiambre, Nordeste + Fiambre e Salsicha), em 1366 e 390 px.
+
+## 0a-42. Revisão geral de código, telas e dados (17/12/2026)
+
+A pedido do John: revisão completa em busca de erro ou inconsistência. Método: recálculo independente em pandas a partir de
+`build/*.json` comparado com o que a tela mostra nas 6 abas; `build/` recalculado do zero a partir dos `.xlsx`; os 5 `.enc`
+publicados decifrados e comparados com `build/`; varredura de 174 cenários de filtro (modos, cortes antigos, valores inválidos no link).
+**Resultado: nenhum número errado na tela.** O que foi corrigido:
+
+- **Marketing, "Desempenho regional contra o Brasil"**: o link "Colunas" (§0a-40) entrava como célula da grade do cartão e empurrava a
+  tabela para a coluna estreita (última coluna cortada, gráfico pela metade). Em cartão de grade ou de linha, `site/js/tabelas.js`
+  agora embrulha tabela + link numa caixa `.cols-cx`. Só essa tabela era afetada.
+- **Marketing, "Qualidade da distribuição"**: DN e DP abaixo de 10 pontos passam a ter 1 casa (antes "1" com DP÷DN em branco).
+- **Regionais, nota da Abertura por UF**: dizia "PR está dentro de PR interior" (invertido no Sul e em MG). Agora "PR interior está
+  dentro de PR" e "BA está dentro de BA + SE".
+- **Rotina mensal** (sem efeito nos números publicados; `fatos`, `distrib` e `abertura` saem idênticos):
+  - `preparar_dados.py` quebrava no Python 3.11 (aspas iguais dentro de f-string só valem do 3.12 em diante).
+  - Export faltando no mês deixava o `distrib.json` / `abertura.json` do mês anterior em `build/`, e o `cifrar.py` o publicaria como
+    se fosse do corte novo. Agora o arquivo não gerado é apagado.
+  - `site/data/*.json` não estava no `.gitignore` e o hook de pré-commit deixava passar `.json` nessa pasta, contra a regra "nada em
+    claro no Git". Corrigidos os dois; `scripts/servir_local.py` não copia mais dado em claro para `site/data/`.
+  - `validar_dados.py` reforçado (doc 03 §6).
+  - `meta.exclusoes.kg` somava T.BR com regionais (volume contado duas vezes); agora é só o T.BR. Não aparece em nenhuma tela.
+  - `sinais.py`: "queda de X compensada por Y" saía mesmo quando a perda de uma marca era bem maior que o ganho da
+    outra e o fabricante perdia share. A frase agora só descreve os dois movimentos e o share do fabricante. Vale a partir da próxima atualização.
+
+Ficam para decisão do John (não alterados): item `PAMPEANO CARNE BOVINO ENLATADA 198G 24UN` com preço por kg muito abaixo da
+categoria no último mês do T.BR, sem leitura regional (as âncoras do check só fecham com ele dentro); eixo da "Régua de preço por marca" começando em 85% do menor valor; rótulo
+"GO interior" para o mercado `Interno AS GO` (confirmar com a NIQ se é o estado inteiro).

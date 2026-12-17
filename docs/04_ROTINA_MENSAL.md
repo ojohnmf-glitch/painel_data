@@ -28,5 +28,8 @@ trocar a senha protege só os meses seguintes.
 
 
 > Desde 08/12/2026: além de BASE CHECK e DN/DP por marca, colocar em `entrada/` os exports NORDESTE, REGIOES e SUDESTE do mesmo corte
-> (alimentam a "Abertura da regional"). Sem eles o painel atualiza normalmente, só sem esse bloco. Enquanto o site estiver sem senha,
-> copiar `build/*.json` para `site/data/` (inclui `abertura.json`).
+> (alimentam a "Abertura da regional"). Sem eles o painel atualiza normalmente, só sem esse bloco.
+>
+> Desde 17/12/2026: se um export faltar no mês (Marca × Segmento ou os três da abertura), o `preparar_dados.py` apaga de `build/` o
+> `distrib.json` / `abertura.json` do mês anterior e o `cifrar.py` apaga o `.enc` correspondente. O painel então mostra o bloco como
+> indisponível, em vez de publicar DN/DP ou abertura de outro corte. Nada em claro é copiado para `site/data/` (login e senha ativos desde 15/12/2026).

@@ -46,12 +46,23 @@ def validar(pasta=RAIZ / "build"):
     df = carregar_fatos(pasta)
     print(f"\n== Validação (corte {corte})")
 
-    # janela de 13 meses completa no T.BR
+    # corte do meta = último mês da base
+    per = df.periodo.astype(str)
+    if per.max() != corte:
+        falhas.append(f"meta.json diz corte {corte}, mas o último mês de fatos.json é {per.max()}")
+    # janela de 13 meses completa no T.BR e em cada regional lida; YTD do ano anterior (jan até o mês do corte) como aviso
     a, m = int(corte[:4]), int(corte[5:])
     janela = [f"{(a * 12 + m - 1 - k) // 12}-{(a * 12 + m - 1 - k) % 12 + 1:02d}" for k in range(13)]
-    tem = set(df.loc[df.mercado == regras.MERCADO_TOTAL, "periodo"].astype(str))
-    if faltam := [p for p in janela if p not in tem]:
-        falhas.append(f"meses faltando na janela de 13 meses: {faltam}")
+    ytd_aa = [f"{a - 1}-{k:02d}" for k in range(1, m + 1)]
+    mercados = sorted(df.mercado.astype(str).unique())
+    if regras.MERCADO_TOTAL not in mercados:
+        falhas.append(f"sem o mercado {regras.MERCADO_TOTAL} na base")
+    for mk in mercados:
+        tem = set(per[df.mercado.astype(str) == mk])
+        if faltam := [p for p in janela if p not in tem]:
+            falhas.append(f"{mk}: meses faltando na janela de 13 meses: {sorted(faltam)}")
+        elif faltam := [p for p in ytd_aa if p not in tem]:
+            avisos.append(f"{mk}: YTD do ano anterior incompleto (faltam {faltam}); o painel fica sem a comparação YTD")
     # valores
     for c in ("kg", "val", "kg_promo", "val_promo"):
         if c in df and (df[c] < 0).any():
@@ -61,11 +72,15 @@ def validar(pasta=RAIZ / "build"):
             falhas.append(f"{c.upper()} fora de 0–100")
     if df.duplicated(["mercado", "periodo", "item"]).any():
         falhas.append("linhas duplicadas mercado × mês × item")
-    # cobertura regional
-    cob = meta.get("cobertura_regional_pct", {})
-    fora = {p: v for p, v in cob.items() if not 75 <= v <= 90}
-    if fora:
-        avisos.append(f"soma das 7 regionais fora de 75–90% do T.BR em {fora}")
+    # cobertura regional, recalculada da base (não do que o preparo gravou no meta)
+    tot = df.assign(p=per, tbr=df.mercado.astype(str) == regras.MERCADO_TOTAL).groupby(["p", "tbr"]).kg.sum().unstack("tbr")
+    if True in tot and False in tot:
+        cob = (tot[False] / tot[True] * 100).round(1)
+        fora = {p: float(v) for p, v in cob.items() if not 75 <= v <= 90}
+        if fora:
+            avisos.append(f"soma das regionais fora de 75–90% do T.BR em {fora}")
+        if (cob > 100.5).any():
+            falhas.append(f"soma das regionais maior que o T.BR em {[p for p, v in cob.items() if v > 100.5]}")
     # Marca × Segmento
     dist = pasta / "distrib.json"
     if dist.exists():
@@ -73,6 +88,16 @@ def validar(pasta=RAIZ / "build"):
         d, L = j["dims"], j["linhas"]
         ds = pd.DataFrame({c: [d[c][i] for i in L[c]] for c in ("mercado", "periodo", "marca", "seg")})
         ds["kg_ms"] = L["kg"]
+        if ds.duplicated(["mercado", "periodo", "marca", "seg"]).any():
+            falhas.append("distrib.json: linhas duplicadas mercado × mês × marca × segmento (DN/DP ficaria ambíguo)")
+        for c in ("dn", "dp"):
+            v = pd.Series(L[c], dtype="float64")
+            if ((v < 0) | (v > 100)).any():
+                falhas.append(f"distrib.json: {c.upper()} fora de 0–100 em {int(((v < 0) | (v > 100)).sum())} linhas")
+        if (ds.kg_ms.astype("float64") < 0).any():
+            falhas.append("distrib.json: KG negativo")
+        if ds.periodo.max() < corte:
+            avisos.append(f"distrib.json vai só até {ds.periodo.max()} e a base até {corte}: DN/DP por marca sem o mês do corte")
         f = df.assign(**{c: df[c].astype(str) for c in ("mercado", "periodo", "marca", "seg")})
         f = f.groupby(["mercado", "periodo", "marca", "seg"], as_index=False).kg.sum()
         cmp = f.merge(ds, how="inner")
@@ -82,6 +107,23 @@ def validar(pasta=RAIZ / "build"):
             avisos.append(f"{dif} combinações marca × segmento × mercado × mês com KG UPC ≠ Marca × Segmento (> 0,5%)")
     else:
         avisos.append("sem distrib.json (export Marca × Segmento): conferência cruzada de KG não feita")
+    # abertura das regionais e sinais: abrem, estão no mesmo corte e não têm valor impossível
+    ab = pasta / "abertura.json"
+    if ab.exists():
+        j = json.loads(ab.read_text(encoding="utf-8"))
+        d, L = j["dims"], j["linhas"]
+        if max(d["periodo"]) > corte:
+            falhas.append(f"abertura.json tem mês depois do corte ({max(d['periodo'])})")
+        elif max(d["periodo"]) < corte:
+            avisos.append(f"abertura.json vai só até {max(d['periodo'])}: abertura da regional sem o mês do corte")
+        if any(v is not None and v < 0 for c in ("kg", "val", "kg_promo") for v in L.get(c, [])):
+            falhas.append("abertura.json: valor negativo")
+        chave = pd.DataFrame({c: L[c] for c in ("mercado", "periodo", "marca", "seg")})
+        if chave.duplicated().any():
+            falhas.append("abertura.json: linhas duplicadas mercado × mês × marca × segmento")
+    sn = pasta / "sinais.json"
+    if sn.exists() and json.loads(sn.read_text(encoding="utf-8")).get("corte") != corte:
+        falhas.append("sinais.json é de outro corte")
     # tamanho
     mb = sum(f.stat().st_size for f in pasta.glob("*.json")) / 1e6
     if mb > 5:

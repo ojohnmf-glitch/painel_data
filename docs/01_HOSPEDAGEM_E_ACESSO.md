@@ -77,8 +77,11 @@ Com Pro, o repo pode ser privado, mas a regra continua igual (o site publicado �
 - `robots.txt` com `Disallow: /` e `<meta name="robots" content="noindex">`.
 
 **Higiene do repositório (a falha mais provável é humana, não criptográfica)**
-- `.gitignore` cobre `entrada/`, `build/`, `*.xlsx`, `site/data/*.json`, `.senha_painel`.
-- Hook de pré-commit (`.git/hooks/pre-commit`, em Python) que bloqueia commit com .xlsx, .json dentro de `site/data/`, ou arquivo contendo texto como "FRIBOI" ou "Vendas (KG)" fora de `docs/` e `scripts/regras.py`.
+- `.gitignore` cobre `entrada/`, `build/`, `*.xlsx`, `site/data/*.json`, `.senha_painel`, `.login_painel`
+  (o `site/data/*.json` só passou a constar de fato em 17/12/2026; até então a frase estava no doc, mas não no arquivo).
+- Hook de pré-commit (`scripts/hooks/pre-commit`, em Python; ativar uma vez por clone com `git config core.hooksPath scripts/hooks`)
+  que bloqueia commit com .xlsx, qualquer coisa em `site/data/` que não seja `.enc` (desde 17/12/2026; antes o `.json` passava), ou
+  arquivo contendo cabeçalho de export NIQ ("Vendas (KG)", "Distribuição Ponderada", "Vendas Valor") fora de `docs/` e `scripts/`.
 - Se algo em claro for commitado por engano: não basta apagar no commit seguinte; o histórico guarda. Reescrever o histórico
   (`git filter-repo`), forçar push e **trocar a senha**. O Claude Code deve avisar e pedir confirmação antes.
 
