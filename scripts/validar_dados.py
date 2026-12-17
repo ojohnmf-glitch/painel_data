@@ -63,6 +63,9 @@ def validar(pasta=RAIZ / "build"):
             falhas.append(f"{mk}: meses faltando na janela de 13 meses: {sorted(faltam)}")
         elif faltam := [p for p in ytd_aa if p not in tem]:
             avisos.append(f"{mk}: YTD do ano anterior incompleto (faltam {faltam}); o painel fica sem a comparação YTD")
+    # categoria fora da lista: o site tem a ordem das categorias fixa (ORDEM_SEG em site/js/metricas.js) e alguns blocos ignorariam a nova
+    if novos := sorted(set(df.seg.astype(str)) - set(regras.SEGMENTOS)):
+        falhas.append(f"categoria nova no export: {novos}. Incluir em regras.SEGMENTOS e em ORDEM_SEG (site/js/metricas.js) antes de publicar")
     # valores
     for c in ("kg", "val", "kg_promo", "val_promo"):
         if c in df and (df[c] < 0).any():

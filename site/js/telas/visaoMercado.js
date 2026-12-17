@@ -45,8 +45,12 @@ export function blocoVisaoMercado(B, c, est, ordemSeg) {
     }));
     return el;
   };
-  const cVol = cartaoPilha("kg", "Volume (t) | Mercado total", 1000, v => fmt.num(v, fmt.casasT(v)), " t");
-  const cVal = cartaoPilha("val", "Valor (R$ mi) | Mercado total", 1e6, v => fmt.num(v, 1), " mi");
+  // recorte muito pequeno troca a unidade, como no resto do painel: abaixo de 100 kg em kg e abaixo de R$ 100 mil em R$ mil (evita "0,0 mi")
+  const pico = campo => Math.max(...[d.cat1, d.cat0].map(mapa => segs.reduce((a, s) => a + (mapa.get(s)?.[campo] ?? 0), 0)));
+  const cVol = pico("kg") < 100 ? cartaoPilha("kg", "Volume (kg) | Mercado total", 1, v => fmt.num(v, 0), " kg")
+    : cartaoPilha("kg", "Volume (t) | Mercado total", 1000, v => fmt.num(v, fmt.casasT(v)), " t");
+  const cVal = pico("val") < 1e5 ? cartaoPilha("val", "Valor (R$ mil) | Mercado total", 1e3, v => fmt.num(v, v < 10 ? 1 : 0), " mil")
+    : cartaoPilha("val", "Valor (R$ mi) | Mercado total", 1e6, v => fmt.num(v, 1), " mi");
 
   // ---------- mercado × foco: variação em toneladas por categoria, com a variação do share do foco ----------
   const gMF = div("graf");

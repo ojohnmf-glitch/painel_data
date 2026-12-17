@@ -67,11 +67,11 @@ export function renderMarketing(raiz, B, est, setUI) {
       const ds = dif(l.s1, l.s0), ddp = dif(l.dp1, l.dp0), e = l.ef;
       return h("tr", { class: l.sel ? "sel" : null }, l.marca ? tdMarca(l.marca) : h("td", { class: "txt" }, l.rot),
         cel(fmt.pct(l.s1)), cel(ds == null ? "—" : fmt.pp(ds), ds), cel(n1(l.dp1, 0)), cel(ddp == null ? "—" : fmt.sinal(ddp, 0), ddp, 0),
-        cel(e ? fmt.num(e.r1, 0) : "—"), cel(e ? fmt.sinal(e.r1 - e.r0, 0) : "—", e ? e.r1 - e.r0 : null, 0),
+        cel(e ? fmt.num(e.r1, 0) : "—"), cel(e && e.r0 != null ? fmt.sinal(e.r1 - e.r0, 0) : "—", e && e.r0 != null ? e.r1 - e.r0 : null, 0), // sem o mês do ano anterior não há variação: o nível não pode aparecer como Δ
         cel(e ? fmt.pp(e.porDP) : "—", e?.porDP), cel(e ? fmt.pp(e.porRel) : "—", e?.porRel));
     })));
   const cSD = h("section", { class: "cartao bloco larga" },
-    h("header", {}, h("h2", {}, "Share valor e distribuição ponderada", visao === "reg" ? rec(nome(cat)) : tag()), h("span", { class: "sub" }, `${visao === "reg" ? marcaReg + " · Brasil e regionais" : onde} · ${rMes}`),
+    h("header", {}, h("h2", {}, "Share valor e distribuição ponderada", visao === "reg" ? rec(nome(cat)) : tag()), h("span", { class: "sub" }, `${visao === "reg" ? (marcaReg ?? "nenhuma marca com 1 t no recorte") + " · Brasil e regionais" : onde} · ${rMes}`),
       botoes({ marca: "Por marca", reg: "Por regional" }, visao, v => setUI({ mkd: v })),
       visao === "reg" ? seletor(Object.fromEntries(marcas.map(m => [m, m])), marcaReg, v => setUI({ mkm: v }), "Marca") : null),
     temMes0 ? null : h("p", { class: "nota" }, `Sem ${fmt.mes(mes0)} na base: a tabela mostra só o nível de ${fmt.mes(mes1)}.`),
@@ -120,7 +120,7 @@ export function renderMarketing(raiz, B, est, setUI) {
       c.temLY ? linhaInfl(`${nome(cat)} (categoria)`, catKg, catVal, catKg, catVal, "total") : null));
   const cContrib = h("section", { class: "cartao bloco" },
     h("header", {}, h("h2", {}, "Contribuição ao crescimento da categoria (p.p.)", tag()), botoes(VV, md, v => setUI({ mkv: v }))),
-    h("div", { class: "sub solta" }, `${onde} · ${per} vs. ${perLY} · ${rotMd} · as barras somam a variação da categoria`),
+    h("div", { class: "sub solta" }, `${onde} · ${per} vs. ${perLY} · ${rotMd} · as barras somam a variação da categoria`), // exportar.js lê este subtítulo solto
     c.temLY ? gContrib : h("p", { class: "vazio" }, "Sem base do ano anterior."));
   const cInfl = h("section", { class: "cartao bloco" },
     h("header", {}, h("h2", {}, "Crescimento, inflação e contribuição por marca", tag()), h("span", { class: "sub" }, `${onde} · ${per} vs. ${perLY}`)),

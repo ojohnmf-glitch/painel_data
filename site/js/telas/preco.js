@@ -47,7 +47,8 @@ export function blocoPreco(B, f, cat, ui = {}, setUI = null) {
     tile(`Preço da categoria`, reais(pc), M.varP(pc, pc0), `${fmt.varPct(M.varP(pc, pc0))} vs ano passado`, `${nome(cat)} · todas as marcas`),
     tile(`Índice de preço ${c.focoNome} · Categoria = 100`, iCat == null ? "—" : fmt.num(iCat, 0), dif(iCat, iCat0), pontos(dif(iCat, iCat0)), iCat == null ? "" : `${pos(iCat)} que a média da categoria, por kg`),
     tile(rival ? `Índice de preço ${c.focoNome} · ${base}` : "Índice contra o concorrente", iRiv == null ? "—" : fmt.num(iRiv, 0), dif(iRiv, iRiv0), pontos(dif(iRiv, iRiv0)),
-      rival ? `${pos(iRiv)} que ${rival} (${reais(pr)}/kg)${rival === rivais[0] ? ", maior concorrente no recorte" : ""}` : "sem concorrente com 1 t ou mais"));
+      !rival ? "sem concorrente com 1 t ou mais" : iRiv == null ? `${rival}: ${reais(pr)}/kg · ${c.focoNome} com menos de 1 t no recorte`
+        : `${pos(iRiv)} que ${rival} (${reais(pr)}/kg)${rival === rivais[0] ? ", maior concorrente no recorte" : ""}`));
 
   const cab = (rots, txt = [0]) => h("thead", {}, h("tr", {}, ...rots.map((t, i) => h("th", { class: txt.includes(i) ? "txt" : null }, t))));
   const celIdx = (i, i0) => h("td", {}, i == null ? "" : h("b", {}, fmt.num(i, 0)), i != null && i0 != null ? h("small", { class: "" }, ` ${fmt.sinal(i - i0, 0)}`) : null);
@@ -85,6 +86,7 @@ export function blocoPreco(B, f, cat, ui = {}, setUI = null) {
   const marcas = [...m1].filter(([m, a]) => a.kg >= 1000 && (noMes.get(m)?.kg ?? 0) > 0).map(([m, a]) => ({ m, p: a.val / a.kg, cor: corMarca(m) }));
   if (c.focoMarcas.size > 1 && pf != null) marcas.push({ m: `${c.focoNome.toUpperCase()} (total)`, p: pf, cor: ACENTO });
   marcas.sort((x, y) => y.p - x.p);
+  if (!marcas.length) { gRegua.replaceChildren(h("p", { class: "vazio" }, "Nenhuma marca com 1 t ou mais no período e venda no mês de corte.")); return; }
   grafico(gRegua, {
     grid: { left: 8, right: 96, top: 24, bottom: 24, containLabel: true },
     tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, valueFormatter: v => fmt.num(v, 2) + " R$/kg" },

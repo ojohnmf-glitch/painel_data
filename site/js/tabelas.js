@@ -89,7 +89,7 @@ export function marcarRolagem(raiz = document) {
     if (!t) continue;
     const cols = w.closest("#conteudo") ? colunas(t) : []; // a caixa "ver em tabela" não tem o botão
     if (cols.length) {
-      const base = `${aba()}|${titulo(w)}`, n = ordem.get(base) ?? 0, chave = `${base}|${n}`;
+      const base = `${aba()}|${w.dataset.cols || titulo(w)}`, n = ordem.get(base) ?? 0, chave = `${base}|${n}`;
       ordem.set(base, n + 1);
       const fora = new Set(cols.filter(x => (ocultas[chave] ?? []).includes(x.id)).map(x => x.k));
       if (fora.size || t.querySelector(".col-oculta, [data-span0]")) aplicar(t, fora); // linhas novas (busca, ordenação) também recebem a escolha

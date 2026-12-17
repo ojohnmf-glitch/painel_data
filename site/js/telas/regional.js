@@ -158,7 +158,8 @@ export function renderRegional(raiz, B, est, setUI, setF) {
   const m1 = agr(Gf, K.marca), m0 = agr(LYde(Gf), K.marca);
   const marcasFoco = [...m1].filter(([, a]) => a.kg > 0).sort((x, y) => y[1].kg - x[1].kg).map(x => x[0]);
   // todas as marcas com venda no recorte (17/12/2026): a página pode mostrar qualquer uma, não só as do foco
-  const todas = agr(Gc, K.marca), todas0 = agr(LYde(Gc), K.marca);
+  // com filtro de Item, as outras marcas também só contam os itens filtrados (o denominador do share continua sendo a categoria)
+  const Gt = { ...Gc, itens: c.itens }, todas = agr(Gt, K.marca), todas0 = agr(LYde(Gt), K.marca);
   const outrasMarcas = [...todas].filter(([m, a]) => a.kg > 0 && !marcasFoco.includes(m)).sort((x, y) => y[1].kg - x[1].kg).map(x => x[0]);
   const marca = marcasFoco.includes(est.ui.rmarca) || outrasMarcas.includes(est.ui.rmarca) ? est.ui.rmarca : "";
   const nomeSel = marca || c.focoNome;
@@ -183,7 +184,7 @@ export function renderRegional(raiz, B, est, setUI, setF) {
     tile(`Variação valor ${nomeSel}`, numVar(dVal), h("span", { class: "chip" }, `${fmt.mi(s1.val)} · era ${fmt.mi(s0.val)}`), [emCanal ? "mercado no recorte: " : "mercado na região: ", h("b", { class: fmt.classeVar(mVal) }, mVal == null ? "—" : fmt.varPct(mVal))]),
     // preço: variação em cor neutra — alta de preço, por si só, não é melhora de desempenho
     tile(`Preço ponderado ${nomeSel} (R$/kg)`, p1 == null ? "—" : "R$ " + fmt.num(p1, 2),
-      M.varP(p1, p0) == null ? semBase() : h("span", { class: "chip neutro-var" }, `${fmt.varPct(M.varP(p1, p0))} vs. ${perLY}`), pk == null ? "valor ÷ volume" : `categoria ${emCanal ? "no recorte" : "na região"}: R$ ${fmt.num(pk, 2)}`));
+      p1 == null ? h("span", { class: "chip" }, "menos de 1 t no recorte") : M.varP(p1, p0) == null ? semBase() : h("span", { class: "chip neutro-var" }, `${fmt.varPct(M.varP(p1, p0))} vs. ${perLY}`), pk == null ? "valor ÷ volume" : `categoria ${emCanal ? "no recorte" : "na região"}: R$ ${fmt.num(pk, 2)}`));
 
   // por marca (clique filtra)
   const tabMarca = h("table", { class: "det simples resumo compacta" },
@@ -294,13 +295,15 @@ export function renderRegional(raiz, B, est, setUI, setF) {
   const segMes = mesE(K.seg);
   // unidade pelo tamanho do recorte: R$ mi ou R$ mil; t ou kg
   const picoEvo = Math.max(0, ...meses.map(p => km.get(p)?.[evM] ?? 0));
-  const [esc, unEvo, casas] = evM === "val" ? (picoEvo >= 2e6 ? [1e6, "R$ mi", 1] : [1e3, "R$ mil", 0]) : (picoEvo >= 2000 ? [1000, "t", 0] : picoEvo >= 100 ? [1000, "t", 1] : [1, "kg", 0]);
+  const [esc, unEvo, casas] = evM === "val" ? (picoEvo >= 2e6 ? [1e6, "R$ mi", 1] : [1e3, "R$ mil", 0]) : (picoEvo >= 100 ? [1000, "t", 1] : [1, "kg", 0]);
+  // casas pela grandeza de cada ponto, como no resto do painel: 1 casa abaixo de 100 t (categoria pequena não vira "0 t")
+  const fEvo = v => (unEvo === "t" ? fmt.num(v, fmt.casasT(v)) : unEvo === "R$ mi" && v > 0 && v < 0.1 ? fmt.num(v, 2) : fmt.num(v, casas));
   cEvo.querySelector(".sub").textContent = `${nSel} · todas as marcas · ${unEvo} por mês · ${meses.length} meses`;
   const catsEvo = cats.filter(s => ck1.get(s)?.kg > 0);
   linhas(gEvo, xs, [
     ...(catsEvo.length > 1 ? [{ nome: "Mercado total", cor: COR.anoAtual, largura: 4, rotulos: true, dados: meses.map(p => (km.get(p)?.[evM] ?? 0) / esc) }] : []),
     ...catsEvo.map((s, i) => ({ nome: nome(s), cor: CORES_CAT[ORDEM_SEG.indexOf(s) % CORES_CAT.length], largura: 2.2, dados: meses.map(p => (segMes.get(`${p}|${s}`)?.[evM] ?? 0) / esc) })),
-  ], v => fmt.num(v, casas), { un: evM === "val" ? unEvo.replace("R$", "") : " " + unEvo, zero: true });
+  ], fEvo, { un: evM === "val" ? unEvo.replace("R$", "") : " " + unEvo, zero: true });
 
   // séries por fabricante ou por marca: os maiores do período na região; o resto vira "Outros" só no share
   // os maiores em volume no recorte (5 fabricantes ou 6 marcas), mais o que estiver no filtro de marca: a lista não é fixa, porque o 2º fabricante muda de regional para regional

@@ -10,7 +10,7 @@ import { cartaoMatriz } from "./regional.js";
 const DET = { fab: "Fabricante", marca: "Marca", seg: "Segmento", item: "Item", reg: "Região" };
 
 export function renderOverview(raiz, B, est, setUI, setF) {
-  const ui = est.ui;
+  const ui = Object.hasOwn(DET, est.ui.det) ? est.ui : { ...est.ui, det: "fab" }; // "det" inválido no link volta ao padrão
   const c = M.contexto(B, est.f);
   if (M.total(M.agregar(B, c.cat)).kg <= 0) {
     raiz.replaceChildren(h("div", { class: "cartao vazio" }, "Sem venda no recorte. Ajuste ou limpe os filtros."));

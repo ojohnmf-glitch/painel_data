@@ -189,7 +189,7 @@ export function renderConcorrencia(raiz, B, est, setUI, setF) {
     comBotao(cartao(["Onde avançam — por região", rec(R.seg)], `${fmt.rotPeriodo(est.f.modo, c.meses)} · share ${rotMed} (%) e variação em p.p.`, cats.length > 1 ? h("p", { class: "dica-abre" }, "Clique na região para abrir por categoria.") : null, h("div", { class: "tabela-wrap alta" }, matReg), h("p", { class: "nota" }, leitura + ` · "${FORA}" = Brasil menos a soma das regionais`)), btNivel()),
     cartao(["Índice de preço por fabricante · Friboi = 100", tag()], per, h("div", { class: "tabela-wrap" }, tabIdx),
       h("p", { class: "nota" }, "Acima de 100 = mais caro por kg que Friboi.")),
-    cartao(["Volume em promoção por fabricante (% do volume do fabricante)", rec(R.reg, catPromo ? nome(catPromo) : R.seg)], `${per} vs ano passado · ${catPromo ? nome(catPromo) : "todas as categorias"}`, btPromo, gPromo),
+    cartao(["Volume em promoção por fabricante (% do volume do fabricante)", rec(R.reg, catPromo ? nome(catPromo) : R.seg)], `${per} vs ano passado · ${catPromo ? nome(catPromo) : R.seg ?? "todas as categorias"}`, btPromo, gPromo),
     larga(["De onde vem a variação de valor (R$ mi)", tag()], `${per} vs ano passado`,
       tabDec ? h("div", { class: "tabela-wrap alta" }, tabDec) : h("p", { class: "vazio" }, "Sem base do ano anterior."),
       h("p", { class: "nota" }, "Volume + preço + mix = variação total."))));

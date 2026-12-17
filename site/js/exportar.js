@@ -24,7 +24,8 @@ function titulos(el) {
   const semRec = t => { if (!t) return ""; const k = t.cloneNode(true); k.querySelectorAll(".rec").forEach(x => x.remove()); return limpo(k.textContent); };
   const recs = [...new Set(cabs.flatMap(c => [...(c.querySelector("h2")?.querySelectorAll(".rec b") ?? [])].map(b => limpo(b.textContent))))];
   const ts = [...new Set(cabs.map(c => semRec(c.querySelector("h2"))).filter(Boolean))].reverse();
-  const sub = cabs.map(c => limpo(c.querySelector(".sub")?.textContent)).filter(Boolean)[0] ?? "";
+  // subtítulo: o do cabeçalho mais próximo; se o cartão o traz solto logo abaixo do cabeçalho (.sub.solta), vale esse
+  const sub = cabs.map(c => limpo((c.querySelector(".sub") ?? [...c.parentElement.children].find(f => f.matches(".sub.solta")))?.textContent)).filter(Boolean)[0] ?? "";
   const extra = el.__opc?._exp?.titulo ?? (el.dataset?.filtro ? `filtrado por "${el.dataset.filtro}"` : null);
   return { titulo: ([...ts, extra].filter(Boolean).join(" — ") || "Visualização") + recs.map(r => " | " + r).join(""), sub };
 }
@@ -190,10 +191,13 @@ const carregarLib = () => (window.PptxGenJS ? Promise.resolve() : new Promise((o
 }));
 /** Formato numérico do PowerPoint a partir de como a tela escreve o valor (casas, % e sinal). */
 function formato(d) {
-  const v = Math.abs(d.series.flatMap(s => s.dados).find(x => x != null && x !== 0) ?? 1), s = d.fmtV(v);
-  const casas = s.match(/,(\d+)/)?.[1].length ?? 0, n = "#,##0" + (casas ? "." + "0".repeat(casas) : ""), suf = s.includes("%") ? '"%"' : "";
+  // a tela pode mudar as casas conforme a grandeza (ex.: "+3,4 t" e "+120 t"): vale o maior número de casas entre os valores,
+  // a unidade do maior valor e o sinal se algum valor positivo sai com "+"
+  const vs = d.series.flatMap(s => s.dados).filter(x => x != null && x !== 0), abs = vs.length ? vs.map(Math.abs) : [1];
+  const txt = abs.map(v => d.fmtV(v)), s = d.fmtV(Math.max(...abs));
+  const casas = Math.max(...txt.map(x => x.match(/,(\d+)/)?.[1].length ?? 0)), n = "#,##0" + (casas ? "." + "0".repeat(casas) : ""), suf = s.includes("%") ? '"%"' : "";
   const un = limpo(s.replace(/^[^\d]*[\d.,]+/, "").replace("%", ""));
-  return { codigo: /^\+/.test(s) ? `+${n}${suf};-${n}${suf};${n}${suf}` : n + suf, un };
+  return { codigo: txt.some(x => /^\+/.test(x)) ? `+${n}${suf};-${n}${suf};${n}${suf}` : n + suf, un };
 }
 function slideBase(pptx, it, extra = "") {
   const s = pptx.addSlide({ masterName: "PAINEL" });

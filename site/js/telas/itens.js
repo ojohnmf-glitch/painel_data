@@ -143,7 +143,7 @@ export function renderItens(raiz, B, est, setUI, setF) {
   });
 
   const per = `${local} · ${perA} vs. ${perL}`;
-  const ORIGEM = { overview: ["Visão geral", "recorte vindo da Visão geral"], regional: ["Regionais", "recorte vindo da matriz de Regionais"], concorrencia: ["Concorrência", "recorte vindo de Maiores avanços, em Concorrência"], categorias: ["Categorias", "recorte vindo de Categorias"] }[est.ui.de];
+  const ORIGENS = { overview: ["Visão geral", "recorte vindo da Visão geral"], regional: ["Regionais", "recorte vindo da matriz de Regionais"], concorrencia: ["Concorrência", "recorte vindo de Maiores avanços, em Concorrência"], categorias: ["Categorias", "recorte vindo de Categorias"] }, ORIGEM = Object.hasOwn(ORIGENS, est.ui.de) ? ORIGENS[est.ui.de] : null; // hasOwn: "de=constructor" no link não é origem
   const voltar = ORIGEM ? h("button", { type: "button", class: "btn-sec voltar" }, `← Voltar para ${ORIGEM[0]}`) : null;
   // link aberto direto (sem histórico dentro do painel): volta para a aba de origem em vez de sair do site
   voltar?.addEventListener("click", () => (est.podeVoltar ? history.back() : setF({ aba: est.ui.de })));
@@ -157,7 +157,7 @@ export function renderItens(raiz, B, est, setUI, setF) {
     h("div", { class: "grade2" },
       h("section", { class: "cartao bloco larga" }, h("header", {}, h("h2", {}, `Todos os itens ${deQuem}`, tag()), h("span", { class: "sub" }, per)),
         h("div", { class: "barra-topo" }, ordenar(), busca, contagem),
-        h("div", { class: "tabela-wrap longa" }, tabela),
+        h("div", { class: "tabela-wrap longa", "data-cols": "itens" }, tabela), // chave fixa das colunas ocultas: o título muda com a visão e com a marca
         h("p", { class: "nota" }, "≈ = DP do maior código de barras do item (tendência) · Índice preço: categoria do item = 100 · passe o mouse na leitura para ver o critério. Qualquer causa = [hipótese a validar com comercial/supply].")),
       h("section", { class: "cartao bloco larga" },
         h("header", {}, h("h2", {}, `SKUs ${deQuem} que mais contribuíram para a variação de volume no varejo monitorado`, tag()),
@@ -193,7 +193,9 @@ export function renderItens(raiz, B, est, setUI, setF) {
  *  e mês a mês na métrica escolhida. Segue Regional, Mês, Período e Categoria; não segue Fabricante / Marca, Embalagem nem Item. */
 function comparador(B, est, setUI, nomeSeg) {
   const c = M.contexto(B, { ...est.f, marca: [], emb: [], item: "" });
-  const curto = n => n.replace(/ LATA/, "");
+  // nome sem " LATA", a não ser que isso deixe dois SKUs com o mesmo nome
+  const semLata = n => n.replace(/ LATA/, ""), repete = new Set(B.dims.item.map(semLata).filter((n, i, a) => a.indexOf(n) !== i));
+  const curto = n => (repete.has(semLata(n)) ? n : semLata(n));
   const porItem = (r, i) => i;
   const Gm = c.cat, vend = M.agregar(B, Gm, porItem), vend0 = c.temLY ? M.agregar(B, { ...Gm, meses: c.mesesLY }, porItem) : new Map();
   const disp = [...new Set([...vend.keys(), ...vend0.keys()])].sort((a, b) => (vend.get(b)?.kg ?? 0) - (vend.get(a)?.kg ?? 0));

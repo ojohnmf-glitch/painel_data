@@ -156,7 +156,9 @@ function resumoFiltros() {
   return `${mes(f.corte || B.dims.periodo.at(-1))} · ${MODO_CURTO[f.modo] ?? f.modo}${n ? ` · ${n} filtro${n > 1 ? "s" : ""}` : ""}`;
 }
 
+let tItem; // espera da digitação no campo Item
 function montarFiltros() {
+  clearTimeout(tItem);
   const box = document.getElementById("filtros");
   if (!B) { box.replaceChildren(); document.getElementById("regionais").replaceChildren(); return; }
   const D = B.dims, nomeSeg = s => B.meta.segmentos?.[s] ?? s;
@@ -179,8 +181,8 @@ function montarFiltros() {
     ? multi("f-canal", "Canal", Object.entries(AB.grupos).map(([g, rot]) => ({ nome: rot, soRotulo: true, itens: subs.filter(([, m]) => m.grupo === g).map(([n, m]) => [n, m.rot]) })).filter(g => g.itens.length), est.f.canal, mudarCanal)
     : el("div", { class: "campo inativo", title: "O filtro de canal vale na aba Regionais, para a regional escolhida." }, el("span", { class: "rot" }, "Canal"), el("div", { class: "falso" }, AB ? "na aba Regionais" : "sem dado de canal"));
   const item = el("input", { id: "f-item", type: "search", placeholder: "buscar item", value: est.f.item });
-  let t;
-  item.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => mudar("item", item.value), 300); });
+  // o temporizador é do módulo: se os filtros forem remontados antes dos 300 ms (clique numa regional, Limpar filtros), ele é cancelado
+  item.addEventListener("input", () => { clearTimeout(tItem); tItem = setTimeout(() => mudar("item", item.value), 300); });
   const limpar = el("button", { type: "button" }, "Limpar filtros");
   limpar.addEventListener("click", () => { est.f = { ...PADRAO_F, seg: [], marca: [], emb: [], canal: [] }; est.ui.de = ""; maisFiltros = false; lembrarRegiao("T.BR"); /* limpar volta tudo ao padrão, inclusive a regional (Brasil) */ gravarHash(); montarFiltros(); render(); });
   const fMarca =
@@ -268,6 +270,7 @@ function render() {
   aba.render(raiz, B, est, mudancas => { Object.assign(est.ui, mudancas); gravarHash(); render(); },
     // setF: muda filtros; com { aba } também troca de aba, empilhando no histórico para o botão Voltar do navegador devolver o recorte anterior
     ({ aba: destino, de, ui, ...mudancas }) => {
+      if (destino && !ABAS.some(a => a.id === destino)) destino = null; // aba que não existe (link montado à mão) não troca de tela
       if (destino) { gravarHash(); est.ui.de = de ?? ""; est.aba = destino; est.podeVoltar = true; }
       else if (Object.keys(mudancas).length) est.ui.de = "";
       if (ui) Object.assign(est.ui, ui);
