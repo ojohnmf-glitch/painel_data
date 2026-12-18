@@ -897,3 +897,5 @@ folga de cada bloco); aumentado só onde não gera sobreposição, quebra de lin
   O cartão de share passa a ocupar a largura toda, com o mês a mês à esquerda e, à direita, barras do acumulado YTD (jan até o corte, ano atual contra o anterior; mesmos nomes e mesma medida dos botões Fabricantes/Marcas e Volume/Valor).
   "Evolução do mercado total e das categorias" desce e divide a linha com "Evolução do preço ponderado".
 - **Categorias, caixa de preço** (17/12/2026, a pedido do John): a caixa passa a mostrar o preço ponderado do foco (Friboi ou a marca do filtro), com a variação sobre o ano anterior, e embaixo o preço ponderado da categoria e o índice (categoria = 100).
+- **Itens, bloco Distribuição** (18/12/2026, a pedido do John): a coluna "kg / ponto DP" sai e entra **DN** (valor do mês de corte e variação em pontos sobre o mesmo mês do ano anterior), como no comparador de SKUs.
+  Item com mais de um código de barras leva "≈" também no DN (tendência, não nível exato). A leitura automática continua usando só o DP.

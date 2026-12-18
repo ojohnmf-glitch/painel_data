@@ -36,7 +36,6 @@ export function listaItens(B, c, Gf = c.foco) {
   const porItem = (r, i) => i, porSeg = (r, i) => B.itemSeg[i];
   const it1 = M.agregar(B, Gf, porItem), it0 = M.agregar(B, { ...Gf, meses: c.mesesLY }, porItem);
   const seg1 = M.agregar(B, c.cat, porSeg), seg0 = M.agregar(B, { ...c.cat, meses: c.mesesLY }, porSeg);
-  const mes1 = M.agregar(B, { ...Gf, meses: [c.corte] }, porItem), mes0 = M.agregar(B, { ...Gf, meses: [M.anoAnt(c.corte)] }, porItem);
   const totFoco = [...it1.values()].reduce((s, a) => s + a.kg, 0);
   if (totFoco <= 0) return null;
   return [...new Set([...it1.keys(), ...it0.keys()])].map(i => {
@@ -45,13 +44,12 @@ export function listaItens(B, c, Gf = c.foco) {
     const dp1 = d1?.dp ?? null, dp0 = d0?.dp ?? null, ddp = dp1 != null && dp0 != null ? dp1 - dp0 : null;
     // tinha DP no ano anterior e não tem registro no mês atual: conta como DP em queda (é o que o critério da leitura diz), qualquer que fosse o nível
     const ddpLeitura = dp1 == null && dp0 > 0 ? -Infinity : ddp;
-    const giro = (m, d) => (d && d.dp >= 1 && m?.kg > 0 ? m.kg / d.dp : null);
-    const g1 = giro(mes1.get(i), d1), g0 = giro(mes0.get(i), d0);
+    const dn1 = d1?.dn ?? null, dn0 = d0?.dn ?? null;
     const sh1 = M.razao(kg1, seg1.get(s)?.kg ?? 0), sh0 = M.razao(kg0, seg0.get(s)?.kg ?? 0);
     const pr1 = kg1 > 0 ? ((a1.kgp || 0) / kg1) * 100 : null, pr0 = kg0 > 0 ? ((a0.kgp || 0) / kg0) * 100 : null;
     return { i, nome: B.dims.item[i], seg: B.dims.seg[s], marca: B.dims.marca[B.itemMarca[i]], promo: pr1, dpromo: pr1 != null && pr0 != null ? pr1 - pr0 : null, kg1, kg0, d: kg1 - kg0, dv: M.varP(kg1, kg0),
       sh1, dsh: sh1 != null && sh0 != null ? sh1 - sh0 : null, preco: M.precoKg(a1), idx: M.indice(M.precoKg(a1), M.precoKg(seg1.get(s))),
-      dp: dp1, dp0, ddp, aprox: !!B.itemMulti[i], g1, dg: g1 != null && g0 != null ? M.varP(g1, g0) : null, diag: M.diagItem(kg1, kg0, ddpLeitura) };
+      dp: dp1, dp0, ddp, aprox: !!B.itemMulti[i], dn: dn1, ddn: dn1 != null && dn0 != null ? dn1 - dn0 : null, diag: M.diagItem(kg1, kg0, ddpLeitura) };
   });
 }
 const esc = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
@@ -103,7 +101,7 @@ export function renderItens(raiz, B, est, setUI, setF) {
     ["Share categ.", `Volume do item ÷ volume da categoria dele em ${perA}; ao lado, variação em p.p. vs. ${perL}`], ["Preço R$/kg", `Valor ÷ kg em ${perA}. Em branco se o item vendeu menos de 1 t`],
     ["Índice preço", "Categoria = 100: preço do item ÷ preço ponderado da categoria dele no mesmo período × 100"],
     ["% promo", `Parte do volume do item vendida em promoção em ${perA}; ao lado, variação em p.p. vs. ${perL}`],
-    ["DP", `DP do item em ${mesA}; ao lado, variação em pontos vs. ${mesL}. ${REGRA_APROX}`], ["kg / ponto DP", `Venda por ponto de DP: kg vendidos em ${mesA} ÷ DP de ${mesA}; ao lado, variação vs. ${mesL}`]];
+    ["DP", `DP do item em ${mesA}; ao lado, variação em pontos vs. ${mesL}. ${REGRA_APROX}`], ["DN", `DN do item em ${mesA} (% das lojas que têm o item); ao lado, variação em pontos vs. ${mesL}. ${REGRA_APROX.replaceAll("DP", "DN")}`]];
   const N1 = 7; // colunas do primeiro bloco
   const tabela = h("table", { class: "det simples itens" },
     h("thead", {},
@@ -124,7 +122,7 @@ export function renderItens(raiz, B, est, setUI, setF) {
       h("td", {}, x.promo == null ? "—" : fmt.pct(x.promo), delta(x.dpromo, 1)),
       h("td", { class: "ini dist" + (x.dp == null ? " sem-base" : ""), title: x.dp == null ? `Sem registro de DP do item em ${mesA} neste mercado` : x.aprox ? REGRA_APROX : x.dp0 == null ? `Sem DP em ${mesL}: variação não disponível` : null },
         x.dp == null ? "sem DP" : (x.aprox ? "≈ " : "") + fmt.num(x.dp, 0), x.dp == null ? null : delta(x.ddp, 0)),
-      h("td", { class: "dist" }, x.g1 == null ? "—" : fmt.num(x.g1, 0) + " kg", x.dg == null ? null : h("small", { class: fmt.classeVar(x.dg) }, ` ${fmt.varPct(x.dg)}`)),
+      h("td", { class: "dist" + (x.dn == null ? " sem-base" : "") }, x.dn == null ? "—" : (x.aprox ? "≈ " : "") + fmt.num(x.dn, 0), x.dn == null ? null : delta(x.ddn, 0)),
       h("td", { class: "txt leit", title: `${DIAG[x.diag].desc}. Critério: ${DIAG[x.diag].crit}` }, h("span", { class: "chip " + DIAG[x.diag].cls }, DIAG[x.diag].rot))))));
 
   // busca na tabela: filtra as linhas na hora, sem redesenhar a aba (aceita mais de uma palavra, em qualquer ordem)
@@ -158,7 +156,7 @@ export function renderItens(raiz, B, est, setUI, setF) {
       h("section", { class: "cartao bloco larga" }, h("header", {}, h("h2", {}, `Todos os itens ${deQuem}`, tag()), h("span", { class: "sub" }, per)),
         h("div", { class: "barra-topo" }, ordenar(), busca, contagem),
         h("div", { class: "tabela-wrap longa", "data-cols": "itens" }, tabela), // chave fixa das colunas ocultas: o título muda com a visão e com a marca
-        h("p", { class: "nota" }, "≈ = DP do maior código de barras do item (tendência) · Índice preço: categoria do item = 100 · passe o mouse na leitura para ver o critério. Qualquer causa = [hipótese a validar com comercial/supply].")),
+        h("p", { class: "nota" }, "≈ = DP e DN do maior código de barras do item (tendência) · Índice preço: categoria do item = 100 · passe o mouse na leitura para ver o critério. Qualquer causa = [hipótese a validar com comercial/supply].")),
       h("section", { class: "cartao bloco larga" },
         h("header", {}, h("h2", {}, `SKUs ${deQuem} que mais contribuíram para a variação de volume no varejo monitorado`, tag()),
           h("span", { class: "sub" }, `${per} · ${tituloRank}, em toneladas (Δ% ao lado)`)),
