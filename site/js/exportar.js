@@ -35,6 +35,14 @@ export function extrair(el) {
   const o = el.__opc;
   if (!o?.series?.length) return null;
   const m = o._exp ?? {};
+  if (m.disp) { // dispersão (aba Marketing): uma linha por ponto, colunas = eixo x e eixo y, cada uma com o seu formato
+    const pts = o.series[0].data ?? [];
+    if (!pts.length) return null;
+    const cores = pts.map(p => p.itemStyle?.color ?? null);
+    return { disp: true, cats: pts.map(p => String(p.name)), horizontal: false, inverso: false, livre: false, eixo: m.eixo ?? "",
+      series: [{ nome: m.x, dados: pts.map(p => p.value[0]), fmt: m.fx, cor: "#1F3864", cores }, { nome: m.y, dados: pts.map(p => p.value[1]), fmt: m.fy, cor: "#1F3864", cores }],
+      fmtV: v => (v == null ? "—" : fmt.num(v, 1)) };
+  }
   const xs = [].concat(o.xAxis ?? [])[0], ys = [].concat(o.yAxis ?? [])[0];
   const horizontal = ys?.type === "category", eixo = horizontal ? ys : xs;
   const cats = (eixo?.data ?? []).map(String);
@@ -66,7 +74,7 @@ function abrirTabela(el) {
   const { titulo, sub } = titulos(el);
   const tabela = h("table", { class: "det simples dados-graf" },
     h("thead", {}, h("tr", {}, h("th", { class: "txt" }, d.eixo), ...d.series.map(s => h("th", {}, h("i", { style: `background:${s.cor}` }), s.nome)))),
-    h("tbody", {}, ...d.cats.map((c, k) => h("tr", {}, h("td", { class: "txt" }, c), ...d.series.map(s => h("td", {}, d.fmtV(s.dados[k])))))));
+    h("tbody", {}, ...d.cats.map((c, k) => h("tr", {}, h("td", { class: "txt" }, c), ...d.series.map(s => h("td", {}, s.fmt && s.dados[k] != null ? s.fmt(s.dados[k]) : d.fmtV(s.dados[k])))))));
   const copiar = h("button", { type: "button", class: "btn-sec" }, "Copiar para o Excel");
   copiar.addEventListener("click", async () => {
     // números sem unidade e com vírgula decimal, para colar como número no Excel em português
@@ -204,7 +212,21 @@ function slideBase(pptx, it, extra = "") {
   s.addText(it.titulo + extra, { x: 0.4, y: 0.28, w: 12.5, h: 0.55, fontSize: 20, bold: true, color: "121A56", fontFace: "Calibri", fit: "shrink" });
   return s;
 }
+/** Dispersão: gráfico XY nativo do PowerPoint, com o nome de cada ponto como rótulo. */
+function slideDispersao(pptx, it, d) {
+  const s = slideBase(pptx, it);
+  s.addText(it.sub, { x: 0.4, y: 0.8, w: 12.5, h: 0.3, fontSize: 12, color: "6B7385", fontFace: "Calibri" });
+  const ok = d.cats.map((_, k) => d.series[0].dados[k] != null && d.series[1].dados[k] != null);
+  const pega = a => a.filter((_, k) => ok[k]);
+  s.addChart(pptx.charts.SCATTER, [{ name: d.series[0].nome, values: pega(d.series[0].dados).map(v => +v.toFixed(4)) },
+    { name: d.series[1].nome, values: pega(d.series[1].dados).map(v => +v.toFixed(4)), labels: pega(d.cats) }],
+  { x: 0.4, y: 1.2, w: 12.5, h: 5.65, lineSize: 0, lineDataSymbol: "circle", lineDataSymbolSize: 11, chartColors: ["2F6FED"], showLegend: false,
+    showLabel: true, dataLabelFormatScatter: "custom", dataLabelPosition: "r", dataLabelFontSize: 11, dataLabelFontFace: "Calibri", dataLabelColor: "1D2433",
+    showValAxisTitle: true, valAxisTitle: d.series[1].nome, showCatAxisTitle: true, catAxisTitle: d.series[0].nome, valAxisTitleFontSize: 12, catAxisTitleFontSize: 12,
+    catAxisLabelFontSize: 11, valAxisLabelFontSize: 11, valGridLine: { color: "E4E8EF", size: 0.75 }, catGridLine: { style: "none" } });
+}
 function slideGrafico(pptx, it) {
+  if (extrair(it.el)?.disp) return slideDispersao(pptx, it, extrair(it.el));
   const d = extrair(it.el), f = formato(d), um = d.series.length === 1, linha = d.series.every(s => s.linha), empilha = d.series.some(s => s.empilha);
   const s = slideBase(pptx, it);
   s.addText([it.sub, f.un ? `em ${f.un}` : ""].filter(Boolean).join(" · "), { x: 0.4, y: 0.8, w: 12.5, h: 0.3, fontSize: 12, color: "6B7385", fontFace: "Calibri" });
