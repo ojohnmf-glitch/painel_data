@@ -9,6 +9,7 @@ import { h, botoes, seletor, cartao, div, grafico, rec, recorteDe } from "../ui.
 import { linhas, destacar } from "../graficos.js";
 import { ORDEM_SEG, janela13 } from "./categorias.js";
 import { blocoMercado } from "./mercadoTotal.js";
+import { visoesNovas } from "./marketingNovas.js";
 
 const VV = { kg: "Volume", val: "Valor" };
 const cab = rots => h("thead", {}, h("tr", {}, ...rots.map((t, i) => h("th", { class: i ? null : "txt", title: Array.isArray(t) ? t[1] : null }, Array.isArray(t) ? t[0] : t))));
@@ -66,9 +67,9 @@ export function renderMarketing(raiz, B, est, setUI) {
     h("tbody", {}, ...linhasSD.filter(l => l.s1 != null && (l.s1 > 0 || l.s0 > 0)).map(l => {
       const ds = dif(l.s1, l.s0), ddp = dif(l.dp1, l.dp0), e = l.ef;
       return h("tr", { class: l.sel ? "sel" : null }, l.marca ? tdMarca(l.marca) : h("td", { class: "txt" }, l.rot),
-        cel(fmt.pct(l.s1)), cel(ds == null ? "—" : fmt.pp(ds), ds), cel(n1(l.dp1, 0)), cel(ddp == null ? "—" : fmt.sinal(ddp, 0), ddp, 0),
+        cel(fmt.pct(l.s1)), cel(ds == null ? "—" : semUn(fmt.pp(ds)), ds), cel(n1(l.dp1, l.dp1 < 10 ? 1 : 0)), cel(ddp == null ? "—" : fmt.sinal(ddp, 0), ddp, 0),
         cel(e ? fmt.num(e.r1, 0) : "—"), cel(e && e.r0 != null ? fmt.sinal(e.r1 - e.r0, 0) : "—", e && e.r0 != null ? e.r1 - e.r0 : null, 0), // sem o mês do ano anterior não há variação: o nível não pode aparecer como Δ
-        cel(e ? fmt.pp(e.porDP) : "—", e?.porDP), cel(e ? fmt.pp(e.porRel) : "—", e?.porRel));
+        cel(e && e.porDP != null ? semUn(fmt.pp(e.porDP)) : "—", e?.porDP), cel(e && e.porRel != null ? semUn(fmt.pp(e.porRel)) : "—", e?.porRel));
     })));
   const cSD = h("section", { class: "cartao bloco larga" },
     h("header", {}, h("h2", {}, "Share valor e distribuição ponderada", visao === "reg" ? rec(nome(cat)) : tag()), h("span", { class: "sub" }, `${visao === "reg" ? (marcaReg ?? "nenhuma marca com 1 t no recorte") + " · Brasil e regionais" : onde} · ${rMes}`),
@@ -137,6 +138,12 @@ export function renderMarketing(raiz, B, est, setUI) {
     const dk = cresc(rg.k1, rg.k0, reg), df = cresc(rg.f1, rg.f0, reg), ok = dif(dk, brK), of = dif(df, brF);
     return { reg, dk, df, ok, of, opK: M.oportunidade(rg.k0.get(reg)?.[md], ok), opF: M.oportunidade(rg.f0.get(reg)?.[md], of) };
   });
+  // cobertura: quanto do volume do Brasil as 7 regionais explicam nesta categoria (no total do painel ≈ 83%; em Carne fica bem abaixo)
+  const brKg = rg.k1.get("T.BR")?.kg ?? 0, r7Kg = regs.filter(r => r !== "T.BR").reduce((s, r) => s + (rg.k1.get(r)?.kg ?? 0), 0);
+  const cobertura = brKg > 0 ? (r7Kg / brKg) * 100 : null;
+  const notaCobertura = cobertura == null ? "" : cobertura < 60
+    ? h("b", {}, `Em ${nome(cat)}, as 7 regionais somam só ${fmt.pct(cobertura)} do volume do Brasil no período: o resto está fora das regionais lidas (o Brasil inclui o Norte, que não é lido por região) e o crescimento do Brasil reflete sobretudo esse resto [a validar com a NIQ].`)
+    : `Em ${nome(cat)}, as 7 regionais somam ${fmt.pct(cobertura)} do volume do Brasil no período.`;
   const thG = (t, n) => h("th", { colspan: String(n), class: "grp-mk" }, t), thS = (t, dica) => h("th", { title: dica }, t);
   const tabOut = h("table", { class: "det simples resumo" },
     h("thead", {}, h("tr", {}, h("th", { class: "txt" }, ""), thG("Mercado", 3), thG(c.focoNome, 3)),
@@ -151,7 +158,8 @@ export function renderMarketing(raiz, B, est, setUI) {
     h("header", {}, h("h2", {}, "Desempenho regional contra o Brasil", rec(nome(cat))), h("span", { class: "sub" }, `${per} vs. ${perLY} · ${rotMd}`), botoes(VV, md, v => setUI({ mkv: v }))),
     c.temLY ? h("div", { class: "mk-par" }, h("div", {}, h("div", { class: "sub solta" }, `Crescimento da regional menos o do Brasil, em p.p. · mercado e ${c.focoNome}`), gOut), h("div", { class: "tabela-wrap alta" }, tabOut))
       : h("p", { class: "vazio" }, "Sem base do ano anterior."),
-    h("p", { class: "nota" }, "vs. Brasil em p.p. Diferença = venda do ano anterior na regional × (crescimento da regional − crescimento do Brasil): quanto a regional vendeu a mais ou a menos por crescer diferente do Brasil. O Brasil inclui o Norte, que não é lido por região."));
+    h("p", { class: "nota" }, "vs. Brasil em p.p. Diferença = venda do ano anterior na regional × (crescimento da regional − crescimento do Brasil): quanto a regional vendeu a mais ou a menos por crescer diferente do Brasil. O Brasil inclui o Norte, que não é lido por região. ",
+      notaCobertura));
 
   // ---------- 6) gap de preço em R$/kg ----------
   const pc = M.precoKg(t1), pr = rival ? M.precoKg(m1.get(rival)) : null, f1 = tot(c.foco), f0 = c.temLY ? tot({ ...c.foco, meses: c.mesesLY }) : null;
@@ -172,16 +180,26 @@ export function renderMarketing(raiz, B, est, setUI) {
     h("p", { class: "nota" }, "Gap positivo = marca mais cara por kg. Todas as gramaturas somadas: o gap mistura preço e mix de embalagem. Em branco com menos de 1 t no recorte."));
 
   // variação do mercado total por categoria e por região (veio da Visão geral em 17/12/2026): vale para todas as categorias do filtro, não só a do botão acima
-  const merc = blocoMercado(B, M.contexto(B, { ...est.f, item: "" }), est, setUI, ORDEM_SEG);
-  raiz.replaceChildren(topo, h("div", { class: "grade2" }, cSD,
-    cartao(["Qualidade da distribuição (DP ÷ DN)", tag()], `${onde} · ${meses.length} meses`, gQual),
-    cartao(["Venda por ponto de DP (kg)", tag()], `${onde} · volume do mês ÷ DP do mês · ${meses.length} meses`, gGiro),
-    cDist, cContrib, cInfl, cOut, cGap),
+  const cTodas = M.contexto(B, { ...est.f, item: "" });
+  const merc = blocoMercado(B, cTodas, est, setUI, ORDEM_SEG);
+  // visões novas de 18/12/2026 (doc 02 §0a-44), agrupadas com as antigas por tema
+  const nv = visoesNovas(B, est, setUI, { c, cAll: cTodas, G, cat, nome, marcas, m1, m0, t1, t0, tag, onde, per, perLY, mes1, mes0, rMes, ehFoco, porMarca, regs, R });
+  const secao = (titulo, ...cartoes) => [h("div", { class: "titulo-secao" }, h("h2", {}, titulo)), h("div", { class: "grade2" }, ...cartoes)];
+  raiz.replaceChildren(topo,
+    ...secao("Crescimento e share", cContrib, nv.cShare, cInfl, nv.cPV),
+    ...secao("Distribuição e sortimento", cSD,
+      cartao(["Qualidade da distribuição (DP ÷ DN)", tag()], `${onde} · ${meses.length} meses`, gQual),
+      cartao(["Venda por ponto de DP (kg)", tag()], `${onde} · volume do mês ÷ DP do mês · ${meses.length} meses`, gGiro),
+      cDist, nv.cDG, nv.cSortG, nv.cSortTab),
+    ...secao("Preço e promoção", cGap, nv.cPromo),
+    ...secao("Portfólio", nv.cEmb, nv.cSku),
+    ...secao("Regiões, canais e sazonalidade", cOut, nv.cD, nv.cCanal, nv.cSaz),
     h("div", { class: "titulo-secao" }, h("h2", {}, "Mercado total — variação por categoria e por região")), ...merc.els,
     h("p", { class: "nota legenda" }, "Preço, promoção e distribuição são sinais associados ao volume; o dado não prova causa. Qualquer causa = [hipótese a validar com comercial/supply]."));
 
   // ---------- gráficos ----------
   merc.desenhar();
+  nv.desenhar();
   const serie = fn => destacar(marcas.slice(0, 6).map(m => ({ nome: m, cor: corMarca(m), largura: ehFoco(m) ? 3 : 2, tracejado: !ehFoco(m),
     dados: meses.map(p => fn(m, p, M.distMarca(B, c.mercado, p, m, cat))) })).filter(s => s.dados.some(v => v != null)), ehFoco);
   linhas(gQual, xs, serie((m, p, d) => M.qualidadeDist(d)), v => fmt.num(v, 1), { un: "" });
