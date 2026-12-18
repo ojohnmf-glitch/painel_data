@@ -897,3 +897,68 @@ folga de cada bloco); aumentado só onde não gera sobreposição, quebra de lin
   O cartão de share passa a ocupar a largura toda, com o mês a mês à esquerda e, à direita, barras do acumulado YTD (jan até o corte, ano atual contra o anterior; mesmos nomes e mesma medida dos botões Fabricantes/Marcas e Volume/Valor).
   "Evolução do mercado total e das categorias" desce e divide a linha com "Evolução do preço ponderado".
 - **Categorias, caixa de preço** (17/12/2026, a pedido do John): a caixa passa a mostrar o preço ponderado do foco (Friboi ou a marca do filtro), com a variação sobre o ano anterior, e embaixo o preço ponderado da categoria e o índice (categoria = 100).
+
+## 0a-44. Marketing — 10 visões novas e revisão da aba (18/12/2026)
+
+A pedido do John (aprovação prévia de tudo o que fosse da aba Marketing). Todas usam só a base atual; nenhuma pede export novo da NIQ.
+Código em `site/js/telas/marketingNovas.js`; fórmulas novas em `site/js/metricas.js` (fim do bloco "aba Marketing").
+
+- **Aba reorganizada por tema**, com título de seção: Crescimento e share · Distribuição e sortimento · Preço e promoção · Portfólio ·
+  Regiões, canais e sazonalidade · Mercado total. Os blocos antigos continuam iguais, só mudaram de lugar.
+- **Visões novas**:
+  1. *Ganhos e perdas de share por marca (p.p.)* — Δ share do período contra o ano anterior, com "Outras marcas"; as barras somam zero. Botão Volume / Valor (`mks`).
+  2. *Mapa preço × volume* — Δ% do R$/kg × Δ% do volume por marca, bolha = volume; cruz = a categoria. Quadrantes relativos à categoria.
+  3. *Distribuição × giro* — Δ DP (pontos) × Δ% da venda por ponto de DP, mês de corte vs. mesmo mês do ano anterior (quadrantes do check v30).
+  4. *Sortimento na loja* — SKUs com venda, TDP (soma da DP dos itens, fato NIQ "TDP Wghtd Dist"), itens por loja = TDP ÷ DP (fato NIQ
+     "Avg No. Items Sold Wghtd Dist") e kg por ponto de TDP; tabela do mês e linha de 13 meses. O TDP já vinha em `fatos.json` (coluna `tdp`)
+     e não era lido: `dados.js` passou a ler e `M.agregar` a somar (só tem sentido dentro de um mês e um mercado).
+  5. *Promoção* — % do volume em promoção (fato NIQ "% EQ Any Promo", em kg), Δ p.p., R$/kg em promoção e fora dela, diferença entre os dois
+     (conta do painel, não é fato NIQ) e Δ do preço fora de promoção. Sem verde/vermelho, como no gap de preço.
+  6. *Mix de gramatura* — peso de cada gramatura na categoria e no foco, índice, share do foco na gramatura, Δ, preço da categoria e do foco na
+     mesma gramatura. Só gramaturas com 1 t ou mais; aviso automático quando o R$/kg da gramatura é menos da metade do da categoria
+     (provável unidade diferente no export, como o item Pampeano 198 g já apontado em §0a-42).
+  7. *Portfólio de SKUs* — SKUs com venda, novos (sem venda no mesmo período do ano anterior), que saíram, % do volume em novos, volume por SKU,
+     SKUs que fazem 80% do volume; barras dos 15 maiores SKUs do foco com % acumulado.
+  8. *Desenvolvimento regional (CDI × BDI)* — índices base 100 sobre a soma das 7 regionais. Sem população na base, o tamanho de referência da
+     regional é o volume de todas as categorias do filtro nela (adaptação declarada do BDI/CDI clássico, per capita).
+  9. *Share por canal e formato de loja* — share do foco em autosserviço, cash & carry, hiper, super grande e super pequeno, Brasil e 7 regionais,
+     com Δ p.p. e o peso do C&C na categoria. Vem da abertura das regionais (sem item nem embalagem). Botão Volume / Valor (`mkn`).
+  10. *Sazonalidade* — índice mensal = volume do mês ÷ média mensal do ano × 100, um ano por linha, categoria ou foco (`mkz`). Não segue o Período.
+- **Dispersões e Exportar**: `extrair()` de `site/js/exportar.js` reconhece dispersão (`_exp.disp`): "ver em tabela" mostra uma linha por ponto
+  (eixo x e eixo y, cada um com o seu formato) e o PowerPoint leva um gráfico XY nativo com o nome dos pontos.
+- **Revisão da aba (achados e correções)**:
+  - *Cobertura regional por categoria*: no total do painel as 7 regionais somam cerca de 83% do Brasil, mas em Carne ficam bem abaixo da metade
+    (a maior parte do volume da categoria está fora das regionais lidas). "Desempenho regional contra o Brasil" e o CDI × BDI agora dizem
+    quanto as 7 regionais cobrem da categoria e avisam em negrito abaixo de 60% [a validar com a NIQ por que a Carne fica fora das regionais].
+  - *Share valor e DP*: DP abaixo de 10 pontos com 1 casa (igual à tabela de qualidade da distribuição; a mesma marca aparecia "8" numa tabela
+    e "7,5" na outra); Δ share e efeitos sem repetir "p.p." na célula (a unidade está no cabeçalho, como nas outras tabelas da aba).
+- Conferido contra cálculo independente em pandas a partir dos `.json` decifrados (Brasil, Fiambre, YTD nov/26): Δ share volume de Kitut,
+  % em promoção, Δ e R$/kg em promoção e fora de Friboi, TDP, itens por loja e kg por TDP de Kitut, CDI e BDI das 7 regionais, share de Friboi
+  no autosserviço do Brasil, índice sazonal de nov e dez/25 e contagem de SKUs (ativos, novos, saíram). Todos iguais aos da tela.
+  Varredura de mais de 30 cenários de filtro (5 categorias, regionais, marca, embalagem, modos, cortes de 2024 sem ano anterior, link com valor inválido)
+  sem erro no console nem "NaN"; 1366 px sem rolagem lateral; celular 390 px conferido; PowerPoint gerado com os 26 gráficos e tabelas da aba.
+
+## 0a-45. Marketing — 2ª rodada: 6 visões novas e revisão (18/12/2026)
+
+Mesmo pedido e mesma aprovação prévia do §0a-44 (só aba Marketing). Só base atual, nenhum export novo. Código em `site/js/telas/marketingNovas.js`.
+
+- **Visões novas**:
+  1. *Tendência recente do share volume* (Crescimento e share) — share e Δ p.p. em quatro janelas que terminam no corte: mês, 3 meses, YTD e
+     12 meses, para o total do foco e cada marca. Mostra se a marca está recuperando ou perdendo nos meses recentes. Não segue o filtro de Período.
+  2. *Ponte do share do foco entre categorias* — Δ share do foco decomposto em desempenho dentro de cada categoria (peso dela no ano anterior ×
+     Δ share do foco nela) + mix de categorias; as barras somam a variação total (`M.ponteCategorias`). Segue as categorias do filtro do topo.
+  3. *Crescimento em 12 meses móveis* — Δ% do volume dos 12 meses até cada mês vs. os 12 anteriores, categoria × foco, 13 meses.
+     Tira sazonalidade e efeito de mês de 4/5 semanas; precisa de 24 meses de base (antes disso, em branco).
+  4. *Presença na loja (share de TDP) × share de volume* (Distribuição e sortimento) — share de TDP da marca na categoria, share de volume e índice
+     volume ÷ TDP (100 = gira como a média da categoria por ponto de distribuição), mês de corte vs. ano anterior. TDP não é share de gôndola medido.
+  5. *SKUs da categoria: distribuição × giro* (Portfólio) — todos os SKUs da categoria com DP ≥ 1 no mês de corte, DP × kg por ponto de DP,
+     cruz na mediana da categoria; tabela dos SKUs do foco com o quadrante e o giro em índice sobre a mediana. Sem rótulo nos pontos (são muitos).
+  6. *Preço por embalagem (R$ por unidade)* (Preço e promoção) — R$/kg × peso da embalagem nas 4 gramaturas de maior volume, por marca e categoria,
+     e a escada de preço da gramatura principal. É o número que o shopper vê na gôndola. Célula com R$/kg abaixo da metade do da categoria leva ⚠
+     e fica fora da escada (mesmo critério do mix de gramatura; caso do item Pampeano 198 g, §0a-42).
+- **Dispersão**: o nome de quadrante só aparece quando o quadrante ocupa ao menos 30% do eixo (com eixo preso em zero a cruz pode ficar
+  colada na borda e o nome cobria os pontos). Na ponte, o share de antes e depois foi para o subtítulo (o rótulo longo cortava à esquerda).
+- **Conferido** contra cálculo independente em pandas (Brasil, Fiambre, corte nov/26): share de Kitut em 3 meses e Δ, share do foco em 12 meses e Δ,
+  soma da ponte = Δ share total do foco, crescimento 12 meses móveis da categoria e do foco, share de TDP de Kitut, R$ por unidade de Kitut 320 g,
+  medianas de DP e giro do quadrante. Todos iguais aos da tela. Varredura nas 5 categorias, regionais, marcas, modos, cortes de 2024 e link
+  inválido sem erro nem "NaN"; 1366 px e 390 px conferidos; PowerPoint com 35 slides (dispersões em XY nativo).

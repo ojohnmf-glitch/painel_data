@@ -85,7 +85,7 @@ export function montar(meta, fatos, distrib, sinais = null, abertura = null) {
   const B = {
     meta, sinais, dims: d, n: L.kg.length,
     mercado: L.mercado, periodo: L.periodo, item: L.item,
-    kg: L.kg, val: L.val, kgp: L.kg_promo, valp: L.val_promo, dn: L.dn, dp: L.dp,
+    kg: L.kg, val: L.val, kgp: L.kg_promo, valp: L.val_promo, dn: L.dn, dp: L.dp, tdp: L.tdp ?? null, // tdp = Σ DP dos UPCs do item (fato NIQ "TDP")
     itemFab: A.fab, itemMarca: A.marca, itemSeg: A.seg, itemEmb: A.emb, itemMulti: A.multi_upc,
     idx: {},
   };

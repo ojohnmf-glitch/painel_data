@@ -21,7 +21,7 @@ export function mesesDoModo(corte, modo) {
 }
 export const temTodos = (B, meses) => meses.every(p => B.idx.periodo.has(p));
 
-const vazio = () => ({ kg: 0, val: 0, kgp: 0, valp: 0 });
+const vazio = () => ({ kg: 0, val: 0, kgp: 0, valp: 0, tdp: 0 }); // tdp só tem sentido somado dentro de um mês e um mercado
 const paraSet = (mapa, nomes) => (nomes ? new Set([...nomes].map(n => mapa.get(n)).filter(x => x !== undefined)) : null);
 
 /** Soma kg/val/promo do recorte G agrupando por chave(r, i). G: {mercados, meses, segs, marcas, embs, itens}. */
@@ -42,7 +42,7 @@ export function agregar(B, G, chave = null) {
     const k = chave ? chave(r, i) : "_";
     let a = out.get(k);
     if (!a) out.set(k, (a = vazio()));
-    a.kg += B.kg[r]; a.val += B.val[r]; a.kgp += B.kgp[r] || 0; a.valp += B.valp[r] || 0;
+    a.kg += B.kg[r]; a.val += B.val[r]; a.kgp += B.kgp[r] || 0; a.valp += B.valp[r] || 0; a.tdp += B.tdp?.[r] || 0;
   }
   return out;
 }
@@ -211,3 +211,24 @@ export function shareDP(s1, dp1, s0, dp0) {
 export const contribuicao = (a1, a0, base0) => (base0 > 0 ? (((a1 ?? 0) - (a0 ?? 0)) / base0) * 100 : null);
 /** Diferença por crescer acima ou abaixo do benchmark = venda do ano anterior × diferença de crescimento (p.p.) ÷ 100. */
 export const oportunidade = (venda0, difPP) => (venda0 > 0 && difPP != null ? (venda0 * difPP) / 100 : null);
+
+// ---------- aba Marketing: leituras novas de 18/12/2026 (doc 02 §0a-44) ----------
+/** "Avg No. Items Sold Wghtd Dist" da NIQ = TDP ÷ DP: quantos itens da marca a loja ponderada vende, em média. Nulo com DP < 1 ponto. */
+export const itensPorLoja = (tdp, d) => (tdp > 0 && d && d.dp >= LIM_PT ? tdp / d.dp : null);
+/** Volume por ponto de TDP (giro do sortimento, como o "velocidade = KG ÷ TDP" do check). Nulo com TDP < 1 ponto. */
+export const vendaPorTDP = (kg, tdp) => (kg > 0 && tdp >= LIM_PT ? kg / tdp : null);
+/** % do volume vendido em qualquer promoção ("% EQ Any Promo" da NIQ, com kg no lugar de EQ). */
+export const pctPromo = a => (a && a.kg > 0 ? (a.kgp / a.kg) * 100 : null);
+/** Preço R$/kg do volume vendido em promoção e fora dela. Em branco com menos de 1 t de cada lado (regra do preço). */
+export const precoPromo = a => (a && a.kgp >= 1000 ? a.valp / a.kgp : null);
+export const precoSemPromo = a => (a && a.kg - a.kgp >= 1000 ? (a.val - a.valp) / (a.kg - a.kgp) : null);
+/** Índice de desenvolvimento (base 100): peso da regional no recorte ÷ peso da regional na base de referência. */
+export const indiceDesenv = (parte, totParte, base, totBase) => (parte != null && totParte > 0 && base > 0 && totBase > 0 ? ((parte / totParte) / (base / totBase)) * 100 : null);
+/** Quantos itens, dos maiores para os menores, somam `corte` % do volume. */
+export function itensAte(vals, corte = 80) {
+  const v = vals.filter(x => x > 0).sort((a, b) => b - a), tot = v.reduce((s, x) => s + x, 0);
+  if (!(tot > 0)) return null;
+  let s = 0;
+  for (let k = 0; k < v.length; k++) { s += v[k]; if (s / tot * 100 >= corte - 1e-9) return k + 1; }
+  return v.length;
+}

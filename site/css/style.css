@@ -567,6 +567,8 @@ body.escolhendo .ver-tabela, body.escolhendo #conteudo button, body.escolhendo #
 .mk-par { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 18px; align-items: start; }
 table.det th.grp-mk { text-align: center; font-weight: 700; color: var(--texto); border-bottom: 1px solid var(--borda); }
 @media (max-width: 900px) { .mk-par { grid-template-columns: 1fr; } }
+.g-disp { height: 380px; }
+.sub.solta.mk-entre { margin-top: 18px; } /* título do gráfico que vem logo abaixo da tabela, no mesmo cartão */ /* dispersões da Marketing (mapa preço × volume, distribuição × giro, CDI × BDI) */
 
 /* ---------- revisão de navegação e leitura, web e celular (16/12/2026) ---------- */
 details.multi .painel { max-width: calc(100vw - 24px); }
