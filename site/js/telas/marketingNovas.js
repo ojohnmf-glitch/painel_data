@@ -33,6 +33,9 @@ function dispersao(el, pts, o) {
   const larg = Math.max(70, ((el.clientWidth || el.parentElement?.clientWidth || 600) - 110) / 2);
   const canto = (txt, pos) => ({ type: "text", ...pos, z: 0, style: { text: txt, width: larg, overflow: "break", align: pos.right != null ? "right" : "left", fill: "#8A93A6", fontSize: 11.5, fontWeight: 600, lineHeight: 14 } });
   const [qd, qe, qie, qid] = o.quad;
+  const xmin = o.naoNeg ? Math.max(0, x0 - rx) : x0 - rx, ymin = o.naoNeg ? Math.max(0, y0 - ry) : y0 - ry;
+  const fx = (x0 - xmin) / (x0 + rx - xmin), fy = (y0 - ymin) / (y0 + ry - ymin); // posição da cruz, 0 a 1
+  const esq = fx >= .3, dir = fx <= .7, baixo = fy >= .3, cima = fy <= .7;
   grafico(el, {
     _exp: { disp: true, eixo: o.eixo ?? "Marca", x: o.xNome, y: o.yNome, fx: o.fmtX, fy: o.fmtY, titulo: o.titulo },
     grid: { left: 58, right: 24, top: 26, bottom: 46 },
@@ -41,11 +44,14 @@ function dispersao(el, pts, o) {
       axisLabel: { fontSize: 12, showMinLabel: false, showMaxLabel: false, formatter: v => o.eixoX(v) }, splitLine: { show: false } },
     yAxis: { type: "value", min: +(o.naoNeg ? Math.max(0, y0 - ry) : y0 - ry).toFixed(4), max: +(y0 + ry).toFixed(4), name: o.yNome, nameLocation: "middle", nameGap: 44, nameTextStyle: { fontSize: 12.5, color: "#566074" }, axisLine: { onZero: false },
       axisLabel: { fontSize: 12, showMinLabel: false, showMaxLabel: false, formatter: v => o.eixoY(v) }, splitLine: { show: false } },
-    graphic: [canto(qd, { right: 30, top: 30 }), canto(qe, { left: 66, top: 30 }), canto(qie, { left: 66, bottom: 52 }), canto(qid, { right: 30, bottom: 52 })],
+    // com eixo preso em 0 (naoNeg) a cruz pode ficar perto da borda: quadrante estreito demais não leva nome, para não cobrir os pontos
+    graphic: [
+      dir && cima && canto(qd, { right: 30, top: 30 }), esq && cima && canto(qe, { left: 66, top: 30 }),
+      esq && baixo && canto(qie, { left: 66, bottom: 52 }), dir && baixo && canto(qid, { right: 30, bottom: 52 })].filter(Boolean),
     series: [{ type: "scatter",
       data: pts.map(p => ({ name: p.nome, value: [p.x, p.y], extra: p.extra, symbol: p.ref ? "diamond" : "circle", symbolSize: p.ref ? 16 : 12 + 30 * Math.sqrt(Math.max(p.tam ?? 0, 0) / maxT),
         itemStyle: { color: p.cor, opacity: p.ref ? 1 : 0.82, borderColor: "#fff", borderWidth: 1.5 } })),
-      label: { show: true, position: "right", fontSize: 12.5, fontWeight: 600, color: "#1D2433", textBorderColor: "#fff", textBorderWidth: 3, formatter: p => p.data.name },
+      label: { show: !o.semRotulo, position: "right", fontSize: 12.5, fontWeight: 600, color: "#1D2433", textBorderColor: "#fff", textBorderWidth: 3, formatter: p => p.data.name },
       labelLayout: { hideOverlap: true, moveOverlap: "shiftY" },
       markLine: { silent: true, symbol: "none", label: { show: false }, lineStyle: { color: "#9AA3B2", type: "dashed", width: 1 }, data: [{ xAxis: x0 }, { yAxis: y0 }] } }],
   });
@@ -369,5 +375,126 @@ export function visoesNovas(B, est, setUI, x) {
       largura: k === seriesZ.length - 1 ? 3 : 2, tracejado: s.n < 12, dados: s.dados })), v => fmt.num(v, 0), { un: "" });
   });
 
-  return { cShare, cPV, cDG, cSortTab, cSortG, cPromo, cEmb, cSku, cD, cCanal, cSaz, desenhar: () => desenhos.forEach(f => f()) };
+
+  // ================= rodada 2 (18/12/2026, doc 02 §0a-45) =================
+  const shareJan = (ms, Gc, Gf, k = "kg") => { const a = M.total(M.agregar(B, { ...Gc, meses: ms })), f = M.total(M.agregar(B, { ...Gf, meses: ms })); return ms.every(p => B.idx.periodo.has(p)) && a[k] > 0 ? (f[k] / a[k]) * 100 : null; };
+
+  // ---------- K) tendência recente: share no mês, 3 meses, YTD e 12 meses, cada um contra a mesma janela do ano anterior ----------
+  const JAN = [["Mês", "mês"], ["Últimos 3 meses", "3 meses"], ["YTD", "YTD"], ["12 meses móveis", "12 meses"]];
+  const linhaTend = (rot, Gf, cls, m) => h("tr", { class: cls }, m ? tdMarca(m) : tdTxt(rot), ...JAN.flatMap(([modo]) => {
+    const ms = M.mesesDoModo(c.corte, modo), s1 = shareJan(ms, G, Gf), s0 = shareJan(ms.map(M.anoAnt), G, Gf), d = dif(s1, s0);
+    return [cel(traco(s1, fmt.pct)), cel(traco(d, v => semUn(fmt.pp(v))), d)];
+  }));
+  const tabTend = h("table", { class: "det simples resumo maior" },
+    h("thead", {}, h("tr", {}, h("th", { class: "txt" }, ""), ...JAN.map(([modo, r]) => h("th", { colspan: "2", class: "grp-mk" }, `${r} (${fmt.periodo(M.mesesDoModo(c.corte, modo))})`))),
+      h("tr", {}, h("th", { class: "txt" }, "Marca"), ...JAN.flatMap(() => [h("th", {}, "Share"), h("th", { title: "Contra a mesma janela do ano anterior" }, "Δ p.p.")]))),
+    h("tbody", {}, c.focoMarcas.size > 1 ? linhaTend(`${c.focoNome} (total)`, c.foco, "total") : null, ...marcas.map(m => linhaTend(m, { ...G, marcas: [m] }, null, m))));
+  const cTend = h("section", { class: "cartao bloco larga" },
+    h("header", {}, h("h2", {}, "Tendência recente do share volume", tag()), h("span", { class: "sub" }, `${onde} · corte ${fmt.mes(c.corte)} · não segue o filtro de Período`)),
+    h("div", { class: "tabela-wrap alta" }, tabTend),
+    h("p", { class: "nota" }, "Mesmo share em quatro janelas que terminam no corte. Se o Δ do mês e dos 3 meses é melhor que o do YTD e o dos 12 meses, a marca está recuperando nos meses recentes; se é pior, perdendo. Janela sem todos os meses na base fica em branco."));
+
+  // ---------- L) ponte do share do foco entre categorias: desempenho dentro de cada categoria + mix de categorias ----------
+  const gPonte = div("grafico");
+  const segsP = M.ORDEM_SEG.filter(sg => B.dims.seg.includes(sg) && (!cAll.segs || cAll.segs.has(sg)));
+  const mf = temLY ? M.mercadoFocoPorSeg(B, cAll) : null;
+  const ponte = mf ? M.ponteCategorias(segsP.map(sg => ({ k: sg, f1: mf.foco1.get(sg)?.kg ?? 0, f0: mf.foco0.get(sg)?.kg ?? 0, c1: mf.cat1.get(sg)?.kg ?? 0, c0: mf.cat0.get(sg)?.kg ?? 0 }))) : null;
+  const cPonte = h("section", { class: "cartao bloco" },
+    h("header", {}, h("h2", {}, `Ponte do share de ${fn}: categorias e mix (p.p.)`, rec(R.reg, R.seg)), h("span", { class: "sub" }, `${onde} · ${per} vs. ${perLY} · volume${ponte ? ` · share ${fmt.pct(ponte.s0)} → ${fmt.pct(ponte.s1)}` : ""}`)),
+    ponte ? gPonte : semLY(),
+    h("p", { class: "nota" }, "Cada barra de categoria = peso dela no ano anterior × variação do share do foco dentro dela. Mix = efeito de as categorias mudarem de peso no total. ",
+      "As barras somam a variação do share total. Vale para as categorias do filtro do topo, não para o botão da aba."));
+  if (ponte) desenhos.push(() => barrasSinal(gPonte, [...ponte.perf.map(x => ({ rot: nome(x.k), v: x.v, cor: c.corFoco })), { rot: "Mix de categorias", v: ponte.mix, cor: COR.neutro },
+    { rot: "Variação total", v: ponte.s1 - ponte.s0, cor: COR.anoAtual }], { serie: "Contribuição (p.p.)", fmt: v => fmt.pp(v), rot: v => fmt.sinal(v), eixo: "Parte" }));
+
+  // ---------- M) crescimento em 12 meses móveis (MAT): categoria e foco ----------
+  const gMat = div("grafico g-reg");
+  const kgCat = M.agregar(B, { ...G, meses: B.dims.periodo }, r => B.dims.periodo[B.periodo[r]]), kgFoco = M.agregar(B, { ...c.foco, meses: B.dims.periodo }, r => B.dims.periodo[B.periodo[r]]);
+  const mat = (mp, p) => { const ms = Array.from({ length: 12 }, (_, k) => M.deslocar(p, k - 11)); return ms.every(x => B.idx.periodo.has(x)) ? ms.reduce((s, x) => s + (mp.get(x)?.kg ?? 0), 0) : null; };
+  const cresMat = (mp, p) => { const a = mat(mp, p), b = mat(mp, M.anoAnt(p)); return a != null && b > 0 ? (a / b - 1) * 100 : null; };
+  const serMat = [{ nome: `${nome(cat)} (categoria)`, cor: COR.mercado, dados: meses13.map(p => cresMat(kgCat, p)) }, { nome: fn, cor: c.corFoco, largura: 3, dados: meses13.map(p => cresMat(kgFoco, p)) }];
+  const cMat = cartao([`Crescimento em 12 meses móveis (%)`, tag()], `${onde} · volume dos 12 meses até cada mês vs. os 12 anteriores`, gMat,
+    h("p", { class: "nota" }, "Tira a sazonalidade e o efeito de mês de 4 ou 5 semanas. Precisa de 24 meses de base: meses sem isso ficam em branco."));
+  desenhos.push(() => linhas(gMat, xs, serMat.filter(x => x.dados.some(v => v != null)), v => fmt.sinal(v), { un: "%", unEixo: "%" }));
+
+  // ---------- N) share de distribuição (TDP) × share de volume: quem vende mais (ou menos) do que a presença na loja ----------
+  const tdpCat = p => [...tdpMes].filter(([k]) => k.startsWith(p + "|")).reduce((s2, [, a]) => s2 + a.tdp, 0);
+  const kgCatM = p => [...tdpMes].filter(([k]) => k.startsWith(p + "|")).reduce((s2, [, a]) => s2 + a.kg, 0);
+  const TD1 = tdpCat(mes1), TD0 = tdpCat(mes0), KG1 = kgCatM(mes1), KG0 = kgCatM(mes0);
+  const linhasFS = marcas.map(m => {
+    const a1 = tdpMes.get(`${mes1}|${m}`), a0 = tdpMes.get(`${mes0}|${m}`);
+    const st1 = M.razao(a1?.tdp ?? 0, TD1), st0 = TD0 > 0 ? M.razao(a0?.tdp ?? 0, TD0) : null, sv1 = M.razao(a1?.kg ?? 0, KG1), sv0 = KG0 > 0 ? M.razao(a0?.kg ?? 0, KG0) : null;
+    return { m, st1, st0, sv1, sv0, ix1: st1 > 0 ? (sv1 / st1) * 100 : null, ix0: st0 > 0 ? (sv0 / st0) * 100 : null };
+  });
+  const tabFS = h("table", { class: "det simples resumo maior" },
+    cab(["Marca", ["Share de TDP", "TDP da marca ÷ TDP da categoria: fatia dos pontos de distribuição (itens × lojas ponderadas)"], "Δ p.p.", ["Share volume", `Volume em ${fmt.mes(mes1)} ÷ categoria`], "Δ p.p.",
+      ["Índice volume ÷ TDP", "Share volume ÷ share de TDP × 100. Acima de 100: vende mais do que a presença na loja faria esperar"], "Δ"]),
+    h("tbody", {}, ...linhasFS.map(l => { const d1 = dif(l.st1, l.st0), d2 = dif(l.sv1, l.sv0), d3 = dif(l.ix1, l.ix0);
+      return h("tr", {}, tdMarca(l.m), cel(traco(l.st1, fmt.pct)), cel(traco(d1, v => semUn(fmt.pp(v))), d1), cel(traco(l.sv1, fmt.pct)), cel(traco(d2, v => semUn(fmt.pp(v))), d2),
+        cel(traco(l.ix1, v => fmt.num(v, 0))), cel(traco(d3, v => fmt.sinal(v, 0)), d3, 0)); })));
+  const gFS = div("grafico");
+  const cFS = h("section", { class: "cartao bloco larga" },
+    h("header", {}, h("h2", {}, "Presença na loja (share de TDP) × share de volume", tag()), h("span", { class: "sub" }, `${onde} · ${rMes}`)),
+    temTDP ? [h("div", { class: "tabela-wrap alta" }, tabFS), h("div", { class: "sub solta mk-entre" }, "Share de TDP e share de volume, por marca (%)"), gFS] : h("p", { class: "vazio" }, "Sem TDP na base."),
+    h("p", { class: "nota" }, "TDP mede presença (quantos itens, em quantas lojas ponderadas); não é share de gôndola medido. Índice acima de 100 = a marca gira mais por ponto de distribuição do que a média da categoria; abaixo de 100, menos. ",
+      "Leitura para negociar espaço e sortimento [hipótese a validar com comercial]."));
+  if (temTDP) desenhos.push(() => { gFS.style.height = "290px"; agrupadas(gFS, marcas, [{ nome: "Share de TDP", cor: "#9DB7E8", dados: linhasFS.map(l => l.st1) }, { nome: "Share volume", cor: COR.anoAtual, dados: linhasFS.map(l => l.sv1) }],
+    v => fmt.num(v, 1), { un: "%", unEixo: "%", vertical: false, _exp: { eixo: "Marca", fmt: v => fmt.pct(v), titulo: "Share de TDP × share volume (%)" } }); });
+
+  // ---------- O) quadrante de SKUs da categoria: DP × giro (kg por ponto de DP), mês de corte ----------
+  const iMes = M.agregar(B, { ...G, meses: [mes1] }, porItem);
+  const skuPts = [...iMes].filter(([, a]) => a.kg > 0).map(([i, a]) => { const d = M.distItem(B, c.mercado, mes1, i); return { i, kg: a.kg, dp: d?.dp ?? null, aprox: d?.aprox, giro: M.vendaPorDP(a.kg, d) }; })
+    .filter(p => p.giro != null);
+  const mediana = v => { const o = [...v].sort((a, b) => a - b), k = o.length >> 1; return o.length ? (o.length % 2 ? o[k] : (o[k - 1] + o[k]) / 2) : null; };
+  const mDP = mediana(skuPts.map(p => p.dp)), mG = mediana(skuPts.map(p => p.giro));
+  const quad = p => (p.dp >= mDP ? (p.giro >= mG ? "DP alta, giro alto" : "DP alta, giro baixo") : p.giro >= mG ? "DP baixa, giro alto" : "DP baixa, giro baixo");
+  const focoSku = skuPts.filter(p => c.focoMarcas.has(B.dims.marca[B.itemMarca[p.i]])).sort((a, b) => b.kg - a.kg);
+  const tabQ = h("table", { class: "det simples resumo" },
+    cab(["Item", ["Volume no mês", fmt.mes(mes1)], ["DP", "Distribuição ponderada do item (≈ = maior código de barras do item)"], ["kg por ponto de DP", "Volume do mês ÷ DP do item"],
+      ["Giro vs. mediana", "kg por ponto de DP ÷ mediana dos SKUs da categoria × 100"], ["Quadrante", "Contra a mediana dos SKUs da categoria no recorte"]]),
+    h("tbody", {}, ...focoSku.map(p => h("tr", {}, h("td", { class: "txt", title: B.dims.item[p.i] }, ponto(B.dims.marca[B.itemMarca[p.i]]), B.dims.item[p.i]), cel(fmt.t(p.kg)),
+      cel((p.aprox ? "≈ " : "") + fmt.num(p.dp, p.dp < 10 ? 1 : 0)), cel(fmt.num(p.giro, 0) + " kg"), cel(mG ? fmt.num((p.giro / mG) * 100, 0) : "—"), h("td", { class: "txt" }, quad(p))))));
+  const gQ = div("grafico g-disp");
+  const cQ = h("section", { class: "cartao bloco larga" },
+    h("header", {}, h("h2", {}, "SKUs da categoria: distribuição × giro", tag()), h("span", { class: "sub" }, `${onde} · ${fmt.mes(mes1)} · todos os SKUs da categoria com 1 ponto de DP ou mais · bolha = volume`)),
+    skuPts.length ? [gQ, h("div", { class: "sub solta mk-entre" }, `SKUs de ${fn} no quadrante (ordem de volume)`), h("div", { class: "tabela-wrap alta" }, tabQ)] : h("p", { class: "vazio" }, "Sem SKU com DP no recorte."),
+    h("p", { class: "nota" }, `Cruz = mediana dos SKUs da categoria (DP ${traco(mDP, v => fmt.num(v, v < 10 ? 1 : 0))} pontos; ${traco(mG, v => fmt.num(v, 0))} kg por ponto). `,
+      "Giro alto com DP baixa: SKU que vende bem onde está. DP alta com giro baixo: muita presença para pouca venda. Mês inteiro (mês de 5 semanas soma mais). Leitura de posição, não recomendação de corte."));
+  if (skuPts.length) desenhos.push(() => dispersao(gQ, skuPts.map(p => { const m = B.dims.marca[B.itemMarca[p.i]]; return { nome: B.dims.item[p.i], x: p.dp, y: p.giro, tam: p.kg, cor: corMarca(m),
+    extra: `${fmt.t(p.kg)} no mês · ${quad(p)}` }; }), { titulo: "DP × kg por ponto de DP", eixo: "SKU", xNome: "DP (pontos)", yNome: "kg por ponto de DP", fmtX: v => fmt.num(v, 1), fmtY: v => fmt.num(v, 0) + " kg",
+    eixoX: v => fmt.num(v, 0), eixoY: v => fmt.num(v, 0), x0: mDP, y0: mG, naoNeg: true, semRotulo: true,
+    quad: ["DP alta, giro alto", "DP baixa, giro alto", "DP baixa, giro baixo", "DP alta, giro baixo"] }));
+
+  // ---------- P) preço por embalagem (R$ por unidade = R$/kg × gramatura): escada de preço no ponto de venda ----------
+  const gramas = e => { const g = parseFloat(String(e).replace(",", ".")); return Number.isFinite(g) && g > 0 ? g : null; };
+  const embsP = embs.filter(e => gramas(e)).slice(0, 4);
+  const me = M.agregar(B, G, (r, i) => `${B.dims.marca[B.itemMarca[i]]}|${B.dims.emb[B.itemEmb[i]]}`);
+  const unid = (a, e) => { const p = M.precoKg(a); return p == null ? null : (p * gramas(e)) / 1000; };
+  // R$/kg abaixo da metade do da categoria = provável unidade diferente no export (mesmo critério do mix de gramatura): mostra com ⚠ e fica fora da escada
+  const estranho = a => { const p = M.precoKg(a); return p != null && pcCat && p < pcCat * 0.5; };
+  let temEstranho = false;
+  const celU = (a, e) => { const v = unid(a, e); if (v == null) return cel("—"); if (!estranho(a)) return cel(reais(v)); temEstranho = true;
+    return h("td", { title: "R$/kg menos da metade do da categoria: provável unidade diferente no export [a validar com a NIQ]" }, `${reais(v)} ⚠`); };
+  const tabU = h("table", { class: "det simples resumo maior" },
+    cab(["Marca", ...embsP.map(e => [e, `R$ por unidade de ${e} = R$/kg da marca nessa gramatura × ${e}`])]),
+    h("tbody", {}, ...marcas.map(m => h("tr", {}, tdMarca(m), ...embsP.map(e => celU(me.get(`${m}|${e}`), e)))),
+      h("tr", { class: "total" }, tdTxt(`${nome(cat)} (categoria)`), ...embsP.map(e => celU(e1.get(e), e)))));
+  const gU = div("grafico");
+  const e0p = embsP[0];
+  const cU = h("section", { class: "cartao bloco larga" },
+    h("header", {}, h("h2", {}, "Preço por embalagem (R$ por unidade)", tag()), h("span", { class: "sub" }, `${onde} · ${per} · as ${embsP.length} gramaturas de maior volume`)),
+    embsP.length ? [h("div", { class: "tabela-wrap alta" }, tabU), h("div", { class: "sub solta mk-entre" }, `Escada de preço da gramatura ${e0p} (R$ por unidade)`), gU] : h("p", { class: "vazio" }, "Sem gramatura com 1 t no recorte."),
+    h("p", { class: "nota" }, "Preço médio pago por unidade, estimado = valor ÷ volume × peso da embalagem; média do período, com promoção. Caixa de C&C (ex.: 320 g × 24) entra pelo preço por lata. ",
+      "Em branco com menos de 1 t da marca na gramatura. É o número que o shopper vê na gôndola, ao contrário do R$/kg.",
+      temEstranho ? h("b", {}, " ⚠ = R$/kg menos da metade do da categoria; provável unidade diferente no export da NIQ [a validar com a NIQ]; fica fora da escada.") : ""));
+  if (embsP.length) desenhos.push(() => {
+    const bs = [...marcas.map(m => ({ rot: m, a: me.get(`${m}|${e0p}`), cor: corMarca(m) })), { rot: `${nome(cat)} (categoria)`, a: e1.get(e0p), cor: COR.anoAtual }].filter(b => !estranho(b.a)).map(b => ({ ...b, v: unid(b.a, e0p) })).filter(b => b.v != null).sort((a, b) => b.v - a.v);
+    gU.style.height = `${bs.length * 30 + 30}px`;
+    grafico(gU, { _exp: { serie: `R$ por unidade (${e0p})`, fmt: v => reais(v), eixo: "Marca", titulo: `Escada de preço ${e0p}` },
+      grid: { left: 6, right: 70, top: 4, bottom: 4, containLabel: true }, tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, valueFormatter: v => reais(v) },
+      xAxis: { type: "value", show: false }, yAxis: { type: "category", inverse: true, data: bs.map(b => b.rot), axisTick: { show: false }, axisLine: { show: false }, axisLabel: { fontSize: 12.5 } },
+      series: [{ type: "bar", barMaxWidth: 16, data: bs.map(b => ({ value: +b.v.toFixed(2), itemStyle: { color: b.cor, borderRadius: [0, 4, 4, 0] } })), label: { show: true, position: "right", fontSize: 13.5, fontWeight: 600, formatter: p => reais(p.value) } }] });
+  });
+
+  return { cShare, cPV, cDG, cSortTab, cSortG, cPromo, cEmb, cSku, cD, cCanal, cSaz, cTend, cPonte, cMat, cFS, cQ, cU, desenhar: () => desenhos.forEach(f => f()) };
 }

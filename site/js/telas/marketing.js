@@ -186,13 +186,13 @@ export function renderMarketing(raiz, B, est, setUI) {
   const nv = visoesNovas(B, est, setUI, { c, cAll: cTodas, G, cat, nome, marcas, m1, m0, t1, t0, tag, onde, per, perLY, mes1, mes0, rMes, ehFoco, porMarca, regs, R });
   const secao = (titulo, ...cartoes) => [h("div", { class: "titulo-secao" }, h("h2", {}, titulo)), h("div", { class: "grade2" }, ...cartoes)];
   raiz.replaceChildren(topo,
-    ...secao("Crescimento e share", cContrib, nv.cShare, cInfl, nv.cPV),
+    ...secao("Crescimento e share", nv.cTend, cContrib, nv.cShare, cInfl, nv.cPV, nv.cPonte, nv.cMat),
     ...secao("Distribuição e sortimento", cSD,
       cartao(["Qualidade da distribuição (DP ÷ DN)", tag()], `${onde} · ${meses.length} meses`, gQual),
       cartao(["Venda por ponto de DP (kg)", tag()], `${onde} · volume do mês ÷ DP do mês · ${meses.length} meses`, gGiro),
-      cDist, nv.cDG, nv.cSortG, nv.cSortTab),
-    ...secao("Preço e promoção", cGap, nv.cPromo),
-    ...secao("Portfólio", nv.cEmb, nv.cSku),
+      cDist, nv.cDG, nv.cSortG, nv.cSortTab, nv.cFS),
+    ...secao("Preço e promoção", cGap, nv.cU, nv.cPromo),
+    ...secao("Portfólio", nv.cEmb, nv.cSku, nv.cQ),
     ...secao("Regiões, canais e sazonalidade", cOut, nv.cD, nv.cCanal, nv.cSaz),
     h("div", { class: "titulo-secao" }, h("h2", {}, "Mercado total — variação por categoria e por região")), ...merc.els,
     h("p", { class: "nota legenda" }, "Preço, promoção e distribuição são sinais associados ao volume; o dado não prova causa. Qualquer causa = [hipótese a validar com comercial/supply]."));

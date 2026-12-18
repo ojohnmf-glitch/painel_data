@@ -937,3 +937,28 @@ Código em `site/js/telas/marketingNovas.js`; fórmulas novas em `site/js/metric
   no autosserviço do Brasil, índice sazonal de nov e dez/25 e contagem de SKUs (ativos, novos, saíram). Todos iguais aos da tela.
   Varredura de mais de 30 cenários de filtro (5 categorias, regionais, marca, embalagem, modos, cortes de 2024 sem ano anterior, link com valor inválido)
   sem erro no console nem "NaN"; 1366 px sem rolagem lateral; celular 390 px conferido; PowerPoint gerado com os 26 gráficos e tabelas da aba.
+
+## 0a-45. Marketing — 2ª rodada: 6 visões novas e revisão (18/12/2026)
+
+Mesmo pedido e mesma aprovação prévia do §0a-44 (só aba Marketing). Só base atual, nenhum export novo. Código em `site/js/telas/marketingNovas.js`.
+
+- **Visões novas**:
+  1. *Tendência recente do share volume* (Crescimento e share) — share e Δ p.p. em quatro janelas que terminam no corte: mês, 3 meses, YTD e
+     12 meses, para o total do foco e cada marca. Mostra se a marca está recuperando ou perdendo nos meses recentes. Não segue o filtro de Período.
+  2. *Ponte do share do foco entre categorias* — Δ share do foco decomposto em desempenho dentro de cada categoria (peso dela no ano anterior ×
+     Δ share do foco nela) + mix de categorias; as barras somam a variação total (`M.ponteCategorias`). Segue as categorias do filtro do topo.
+  3. *Crescimento em 12 meses móveis* — Δ% do volume dos 12 meses até cada mês vs. os 12 anteriores, categoria × foco, 13 meses.
+     Tira sazonalidade e efeito de mês de 4/5 semanas; precisa de 24 meses de base (antes disso, em branco).
+  4. *Presença na loja (share de TDP) × share de volume* (Distribuição e sortimento) — share de TDP da marca na categoria, share de volume e índice
+     volume ÷ TDP (100 = gira como a média da categoria por ponto de distribuição), mês de corte vs. ano anterior. TDP não é share de gôndola medido.
+  5. *SKUs da categoria: distribuição × giro* (Portfólio) — todos os SKUs da categoria com DP ≥ 1 no mês de corte, DP × kg por ponto de DP,
+     cruz na mediana da categoria; tabela dos SKUs do foco com o quadrante e o giro em índice sobre a mediana. Sem rótulo nos pontos (são muitos).
+  6. *Preço por embalagem (R$ por unidade)* (Preço e promoção) — R$/kg × peso da embalagem nas 4 gramaturas de maior volume, por marca e categoria,
+     e a escada de preço da gramatura principal. É o número que o shopper vê na gôndola. Célula com R$/kg abaixo da metade do da categoria leva ⚠
+     e fica fora da escada (mesmo critério do mix de gramatura; caso do item Pampeano 198 g, §0a-42).
+- **Dispersão**: o nome de quadrante só aparece quando o quadrante ocupa ao menos 30% do eixo (com eixo preso em zero a cruz pode ficar
+  colada na borda e o nome cobria os pontos). Na ponte, o share de antes e depois foi para o subtítulo (o rótulo longo cortava à esquerda).
+- **Conferido** contra cálculo independente em pandas (Brasil, Fiambre, corte nov/26): share de Kitut em 3 meses e Δ, share do foco em 12 meses e Δ,
+  soma da ponte = Δ share total do foco, crescimento 12 meses móveis da categoria e do foco, share de TDP de Kitut, R$ por unidade de Kitut 320 g,
+  medianas de DP e giro do quadrante. Todos iguais aos da tela. Varredura nas 5 categorias, regionais, marcas, modos, cortes de 2024 e link
+  inválido sem erro nem "NaN"; 1366 px e 390 px conferidos; PowerPoint com 35 slides (dispersões em XY nativo).
