@@ -215,7 +215,7 @@ export function renderRegional(raiz, B, est, setUI, setF) {
   const b1BR = temBR ? M.total(agrBR(Gs)) : null, k1BR = temBR ? M.total(agrBR(Gc)) : null;
   const cxShare = (rot, campo) => {
     const v1 = sh(s1, k1, campo), v0 = sh(s0, k0, campo), d = dif(v1, v0), br = temBR ? sh(b1BR, k1BR, campo) : null;
-    return celKpi({ rot: `${rot} ${nomeSel}`, num: fmt.pct(v1), delta: d == null ? SEM : fmt.pp(d), cls: fmt.classeVar(d), antes: v0 == null ? null : `${ant} ${fmt.pct(v0)}`,
+    return celKpi({ rot: `${rot} ${nomeSel}`, num: fmt.pct(v1), delta: d == null ? SEM : fmt.pp(d), cls: fmt.classeVar(d), antes: v0 == null ? null : `${fmt.pct(v0)} em ${ant}`,
       extra: br == null ? null : linha(`${rotBR}: `, h("b", {}, fmt.pct(br))),
       title: `${rot} de ${nomeSel} em ${nSel}: participação na categoria (todas as marcas) no mesmo recorte.${br == null ? "" : ` ${rotBR} = o mesmo recorte de filtros no Brasil, só como referência.`}` });
   };
@@ -229,10 +229,10 @@ export function renderRegional(raiz, B, est, setUI, setF) {
   const p1 = M.precoKg(s1), p0 = M.precoKg(s0), dp = M.varP(p1, p0);
   // preço: variação em cor neutra — alta de preço, por si só, não é melhora de desempenho
   const cxPreco = celKpi({ rot: `Preço Ponderado ${nomeSel}`, num: p1 == null ? "—" : "R$ " + fmt.num(p1, 2), un: p1 == null ? "menos de 1 t" : "/kg", delta: dp == null ? null : fmt.varPct(dp), cls: "neutro",
-    antes: p0 == null ? null : `${ant} R$ ${fmt.num(p0, 2)}`, title: `Preço ponderado de ${nomeSel} = valor ÷ volume (R$/kg) no recorte. Em branco com menos de 1 t.` });
+    antes: p0 == null ? null : `R$ ${fmt.num(p0, 2)} em ${ant}`, title: `Preço ponderado de ${nomeSel} = valor ÷ volume (R$/kg) no recorte. Em branco com menos de 1 t.` });
   const i1 = M.indice(p1, M.precoKg(k1)), i0 = M.indice(p0, M.precoKg(k0)), di = dif(i1, i0);
   const cxIndice = celKpi({ rot: `Índice de Preço ${nomeSel}`, num: i1 == null ? "—" : fmt.num(i1, 0), un: "Mercado regional = 100", delta: di == null ? null : `${fmt.sinal(di, 0)} ${Math.abs(Math.round(di)) === 1 ? "pt" : "pts"}`, cls: "neutro",
-    antes: i0 == null ? null : `${ant} ${fmt.num(i0, 0)}`,
+    antes: i0 == null ? null : `${fmt.num(i0, 0)} em ${ant}`,
     title: `Preço de ${nomeSel} ÷ preço de todas as marcas em ${nSel} × 100. Acima de 100 = mais caro por kg que a média do mercado regional. Com várias categorias somadas, o índice também reflete o mix de categorias.` });
   const irItens = h("button", { type: "button", class: "ir-skus", title: `Abrir a aba Itens filtrada em ${nReg}` }, h("b", {}, "Visão por SKUs"), h("span", {}, nReg), h("i", {}, "→"));
   irItens.addEventListener("click", () => setF({ aba: "itens", de: "regional", mercado: sel }));

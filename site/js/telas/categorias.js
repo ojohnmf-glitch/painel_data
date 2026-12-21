@@ -60,7 +60,7 @@ export function renderCategorias(raiz, B, est, setUI, setF) {
   const peso = M.razao(t1.kg, todasCats.kg);
   const vK = t0 ? M.varP(t1.kg, t0.kg) : null, vF = f0 ? M.varP(f1.kg, f0.kg) : null, vC = t0 && f0 ? M.varP(t1.kg - f1.kg, t0.kg - f0.kg) : null;
   const cxShare = (rot, k) => { const s1 = M.razao(f1[k], t1[k]), s0 = f0 ? M.razao(f0[k], t0[k]) : null, d = dif(s1, s0);
-    return celKpi({ rot: `${rot} ${c.focoNome}`, num: fmt.pct(s1), delta: d == null ? SEM : fmt.pp(d), cls: fmt.classeVar(d), antes: s0 == null ? null : `${ant} ${fmt.pct(s0)}`,
+    return celKpi({ rot: `${rot} ${c.focoNome}`, num: fmt.pct(s1), delta: d == null ? SEM : fmt.pp(d), cls: fmt.classeVar(d), antes: s0 == null ? null : `${fmt.pct(s0)} em ${ant}`,
       title: `${rot} de ${c.focoNome} em ${nome(cat)} (todas as marcas da categoria no recorte). ${per}${s0 == null ? "" : ` · era ${fmt.pct(s0)} em ${perLY}`}.` }); };
   const p1 = M.precoKg(f1), p0 = f0 ? M.precoKg(f0) : null, dp = M.varP(p1, p0);
   // índice contra o principal concorrente: o maior de outro fabricante no recorte, ou o escolhido em "Concorrente de referência" (bloco de preço)
@@ -74,9 +74,9 @@ export function renderCategorias(raiz, B, est, setUI, setF) {
       title: `Volume de ${c.focoNome} em ${nome(cat)}, ${per} contra ${perLY}. Concorrência = categoria menos ${c.focoNome}.` }),
     cxShare("Share Volume", "kg"), cxShare("Share Valor", "val"),
     celKpi({ rot: `Preço Ponderado ${c.focoNome}`, num: p1 == null ? "—" : `R$ ${fmt.num(p1, 2)}`, un: p1 == null ? "menos de 1 t" : "/kg", delta: !c.temLY ? SEM : dp == null ? null : fmt.varPct(dp), cls: "neutro",
-      antes: p0 == null ? null : `${ant} R$ ${fmt.num(p0, 2)}`, title: `Preço ponderado de ${c.focoNome} = valor ÷ volume (R$/kg) no recorte. Sem leitura com menos de 1 t. Variação em cor neutra: alta de preço, por si só, não é melhora de desempenho.` }),
+      antes: p0 == null ? null : `R$ ${fmt.num(p0, 2)} em ${ant}`, title: `Preço ponderado de ${c.focoNome} = valor ÷ volume (R$/kg) no recorte. Sem leitura com menos de 1 t. Variação em cor neutra: alta de preço, por si só, não é melhora de desempenho.` }),
     celKpi({ rot: rival ? `Índice de Preço vs. ${cap(rival)}` : "Índice de Preço vs. concorrente", num: i1 == null ? "—" : fmt.num(i1, 0), un: rival ? `${cap(rival)} = 100` : "sem concorrente com 1 t",
-      delta: di == null ? null : `${fmt.sinal(di, 0)} ${Math.abs(Math.round(di)) === 1 ? "pt" : "pts"}`, cls: "neutro", antes: i0 == null ? null : `${ant} ${fmt.num(i0, 0)}`,
+      delta: di == null ? null : `${fmt.sinal(di, 0)} ${Math.abs(Math.round(di)) === 1 ? "pt" : "pts"}`, cls: "neutro", antes: i0 == null ? null : `${fmt.num(i0, 0)} em ${ant}`,
       title: rival ? `Preço de ${c.focoNome} ÷ preço de ${rival} × 100. ${rival} é ${rival === rivais[0] ? "o maior concorrente em volume no recorte" : "o concorrente de referência escolhido no bloco de preço"}. Acima de 100 = ${c.focoNome} mais caro por kg.` : null }));
 
   // ---------- 2) share: três anos e 13 meses ----------

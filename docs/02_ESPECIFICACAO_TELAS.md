@@ -1036,3 +1036,13 @@ folga de cada bloco); aumentado só onde não gera sobreposição, quebra de lin
   - **Comparação mensal**: share na categoria (inicial), preço (R$/kg), preço por embalagem, DN, DP, volume em promoção e crescimento % vs. mesmo mês do ano anterior (`cmm`). Séries ocultáveis pela legenda; valores em "ver em tabela". Giro saiu.
   - **Preço por embalagem** = R$/kg × gramatura do item (dimensão Embalagem). É um equivalente calculado, não preço de etiqueta; a tela diz isso.
   - **SKUs que mais contribuíram para a variação de volume** saiu de Itens e foi para a aba Marketing (`rankingSkus()` em `itens.js`, opção `mro`).
+
+- **Cabeçalho, filtros e indicadores — layout novo (21/12/2026, imagem enviada pelo John)**, em todas as abas.
+  - **Cabeçalho**: uma faixa só, em degradê azul → marinho, com o logotipo, o título ("Painel Nielsen" e, abaixo, "Enlatados ALP MI"), as abas na mesma linha (sem caixa alta; a ativa em negrito com sublinhado branco) e "Sair" à direita.
+    A faixa fica presa no topo ao rolar. Abaixo de 860 px as abas descem para uma segunda linha (rolam de lado) e só essa linha fica presa. A tela de login mostra só o logotipo e o título.
+  - **Filtros**: caixas brancas numa linha, com o rótulo em cinza e o valor em negrito: Regional, Mês, Período, Categoria, Fabricante / marca e, nas abas em que vale, Canal; depois "Mais filtros" (Embalagem, Item e, onde não vale, o Canal inativo),
+    "Limpar" (só aparece quando há algo fora do padrão) e "Exportar" em azul, à direita. **A regional deixou de ser uma faixa de botões e virou o primeiro campo**; na aba Regionais a opção Brasil fica desativada.
+    No celular continua o botão "Filtros" com o recorte em uso (agora com a regional) e o Exportar ao lado.
+  - **Indicadores**: o mesmo cartão único de células, agora sem a primeira célula escura: rótulo leve, número forte (o primeiro em azul), variação colorida e o ano anterior como "· valor em 2025".
+  - **Visão geral**: título "Desempenho <foco>" à esquerda e, à direita, regional / período · fonte. Rótulos curtos nas células (Share em volume, Share em valor, Variação de volume, Preço ponderado, Índice de preço).
+    "Share em volume por categoria" virou uma linha de caixas azul-claras ao lado do título; o clique continua abrindo a categoria.

@@ -106,17 +106,21 @@ function montarAbas() {
 }
 
 function select(id, rotulo, opcoes, valor, aoMudar) {
-  const s = el("select", { id }, ...opcoes.map(([v, t]) => el("option", { value: v }, t)));
+  const s = el("select", { id }, ...opcoes.map(([v, t, fora]) => el("option", { value: v, disabled: fora ? "" : null }, t)));
   s.value = valor;
-  s.addEventListener("change", () => aoMudar(s.value));
-  return el("label", { for: id }, rotulo, s);
+  // a caixa tem a largura do valor escolhido (o navegador usaria a da opção mais longa); no celular o estilo ignora e usa a linha inteira
+  const medir = () => { const cx = (medir.c ??= document.createElement("canvas").getContext("2d")); cx.font = `700 14px ${getComputedStyle(document.body).fontFamily}`;
+    s.style.setProperty("--larg", Math.ceil(cx.measureText(s.selectedOptions[0]?.textContent ?? "").width) + 36 + "px"); };
+  medir();
+  s.addEventListener("change", () => { medir(); aoMudar(s.value); });
+  return el("label", { for: id }, el("span", { class: "rot" }, rotulo), s);
 }
 
 /** Seleção múltipla em lista suspensa; grupos = [{nome, itens:[[valor, texto]]}]. Vazio = Todos. */
-function multi(id, rotulo, grupos, selecionados, aoMudar) {
+function multi(id, rotulo, grupos, selecionados, aoMudar, rotTodos = "Todos") {
   const todos = grupos.flatMap(g => g.itens.map(([v]) => v));
   const sel = new Set(selecionados);
-  const resumo = () => (sel.size === 0 || sel.size === todos.length ? "Todos"
+  const resumo = () => (sel.size === 0 || sel.size === todos.length ? rotTodos
     : sel.size === 1 ? grupos.flatMap(g => g.itens).find(([v]) => sel.has(v))?.[1] ?? "1 selecionado" : `${sel.size} selecionados`);
   const sum = el("summary", { id }, resumo());
   // "Todos" no topo da lista: marcado quando não há seleção (ou todas marcadas); clicar nele limpa a seleção
@@ -131,7 +135,7 @@ function multi(id, rotulo, grupos, selecionados, aoMudar) {
     c.addEventListener("change", () => { c.checked ? sel.add(v) : sel.delete(v); aplicar(); });
     return el("label", { class: "op" }, c, t);
   };
-  const painel = el("div", { class: "painel" }, el("label", { class: "op todos" }, cTodos, "Todos"), ...grupos.map(g => {
+  const painel = el("div", { class: "painel" }, el("label", { class: "op todos" }, cTodos, rotTodos), ...grupos.map(g => {
     if (!g.nome) return g.itens.map(([v, t]) => caixa(v, t));
     if (g.soRotulo) return el("div", { class: "grupo" }, el("div", { class: "op grp rotulo" }, g.nome), ...g.itens.map(([v, t]) => caixa(v, t)));
     const cg = el("input", { type: "checkbox" });
@@ -154,19 +158,22 @@ function multi(id, rotulo, grupos, selecionados, aoMudar) {
 // Texto do botão "Filtros" do celular: mês, período e quantos filtros estão ligados. Refeito a cada render (os campos não são remontados a cada escolha).
 function resumoFiltros() {
   const f = est.f, n = [f.seg, f.marca, f.canal, f.emb, f.item].filter(v => v.length).length;
-  return `${mes(f.corte || B.dims.periodo.at(-1))} · ${MODO_CURTO[f.modo] ?? f.modo}${n ? ` · ${n} filtro${n > 1 ? "s" : ""}` : ""}`;
+  return `${regiao(est.aba === "regional" && est.regAba ? est.regAba : f.mercado)} · ${mes(f.corte || B.dims.periodo.at(-1))} · ${MODO_CURTO[f.modo] ?? f.modo}${n ? ` · ${n} filtro${n > 1 ? "s" : ""}` : ""}`;
 }
 
 let tItem; // espera da digitação no campo Item
 function montarFiltros() {
   clearTimeout(tItem);
   const box = document.getElementById("filtros");
-  if (!B) { box.replaceChildren(); document.getElementById("regionais").replaceChildren(); return; }
+  if (!B) { box.replaceChildren(); return; }
   const D = B.dims, nomeSeg = s => B.meta.segmentos?.[s] ?? s;
   const periodos = [...D.periodo].reverse();
   const fabs = [...new Set(B.marcaFab.values())].sort((a, b) => (a === "FRIBOI" ? -1 : b === "FRIBOI" ? 1 : a.localeCompare(b)));
   const mudar = (k, v) => { est.f[k] = v; est.ui.de = ""; gravarHash(); render(); };
-  montarRegionais();
+  const RG = regionais();
+  const fReg = select("f-reg", "Regional", RG.mercados.map(m => [m, regiao(m), RG.soRegionais && m === "T.BR"]), RG.ativo,
+    m => { est.f.mercado = m; est.ui.de = ""; lembrarRegiao(m); montarFiltros(); gravarHash(); render(); });
+  if (RG.soRegionais) fReg.title = "A aba Regionais mostra uma regional por vez. Brasil está na Visão geral.";
   // Canal (canal, formato, UF, região metropolitana da regional): vem do export de abertura, por marca × categoria. Vale em Regionais e Concorrência; na aba Itens os números vêm da base de itens por submercado.
   // A soma só faz sentido dentro de um grupo e sem sobreposição (ex.: BA está dentro de BA + SE): ao marcar, saem os de outro grupo e os que se sobrepõem.
   const AB = B.ab, paiCanal = est.aba === "regional" ? est.regAba : abaComCanal() ? est.f.mercado : null;
@@ -184,10 +191,12 @@ function montarFiltros() {
   const item = el("input", { id: "f-item", type: "search", placeholder: "buscar item", value: est.f.item });
   // o temporizador é do módulo: se os filtros forem remontados antes dos 300 ms (clique numa regional, Limpar filtros), ele é cancelado
   item.addEventListener("input", () => { clearTimeout(tItem); tItem = setTimeout(() => mudar("item", item.value), 300); });
-  const limpar = el("button", { type: "button" }, "Limpar filtros");
+  const limpar = el("button", { type: "button", class: "limpar", title: "Volta todos os filtros ao padrão, inclusive a regional" }, "Limpar");
   limpar.addEventListener("click", () => { est.f = { ...PADRAO_F, seg: [], marca: [], emb: [], canal: [] }; est.ui.de = ""; maisFiltros = false; lembrarRegiao("T.BR"); /* limpar volta tudo ao padrão, inclusive a regional (Brasil) */ gravarHash(); montarFiltros(); render(); });
+  // "Limpar" só aparece quando há algo para limpar (regional, período ou qualquer filtro fora do padrão)
+  const filtrado = Object.entries(PADRAO_F).some(([k, v]) => (Array.isArray(v) ? est.f[k].length : est.f[k] !== v && !(k === "corte" && est.f[k] === periodos[0])));
   const fMarca =
-    multi("f-marca", "Fabricante / Marca", fabs.map(f => ({
+    multi("f-marca", "Fabricante / marca", fabs.map(f => ({
       nome: f, itens: [...B.marcaFab].filter(([, fb]) => fb === f).map(([m]) => [m, m]).sort((a, b) => a[0].localeCompare(b[0])),
     })), est.f.marca, v => mudar("marca", v));
   const avancados = [
@@ -196,7 +205,7 @@ function montarFiltros() {
   ];
   const nAtivos = (est.f.emb.length ? 1 : 0) + (est.f.item ? 1 : 0);
   if (nAtivos) maisFiltros = true;
-  const mais = el("button", { type: "button", class: "sec", "aria-expanded": String(maisFiltros) }, maisFiltros ? "Menos filtros" : `Mais filtros${nAtivos ? ` (${nAtivos})` : ""}`);
+  const mais = el("button", { type: "button", class: "mais", "aria-expanded": String(maisFiltros) }, maisFiltros ? "Menos filtros" : `Mais filtros${nAtivos ? ` (${nAtivos})` : ""}`);
   mais.addEventListener("click", () => { maisFiltros = !maisFiltros; montarFiltros(); });
   // celular: uma linha só com o recorte em uso; o toque abre os campos. No desktop essa linha não aparece.
   const alternar = el("button", { type: "button", class: "alternar", "aria-expanded": String(filtrosAbertos) }, el("b", {}, "Filtros"), el("span", {}, resumoFiltros()));
@@ -204,38 +213,33 @@ function montarFiltros() {
   box.classList.toggle("fechado", !filtrosAbertos);
   box.replaceChildren(
     el("div", { class: "filtros-topo" }, alternar, botaoExportar()),
+    fReg,
     select("f-corte", "Mês", periodos.map(p => [p, mes(p)]), est.f.corte || periodos[0], v => mudar("corte", v)),
     select("f-modo", "Período", MODOS.map(m => [m, ROT_MODO[m]]), est.f.modo, v => mudar("modo", v)),
-    multi("f-seg", "Categoria", [{ itens: D.seg.map(s => [s, nomeSeg(s)]) }], est.f.seg, v => mudar("seg", v)),
-    fMarca, fCanal,
-    ...(maisFiltros ? avancados : []),
-    el("div", { class: "acoes" }, mais, limpar),
+    multi("f-seg", "Categoria", [{ itens: D.seg.map(s => [s, nomeSeg(s)]) }], est.f.seg, v => mudar("seg", v), "Todas"),
+    fMarca,
+    // Canal: na linha principal só onde vale (há recortes para escolher); nas outras abas fica em "Mais filtros", inativo
+    ...(subs.length ? [fCanal] : []),
+    ...(maisFiltros ? [...(subs.length ? [] : [fCanal]), ...avancados] : []),
+    mais, ...(filtrado ? [limpar] : []), botaoExportar(),
   );
 }
 
-// A regional é a entrada do painel para o gerente comercial: fica em botões, sempre visível, e o navegador lembra a escolha.
-// Na aba Regionais não existe leitura de Brasil: o botão fica desativado e vale a última regional usada (est.regAba).
-// Exportar: no desktop fica à direita da faixa de regionais; no celular, ao lado do botão "Filtros" (o estilo mostra um ou outro)
+// Exportar: no desktop fica no fim da linha de filtros; no celular, ao lado do botão "Filtros" (o estilo mostra um ou outro)
 function botaoExportar() {
   const b = el("button", { type: "button", class: "exportar", title: "Baixar gráficos e tabelas desta aba em PowerPoint (editável) ou PDF" }, "Exportar");
   b.addEventListener("click", abrirExportar);
   return b;
 }
-function montarRegionais() {
-  if (!B) return;
+// Regional: primeiro campo dos filtros (21/12/2026; antes era uma faixa de botões). O navegador lembra a escolha.
+// Na aba Regionais não existe leitura de Brasil: a opção fica desativada e vale a última regional usada (est.regAba).
+function regionais() {
   const mercados = ["T.BR", ...REGIOES.filter(r => B.dims.mercado.includes(r))];
   const regs = mercados.filter(m => m !== "T.BR");
   if (regs.includes(est.f.mercado)) est.regAba = est.f.mercado;
   else if (!regs.includes(est.regAba)) { const m = regiaoLembrada(); est.regAba = regs.includes(m) ? m : regs[0]; }
   const soRegionais = est.aba === "regional" && regs.length > 0;
-  const ativo = soRegionais ? est.regAba : est.f.mercado;
-  document.getElementById("regionais").replaceChildren(el("span", { class: "rot" }, "Regional"),
-    ...mercados.map(m => {
-      const fora = soRegionais && m === "T.BR";
-      const b = el("button", { type: "button", "aria-pressed": String(ativo === m), disabled: fora ? "" : null, title: fora ? "A aba Regionais mostra uma regional por vez. Brasil está na Visão geral." : null }, regiao(m));
-      b.addEventListener("click", () => { est.f.mercado = m; est.ui.de = ""; lembrarRegiao(m); montarFiltros(); gravarHash(); render(); });
-      return b;
-    }), botaoExportar());
+  return { mercados, soRegionais, ativo: soRegionais ? est.regAba : est.f.mercado };
 }
 
 // Filtro ativo que, por natureza do dado, não vale para algum bloco da aba: avisa no topo, em vez de deixar o número parecer filtrado.
@@ -244,7 +248,7 @@ function avisoFiltros() {
   if (f.emb.length) linhas.push(["Embalagem", `mercado, share e preço consideram só ${f.emb.join(", ")} (share dentro dessas embalagens). Distribuição (DN/DP)${a === "regional" ? ", abertura da regional e recorte de canal" : ""} não têm abertura por embalagem e seguem com todas.`]);
   if (f.item.trim() && a !== "itens") linhas.push(["Item", a === "categorias" || a === "concorrencia" || a === "marketing" ? "a busca por item não se aplica nesta aba; use a aba Itens."
     : "a busca restringe só os números da marca (caixas e tabelas); mercado, share por marca e distribuição seguem com a categoria inteira."]);
-  if (f.marca.length && a === "concorrencia") linhas.push(["Fabricante / Marca", "não se aplica nesta aba: ela sempre compara Friboi com os concorrentes."]);
+  if (f.marca.length && a === "concorrencia") linhas.push(["Fabricante / marca", "não se aplica nesta aba: ela sempre compara Friboi com os concorrentes."]);
   if (f.modo !== "YTD" && a !== "itens") linhas.push(["Período", "gráficos mês a mês mostram sempre 13 meses até o mês escolhido; gráficos de 3 anos com \"YTD\" no título são sempre acumulado do ano."]);
   // período que começa antes do primeiro mês da base: os totais somam só os meses que existem
   const c = contexto(B, f), faltam = c.meses.filter(p => !B.idx.periodo.has(p));
@@ -260,11 +264,12 @@ function montarRodape() {
 
 function render() {
   montarAbas();
-  montarRegionais();
   const raiz = document.getElementById("conteudo");
   raiz.querySelectorAll("[_echarts_instance_]").forEach(n => echarts.getInstanceByDom(n)?.dispose());
   const aba = ABAS.find(a => a.id === est.aba);
   if (!B) return;
+  const sReg = document.getElementById("f-reg");
+  if (sReg) sReg.value = regionais().ativo;
   const resumo = document.querySelector("#filtros .alternar span");
   if (resumo) resumo.textContent = resumoFiltros();
   const avisar = () => { const a = avisoFiltros(); if (a) raiz.prepend(a); };

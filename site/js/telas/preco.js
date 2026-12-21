@@ -62,8 +62,8 @@ export function blocoPreco(B, f, cat, ui = {}, setUI = null) {
   const SEM = "sem base do ano anterior";
 
   const cxPreco = (rot, p, p0, extra) => celKpi({ rot, num: reais(p), un: p == null ? "menos de 1 t" : "/kg", delta: !LY ? SEM : p == null || p0 == null ? null : fmt.varPct(M.varP(p, p0)), cls: "neutro",
-    antes: p0 == null ? null : `${ant} ${reais(p0)}`, extra, title: "Preço ponderado = valor ÷ volume (R$/kg) no recorte. Sem leitura com menos de 1 t." });
-  const cxIdx = (rot, base, i, i0, a, b, semTxt) => celKpi({ rot, num: i == null ? "—" : fmt.num(i, 0), un: base, delta: pts(dif(i, i0)), cls: "neutro", antes: i0 == null ? null : `${ant} ${fmt.num(i0, 0)}`,
+    antes: p0 == null ? null : `${reais(p0)} em ${ant}`, extra, title: "Preço ponderado = valor ÷ volume (R$/kg) no recorte. Sem leitura com menos de 1 t." });
+  const cxIdx = (rot, base, i, i0, a, b, semTxt) => celKpi({ rot, num: i == null ? "—" : fmt.num(i, 0), un: base, delta: pts(dif(i, i0)), cls: "neutro", antes: i0 == null ? null : `${fmt.num(i0, 0)} em ${ant}`,
     extra: i == null ? semTxt : ["Diferença: ", ...difs(a, b)], title: "Índice de preço = (preço do foco ÷ preço da referência) × 100. Diferença absoluta = preço do foco − preço da referência; diferença percentual = (preço do foco ÷ preço da referência − 1) × 100." });
   const tiles = h("div", { class: "tiles sem-destaque kpis-preco" },
     cxPreco(`Preço Ponderado ${c.focoNome}`, pf, pf0, null),

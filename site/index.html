@@ -18,14 +18,13 @@
 <!-- "fora" = ainda sem dados (tela de login, carregando ou erro): só o título aparece; app.js tira a classe ao abrir o painel -->
 <body class="fora">
   <header class="topo">
-    <h1>Painel Nielsen <span>Enlatados ALP MI</span></h1>
     <!-- logo oficial: arquivo em site/img/logo-friboi.png (versão branca, enviada pelo John em 15/12/2026). Se o arquivo faltar, o espaço fica oculto. -->
     <img class="logo" src="img/logo-friboi.png" alt="Friboi" hidden
       onload="this.hidden=false" onerror="this.remove()">
+    <h1>Painel Nielsen <span>Enlatados ALP MI</span></h1>
+    <!-- abas na mesma faixa do título (layout de 21/12/2026); a regional virou o primeiro campo dos filtros -->
+    <nav class="abas" id="abas" aria-label="Abas do painel"></nav>
   </header>
-  <nav class="abas" id="abas" aria-label="Abas do painel"></nav>
-
-  <nav class="regioes" id="regionais" aria-label="Regional"></nav>
 
   <section class="filtros" id="filtros" aria-label="Filtros globais"></section>
 
