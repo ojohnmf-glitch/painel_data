@@ -2,10 +2,11 @@
 import * as M from "../metricas.js";
 import * as fmt from "../formato.js";
 import { corMarca, COR } from "../cores.js";
-import { h, botoes, cartao, div, rec, recorteDe } from "../ui.js";
+import { h, botoes, cartao, div, grafico, rec, recorteDe } from "../ui.js";
 import { linhas, agrupadas, destacar } from "../graficos.js";
 import { blocoEvolutivo } from "./evolutivos.js";
 import { blocoPreco } from "./preco.js";
+import { textoSobre } from "./shareTopo.js";
 
 export const ORDEM_SEG = M.ORDEM_SEG;
 const COR_ANOS = ["#BFBFBF", COR.anoAnt, COR.anoAtual];
@@ -42,15 +43,15 @@ export function renderCategorias(raiz, B, est, setUI, setF) {
 
   const kpi = (rot, v, d, unidD) => h("div", { class: "tile" }, h("div", { class: "tile-rot" }, rot), h("div", { class: "tile-num" }, v),
     h("span", { class: "chip " + (unidD === "neutro" ? "neutro-var" : fmt.classeVar(d)) }, d == null ? "—" : `${unidD === "pp" ? fmt.pp(d) : fmt.varPct(d)} vs ano passado`));
-  // caixa de variação: o número grande é a variação % de volume; embaixo, as toneladas de agora e de antes
+  // caixa de variação: o número grande é a variação % de volume; embaixo, a diferença em toneladas sobre o ano anterior (21/12/2026)
   const kvar = (rot, a, b, dica) => { const d = b > 0 ? var_(a, b) : null;
     return h("div", { class: "tile" }, h("div", { class: "tile-rot" }, rot), h("div", { class: "tile-num " + fmt.classeVar(d) }, d == null ? "—" : fmt.varPct(d)),
-      h("span", { class: "chip" }, b > 0 ? `${fmt.t(a)} · era ${fmt.t(b)}` : fmt.t(a)), h("div", { class: "tile-dica" }, dica)); };
-  // preço do foco (Friboi ou a marca do filtro) contra o da categoria (17/12/2026): os dois em R$/kg e o índice (categoria = 100)
-  const kpreco = () => { const pf = M.precoKg(f1), pf0 = f0 ? M.precoKg(f0) : null, pc = M.precoKg(t1), d = M.varP(pf, pf0), ix = M.indice(pf, pc);
+      h("span", { class: "chip " + fmt.classeVar(d) }, b > 0 ? `${fmt.deltaMedida("kg", a - b)} vs ano passado` : fmt.t(a)), h("div", { class: "tile-dica" }, dica)); };
+  // preço do foco (Friboi ou a marca do filtro) contra o da categoria (17/12/2026): os dois em R$/kg
+  const kpreco = () => { const pf = M.precoKg(f1), pf0 = f0 ? M.precoKg(f0) : null, pc = M.precoKg(t1), d = M.varP(pf, pf0);
     return h("div", { class: "tile" }, h("div", { class: "tile-rot" }, `Preço Ponderado ${c.focoNome} (R$/kg)`), h("div", { class: "tile-num" }, pf == null ? "—" : "R$ " + fmt.num(pf, 2)),
       h("span", { class: "chip neutro-var" }, pf == null ? "menos de 1 t no recorte" : d == null ? "—" : `${fmt.varPct(d)} vs ano passado`),
-      h("div", { class: "tile-dica", title: "Índice = preço do foco ÷ preço da categoria × 100 (categoria = 100)" }, pc == null ? "categoria: —" : ["categoria: ", h("b", {}, "R$ " + fmt.num(pc, 2)), ix == null ? "" : ` · índice ${fmt.num(ix, 0)}`])); };
+      h("div", { class: "tile-dica" }, pc == null ? "categoria: —" : ["categoria: ", h("b", {}, "R$ " + fmt.num(pc, 2))])); };
   const sh1 = M.razao(f1[campo], t1[campo]), sh0 = f0 ? M.razao(f0[campo], t0[campo]) : null;
 
   const gShare = div("grafico"), gAnos = div("grafico"), gPreco = div("grafico"), gDP = div("grafico g-reg"), gDN = div("grafico g-reg"), gPromo = div("grafico");
@@ -67,14 +68,14 @@ export function renderCategorias(raiz, B, est, setUI, setF) {
     h("div", { class: "barra-topo" }, botoes(Object.fromEntries(segs.map(s => [s, nome(s)])), cat, v => setUI({ cat: v })),
       h("span", { class: "sub" }, `${fmt.regiao(c.mercado)} · ${per} · uma categoria por vez${sel.length ? ` · em destaque: ${sel.join(", ")} (share sobre a categoria inteira)` : ""}`), irItens),
     h("div", { class: "tiles" },
-      kvar("Variação do Mercado Total", t1.kg, t0?.kg, `${nome(cat)} · todas as marcas · volume`),
+      kvar("Variação Volume Mercado Total", t1.kg, t0?.kg, `${nome(cat)} · todas as marcas · volume`),
       kvar(`Variação Volume ${c.focoNome}`, f1.kg, f0?.kg, `${nome(cat)} · ${per}`),
       kpi(`Share ${rotMed[0].toUpperCase() + rotMed.slice(1)} ${c.focoNome}`, fmt.pct(sh1), sh1 != null && sh0 != null ? sh1 - sh0 : null, "pp"),
       kpreco()),
     h("div", { class: "grade2" },
+      comBotao(cartao([`Share ${rotMed} YTD por marca (%)${anos.length > 1 ? ` — ${anos.length} anos` : ""}`, tag()], mm > 1 ? `jan–${fmt.mes(c.corte).slice(0, 3)} de cada ano` : `${fmt.mes(c.corte).slice(0, 3)} de cada ano`, gAnos), btMed()),
       comBotao(cartao([`Share ${rotMed} por marca (%) — ${janela13(B, c.corte).length} meses`, tag()], `${est.f.marca.length ? "marca do filtro em destaque" : "Friboi total em linha grossa"} · % da categoria`, gShare,
         fora.length ? h("p", { class: "nota", title: fora.map(x => x[0]).join(", ") }, `Outros (${fmt.pct(shFora)} no período, ${per}): ${fora.slice(0, 8).map(x => x[0]).join(", ")}${fora.length > 8 ? ` e mais ${fora.length - 8}` : ""}.`) : null), btMed()),
-      comBotao(cartao([`Share ${rotMed} YTD por marca (%)${anos.length > 1 ? ` — ${anos.length} anos` : ""}`, tag()], mm > 1 ? `jan–${fmt.mes(c.corte).slice(0, 3)} de cada ano` : `${fmt.mes(c.corte).slice(0, 3)} de cada ano`, gAnos), btMed()),
       cartao(["Evolução do preço ponderado por marca (R$/kg)", tag()], `${janela13(B, c.corte).length} meses · mês com menos de 1 t fica em branco`, gPreco),
       cartao(["Volume em promoção por marca (% do volume)", tag()], `${per} vs ano passado`, gPromo),
       cartao(["Evolução da distribuição numérica (DN) por marca", tag()], `${fmt.regiao(c.mercado)} · pontos · ${janela13(B, c.corte).length} meses`, gDN, notaDist()),
@@ -102,8 +103,23 @@ export function renderCategorias(raiz, B, est, setUI, setF) {
   // share YTD 3 anos e preço 3 anos
   const porAno = anos.map(a => ({ a, m: porMarca(mesesAno(a, mm)), t: M.total(M.agregar(B, { ...G, meses: mesesAno(a, mm) })) }));
   const top8 = comSel(8);
-  agrupadas(gAnos, top8, porAno.map((x, k) => ({ nome: `YTD ${String(x.a).slice(2)}`, cor: COR_ANOS[k + 3 - porAno.length],
-    dados: top8.map(m => M.razao(x.m.get(m)?.[campo] ?? 0, x.t[campo])) })), v => fmt.num(v, 1), { rotacao: top8.length > 5 ? 30 : 0, un: "%", unEixo: "%", fonte: 14 });
+  // barras empilhadas (21/12/2026): uma barra por ano, cada pedaço na cor da marca; o que não está na lista vira "Outros" e a barra fecha em 100%
+  {
+    const v = (x, m) => M.razao(x.m.get(m)?.[campo] ?? 0, x.t[campo]) ?? 0, resto = x => Math.max(0, 100 - top8.reduce((a, m) => a + v(x, m), 0));
+    const nomesY = [...top8, ...(porAno.some(x => resto(x) > 0.05) ? ["OUTROS"] : [])], corY = k => (k === "OUTROS" ? COR.neutro : corMarca(k));
+    grafico(gAnos, {
+      grid: { left: 4, right: 4, top: 34, bottom: 24 },
+      legend: { top: 0, itemWidth: 10, itemHeight: 10, textStyle: { fontSize: 12.5 } },
+      tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, valueFormatter: x => fmt.pct(x) },
+      xAxis: { type: "category", data: porAno.map(x => `YTD ${String(x.a).slice(2)}`), axisTick: { show: false }, axisLabel: { fontSize: 13.5, fontWeight: 600, interval: 0 } },
+      yAxis: { type: "value", show: false, max: 100 },
+      series: nomesY.map(k => ({
+        name: k, type: "bar", stack: "s", barWidth: "66%", itemStyle: { color: corY(k), borderRadius: 0 },
+        data: porAno.map(x => { const p = k === "OUTROS" ? resto(x) : v(x, k); return { value: +p.toFixed(2), label: { fontSize: p < 6 ? 11 : 14 } }; }),
+        label: { show: true, fontWeight: 600, color: textoSobre(corY(k)), formatter: p => (p.value >= 3 ? fmt.pct(p.value) : "") },
+      })),
+    });
+  }
   // preço mês a mês por marca (as 6 maiores e a categoria)
   const top6p = comSel(6);
   linhas(gPreco, meses13.map(fmt.mes), [

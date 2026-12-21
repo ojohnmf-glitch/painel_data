@@ -100,6 +100,8 @@ referencias/        imagem do Power BI e prints do check
 - Desktop primeiro (1366×768 sem rolagem horizontal), legível no celular.
 - Navegação (16/12/2026): faixa de abas fixa no topo ao rolar; no celular os filtros ficam atrás do botão "Filtros" (mostra o recorte em uso);
   tabela que rola de lado tem a primeira coluna fixa (`site/js/tabelas.js` marca `.tabela-wrap.rola`). Tabela nova: usar `.tabela-wrap` e entra sozinha.
+- Abas e filtro Canal (21/12/2026): ordem Visão geral, Regionais, Categorias, Concorrência, Itens. O filtro Canal vale em Regionais e, com uma regional escolhida, em Concorrência
+  (números do export de abertura, por marca × categoria); nas outras abas é zerado.
 - Ocultar colunas (17/12/2026): o mesmo `site/js/tabelas.js` põe o link "Colunas" acima de toda tabela em `.tabela-wrap`; a escolha fica só
   neste navegador (não vai no link) e a coluna oculta sai do Exportar e do "Copiar tabela". A primeira coluna nunca é ocultável.
 - Recorte no título (17/12/2026): região e categoria aplicadas ao bloco vão no fim do título, em destaque ("Volume (t) | Mercado total | Nordeste"),

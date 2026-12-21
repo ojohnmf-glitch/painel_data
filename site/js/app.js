@@ -16,8 +16,8 @@ const ABAS = [
   { id: "overview", nome: "Visão geral", render: renderOverview },
   { id: "regional", nome: "Regionais", render: renderRegional },
   { id: "categorias", nome: "Categorias", render: renderCategorias },
-  { id: "itens", nome: "Itens", render: renderItens },
   { id: "concorrencia", nome: "Concorrência", render: renderConcorrencia },
+  { id: "itens", nome: "Itens", render: renderItens },
   // aba oculta: sem botão na faixa de abas, abre só pelo link (#aba=marketing)
   { id: "marketing", nome: "Marketing", render: renderMarketing, oculta: true },
 ];
@@ -53,7 +53,7 @@ function sanear() {
   if (!B) return;
   const D = B.dims, f = est.f;
   if (!D.mercado.includes(f.mercado)) f.mercado = PADRAO_F.mercado;
-  if (est.aba !== "regional") f.canal = []; // Canal só existe na aba Regionais
+  if (!abaComCanal()) f.canal = []; // Canal: aba Regionais e, com uma regional escolhida, aba Concorrência
   if (!D.periodo.includes(f.corte)) f.corte = "";
   if (!MODOS.includes(f.modo)) f.modo = PADRAO_F.modo;
   f.seg = f.seg.filter(s => D.seg.includes(s));
@@ -64,10 +64,11 @@ function sanear() {
   for (const n of f.canal) { const m = AB?.mercados[n]; if (m && fica.every(x => AB.mercados[x].pai === m.pai && AB.mercados[x].grupo === m.grupo && !sobrepoe(AB.mercados[x].rot, m.rot))) fica.push(n); }
   f.canal = fica;
 }
+const abaComCanal = () => est.aba === "regional" || (est.aba === "concorrencia" && est.f.mercado !== "T.BR");
 const sobrepoe = (a, b) => a !== b && (a.startsWith(b + " ") || b.startsWith(a + " "));
 function gravarHash(empilhar = false) {
-  // o filtro Canal só existe na aba Regionais: fora dela não fica na URL nem segue para outra aba parecendo aplicado
-  if (est.aba !== "regional" && est.f.canal.length) est.f.canal = [];
+  // o filtro Canal só vale em Regionais e, com regional escolhida, em Concorrência: fora disso não fica na URL nem segue para outra aba parecendo aplicado
+  if (!abaComCanal() && est.f.canal.length) est.f.canal = [];
   const p = new URLSearchParams({ aba: est.aba });
   for (const [k, v] of Object.entries(PADRAO_F)) {
     const x = est.f[k];
@@ -168,7 +169,7 @@ function montarFiltros() {
   montarRegionais();
   // Canal (canal, formato, UF, região metropolitana da regional): vem do export de abertura, por marca × categoria. Vale na aba Regionais.
   // A soma só faz sentido dentro de um grupo e sem sobreposição (ex.: BA está dentro de BA + SE): ao marcar, saem os de outro grupo e os que se sobrepõem.
-  const AB = B.ab, paiCanal = est.aba === "regional" ? est.regAba : null;
+  const AB = B.ab, paiCanal = est.aba === "regional" ? est.regAba : abaComCanal() ? est.f.mercado : null;
   const subs = AB && paiCanal ? Object.entries(AB.mercados).filter(([, m]) => m.pai === paiCanal) : [];
   est.f.canal = est.f.canal.filter(n => !AB || !paiCanal || AB.mercados[n]?.pai === paiCanal);
   const mudarCanal = v => {
@@ -179,7 +180,7 @@ function montarFiltros() {
   };
   const fCanal = subs.length
     ? multi("f-canal", "Canal", Object.entries(AB.grupos).map(([g, rot]) => ({ nome: rot, soRotulo: true, itens: subs.filter(([, m]) => m.grupo === g).map(([n, m]) => [n, m.rot]) })).filter(g => g.itens.length), est.f.canal, mudarCanal)
-    : el("div", { class: "campo inativo", title: "O filtro de canal vale na aba Regionais, para a regional escolhida." }, el("span", { class: "rot" }, "Canal"), el("div", { class: "falso" }, AB ? "na aba Regionais" : "sem dado de canal"));
+    : el("div", { class: "campo inativo", title: "O filtro de canal vale nas abas Regionais e Concorrência, para a regional escolhida." }, el("span", { class: "rot" }, "Canal"), el("div", { class: "falso" }, !AB ? "sem dado de canal" : est.aba === "concorrencia" ? "escolha uma regional" : "em Regionais e Concorrência"));
   const item = el("input", { id: "f-item", type: "search", placeholder: "buscar item", value: est.f.item });
   // o temporizador é do módulo: se os filtros forem remontados antes dos 300 ms (clique numa regional, Limpar filtros), ele é cancelado
   item.addEventListener("input", () => { clearTimeout(tItem); tItem = setTimeout(() => mudar("item", item.value), 300); });

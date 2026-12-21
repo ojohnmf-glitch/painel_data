@@ -698,3 +698,23 @@ table.preco-cm td b { font-size: 15.5px; } table.preco-cm td small { font-size: 
   .caixas-share .cats-grade > .tile { padding: 8px 6px; }
   .caixas-share .tile.menor .tile-dica span { display: block; white-space: nowrap; }
 }
+
+/* ---------- Concorrência e Categorias (21/12/2026) ---------- */
+/* seta que abre a linha das matrizes "Onde avançam": botão redondo marinho, bem visível */
+.abre-linha i { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; flex: 0 0 22px; border-radius: 50%; background: var(--marinho); color: #fff; font-size: 13px; line-height: 1; }
+.abre-linha:hover i, .abre-linha:focus-visible i { background: var(--acento); }
+table.matriz tr.aberta th[scope=row] .abre-linha i { background: #fff; color: var(--marinho); }
+/* título sobre cada gráfico do par (Visão YTD | Visão Mensal) */
+.tit-graf { margin: 0 0 6px; font-size: 14.5px; font-weight: 700; color: var(--marinho); text-transform: uppercase; letter-spacing: .04em; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.tit-graf span { font-size: 12.5px; font-weight: 400; color: var(--suave); text-transform: none; letter-spacing: 0; }
+@media (min-width: 1001px) { .par-graf.inv2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); } }
+/* índice de preço: célula com o índice e a distância para Friboi; sem barra de fundo */
+table.idx-preco td:not(.txt) { background-image: none; text-align: center; padding: 7px 10px; border-left: 3px solid #fff; }
+table.idx-preco th:not(.txt) { text-align: center; }
+table.idx-preco td b { display: block; font-size: 16px; line-height: 1.2; }
+table.idx-preco td small { display: block; font-size: 12px; color: #3A4254; }
+table.idx-preco td.base { background: #EEF1F6; }
+table.idx-preco td.base small, table.idx-preco td.vazia { color: var(--suave); }
+.leg-idx i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin: 0 5px 0 0; vertical-align: -1px; }
+.leg-idx i.q { background: rgba(230, 145, 56, .45); }
+.leg-idx i.f { background: rgba(61, 133, 198, .45); margin-left: 12px; }
