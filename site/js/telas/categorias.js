@@ -59,6 +59,8 @@ export function renderCategorias(raiz, B, est, setUI, setF) {
   const todasCats = tot({ ...G, segs: null }); // mercado de enlatados no mesmo recorte de região e período (todas as categorias da base)
   const peso = M.razao(t1.kg, todasCats.kg);
   const vK = t0 ? M.varP(t1.kg, t0.kg) : null, vF = f0 ? M.varP(f1.kg, f0.kg) : null, vC = t0 && f0 ? M.varP(t1.kg - f1.kg, t0.kg - f0.kg) : null;
+  // com marca filtrada, o resto da categoria inclui outras marcas de Friboi: não é "Concorrência"
+  const restoRot = c.marcas ? "Demais marcas" : "Concorrência";
   const cxShare = (rot, k) => { const s1 = M.razao(f1[k], t1[k]), s0 = f0 ? M.razao(f0[k], t0[k]) : null, d = dif(s1, s0);
     return celKpi({ rot: `${rot} ${c.focoNome}`, num: fmt.pct(s1), delta: d == null ? SEM : fmt.pp(d), cls: fmt.classeVar(d), antes: s0 == null ? null : `${fmt.pct(s0)} em ${ant}`,
       title: `${rot} de ${c.focoNome} em ${nome(cat)} (todas as marcas da categoria no recorte). ${per}${s0 == null ? "" : ` · era ${fmt.pct(s0)} em ${perLY}`}.` }); };
@@ -70,8 +72,8 @@ export function renderCategorias(raiz, B, est, setUI, setF) {
   const tiles = h("div", { class: "tiles tiles6 kpis-vg" },
     celKpi({ rot: "Variação Volume Mercado total", num: v(vK), antes: t0 ? null : SEM, extra: peso == null ? null : ["Peso da categoria: ", h("b", {}, fmt.pct(peso)), " do mercado"],
       title: `Volume de ${nome(cat)} (todas as marcas) em ${per} contra ${perLY}. Peso da categoria = volume de ${nome(cat)} ÷ volume de todas as categorias de enlatados, na mesma região e período.` }),
-    celKpi({ rot: `Variação Volume ${c.focoNome}`, num: v(vF), antes: f0 ? `Concorrência ${v(vC)}` : SEM,
-      title: `Volume de ${c.focoNome} em ${nome(cat)}, ${per} contra ${perLY}. Concorrência = categoria menos ${c.focoNome}.` }),
+    celKpi({ rot: `Variação Volume ${c.focoNome}`, num: v(vF), antes: f0 ? `${restoRot} ${v(vC)}` : SEM,
+      title: `Volume de ${c.focoNome} em ${nome(cat)}, ${per} contra ${perLY}. ${restoRot} = categoria menos ${c.focoNome}${c.marcas ? " (inclui as outras marcas de Friboi)" : ""}.` }),
     cxShare("Share Volume", "kg"), cxShare("Share Valor", "val"),
     celKpi({ rot: `Preço Ponderado ${c.focoNome}`, num: p1 == null ? "—" : `R$ ${fmt.num(p1, 2)}`, un: p1 == null ? "menos de 1 t" : "/kg", delta: !c.temLY ? SEM : dp == null ? null : fmt.varPct(dp), cls: "neutro",
       antes: p0 == null ? null : `R$ ${fmt.num(p0, 2)} em ${ant}`, title: `Preço ponderado de ${c.focoNome} = valor ÷ volume (R$/kg) no recorte. Sem leitura com menos de 1 t. Variação em cor neutra: alta de preço, por si só, não é melhora de desempenho.` }),
@@ -85,10 +87,12 @@ export function renderCategorias(raiz, B, est, setUI, setF) {
   const larga = sec => { sec.classList.add("larga"); return sec; };
   const gAnos = div("grafico g-reg alto"), gShare = div("grafico g-reg alto"), gPreco = div("grafico g-reg alto"), gPromo = div("grafico g-reg"), gDN = div("grafico g-reg"), gDP = div("grafico g-reg");
   const top8 = comSel(8);
-  const fora = todas.filter(m => !top8.includes(m));
-  const shFora = M.razao(fora.reduce((s, m) => s + mAtual.get(m)[campo], 0), t1[campo]);
+  // "Outros" do gráfico de anos: mesmas contas da última barra (acumulado do ano até o mês de corte), qualquer que seja o filtro Período
+  const mesesYtd = mesesAno(ano, mm), mYtd = porMarca(mesesYtd), tYtd = tot({ ...G, meses: mesesYtd }), perYtd = fmt.rotPeriodo("YTD", mesesYtd);
+  const fora = [...mYtd].filter(([m, a]) => !top8.includes(m) && (a[campo] ?? 0) > 0).sort((x, y) => y[1][campo] - x[1][campo]).map(x => x[0]);
+  const shFora = M.razao(fora.reduce((s, m) => s + mYtd.get(m)[campo], 0), tYtd[campo]);
   const cAnos = comBotao(cartao([`Share ${rotMed} por marca (%)${anos.length > 1 ? ` — ${anos.length} anos` : ""}`, tag(), seloPer("ytd", est.f.modo)], mm > 1 ? `jan–${fmt.mes(c.corte).slice(0, 3)} de cada ano` : `${fmt.mes(c.corte).slice(0, 3)} de cada ano`, gAnos,
-    fora.length ? h("p", { class: "nota", title: fora.join(", ") }, h("b", {}, "Outros"), ` (${fmt.pct(shFora)} em ${per}) = ${fora.slice(0, 10).join(", ")}${fora.length > 10 ? ` e mais ${fora.length - 10}` : ""}.`) : null), btMed());
+    fora.length ? h("p", { class: "nota", title: fora.join(", ") }, h("b", {}, "Outros"), ` (${fmt.pct(shFora)} em ${perYtd}) = ${fora.slice(0, 10).join(", ")}${fora.length > 10 ? ` e mais ${fora.length - 10}` : ""}.`) : null), btMed());
 
   // 13 meses: quem aparece (as maiores, só Friboi, só concorrentes ou escolha manual), total Friboi liga/desliga e uma marca em destaque
   const manS = lista("css", todas), visS = manS.length ? "m" : ["f", "c"].includes(ui.csv) ? ui.csv : "";
