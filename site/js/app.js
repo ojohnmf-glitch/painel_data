@@ -314,8 +314,10 @@ async function iniciar() {
   try {
     r = await carregar(pedirSenha, () => raiz.replaceChildren(el("div", { class: "cartao vazio" }, "Abrindo dados…")));
   } catch (e) {
+    const local = ["localhost", "127.0.0.1"].includes(location.hostname);
     raiz.replaceChildren(el("div", { class: "cartao vazio" },
-      "Dados não encontrados. Localmente: rode scripts/preparar_dados.py e depois scripts/servir_local.py. ", el("br"), el("small", {}, String(e.message))));
+      local ? "Dados não encontrados. Localmente: rode scripts/preparar_dados.py e depois scripts/servir_local.py. "
+        : "Não foi possível abrir os dados. Se o painel acabou de ser atualizado, aguarde alguns minutos e recarregue a página. ", el("br"), el("small", {}, String(e.message))));
     return;
   }
   B = r.B;

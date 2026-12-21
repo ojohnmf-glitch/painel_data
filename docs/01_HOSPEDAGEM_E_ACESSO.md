@@ -112,3 +112,6 @@ sem conexão, de propósito (dado confidencial e sempre atualizado). Sem barra d
   às publicações seguintes (o que já baixou, já viu) e todos os outros entram de novo uma vez.
 - Limites: todos os acessos veem os mesmos dados (não há perfil por aba) e não há registro de quem entrou. Os arquivos são públicos, então a senha mais curta
   é a que define a proteção de todos os dados: o script avisa quando um acesso tem menos de 14 caracteres.
+- Publicações seguidas (21/12/2026): o servidor do Pages guarda cada arquivo por até 10 minutos; logo depois de uma publicação o navegador podia receber
+  arquivos de publicações diferentes e a tela mostrava "Dados não encontrados". Agora os pedidos de dados levam um carimbo de hora (não usam a cópia guardada),
+  cada arquivo é conferido contra a publicação em uso e a mensagem orienta a aguardar e recarregar.

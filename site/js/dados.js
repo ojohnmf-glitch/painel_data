@@ -9,7 +9,9 @@ const CHAVE_STORAGE = "painel_nielsen_chave";
 let chaveSessao = null; // chave em uso (só na memória da página): serve para abrir depois os arquivos que só carregam quando pedidos
 
 async function baixar(nome, ext) {
-  const r = await fetch(`data/${nome}.${ext}`, { cache: "no-store" });
+  // "?t=" muda a cada pedido: o servidor do Pages guarda cada arquivo por até 10 minutos e, logo depois de uma publicação,
+  // podia entregar arquivos de publicações diferentes (a chave nova não abre o arquivo antigo)
+  const r = await fetch(`data/${nome}.${ext}?t=${Date.now()}`, { cache: "no-store" });
   if (!r.ok) throw new Error(`data/${nome}.${ext} (${r.status})`);
   return ext === "json" ? r.json() : new Uint8Array(await r.arrayBuffer());
 }
@@ -93,7 +95,13 @@ export async function carregar(pedirSenha, aoAbrir = () => {}) {
   }
   aoAbrir();
   chaveSessao = chave;
-  const ler = async nome => JSON.parse(await abrir(chave, await baixar(nome, "enc")));
+  const idPub = b64(partes(check).salt);
+  const ler = async nome => {
+    const blob = await baixar(nome, "enc");
+    // arquivo de outra publicação (atualização em andamento): erro com nome próprio, para a tela orientar a pessoa
+    if (b64(partes(blob).salt) !== idPub) { const e = new Error("publicação em andamento"); e.emAndamento = true; throw e; }
+    return JSON.parse(await abrir(chave, blob));
+  };
   const [meta, fatos, distrib, abertura] = await Promise.all([ler("meta"), ler("fatos"), ler("distrib").catch(() => null), ler("abertura").catch(() => null)]);
   return { B: montar(meta, fatos, distrib, abertura), cifrado: true };
 }
