@@ -27,7 +27,7 @@ ARQ_LOGIN = RAIZ / ".login_painel"
 MAGICO = b"PNL1"
 ITERACOES = 600_000
 TEXTO_CHECK = b"PAINEL-NIELSEN-OK"
-ARQUIVOS = ["meta", "fatos", "distrib", "sinais", "abertura", "canal_itens"]
+ARQUIVOS = ["meta", "fatos", "distrib", "abertura", "canal_itens"]  # sinais.json fica só em build/: nenhuma tela usa (auditoria de 21/12/2026)
 MIN_SENHA = 14
 
 

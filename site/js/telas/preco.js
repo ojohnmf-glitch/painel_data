@@ -4,7 +4,6 @@ import * as M from "../metricas.js";
 import * as fmt from "../formato.js";
 import { corMarca, COR } from "../cores.js";
 import { h, cartao, div, grafico, seletor, rec, recorteDe } from "../ui.js";
-import { linhas } from "../graficos.js";
 
 const cap = s => s[0] + s.slice(1).toLowerCase();
 

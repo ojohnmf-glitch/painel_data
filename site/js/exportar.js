@@ -146,23 +146,25 @@ export function abrirExportar() {
     document.removeEventListener("click", clique, true); document.removeEventListener("keydown", tecla); removeEventListener("resize", redesenho); removeEventListener("hashchange", sair);
     barra.remove(); sairModo = null;
   };
-  const botao = (rotulo, classe, fazer, dica) => { const b = h("button", { type: "button", class: classe, title: dica }, rotulo); b.addEventListener("click", fazer); return b; };
-  const acao = (rotulo, fazer, dica) => botao(rotulo, "exp-acao", async () => {
+  // rótulo em duas versões: a longa no computador e a curta no celular (a barra cabe em duas linhas, sem cobrir a tela)
+  const duas = (longo, curto) => (curto ? [h("span", { class: "exp-l" }, longo), h("span", { class: "exp-c", "aria-hidden": "true" }, curto)] : [longo]);
+  const botao = (rotulo, classe, fazer, dica, curto) => { const b = h("button", { type: "button", class: classe, title: dica ?? null, "aria-label": curto ? rotulo : null }, ...duas(rotulo, curto)); b.addEventListener("click", fazer); return b; };
+  const acao = (rotulo, fazer, dica, curto) => botao(rotulo, "exp-acao", async () => {
     pintar();
     const escolhidos = atuais.filter((_, k) => sel.has(k));
-    if (!escolhidos.length) { aviso.textContent = "Clique em pelo menos um gráfico ou tabela."; return; }
+    if (!escolhidos.length) { aviso.textContent = "Escolha pelo menos um gráfico ou tabela."; return; }
     aviso.textContent = "Gerando…";
     sair();
     try { await fazer(escolhidos); } catch (e) { console.error(e); abrirCaixa("Exportar", "", h("p", { class: "corpo-caixa" }, "Não foi possível gerar o arquivo."), []); }
-  }, dica);
+  }, dica, curto);
   const barra = h("div", { class: "exp-barra", role: "region", "aria-label": "Exportar" },
-    h("div", { class: "exp-txt" }, h("span", {}, `Exportar — ${nomeAba()}: clique nos gráficos e tabelas que quer levar`), conta, aviso),
+    h("div", { class: "exp-txt" }, h("span", {}, ...duas(`Exportar — ${nomeAba()}: clique nos gráficos e tabelas que quer levar`, "Toque nos gráficos e tabelas que quer levar")), conta, aviso),
     h("div", { class: "exp-botoes" },
-      botao("Selecionar todos", "exp-leve", () => { atuais.forEach((_, k) => sel.add(k)); pintar(); }),
+      botao("Selecionar todos", "exp-leve", () => { atuais.forEach((_, k) => sel.add(k)); pintar(); }, null, "Todos"),
       botao("Limpar", "exp-leve", () => { sel.clear(); pintar(); }),
-      acao("PowerPoint (.pptx)", gerarPptx, "Cada gráfico vira um gráfico nativo, editável; cada tabela vira tabela editável"),
+      acao("PowerPoint (.pptx)", gerarPptx, "Cada gráfico vira um gráfico nativo, editável; cada tabela vira tabela editável", "PowerPoint"),
       acao("PDF", gerarPdf, "Abre a janela de impressão — escolha \"Salvar como PDF\""),
-      botao("Cancelar", "exp-leve", () => sair())));
+      botao("Cancelar", "exp-leve exp-sair", () => sair(), null, "✕")));
   document.body.append(barra);
   document.body.classList.add("escolhendo");
   travar.forEach(n => (n.inert = true));

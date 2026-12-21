@@ -24,13 +24,13 @@ COLS_UPC = {  # nome no export -> nome interno
     "SEGMENTO": "seg", "PESO/VOLUMEN": "peso", "ITEM": "item", "UPC": "upc",
     "Vendas (KG)": "kg", "Vendas Valor": "val",
     "Vendas (KG) Qualquer Promo": "kg_promo", "Vendas Valor Qualquer Promo": "val_promo",
-    "Distribuição Numerica": "dn", "Distribuição Ponderada": "dp", "Distribuição Ponderada TDP": "tdp",
+    "Distribuição Numerica": "dn", "Distribuição Ponderada": "dp",
     "Taxa de Vendas (KG)": "taxa",  # giro (velocity) da NIQ: vendas por semana por ponto de DP, já ajustado ao tamanho do mercado
 }
 COLS_MARCA_SEG = {"Markets": "mercado", "Periods": "periodo_txt", "MARCA": "marca", "SEGMENTO": "seg",
                   "Vendas (KG)": "kg", "Vendas Valor": "val",
                   "Distribuição Numerica": "dn", "Distribuição Ponderada": "dp"}
-NUM = ["kg", "val", "kg_promo", "val_promo", "dn", "dp", "tdp", "taxa"]
+NUM = ["kg", "val", "kg_promo", "val_promo", "dn", "dp", "taxa"]
 
 
 def normalizar(df, mapa, avisos, nome):
@@ -126,7 +126,7 @@ def main():
         if esperado != corte:
             sys.exit(f"ERRO: corte informado {esperado}, mas o último mês do export é {corte}.")
 
-    # UPC -> item (DN/DP = máximo entre UPCs, aproximado; TDP soma, pois é aditivo)
+    # UPC -> item (DN/DP = máximo entre UPCs, aproximado)
     n_upc = base.groupby("item").upc.nunique()
     multi = sorted(n_upc[n_upc > 1].index)
     base["emb"] = base.peso.astype(str).str.strip() + " g"
@@ -134,7 +134,7 @@ def main():
     conflito = base.groupby("item")[attr_cols].nunique().max(axis=1)
     if (conflito > 1).any():
         avisos.append(f"Itens com atributos diferentes entre UPCs (usado o mais frequente): {list(conflito[conflito > 1].index)}")
-    agg = {"kg": "sum", "val": "sum", "kg_promo": "sum", "val_promo": "sum", "dn": "max", "dp": "max", "tdp": "sum"}
+    agg = {"kg": "sum", "val": "sum", "kg_promo": "sum", "val_promo": "sum", "dn": "max", "dp": "max"}
     agg = {k: v for k, v in agg.items() if k in base.columns}
     fatos = base.groupby(["mercado", "periodo", "item"], as_index=False).agg(agg)
     fatos = giro_item(base, fatos, "mercado", avisos, "base check")
@@ -185,7 +185,8 @@ def main():
     if novo.exists():
         shutil.rmtree(novo)
     novo.mkdir(parents=True)
-    casas = {"kg": 3, "val": 2, "kg_promo": 3, "val_promo": 2, "dn": 2, "dp": 2, "tdp": 2, "giro": 3}
+    # DN, DP e giro com casas de sobra: a tela arredonda de novo (0 a 2 casas) e arredondar duas vezes desloca o último dígito
+    casas = {"kg": 3, "val": 2, "kg_promo": 3, "val_promo": 2, "dn": 4, "dp": 4, "giro": 5}
 
     dims, linhas = colunar(fatos, ["mercado", "periodo", "item"], list(agg) + (["giro"] if "giro" in fatos.columns else []), casas)
     attrs = attrs.reindex(dims["item"])
@@ -302,7 +303,7 @@ def tratar_abertura(dfs, fatos, corte, avisos):
     g = d.groupby(["nome", "periodo", "marca", "seg"], as_index=False)[["kg", "val", "kg_promo"]].sum()
     g = g[g.kg > 0]
     dims, linhas = colunar(g.rename(columns={"nome": "mercado"}), ["mercado", "periodo", "marca", "seg"],
-                           ["kg", "val", "kg_promo"], {"kg": 1, "val": 0, "kg_promo": 1})
+                           ["kg", "val", "kg_promo"], {"kg": 2, "val": 1, "kg_promo": 2})
     mercados = {n: {"pai": regras.ABERTURA[n][0], "grupo": regras.ABERTURA[n][1], "rot": regras.ABERTURA[n][2]} for n in dims["mercado"]}
     print(f"   Abertura das regionais: {len(mercados)} mercados, {len(g):,} linhas (marca × segmento × mês); "
           f"{len(fora)} mercados do export fora da lista (microáreas e recortes sobrepostos)")
@@ -362,7 +363,7 @@ def tratar_canal_itens(dfs, fatos, corte, avisos):
     g = g[g.kg > 0]
     dims, linhas = colunar(g.rename(columns={"nome": "mercado"}), ["mercado", "periodo", "item"],
                            ["kg", "val", "kg_promo", "dn", "dp"] + (["giro"] if "giro" in g.columns else []),
-                           {"kg": 1, "val": 0, "kg_promo": 1, "dn": 1, "dp": 1, "giro": 3})
+                           {"kg": 3, "val": 2, "kg_promo": 3, "dn": 3, "dp": 3, "giro": 5})
     print(f"   Canal por item: {len(dims['mercado'])} mercados, {len(g):,} linhas (item × mês)")
     return {"dims": dims, "linhas": linhas}
 

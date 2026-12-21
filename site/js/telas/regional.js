@@ -3,7 +3,7 @@
 import * as M from "../metricas.js";
 import * as fmt from "../formato.js";
 import { COR, corFab, corMarca } from "../cores.js";
-import { h, cartao, botoes, seletor, div, grafico, rec, recorteDe } from "../ui.js";
+import { h, botoes, seletor, div, grafico, rec, recorteDe } from "../ui.js";
 import { linhas, destacar } from "../graficos.js";
 import { ORDEM_SEG, janela13 } from "./categorias.js";
 import { textoSobre } from "./shareTopo.js";
@@ -267,11 +267,11 @@ export function renderRegional(raiz, B, est, setUI, setF) {
   const semDist = marca && catsTodas.length && !catsDaMarca.length ? `${marca} não tem distribuição por marca em ${nReg} na base; o gráfico mostra as demais marcas.` : null;
   const catDe = v => (catsDist.includes(v) ? v : catsDist[0]);
   const opsCat = Object.fromEntries(catsDist.map(s => [s, nome(s)]));
-  const dist = [["dn", "numérica (DN)", "rdn", "DN = % das lojas que têm a marca."], ["dp", "ponderada (DP)", "rdp", "DP = % do volume da categoria que passa por lojas que têm a marca."]].map(([k, rot, uiK, nota]) => {
+  const dist = [["dn", "numérica (DN)", "rdn", "DN = % das lojas que têm a marca."], ["dp", "ponderada (DP)", "rdp", "DP = % das vendas da categoria feitas pelas lojas que têm a marca."]].map(([k, rot, uiK, nota]) => {
     const cat = catDe(ui[uiK]), g = div("grafico g-reg");
     const el = h("section", { class: "cartao bloco" }, h("header", {}, h("h2", {}, `Evolução da distribuição ${rot} por marca`, rec(nReg, cat ? nome(cat) : R.seg))),
       catsDist.length ? h("div", { class: "controles solta" }, bt(opsCat, cat, uiK)) : null,
-      h("div", { class: "sub solta" }, `${nReg}${emCanal ? " inteira (não há distribuição por canal)" : ""} · pontos · ${meses.length} meses`), g,
+      h("div", { class: "sub solta" }, `${nota} ${nReg}${emCanal ? " inteira (não há distribuição por canal)" : ""} · pontos · ${meses.length} meses`), g,
       semDist ? h("p", { class: "nota" }, semDist) : null,
       (() => { const t = cat && M.notaExcluidos(B, marcasDist, cat); return t ? h("p", { class: "nota" }, t) : null; })());
     return { k, cat, g, el };
@@ -307,7 +307,7 @@ export function renderRegional(raiz, B, est, setUI, setF) {
   const catsEvo = cats.filter(s => ck1.get(s)?.kg > 0);
   linhas(gEvo, xs, [
     ...(catsEvo.length > 1 ? [{ nome: "Mercado total", cor: COR.anoAtual, largura: 4, rotulos: true, dados: meses.map(p => (km.get(p)?.[evM] ?? 0) / esc) }] : []),
-    ...catsEvo.map((s, i) => ({ nome: nome(s), cor: CORES_CAT[ORDEM_SEG.indexOf(s) % CORES_CAT.length], largura: 2.2, dados: meses.map(p => (segMes.get(`${p}|${s}`)?.[evM] ?? 0) / esc) })),
+    ...catsEvo.map(s => ({ nome: nome(s), cor: CORES_CAT[ORDEM_SEG.indexOf(s) % CORES_CAT.length], largura: 2.2, dados: meses.map(p => (segMes.get(`${p}|${s}`)?.[evM] ?? 0) / esc) })),
   ], fEvo, { un: evM === "val" ? unEvo.replace("R$", "") : " " + unEvo, zero: true });
 
   // séries por fabricante ou por marca: os maiores do período na região; o resto vira "Outros" só no share

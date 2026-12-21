@@ -9,7 +9,6 @@ import { blocoPreco } from "./preco.js";
 import { textoSobre } from "./shareTopo.js";
 
 export const ORDEM_SEG = M.ORDEM_SEG;
-const COR_ANOS = ["#BFBFBF", COR.anoAnt, COR.anoAtual];
 
 export const mesesAno = (ano, mm) => Array.from({ length: mm }, (_, k) => `${ano}-${String(k + 1).padStart(2, "0")}`);
 export const janela13 = (B, corte) => Array.from({ length: 13 }, (_, k) => M.deslocar(corte, k - 12)).filter(p => B.idx.periodo.has(p));

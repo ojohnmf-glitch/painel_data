@@ -23,14 +23,14 @@ const ABAS = [
 ];
 const MODOS = ["Mês", "YTD", "Últimos 3 meses", "12 meses móveis"];
 const PADRAO_F = { mercado: "T.BR", corte: "", modo: "YTD", seg: [], marca: [], emb: [], item: "", canal: [] };
-const PADRAO_UI = { det: "fab", detord: "val", detdir: "desc", cat: "FIAMBRE", evm: "nivel", rmarca: "", ito: "impacto", mx: "share", avo: "share", mvf: "m", shf: "kg", shm: "kg", rev: "kg", rsg: "fab", rsm: "kg", rpg: "fab", rdn: "", rdp: "", rab: "", csm: "kg", cpg: "marca", crv: "", evb: "", cng: "fab", cxc: "", cxr: "", cpc: "", mcv: "kg", mrv: "kg", mpa: "1", itv: "", cmp: "", cmm: "kg", mkc: "", mkd: "marca", mkm: "", mkv: "kg", vmx: "kg", de: "" };
+const PADRAO_UI = { det: "fab", detord: "val", detdir: "desc", cat: "FIAMBRE", evm: "nivel", rmarca: "", ito: "impacto", mx: "share", avo: "share", mvf: "m", shf: "kg", shm: "kg", rev: "kg", rsg: "fab", rsm: "kg", rpg: "fab", rdn: "", rdp: "", rab: "", csm: "kg", crv: "", evb: "", cng: "fab", cxc: "", cxr: "", cpc: "", mcv: "kg", mrv: "kg", mpa: "1", itv: "", cmp: "", cmm: "kg", mkc: "", mkd: "marca", mkm: "", mkv: "kg", vmx: "kg", de: "" };
 const LISTAS = new Set(["seg", "marca", "emb", "canal"]);
 
 let B = null;
 let maisFiltros = false;
 let filtrosAbertos = false; // celular: os filtros ficam recolhidos atrás do botão "Filtros" (não vai para o endereço)
 const MODO_CURTO = { "Mês": "só o mês", "YTD": "YTD", "Últimos 3 meses": "3 meses", "12 meses móveis": "12 meses" };
-const ROT_MODO = { "Mês": "Só o mês", "YTD": "Acumulado do ano (YTD)", "Últimos 3 meses": "Últimos 3 meses", "12 meses móveis": "Últimos 12 meses" };
+const ROT_MODO = { "Mês": "Só o mês", "YTD": "Acumulado (YTD)", "Últimos 3 meses": "Últimos 3 meses", "12 meses móveis": "Últimos 12 meses" };
 const est = { aba: "overview", f: { ...PADRAO_F }, ui: { ...PADRAO_UI } };
 
 // ---------- URL ----------

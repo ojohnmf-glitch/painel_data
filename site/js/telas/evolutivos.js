@@ -2,7 +2,7 @@
 import * as M from "../metricas.js";
 import * as fmt from "../formato.js";
 import { COR, corMarca } from "../cores.js";
-import { h, seletor, cartao, div, rec, recorteDe } from "../ui.js";
+import { h, seletor, div, rec, recorteDe } from "../ui.js";
 import { linhas } from "../graficos.js";
 
 const METRICAS = { nivel: "Volume (t)", share: "Share volume", preco: "Preço R$/kg", promo: "% volume em promoção" };

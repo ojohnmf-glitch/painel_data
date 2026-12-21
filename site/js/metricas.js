@@ -60,8 +60,9 @@ export function contexto(B, f) {
   const embs = f.emb.length ? new Set(f.emb) : null;
   let itens = null;
   if (f.item.trim()) {
-    const q = f.item.trim().toUpperCase();
-    itens = new Set(B.dims.item.map((n, i) => (n.includes(q) ? i : -1)).filter(i => i >= 0));
+    // todos os termos precisam aparecer no nome, em qualquer ordem ("kitut 320" acha KITUT … 320G)
+    const termos = f.item.trim().toUpperCase().split(/\s+/);
+    itens = new Set(B.dims.item.map((n, i) => (termos.every(t => n.includes(t)) ? i : -1)).filter(i => i >= 0));
   }
   const base = { mercados: [f.mercado], meses, segs, marcas, embs, itens };
   // categoria (denominador do share): sem marca e sem item; a embalagem filtrada vale para os dois lados (share dentro da embalagem)
@@ -161,21 +162,6 @@ export function efeitos(f1, f0, c1, c0) {
   const s1 = f1 / c1, s0 = f0 / c0;
   return { share: s1 * 100, dshare: (s1 - s0) * 100, dmerc: (c1 / c0 - 1) * 100, porMercado: s0 * (c1 - c0), porShare: c1 * (s1 - s0) };
 }
-
-/** Ponte de share entre categorias: Δ share total = Σ peso0·Δshare da categoria (desempenho) + Σ share1·Δpeso (mix). Exata.
- *  linhas: [{k, f1, f0, c1, c0}] */
-export function ponteCategorias(linhas) {
-  const T1 = linhas.reduce((s, l) => s + l.c1, 0), T0 = linhas.reduce((s, l) => s + l.c0, 0);
-  if (!(T1 > 0) || !(T0 > 0)) return null;
-  let mix = 0;
-  const perf = linhas.map(l => {
-    const w1 = l.c1 / T1, w0 = l.c0 / T0, s1 = l.c1 > 0 ? l.f1 / l.c1 : 0, s0 = l.c0 > 0 ? l.f0 / l.c0 : 0;
-    mix += s1 * (w1 - w0) * 100;
-    return { k: l.k, v: w0 * (s1 - s0) * 100 };
-  });
-  return { perf, mix, s0: (linhas.reduce((s, l) => s + l.f0, 0) / T0) * 100, s1: (linhas.reduce((s, l) => s + l.f1, 0) / T1) * 100 };
-}
-
 
 /** Aviso para blocos de DN/DP por marca: a distribuição vem do export marca × segmento, que inclui os itens excluídos das vendas pela regra do check. */
 export function notaExcluidos(B, marcas, seg) {

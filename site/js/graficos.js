@@ -1,6 +1,5 @@
 // Gráficos reutilizáveis (ECharts). Formatação sempre pt-BR via fmtV.
 import { grafico, h, degrade } from "./ui.js";
-import { COR } from "./cores.js";
 import { desanotar } from "./exportar.js";
 
 const eixoCat = (dados, extra = {}) => ({ type: "category", data: dados, axisTick: { show: false }, axisLabel: { fontSize: 12.5, interval: 0, ...extra } });

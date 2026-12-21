@@ -118,16 +118,12 @@ table.matriz td small { color: #3A4254; }
 .bloco { min-width: 0; display: flex; flex-direction: column; }
 .bloco.larga { grid-column: 1 / -1; }
 .lado { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.g-meia { height: 250px; }
 .g-alta { height: 330px; }
 .g-alta2 { height: 460px; }
 .sinais { list-style: none; margin: 0; padding: 0; font-size: 13.5px; line-height: 1.5; display: flex; flex-direction: column; gap: 8px; }
 .sinais li { background: var(--painel); border-radius: 10px; padding: 10px 12px; border-left: 3px solid var(--acento); }
 .lista { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.55; }
 .lista li { margin-bottom: 5px; }
-.defs { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; font-size: 13px; }
-.defs dt { font-weight: 500; color: var(--suave); }
-.defs dd { margin: 0; }
 
 /* ---------- tela de senha ---------- */
 .login { max-width: 380px; margin: 56px auto; display: flex; flex-direction: column; gap: 14px; }
@@ -190,15 +186,13 @@ table.itens td { padding: 8px; }
 .share-topo .leg { flex: 1; display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; font-size: 12.5px; color: #3A4254; }
 .share-topo .leg span { display: inline-flex; align-items: center; gap: 5px; }
 .share-topo .leg i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-.share-topo .leg small { color: var(--suave); margin-left: auto; }
+.share-topo .leg small { color: var(--suave); margin-left: auto; font-size: 12.5px; }
 .share-topo .bloco header { margin-bottom: 4px; }
 .share-topo .bloco h2 { font-size: 14px; font-weight: 600; }
 @media (max-width: 900px) {
   .share-topo { grid-template-columns: 1fr; }
 }
 .caixas-share .tile-rot small { font-weight: 400; }
-.veredito { margin: 0 0 8px; font-size: 14.5px; }
-.veredito b.sobe { color: var(--sobe); } .veredito b.desce { color: var(--desce); }
 .fecha { margin: 8px 0 0; font-size: 12.5px; color: var(--suave); }
 .fecha b { color: var(--texto); }
 .caixas-share { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(0, 5fr); gap: 14px; margin-bottom: 14px; }
@@ -240,23 +234,6 @@ table.dist tr.rival td.txt { font-weight: 400; }
 
 /* ---------- Concorrência ---------- */
 .ponto { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
-
-/* ---------- Visão geral: quem ganha e quem perde ---------- */
-.mov { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1fr) minmax(0, 1.1fr); gap: 0; }
-.mov.dois { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.mov-painel { padding: 0 18px; border-left: 1px dashed var(--borda); min-width: 0; }
-.mov-painel:first-child { padding-left: 0; border-left: 0; }
-.mov-painel:last-child { padding-right: 0; }
-.mov-painel h3 { margin: 0; font-size: 14px; font-weight: 700; }
-.mov-painel .sub { font-size: 12px; color: var(--suave); margin: 2px 0 6px; }
-.mov-painel .grafico { height: auto; }
-.mov-leg { white-space: nowrap; }
-.mov-leg i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin: 0 4px 0 8px; }
-@media (max-width: 1000px) {
-  .mov, .mov.dois { grid-template-columns: 1fr; gap: 16px; }
-  .mov-painel { padding: 14px 0 0; border-left: 0; border-top: 1px dashed var(--borda); }
-  .mov-painel:first-child { padding-top: 0; border-top: 0; }
-}
 
 /* ---------- Regionais: matriz com duas leituras ---------- */
 table.matriz.clicavel td[role=button] { cursor: pointer; }
@@ -310,40 +287,12 @@ table.avancos tr.clicavel:focus-visible td { background-color: var(--acento-suav
 .regioes button[aria-pressed="true"] { background: var(--marinho); border-color: var(--marinho); color: #fff; font-weight: 700; }
 .regioes small { font-size: 11.5px; color: var(--suave); margin-left: 6px; }
 @media (max-width: 700px) { .regioes { flex-wrap: nowrap; overflow-x: auto; padding-left: 12px; padding-right: 12px; } .regioes button, .regioes .rot { flex: none; } .regioes small { display: none; } }
-
-/* ---------- Leitura rápida ---------- */
-.lr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-.lr-col { min-width: 0; background: var(--painel); border-radius: 12px; padding: 12px 12px 10px; border-top: 3px solid var(--borda); display: flex; flex-direction: column; gap: 6px; }
-.lr-col.sobe { border-top-color: var(--sobe); } .lr-col.desce { border-top-color: var(--desce); } .lr-col.neutro { border-top-color: var(--acento); }
-.lr-col h3 { margin: 0; font-size: 14px; font-weight: 700; }
-.lr-col .sub { font-size: 11.5px; color: var(--suave); margin-bottom: 4px; }
-.lr-linha { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; align-items: center; width: 100%; text-align: left; padding: 8px 10px; border: 0; border-radius: 10px; background: var(--cartao); font: inherit; color: var(--texto); cursor: pointer; box-shadow: var(--sombra); }
-.lr-linha:hover, .lr-linha:focus-visible { outline: 2px solid var(--acento); outline-offset: -2px; }
-.lr-nome { font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
-.lr-linha small { grid-column: 1 / -1; font-size: 11.5px; color: var(--suave); }
-.lr-vazio { margin: 4px 0; font-size: 12.5px; color: var(--suave); }
-.lr-link { align-self: flex-start; margin-top: auto; padding: 4px 0 0; border: 0; background: none; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--acento); cursor: pointer; }
-.lr-link:hover { text-decoration: underline; }
-.lr-pe { margin: auto 0 0; padding-top: 4px; font-size: 11.5px; color: var(--suave); }
-@media (max-width: 1100px) { .lr { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 700px) { .lr { grid-template-columns: 1fr; } }
 .caixas-share .pilha .tile-linha { flex-direction: column; align-items: flex-start; gap: 4px; }
 .caixas-share .pilha .tile-dica { margin-top: 6px; }
-
-/* ---------- bloco recolhível (análise detalhada) ---------- */
-details.recolhe > summary { list-style: none; cursor: pointer; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-details.recolhe > summary::-webkit-details-marker { display: none; }
-details.recolhe > summary::before { content: "▸"; color: var(--acento); font-size: 14px; }
-details.recolhe[open] > summary::before { content: "▾"; }
-details.recolhe > summary h2 { margin: 0; font-size: 16px; font-weight: 700; }
-details.recolhe > summary .sub { font-size: 12px; color: var(--suave); margin-left: auto; }
-details.recolhe[open] > summary { margin-bottom: 12px; }
 .titulo-secao.primeira { margin-top: 4px; padding-top: 0; border-top: 0; }
 
 /* Visão geral — mercado total */
 .mercado-total { margin-bottom: 14px; }
-.mercado-total .mini { min-width: 0; }
-.mercado-total .mini h3 { margin: 0 0 2px; font-size: 13.5px; font-weight: 600; color: var(--texto); }
 .mercado-total .legenda { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 2px 0 10px; font-size: 12.5px; color: var(--suave); }
 .mercado-total .leg { display: inline-flex; align-items: center; gap: 6px; }
 .mercado-total .leg i { width: 12px; height: 12px; border-radius: 3px; flex: none; }
@@ -363,22 +312,11 @@ details.recolhe[open] > summary { margin-bottom: 12px; }
 .tiles5 .chip { white-space: normal; }
 @media (max-width: 1100px) { .tiles5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 700px) { .tiles5 { grid-template-columns: 1fr 1fr; } }
-.faixa-ir { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; width: 100%; margin: 0 0 14px; padding: 13px 20px; border: 0; border-radius: 999px;
-  background: linear-gradient(90deg, #1F3FA8, var(--marinho)); color: #fff; font: inherit; font-size: 15px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
-.faixa-ir span { font-size: 12.5px; font-weight: 400; letter-spacing: 0; text-transform: none; opacity: .85; }
-.faixa-ir:hover { filter: brightness(1.12); }
 .grade2 > .larga { grid-column: 1 / -1; min-width: 0; }
 .grade2 > .larga > .cartao { margin: 0; }
 .g-reg { height: 290px; }
 .sub.solta { font-size: 12px; color: var(--suave); margin: -4px 0 6px; }
 .controles.solta { margin: 0 0 8px; }
-.abertura-fim { margin-top: 14px; }
-.ab-fatos { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 2px 0 12px; }
-.ab-fato { background: var(--painel); border-radius: 12px; padding: 10px 14px; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.ab-fato span { font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--suave); }
-.ab-fato b { font-size: 15px; }
-.ab-fato em { font-style: normal; font-size: 18px; font-weight: 700; }
-.ab-fato em.sobe { color: var(--sobe); } .ab-fato em.desce { color: var(--desce); }
 table.ab td { padding-top: 9px; padding-bottom: 9px; }
 table.ab td.txt small { color: var(--suave); font-weight: 400; }
 table.ab tr.fraco td { color: var(--suave); }
@@ -426,13 +364,12 @@ table.matriz tr.sub td { padding: 4px; font-size: 11.5px; }
 /* ---------- padronização de fontes (15/12/2026): mesma escala em todas as abas, puxada pela Visão geral ----------
    título de cartão 16/700 · título de seção 18/700 · rótulo de caixa 14,5/700 escuro · número de caixa 30 (26 nas faixas de 5)
    · corpo e tabela 13,5 · apoio (subtítulo, nota, cabeçalho de tabela, chip) 12,5 */
-.bloco h2, .share-topo .cab h2, .share-topo .bloco h2, details.recolhe > summary h2, .caixas-share .cats-rot, .caixas-share .pilha .tile-rot { font-size: 16px; font-weight: 700; }
-.mov-painel h3, .lr-col h3, .mercado-total .mini h3 { font-size: 14.5px; font-weight: 700; }
+.bloco h2, .share-topo .cab h2, .share-topo .bloco h2, .caixas-share .cats-rot, .caixas-share .pilha .tile-rot { font-size: 16px; font-weight: 700; }
 .tile-rot, .tiles5 .tile-rot { font-size: 14.5px; font-weight: 700; color: var(--texto); line-height: 1.3; }
 .tile-rot small, .tiles5 .tile-rot small, .caixas-share .pilha .tile-rot small { display: block; font-size: 12.5px; font-weight: 400; color: var(--suave); }
 .caixas-share .tile.menor .tile-rot { font-size: 13.5px; }
 .tile-num { font-size: 30px; } .tiles5 .tile-num { font-size: 26px; } .caixas-share .pilha .tile-num { font-size: 34px; } .caixas-share .tile.menor .tile-num { font-size: 22px; }
-.sub, .sub.solta, .share-topo .cab .sub, details.recolhe > summary .sub, .mov-painel .sub, .lr-col .sub, .controles .rot, .rot-sel, .dica-abre, .mx-leg, .regra, .fecha { font-size: 12.5px; }
+.sub, .sub.solta, .share-topo .cab .sub, .controles .rot, .rot-sel, .dica-abre, .mx-leg, .regra, .fecha { font-size: 12.5px; }
 .nota, .tile-dica, .tiles5 .tile-dica, .caixas-share .tile.menor .tile-dica { font-size: 12.5px; }
 .chip, .tiles5 .chip, table.compacta .chip { font-size: 12.5px; }
 .botoes button, .cartao select, .btn-sec, .titulo-secao select { font-size: 13px; }
@@ -465,7 +402,7 @@ table.matriz tr.sub th[scope=row], table.matriz tr.sub td { font-size: 13px; } t
 table.det th, table.compacta th, table.itens thead tr.grupos th { font-size: 13px; }
 table.abertura tr.grupo td, .ab-barra b { font-size: 13.5px; }
 .share-topo .leg, .mercado-total .legenda, .mx-leg { font-size: 13px; }
-.ab-fato span, .lr-linha small, .lr-pe, .regioes small, .painel .op.rotulo, .share-topo .visao { font-size: 12.5px; }
+.regioes small, .painel .op.rotulo, .share-topo .visao { font-size: 12.5px; }
 .filtros label, .filtros .campo { font-size: 12px; } .regioes .rot { font-size: 12px; }
 .par-mercado { align-items: stretch; }
 .mx-leg { margin: 0 0 10px; } .mx-leg .mx-leg-txt { margin: 0 8px 0 0; }
@@ -525,7 +462,6 @@ dialog.caixa > footer .sub { font-size: 12px; color: var(--suave); } .acoes-caix
 dialog.caixa .btn-sec { height: 36px; padding: 0 16px; } dialog.caixa .btn-sec:disabled { opacity: .5; cursor: default; }
 table.dados-graf th i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
 table.dados-graf thead th { position: sticky; top: 0; background: var(--cartao); }
-button.ligacao { padding: 0; border: 0; background: none; font: inherit; font-size: 12.5px; color: var(--suave); text-decoration: underline; cursor: pointer; }
 /* Exportar: modo de seleção na própria tela (clicar nos gráficos e tabelas) */
 body.escolhendo { padding-bottom: 96px; }
 body.escolhendo .exp-alvo { position: relative; cursor: pointer; outline: 2px dashed #B9C2D6; outline-offset: 5px; border-radius: 10px; transition: outline-color .12s, background-color .12s; }
@@ -544,7 +480,19 @@ body.escolhendo .ver-tabela, body.escolhendo #conteudo button, body.escolhendo #
 .exp-barra button { height: 36px; padding: 0 14px; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 .exp-barra .exp-leve { border: 1.5px solid rgba(255,255,255,.45); background: transparent; color: #fff; } .exp-barra .exp-leve:hover { background: rgba(255,255,255,.14); }
 .exp-barra .exp-acao { border: 1.5px solid #fff; background: #fff; color: var(--marinho); } .exp-barra .exp-acao:hover { background: #E6E9F0; }
-@media (max-width: 700px) { body.escolhendo { padding-bottom: 170px; } .exp-barra { padding: 10px 12px; } .exp-barra button { padding: 0 10px; } }
+.exp-barra .exp-c { display: none; }
+/* celular: barra em duas linhas (instrução + contagem, depois os botões lado a lado) e o Cancelar vira ✕ no canto */
+@media (max-width: 700px) {
+  body.escolhendo { padding-bottom: 124px; }
+  .exp-barra { display: block; padding: 9px 12px calc(9px + env(safe-area-inset-bottom, 0px)); }
+  .exp-barra .exp-l { display: none; } .exp-barra .exp-c { display: inline; }
+  .exp-barra .exp-txt { display: block; font-size: 12.5px; padding-right: 46px; line-height: 1.35; } .exp-barra .exp-txt strong { display: block; font-size: 14px; }
+  .exp-barra .exp-aviso { display: block; font-size: 12.5px; }
+  .exp-barra .exp-botoes { flex-wrap: nowrap; gap: 6px; margin-top: 8px; }
+  .exp-barra .exp-botoes button { flex: 1 1 0; min-width: 0; height: 42px; padding: 0 6px; font-size: 13.5px; }
+  .exp-barra .exp-botoes .exp-acao { flex-grow: 1.5; }
+  .exp-barra .exp-botoes .exp-sair { position: absolute; top: 8px; right: 10px; flex: none; width: 38px; height: 38px; padding: 0; font-size: 16px; border-radius: 50%; }
+}
 #folha-pdf { display: none; }
 @media print {
   @page { size: A4 landscape; margin: 10mm; }
@@ -734,4 +682,14 @@ table.idx-preco td.base small, table.idx-preco td.vazia { color: var(--suave); }
   .caixas-share.com-cresc .cresc .cats-grade { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .caixas-share.com-cresc .cresc .cats-grade > .tile { grid-column: auto; }
   .caixas-share.com-cresc .cresc .tile.menor .tile-num { font-size: 19px; }
+}
+
+/* ---------- celular (21/12/2026, auditoria): área de toque e letra mínima ---------- */
+@media (pointer: coarse), (max-width: 700px) {
+  .botoes button { min-height: 36px; }
+  .cmp-ficha button { width: 36px; height: 36px; }
+  details.cols summary { min-height: 36px; }
+}
+@media (max-width: 700px) {
+  .caixas-share .tile.menor .chip, .caixas-share .tile.menor .tile-dica, .caixas-share.com-cresc .tile.menor .chip, .tiles5 .chip, .tiles5 .tile-dica, .tiles5 .tile-rot small, .nota, .rodape { font-size: 12px; }
 }

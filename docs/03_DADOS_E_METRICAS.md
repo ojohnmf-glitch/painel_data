@@ -69,7 +69,7 @@ Formato colunar com dicionários, para ficar pequeno (meta: < 3 MB no total) e r
 Comparações: mês vs mês anterior; mês vs mesmo mês ano anterior; YTD vs YTD anterior; média 3 meses; 12 meses móveis.
 
 ## 5. Sinais do mês (motor de regras, mesmos limiares do check)
-Gerar no Python (`scripts/sinais.py`) e gravar em `site/data/sinais.json`; o JS só exibe.
+Gerar no Python (`scripts/sinais.py`) e gravar em `build/sinais.json`. Desde 21/12/2026 o arquivo não é mais publicado nem baixado pelo navegador: nenhuma tela o usa (o cartão de sinais saiu em rodadas anteriores). Para voltar a usar, incluir "sinais" em `ARQUIVOS` de `scripts/cifrar.py` e em `carregar()` de `site/js/dados.js`.
 Limiares: DP ±3 pontos, DN ±2, preço ±8% vs categoria, promo ±5 pp, share mensal ±1,5 pp, share YTD ±1 pp.
 Padrões (frases descritivas, nunca causais): "ganha share com expansão de distribuição", "perde share com repasse acima
 da categoria", troca interna entre marcas Friboi ("compensada por"), "mercado em alta e Friboi perdendo share",
@@ -115,3 +115,10 @@ Falha = não publica.
   `regras.ABERTURA`, com as mesmas exclusões e só itens que existem em `fatos.json`. Colunas: kg, valor, kg em promoção (soma), DN e DP (máximo), giro.
   Cifrado como os demais (`canal_itens.enc`) e carregado sob demanda pelo navegador (`carregarCanalItens()` em `site/js/dados.js`).
 
+- **Casas decimais gravadas (auditoria de 21/12/2026)**: o navegador soma e divide o que vem do Python e só arredonda na hora de mostrar; por isso os
+  arquivos guardam mais casas do que a tela exibe (kg com 3, valor com 2, DN/DP com 3 ou 4, giro com 5). Com menos casas o número era arredondado duas vezes
+  e, em item pequeno ou em recorte de canal, a última casa da tela podia diferir do export NIQ. A coluna de TDP saiu dos arquivos (nenhuma tela usa).
+- **Conceitos conferidos nas colunas do próprio export NIQ (21/12/2026)**: preço médio = valor ÷ kg; preço promocionado = valor em promoção ÷ kg em promoção;
+  kg em promoção + kg sem promoção = kg; DN e DP entre 0 e 100; taxa de vendas em valor ÷ taxa de vendas em kg = preço; variação de preço da NIQ = preço do mês ÷
+  preço de 12 meses antes − 1. Não havia manual/glossário NIQ disponível no projeto: as definições de DN ("% das lojas que têm o item") e DP ("% das vendas da
+  categoria feitas pelas lojas que têm o item") são as usuais da NIQ e ficam como [a confirmar com o manual da NIQ].

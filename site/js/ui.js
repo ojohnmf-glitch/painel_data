@@ -47,6 +47,9 @@ export const grafico = (el, opcao) => {
   const ch = echarts.getInstanceByDom(el) || echarts.init(el, "painel", { renderer: "canvas" });
   // _exp = dados só para "ver em tabela" e exportação (título extra, formato, escala); não vai para o ECharts
   const { _exp, ...opc } = opcao;
+  // gráfico sem nenhum ponto (ex.: preço com menos de 1 t em todos os meses do canal): diz isso em vez de ficar em branco
+  const temPonto = [opc.series ?? []].flat().some(s => (s.data ?? []).some(d => (d && typeof d === "object" && !Array.isArray(d) ? d.value : d) != null));
+  if (!temPonto) opc.graphic = { type: "text", left: "center", top: "middle", silent: true, style: { text: "Sem dado para mostrar neste recorte", fill: "#5B6478", fontSize: 13.5 } };
   ch.setOption({ animation: false, textStyle: { fontFamily: "Inter, Segoe UI, system-ui, sans-serif" }, ...opc }, true);
   anotar(el, opcao);
   return ch;

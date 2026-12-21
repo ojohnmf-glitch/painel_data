@@ -916,3 +916,14 @@ folga de cada bloco); aumentado só onde não gera sobreposição, quebra de lin
   "Comparar SKUs do mercado" subiu para logo abaixo da tabela, antes do gráfico de contribuição; ganhou a coluna Giro e a métrica Giro no mês a mês.
   **Filtro Canal ativo na aba**, inclusive em Brasil (autosserviço, cash & carry e formatos): tabela, comparador e gráfico passam a ler `canal_itens` (item × submercado × mês), que só é baixado na primeira vez que o filtro é usado na aba. Share = item ÷ categoria no mesmo recorte. Com mais de um recorte marcado, volume, share, preço e promoção somam; DP, DN e giro ficam em branco (distribuição não se soma). Aviso no topo da aba diz o recorte em uso.
 - **Visão geral (22/12/2026)**: nos dois gráficos "Crescimento da categoria (%)" a linha de soma chama "Todas as categorias" (antes "Mercado total"). Caixas "Share volume" e "Share valor" sem a linha "era …". Caixas de share por categoria menores. Nova caixa **"Crescimento em volume (%)"** na mesma linha, com Mercado total, foco (Friboi ou a marca filtrada) e Concorrência (mercado menos o foco), no período do filtro contra o mesmo período do ano anterior; embaixo de cada número, a mesma variação em valor. Segue os filtros de regional, categoria e embalagem.
+- **Auditoria completa (21/12/2026)**: números de todas as abas conferidos contra os exports NIQ brutos por um cálculo independente (6 abas no recorte padrão + 28 recortes
+  com regional, período, categoria, marca, embalagem e canal); as diferenças que havia eram de última casa decimal, por arredondamento duplo, e saíram com a
+  regra de casas do doc 03. Filtros: cada campo acionado pela interface em cada aba (regional, mês, período, categoria, marca, canal, embalagem, item e os botões
+  internos dos cartões), sem erro de tela.
+  - Gráfico sem nenhum ponto (ex.: preço de um canal com menos de 1 t em todos os meses) mostra "Sem dado para mostrar neste recorte" em vez de ficar em branco (`grafico()`).
+  - Busca por item (filtro "buscar item"): todos os termos precisam aparecer no nome, em qualquer ordem; antes só achava o trecho exato.
+  - Regionais: a definição de DN e DP fica na linha de apoio dos gráficos de distribuição.
+  - Campo Período: rótulo "Acumulado (YTD)" (o anterior saía cortado).
+  - Celular: a barra do Exportar cabe em duas linhas (instrução "Toque nos gráficos e tabelas que quer levar" + contagem; botões Todos, Limpar, PowerPoint, PDF lado a lado;
+    Cancelar vira ✕ no canto); botões de alternância e o "×" do comparador com área de toque maior; notas pequenas com no mínimo 12 px.
+  - Limpeza: regras de CSS de 20 classes que nenhuma tela usa mais, importações e funções sem uso, a chave `cpg` do endereço e o download de `sinais` (nenhuma tela usava).
