@@ -51,7 +51,28 @@
           antigo.after(novo);
         })]);
     } catch { /* sem rede: segue com o que estiver guardado */ }
-    await import("./js/app.js");
+    // Logo depois de uma publicação, o navegador (ou a rede do GitHub) pode entregar arquivos de duas versões misturados: o código não abre e a tela
+    // ficava só com o título, sem login e sem aviso. Aqui: busca tudo de novo sem usar o que está guardado e recarrega uma vez; se ainda falhar, explica.
+    const MARCA = "painel.recarga";
+    const guardado = (fn, padrao = null) => { try { return fn(); } catch { return padrao; } };
+    try {
+      await import("./js/app.js");
+      guardado(() => sessionStorage.removeItem(MARCA));
+    } catch (e) {
+      console.error(e);
+      if (!guardado(() => sessionStorage.getItem(MARCA))) {
+        guardado(() => sessionStorage.setItem(MARCA, "1"));
+        await Promise.allSettled([...vistos].map(u => fetch(u, { cache: "reload" })));
+        location.reload();
+      } else {
+        guardado(() => sessionStorage.removeItem(MARCA));
+        const aviso = document.createElement("div");
+        aviso.className = "cartao vazio";
+        aviso.textContent = "O painel acabou de ser atualizado e este navegador recebeu arquivos de duas versões. Aguarde alguns minutos e recarregue a página "
+          + "(no computador, Ctrl + F5; no celular, feche e abra de novo).";
+        document.getElementById("conteudo").replaceChildren(aviso);
+      }
+    }
   </script>
 </body>
 </html>

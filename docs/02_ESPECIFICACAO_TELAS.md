@@ -1081,3 +1081,9 @@ Os valores de referência do teste de regressão não ficam neste documento nem 
   independentes; soma de participações, marca × fabricante, Brasil × 7 regionais, abertura e itens por canal × fatos; os 15 indicadores de referência do corte de nov/26 (na base e na tela);
   varredura de todos os filtros nas cinco abas (regionais, categorias, marcas próprias e concorrentes, canais, gramaturas, quatro períodos e combinações); navegação, voltar, exportação
   e recortes sem dado; 1366, 1024, 768 e 390 px; entrada com o acesso extra (mesmas abas e mesmos dados do acesso principal — não há perfil com visão reduzida).
+- **Categorias, dois acertos (21/12/2026, mesma revisão)**: o indicador de variação de volume mostra "Demais marcas" no lugar de "Concorrência" quando há marca filtrada
+  (igual à Visão geral); e a nota "Outros" do gráfico de share por marca em anos passa a usar o mesmo período das barras (acumulado do ano até o mês de corte), com
+  a lista de marcas e o percentual iguais ao pedaço "Outros" da última barra, qualquer que seja o filtro Período.
+- **Abertura depois de uma publicação (21/12/2026)**: se o navegador receber arquivos de duas versões misturados (logo após publicar), o código não abre. Antes a tela ficava
+  só com o título, sem login e sem aviso. Agora `site/index.html` busca tudo de novo sem usar o que está guardado e recarrega uma vez; se ainda falhar, mostra um aviso
+  pedindo para aguardar alguns minutos e recarregar.
