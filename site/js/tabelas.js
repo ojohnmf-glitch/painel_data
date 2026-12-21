@@ -63,7 +63,7 @@ function controle(w, t, cols, chave) {
   const caixas = cols.map(x => { const i = el("input", { type: "checkbox" }); i.checked = !(ocultas[chave] ?? []).includes(x.id); return { x, i }; });
   const atualizar = () => {
     const fora = caixas.filter(y => !y.i.checked);
-    if (fora.length) ocultas[chave] = fora.map(y => y.x.id); else delete ocultas[chave];
+    if (fora.length || w.dataset.ocultar) ocultas[chave] = fora.map(y => y.x.id); else delete ocultas[chave]; // com colunas ocultas de fábrica, "mostrar todas" fica gravado como lista vazia
     gravar();
     aplicar(t, new Set(fora.map(y => y.x.k)));
     conta.textContent = fora.length ? ` · ${fora.length} oculta${fora.length > 1 ? "s" : ""}` : "";
@@ -91,6 +91,8 @@ export function marcarRolagem(raiz = document) {
     if (cols.length) {
       const base = `${aba()}|${w.dataset.cols || titulo(w)}`, n = ordem.get(base) ?? 0, chave = `${base}|${n}`;
       ordem.set(base, n + 1);
+      // colunas complementares: a tabela pode nascer com algumas ocultas (data-ocultar="Rótulo 1|Rótulo 2"); vale até o usuário mexer no link "Colunas"
+      if (ocultas[chave] === undefined && w.dataset.ocultar) { const pad = w.dataset.ocultar.split("|"); ocultas[chave] = cols.filter(x => pad.includes(x.rot)).map(x => x.id); }
       const fora = new Set(cols.filter(x => (ocultas[chave] ?? []).includes(x.id)).map(x => x.k));
       if (fora.size || t.querySelector(".col-oculta, [data-span0]")) aplicar(t, fora); // linhas novas (busca, ordenação) também recebem a escolha
       controle(w, t, cols, chave);

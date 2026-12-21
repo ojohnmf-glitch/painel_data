@@ -25,15 +25,17 @@ export function linhas(el, xs, series, fmtV, opc = {}) {
     if (vs.some((v, i) => i && v - vs[i - 1] < faixa * 0.07 && v - vs[i - 1] >= faixa * 0.01)) apertados++;
   });
   const largura = el.clientWidth || el.parentElement?.clientWidth || 600;
-  const modo = opc.semRotuloFim ? "nenhum" : faixa > 0 && apertados <= comDado * 0.15 && largura / Math.max(xs.length, 1) >= 38 ? "todos" : "pontas";
+  // opc.rotulosDe(série): só as séries indicadas levam rótulo em todos os meses; as outras, só nas pontas (menos números sobrepostos)
+  const modo = opc.semRotuloFim ? "nenhum" : opc.rotulosDe ? "pontas" : faixa > 0 && apertados <= comDado * 0.15 && largura / Math.max(xs.length, 1) >= 38 ? "todos" : "pontas";
   const pri = s => s.dados.findIndex(v => v != null), ult = s => s.dados.findLastIndex(v => v != null);
+  const cheio = s => !!opc.rotulosDe && opc.rotulosDe(s) && largura / Math.max(xs.length, 1) >= 38;
   const FOLGA = modo === "pontas" ? 40 : 0; // faixa entre os números do eixo e o gráfico, para os rótulos do primeiro mês
   const rot = { show: true, fontSize: opc.fonte ?? 12.5, fontWeight: 600, color: "#1D2433", textBorderColor: "#fff", textBorderWidth: 3 };
   const ch = grafico(el, {
     _exp: opc._exp,
-    grid: { left: 44 + FOLGA, right: modo === "nenhum" ? 14 : 54, top: modo === "todos" ? 48 : 34, bottom: opc.zoom ? 56 : 24 },
+    grid: { left: 44 + FOLGA, right: modo === "nenhum" ? 14 : 54, top: modo === "todos" ? 48 : opc.rotulosDe ? 46 : 34, bottom: opc.zoom ? 56 : 24 },
     legend: { top: 0, type: "scroll", itemWidth: 14, itemHeight: 8, textStyle: { fontSize: 12.5 } },
-    tooltip: { trigger: "axis", valueFormatter: v => (v == null ? "—" : fmtV(v) + (opc.un ?? "")) },
+    tooltip: { trigger: "axis", ...(opc.dica ? { formatter: opc.dica } : { valueFormatter: v => (v == null ? "—" : fmtV(v) + (opc.un ?? "")) }) },
     xAxis: { ...eixoCat(xs, { interval: "auto" }), boundaryGap: false },
     yAxis: eixoVal(comUn(fmtV, opc.unEixo), { scale: !opc.zero, min: opc.min, max: opc.max, axisLabel: { fontSize: 12.5, margin: 8 + FOLGA, formatter: v => comUn(fmtV, opc.unEixo)(v) } }),
     dataZoom: opc.zoom ? [{ type: "slider", height: 18, bottom: 6 }, { type: "inside" }] : undefined,
@@ -41,11 +43,11 @@ export function linhas(el, xs, series, fmtV, opc = {}) {
     series: series.map(s => ({
       name: s.nome, type: "line", connectNulls: false, symbolSize: 4,
       // no modo "pontas" o rótulo do primeiro mês fica à esquerda do ponto e o do último à direita
-      data: modo === "pontas" ? s.dados.map((v, k) => (k === pri(s) && k !== ult(s) ? { value: v, label: { position: "left" } } : v)) : s.dados,
+      data: modo === "pontas" ? s.dados.map((v, k) => (k === pri(s) && k !== ult(s) ? { value: v, label: { position: "left" } } : cheio(s) && k !== ult(s) ? { value: v, label: { position: "top", distance: 6 } } : v)) : s.dados,
       lineStyle: { width: s.largura ?? 2, color: s.cor, type: s.tracejado ? "dashed" : "solid", opacity: s.opacidade ?? 1 }, itemStyle: { color: s.cor, opacity: s.opacidade ?? 1 }, z: s.opacidade != null && s.opacidade < 1 ? 1 : 3,
       areaStyle: s.area ? degrade(s.cor, 0.2) : undefined, showSymbol: !s.semPontos,
       label: modo === "todos" ? { ...rot, position: "top", distance: 6, formatter: p => (p.value == null ? "" : fmtV(p.value)) }
-        : modo === "pontas" ? { ...rot, position: "right", formatter: p => (p.value == null || (p.dataIndex !== pri(s) && p.dataIndex !== ult(s)) ? "" : fmtV(p.value)) }
+        : modo === "pontas" ? { ...rot, position: "right", formatter: p => (p.value == null || (!cheio(s) && p.dataIndex !== pri(s) && p.dataIndex !== ult(s)) ? "" : fmtV(p.value)) }
         : undefined,
       // o rótulo do primeiro mês vai um pouco para a direita, para não cair sobre os números do eixo
       labelLayout: modo === "todos" ? p => ({ hideOverlap: true, dx: p.dataIndex === 0 ? 16 : 0 }) : undefined,

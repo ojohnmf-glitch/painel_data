@@ -683,3 +683,28 @@ table.matriz td.sem { color: #9AA3B2; font-size: 12px; background: repeating-lin
 table.preco-cm thead tr.grupos th { background: var(--marinho); border-color: var(--marinho); font-size: 12.5px; letter-spacing: .05em; text-transform: uppercase; padding: 6px 10px; }
 table.preco-cm th.div, table.preco-cm td.div { border-left: 3px solid var(--marinho); }
 table.preco-cm td.sem { color: #9AA3B2; font-size: 12.5px; background: #FAFBFD; }
+
+/* ---------- Regionais (23/12/2026): nova ordem da página, controles de série, tabelas ordenáveis ---------- */
+.kpis-vg .tile-dica .lin { display: block; } .kpis-vg .tile-dica .lin b { font-weight: 700; color: var(--texto); }
+.kpis-vg .tile-dica .lin b.sobe { color: var(--sobe); } .kpis-vg .tile-dica .lin b.desce { color: var(--desce); }
+.controles.quem { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; }
+label.marcar { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--texto); cursor: pointer; padding: 4px 0; user-select: none; }
+label.marcar input { width: 16px; height: 16px; margin: 0; accent-color: var(--marinho); } label.marcar .ponto { margin-right: 0; }
+table.det th.ord { cursor: pointer; user-select: none; } table.det th.ord:hover, table.det th.ord[aria-sort] { color: var(--marinho); }
+table.det th.ord:focus-visible { outline: 2px solid var(--acento); outline-offset: -2px; }
+table.ab th { white-space: normal; line-height: 1.25; vertical-align: bottom; }
+.selo-as { margin: 0 0 10px; padding: 8px 12px; border-radius: 10px; background: var(--painel); font-size: 13px; color: var(--suave); }
+.selo-as b { color: var(--texto); } .selo-as.so-as { background: #FFF4D6; color: #5C4A00; } .selo-as.so-as b { color: #5C4A00; }
+.aviso.alerta-mix { background: #FFF4D6; color: #5C4A00; margin: 0 0 8px; }
+.g-reg.alto { height: 330px; }
+p.pergunta { margin: -2px 0 6px; font-size: 14.5px; font-weight: 700; color: var(--marinho); }
+p.nota.ref-br { margin: 6px 0 0; }
+table.resumo td.txt .ir { font-style: normal; color: var(--acento); font-weight: 700; opacity: .5; } table.resumo tr.clicavel:hover .ir { opacity: 1; }
+table.resumo tr.clicavel:focus-visible td { background-color: var(--acento-suave); }
+table.marcas-reg tr.grupo.propria td { color: var(--marinho); } table.marcas-reg tr.propria td.txt { font-weight: 700; }
+table.marcas-reg tr.rival td.txt { font-weight: 400; } table.marcas-reg tr.propria:not(.grupo):not(.sel) td { background-color: #F4F7FE; }
+.neutro-var { color: #1F3FA8; }
+button.link-limpar { border: 0; background: none; padding: 4px 0; font: inherit; font-size: 12.5px; color: var(--acento); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+@media (max-width: 700px) { .g-reg.alto { height: 300px; } .controles.quem { gap: 8px 10px; } }
+table.cats-reg th { white-space: normal; line-height: 1.25; vertical-align: bottom; } table.cats-reg th, table.cats-reg td { padding-left: 7px; padding-right: 7px; }
+table.cats-reg td.txt { white-space: nowrap; }
