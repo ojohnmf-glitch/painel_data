@@ -972,3 +972,8 @@ folga de cada bloco); aumentado só onde não gera sobreposição, quebra de lin
   - **Regionais**: mesma faixa, com a linha "<foco ou marca> / <regional>"; o share Brasil, o mercado regional e o peso da regional ficam na terceira linha da célula; o botão "Visão por SKUs" fica no fim da faixa.
   - **Categorias e Concorrência** (e as caixas do bloco de preço): mesma faixa por CSS, sem mudar os números. Em Concorrência o total dos concorrentes passou a ser a primeira célula (a em destaque), seguido dos três maiores.
   - Itens e Marketing não têm cards de indicadores. Estilo no bloco "Indicadores em faixa" de `site/css/style.css`; células novas por `celKpi()` / `cabFaixa()` de `site/js/telas/shareTopo.js`. `.tiles.sem-destaque` desliga a primeira célula em destaque.
+- **Visão geral, ajustes de 23/12/2026 (a pedido do John)** — só tela.
+  - Saiu o título "<foco> / Alimentos preparados" acima da faixa de indicadores; fica só a linha discreta com o recorte, o período e a fonte, à direita (o período tinha saído de dentro dos cards).
+  - **Representatividade das categorias** voltou a ser barra empilhada (uma barra por período, fechando em 100%), com a lista de categorias e a variação em p.p. ao lado (verde/vermelho). Volume | Valor e Mercado | foco continuam.
+    Cor de categoria (`COR_SEG`) passou a uma família de verdes com tons alternados (escuro, médio, claro, verde-azulado, verde-limão) para vizinhos na pilha não se confundirem; vale também nas pilhas da aba Marketing.
+  - **Share por Fabricante / por Marca**, linha mensal: rótulo em todas as linhas desenhadas e em todos os meses (antes só a maior série tinha todos os meses e valores abaixo de 1% ficavam sem rótulo). Séries próximas podem se sobrepor.

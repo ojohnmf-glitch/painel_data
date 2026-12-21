@@ -749,3 +749,10 @@ table.cats-reg td.txt { white-space: nowrap; }
   .tiles .tile-num .un { display: block; margin: 2px 0 0; font-size: 12.5px; } .tile-pe, .tiles .var, .tiles .chip { font-size: 13px; }
   .faixa-tit h2 { font-size: 17px; } .faixa-tit .sub { font-size: 12.5px; } .faixa-cats > header { padding: 12px 14px 10px; flex-wrap: wrap; }
 }
+.faixa-tit.so-periodo { justify-content: flex-end; margin-bottom: 8px; } .faixa-tit.so-periodo .recs .rec:first-child { font-size: 0; } .faixa-tit.so-periodo .recs b { font-size: 14px; margin-right: 8px; }
+/* Representatividade: barras empilhadas + lista com a variação ao lado */
+.mix-par { display: flex; gap: 12px; align-items: center; } .mix-par > .mix-g { flex: 1 1 0; min-width: 0; }
+table.mix-var { flex: 0 0 auto; border-collapse: collapse; font-size: 13.5px; }
+table.mix-var th { font-size: 12px; font-weight: 600; color: var(--suave); text-align: right; padding: 0 0 6px 10px; white-space: nowrap; } table.mix-var th:first-child { text-align: left; padding-left: 0; }
+table.mix-var td { padding: 7px 0 7px 10px; text-align: right; white-space: nowrap; border-top: 1px solid var(--linha); font-weight: 600; } table.mix-var td.txt { text-align: left; padding-left: 0; }
+table.mix-var td.sobe { color: var(--sobe); } table.mix-var td.desce { color: var(--desce); } table.mix-var .ponto { width: 11px; height: 11px; border-radius: 3px; }

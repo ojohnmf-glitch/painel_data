@@ -89,8 +89,7 @@ export function blocoShare(B, c, est, setUI) {
             label: { show: true, fontSize: 12.5, fontWeight: 600, color: textoSobre(cor(k)), formatter: p => (p.value >= 3 ? fmt.pct(p.value) : "") },
           })),
         });
-        // séries menores ficam próximas umas das outras: só a maior série (ou as destacadas, ou todas quando há até 2) leva rótulo em todos os meses
-        const todosPontos = k => linhas.length <= 2 || sel.has(k) || (!sel.size && k === linhas[0]);
+        // rótulo em todas as linhas e em todos os meses (23/12/2026, a pedido do John)
         grafico(gLin, {
           grid: { left: 22, right: 24, top: 14, bottom: 24 },
           tooltip: { trigger: "axis", valueFormatter: v => (v == null ? "—" : fmt.pct(v)) },
@@ -100,8 +99,7 @@ export function blocoShare(B, c, est, setUI) {
             name: k, type: "line", smooth: false, symbolSize: 4, z: sel.has(k) ? 5 : 2, lineStyle: { width: sel.has(k) ? 4.5 : 2.5, color: cor(k), opacity: sel.size && !sel.has(k) ? 0.3 : 1 }, itemStyle: { color: cor(k), opacity: sel.size && !sel.has(k) ? 0.35 : 1 },
             // mês em que a categoria vendeu e o grupo não: share 0 (linha contínua); mês sem venda da categoria: sem ponto
             data: meses.map(p => { const t = totMesDe.get(p)[campo]; return t > 0 ? M.razao(mes.get(`${p}|${k}`)?.[campo] ?? 0, t) : null; }),
-            label: { show: true, position: "inside", fontSize: rotulo === "Fabricante" ? 13.5 : 12.5, fontWeight: 600, color: textoSobre(cor(k)), backgroundColor: cor(k), padding: [2, 3], borderRadius: 3, formatter: p => ((sel.size && !sel.has(k)) || p.value < 1 || !(todosPontos(k) || p.dataIndex === 0 || p.dataIndex === meses.length - 1) ? "" : fmt.num(p.value, 1)) },
-            labelLayout: { hideOverlap: true },
+            label: { show: true, position: "inside", fontSize: rotulo === "Fabricante" ? 13.5 : 12.5, fontWeight: 600, color: textoSobre(cor(k)), backgroundColor: cor(k), padding: [2, 3], borderRadius: 3, formatter: p => (p.value == null ? "" : fmt.num(p.value, 1)) },
           })),
         });
       }
@@ -182,7 +180,8 @@ export function caixasShare(B, c, ordemSeg, modo, setF) {
   });
   const R = recorteDe(B, { mercado: c.mercado, seg: [...(c.segs ?? [])] });
   return h("div", { class: "topo-vg" },
-    cabFaixa(`${c.focoNome} / Alimentos preparados`, rec(R.reg, R.seg), `${per}${c.temLY ? ` vs. ${perLY}` : ""} · NielsenIQ`),
+    // sem título (23/12/2026): fica só o período e a fonte, à direita
+    h("div", { class: "faixa-tit so-periodo" }, h("span", { class: "sub" }, rec(R.reg, R.seg), ` ${per}${c.temLY ? ` vs. ${perLY}` : ""} · NielsenIQ`)),
     h("div", { class: "tiles tiles5 kpis-vg" }, share("Share em volume", "kg"), share("Share em valor", "val"), cresc, preco, indice),
     h("section", { class: "cartao faixa-cats" }, h("header", {}, h("h2", {}, "Share em volume por categoria"), h("span", { class: "sub" }, c.temLY ? `variação em p.p. vs. ${perLY}` : "")),
       h("div", { class: "tiles tiles5 cats-vg sem-destaque" }, ...cats)));

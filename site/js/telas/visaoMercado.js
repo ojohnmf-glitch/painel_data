@@ -55,38 +55,37 @@ export function blocoVisaoMercado(B, c, est, ordemSeg, setUI = null) {
   // ---------- representatividade das categorias (%): barras horizontais, ano anterior × período atual, com a variação em p.p. (22/12/2026) ----------
   // Universo: composição do mercado (todas as marcas) ou do portfólio do foco. Ordem: da maior para a menor participação atual.
   const cartaoMix = () => {
-    const campo = est.ui.vmx === "val" ? "val" : "kg", univ = est.ui.vmu === "f" ? "f" : "m", g = div("graf");
+    // barras empilhadas (23/12/2026): uma barra por período, fechando em 100%; ao lado, a participação atual e a variação em p.p. de cada categoria
+    const campo = est.ui.vmx === "val" ? "val" : "kg", univ = est.ui.vmu === "f" ? "f" : "m", g = div("graf", "height:330px");
     const m1 = univ === "f" ? d.foco1 : d.cat1, m0 = univ === "f" ? d.foco0 : d.cat0;
     const soma = mapa => segs.reduce((a, s) => a + (mapa.get(s)?.[campo] ?? 0), 0), t1 = soma(m1), t0 = c.temLY ? soma(m0) : 0;
-    const linhas = segs.map(s => { const p1 = t1 > 0 ? M.razao(m1.get(s)?.[campo] ?? 0, t1) : null, p0 = t0 > 0 ? M.razao(m0.get(s)?.[campo] ?? 0, t0) : null; return { nome: nomeSeg(s), p1, p0, dpp: p1 != null && p0 != null ? p1 - p0 : null }; })
-      .filter(l => (l.p1 ?? 0) > 0 || (l.p0 ?? 0) > 0).sort((x, y) => (y.p1 ?? 0) - (x.p1 ?? 0));
+    const cols = [...(t0 > 0 ? [{ rot: rot(c.mesesLY), m: m0, t: t0 }] : []), ...(t1 > 0 ? [{ rot: rot(c.meses), m: m1, t: t1 }] : [])];
+    const pct = (x, s) => M.razao(x.m.get(s)?.[campo] ?? 0, x.t) ?? 0;
+    const linhas = segs.map(s => { const p1 = t1 > 0 ? M.razao(m1.get(s)?.[campo] ?? 0, t1) : null, p0 = t0 > 0 ? M.razao(m0.get(s)?.[campo] ?? 0, t0) : null; return { s, nome: nomeSeg(s), p1, p0, dpp: p1 != null && p0 != null ? p1 - p0 : null }; })
+      .filter(l => (l.p1 ?? 0) > 0 || (l.p0 ?? 0) > 0);
     const deQuem = univ === "f" ? `de ${c.focoNome}` : "do mercado";
+    // lista ao lado, na ordem da pilha (de cima para baixo): cor, categoria e variação em p.p. (a participação já está escrita na barra)
+    const lista = h("table", { class: "mix-var" },
+      h("thead", {}, h("tr", {}, h("th", {}, "Categoria"), h("th", {}, "Variação"))),
+      h("tbody", {}, ...linhas.map(l => { const p = h("i", { class: "ponto" }); p.style.background = COR_SEG[l.s] ?? COR.neutro;
+        return h("tr", { title: `${l.nome}: ${fmt.pct(l.p1)} em ${rot(c.meses)}${l.p0 == null ? "" : ` · ${fmt.pct(l.p0)} em ${rot(c.mesesLY)}`}` },
+          h("td", { class: "txt" }, p, l.nome), h("td", { class: fmt.classeVar(l.dpp) }, l.dpp == null ? "—" : fmt.pp(l.dpp))); })));
     const el = h("section", { class: "cartao bloco visao-mercado" },
       h("header", {}, h("h2", {}, `Representatividade das categorias (%) | ${univ === "f" ? `Portfólio ${c.focoNome}` : "Composição do mercado"}`, tag()),
         setUI ? h("div", { class: "controles" }, botoes({ kg: "Volume", val: "Valor" }, campo, v => setUI({ vmx: v })), botoes({ m: "Mercado", f: c.focoNome }, univ, v => setUI({ vmu: v }))) : null),
-      h("div", { class: "vm-var" }, h("span", { class: "sub" }, `${onde} · ${per}${contra} · % do ${campo === "val" ? "valor" : "volume"} ${deQuem} · à direita, variação em p.p.`)),
-      linhas.length ? g : h("p", { class: "vazio" }, "Sem venda no recorte."));
-    if (linhas.length) desenhos.push(() => {
-      if (!g.isConnected) return;
-      g.style.height = Math.max(300, linhas.length * 54 + 40) + "px";
-      const cols = [...(t0 > 0 ? [{ rot: rot(c.mesesLY), k: "p0", cor: COR.anoAnt }] : []), { rot: rot(c.meses), k: "p1", cor: COR.anoAtual }];
-      grafico(g, {
-        _exp: { fmt: v => fmt.pct(v), eixo: "Categoria" },
-        grid: { left: 6, right: 6, top: 28, bottom: 4, containLabel: true },
-        legend: { top: 0, itemWidth: 10, itemHeight: 10, textStyle: { fontSize: 12.5 } },
-        tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, formatter: ps => { const l = linhas[ps[0].dataIndex];
-          return `<b>${l.nome}</b><br>${cols.map(x => `${x.rot}: <b>${fmt.pct(l[x.k])}</b>`).join("<br>")}${l.dpp == null ? "" : `<br>Variação: <b>${fmt.pp(l.dpp)}</b>`}`; } },
-        xAxis: { type: "value", show: false, min: 0, max: x => lim(x.max) * 1.42 || 1 },
-        yAxis: [{ type: "category", inverse: true, data: linhas.map(l => l.nome), axisTick: { show: false }, axisLine: { show: false }, splitLine: { show: true, lineStyle: { color: "#EEF1F5" } },
-          axisLabel: { interval: 0, fontSize: 13, fontWeight: 600, color: "#1D2433" } },
-        { type: "category", inverse: true, position: "right", data: linhas.map((l, k) => String(k)), axisTick: { show: false }, axisLine: { show: false },
-          axisLabel: { interval: 0, fontSize: 13, fontWeight: 700, formatter: k => { const v = linhas[+k].dpp; return v == null ? "" : `{${fmt.classeVar(v) || "z"}|${fmt.pp(v)}}`; },
-            rich: { sobe: { color: "#0E9F6E", fontWeight: 700, fontSize: 13 }, desce: { color: "#E0483D", fontWeight: 700, fontSize: 13 }, z: { color: "#5B6478", fontWeight: 700, fontSize: 13 } } } }],
-        series: cols.map(x => ({ name: x.rot, type: "bar", barMaxWidth: 14, barGap: "15%", itemStyle: { color: x.cor, borderRadius: [0, 4, 4, 0] },
-          data: linhas.map(l => (l[x.k] == null ? null : +l[x.k].toFixed(2))),
-          label: { show: true, position: "right", fontSize: 13.5, fontWeight: 600, color: "#3A4254", formatter: p => (p.value == null ? "" : fmt.pct(p.value)) } })),
-      });
-    });
+      h("div", { class: "vm-var" }, h("span", { class: "sub" }, `${onde} · ${per}${contra} · % do ${campo === "val" ? "valor" : "volume"} ${deQuem} · ao lado, variação em p.p.`)),
+      cols.length ? h("div", { class: "mix-par" }, h("div", { class: "mix-g" }, g), lista) : h("p", { class: "vazio" }, "Sem venda no recorte."));
+    if (cols.length) desenhos.push(() => g.isConnected && grafico(g, {
+      _exp: { fmt: v => fmt.pct(v), eixo: "Período", livre: true },
+      grid: { left: 4, right: 4, top: 8, bottom: 26 },
+      tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, valueFormatter: v => (v == null ? "—" : fmt.pct(v)) },
+      xAxis: { type: "category", data: cols.map(x => x.rot), axisTick: { show: false }, axisLabel: { interval: 0, fontSize: 13, fontWeight: 700, color: "#1D2433" } },
+      yAxis: { type: "value", show: false, max: 100 },
+      series: [...linhas].reverse().map(l => ({ name: l.nome, type: "bar", stack: "t", barWidth: "66%",
+        itemStyle: { color: COR_SEG[l.s] ?? COR.neutro, borderRadius: 0, borderColor: "#fff", borderWidth: 1.5 },
+        data: cols.map(x => +pct(x, l.s).toFixed(2)),
+        label: { show: true, fontSize: 13.5, fontWeight: 600, color: sobre(COR_SEG[l.s] ?? COR.neutro), formatter: p => (p.value < 4.5 ? "" : fmt.pct(p.value)) } })),
+    }));
     return el;
   };
   const cMix = cartaoMix();

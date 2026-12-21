@@ -99,7 +99,7 @@ referencias/        imagem do Power BI e prints do check
   título de seção 18/700, rótulo de caixa 14,5/700 escuro, número de caixa 30, corpo e tabela 13,5, apoio 12,5.
   Exceção (17/12/2026, doc 02 §0a-43): onde há espaço, número maior — tabela larga com a classe `maior` (14,5) e rótulo de gráfico com
   poucos pontos em 14 (`fonte` nas opções de `linhas()`/`agrupadas()`). Não aplicar em linha de 13 meses em meia largura nem em tabela sem folga.
-- Cor de categoria (barras empilhadas do mercado total, 17/12/2026): `COR_SEG` de `site/js/cores.js`, escala de um tom só; nunca usar cor de marca em categoria.
+- Cor de categoria (barras empilhadas, 23/12/2026): `COR_SEG` de `site/js/cores.js`, família de verdes com tons alternados (a pedido do John); nunca usar cor de marca em categoria.
 - Cor de marca só por `corMarca()` / `corFab()` de `site/js/cores.js`; marca nova fora da paleta recebe cor de reserva fixa pelo nome.
   Cor do foco (Friboi ou a marca filtrada) só por `c.corFoco` do contexto. Listas de fabricantes nunca fixas no código: sempre os maiores em volume no recorte (auditoria de 15/12/2026, doc 02 §0a-26).
 - Desktop primeiro (1366×768 sem rolagem horizontal), legível no celular.
