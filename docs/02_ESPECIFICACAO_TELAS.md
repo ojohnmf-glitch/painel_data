@@ -901,3 +901,4 @@ folga de cada bloco); aumentado só onde não gera sobreposição, quebra de lin
   Item com mais de um código de barras leva "≈" também no DN (tendência, não nível exato). A leitura automática continua usando só o DP.
 - **Regionais, share acumulado em barra empilhada** (21/12/2026, a pedido do John): no cartão de share, o acumulado YTD vem primeiro (à esquerda; no celular, em cima) e o mês a mês depois.
   O acumulado vira barra empilhada, uma por ano, com cada pedaço na cor do fabricante ou da marca e "Outros" fechando 100%; rótulo só em pedaço de 3% ou mais. Título: "Share acumulado YTD e mensal (%)".
+- **Regionais, cartão de share sem textos de apoio** (21/12/2026, a pedido do John): saíram a linha "share … sobre a categoria na região" e o rótulo "Acumulado YTD · jan–mês de cada ano"; os dois gráficos ficam alinhados pela base.

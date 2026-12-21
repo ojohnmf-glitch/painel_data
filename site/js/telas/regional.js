@@ -246,11 +246,10 @@ export function renderRegional(raiz, B, est, setUI, setF) {
   const shG = ui.rsg === "marca" ? "marca" : "fab", shM = ui.rsm === "val" ? "val" : "kg";
   // ao lado do mês a mês, o acumulado do ano (jan até o corte) contra o mesmo intervalo do ano anterior (17/12/2026)
   const gShare = div("grafico g-reg"), gShareYtd = div("grafico g-reg");
-  const nMesYtd = +c.corte.slice(5), rotYtd = `${nMesYtd > 1 ? "jan–" : ""}${fmt.mes(c.corte).slice(0, 3)}`;
+  const nMesYtd = +c.corte.slice(5);
   const cShare = h("section", { class: "cartao bloco" }, h("header", {}, h("h2", {}, "Share acumulado YTD e mensal (%)", tag()), bt(FM, shG, "rsg"), bt(VV, shM, "rsm")),
-    h("div", { class: "sub solta" }, `share ${shM === "val" ? "valor" : "volume"} sobre a categoria ${emCanal ? "no recorte" : "na região"}`),
     h("div", { class: "par-graf inv" },
-      h("div", {}, h("div", { class: "sub solta" }, `Acumulado YTD · ${rotYtd} de cada ano`), gShareYtd),
+      h("div", {}, gShareYtd),
       h("div", {}, h("div", { class: "sub solta" }, `Mês a mês · ${meses.length} meses`), gShare)));
 
   // 3) preço ponderado: fabricante ou marca
