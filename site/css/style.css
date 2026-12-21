@@ -777,3 +777,11 @@ table.cat-reg.com-foco tr.brasil td.foco { background: #E1E9F7; }
 .mix-par table.mix-var td.neutro-var { color: #1F3FA8; }
 .controles.quem select { height: 32px; font-size: 13px; padding: 0 8px; border: 1px solid var(--borda-forte); border-radius: 8px; background: var(--cartao); }
 @media (max-width: 700px) { .mix-par.empilha { flex-direction: column; align-items: stretch; } .mix-par.empilha > .mix-g { flex: none; width: 100%; } .mix-par.empilha table.mix-var { width: 100%; } }
+
+/* ---------- Concorrência (revisão dos blocos): laranja = concorrente ganhou participação; referência do índice sempre visível ---------- */
+.tiles .var.avanco, td.avanco { color: #C2570C; font-weight: 700; } .tiles .var.recuo, td.recuo { color: var(--suave); }
+.tiles:not(.sem-destaque) > .tile:first-child .var.avanco { color: #FFB877; }
+table.desemp td.ir { color: var(--acento); white-space: nowrap; font-size: 12.5px; }
+p.ref-idx { display: inline-block; margin: 0 0 10px; padding: 5px 12px; border-radius: 999px; background: #EEF1F6; color: var(--marinho); font-size: 13px; font-weight: 600; }
+table.idx-preco td.base b { font-size: 14.5px; font-weight: 600; }
+p.marcas-fab .ponto { margin: 0 5px 0 2px; } p.marcas-fab { line-height: 1.7; }

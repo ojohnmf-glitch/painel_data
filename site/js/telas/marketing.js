@@ -2,6 +2,7 @@
 // Leituras complementares do glossário de métricas NIQ que a base atual permite: share × distribuição, qualidade da
 // distribuição (DP ÷ DN), venda por ponto de DP, contribuição ao crescimento e inflação, desempenho regional vs. Brasil e gap de preço.
 // Uma categoria por vez (DN e DP nunca se somam entre categorias). Só descreve; não explica causa.
+import { cartaoDecomposicao } from "./concorrencia.js";
 import { blocoEvolutivo } from "./evolutivos.js";
 import * as M from "../metricas.js";
 import * as fmt from "../formato.js";
@@ -188,6 +189,7 @@ export function renderMarketing(raiz, B, est, setUI) {
     cartao(["Venda por ponto de DP (kg)", tag()], `${onde} · volume do mês ÷ DP do mês · ${meses.length} meses`, gGiro),
     cDist, cContrib, cInfl, cOut, cGap),
     h("div", { class: "titulo-secao" }, h("h2", {}, "Mercado total — variação por categoria e por região")), pilhas.pilhas, ...merc.els,
+    h("div", { class: "grade2" }, cartaoDecomposicao(B, est)), // veio da aba Concorrência em 21/12/2026
     cartaoDetalhado(B, M.contexto(B, { ...est.f, item: "" }), est, setUI), // veio da Visão geral em 22/12/2026
     h("div", { class: "titulo-secao" }, h("h2", {}, "Evolução", tag())), evo.secao, // série longa: veio da aba Categorias em 21/12/2026
     h("p", { class: "nota legenda" }, "Preço, promoção e distribuição são sinais associados ao volume; o dado não prova causa. Qualquer causa = [hipótese a validar com comercial/supply]."));

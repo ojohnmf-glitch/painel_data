@@ -99,7 +99,7 @@ Pergunta: quais SKUs explicam a variação de volume do recorte. Aqui toneladas 
 - Ordem: números do topo → "Mesma embalagem, preço lado a lado" (largura inteira, antes da régua) → régua por marca | preço mês a mês →
   diferença de preço × share → preço por região.
 - Mesma embalagem: coluna "Gramatura", grupos "<foco> × demais marcas" (a nota lista as marcas somadas) e "Índice (Demais marcas = 100)".
-- Todo índice de preço traz a base no título, coluna ou valor: "Categoria = 100", "<Concorrente> = 100", "Friboi = 100", "Demais marcas = 100".
+- Todo índice de preço traz a base no título, coluna ou valor: "Categoria = 100", "<Concorrente> = 100", "Demais marcas = 100". ("Friboi = 100" deixou de ser usado em 21/12/2026: ver o fim deste doc.)
 - Diferença de preço para o concorrente e share do foco: **dois gráficos empilhados com o mesmo eixo de meses**, cada um na sua unidade
   (% de diferença de preço; % de share). Nunca eixo duplo no mesmo quadro. A nota diz que o alinhamento mostra coincidência no tempo, não causa.
 - Marca escolhida no filtro fica em destaque nas linhas (as demais esmaecem); o denominador do share continua sendo a categoria inteira.
@@ -378,7 +378,7 @@ Implementação: respeita período, segmento, marca (foco; sem filtro = Friboi),
 
 Especificação original:
 - Friboi × Oderich × Marfrig × Frisa: share volume e valor YTD (3 anos), Δpp.
-- **Índice de preço** vs Friboi = 100, por categoria (tabela + barras). Convenção única: Friboi = 100.
+- **Índice de preço** vs Friboi = 100, por categoria (tabela + barras). Convenção única até 21/12/2026: Friboi = 100; desde então, preço Friboi ÷ preço do concorrente × 100 (ver o fim deste doc).
 - % promo por fabricante. DP das marcas líderes de cada fabricante.
 - **Decomposição do Δ valor** (efeito volume, preço, mix) mercado e Friboi, YTD — waterfall.
 
@@ -1006,3 +1006,18 @@ folga de cada bloco); aumentado só onde não gera sobreposição, quebra de lin
   - **Série longa** saiu de Categorias e foi para a aba Marketing (seção "Evolução", mesma categoria do botão da aba).
   - **Brasil e regiões**: além das três maiores marcas de cada regional, traz o peso da regional (sobre a soma das 7), o crescimento do mercado regional da categoria, o share total do foco e a variação desse share em p.p.
   - Os componentes de escolha de marcas (`escolher`, `alternar`, `marcarCx`) passaram para `site/js/telas/escolha.js`, usados por Regionais e Categorias.
+
+- **Concorrência — revisão dos blocos (21/12/2026, a pedido do John)**. A aba é descritiva: sem ranking de ameaça, sem ganho em toneladas, sem classificação de impacto ou prioridade e sem recomendação.
+  - **Indicadores**: concorrência consolidada (em destaque) e os três maiores fabricantes concorrentes do recorte, cada um com share volume, variação em p.p., resultado anterior e crescimento percentual do volume.
+    Laranja = o concorrente ganhou participação; perda em tom neutro. O laranja aqui é cor de leitura (C2570C), não cor de marca.
+  - **Desempenho dos concorrentes por regional e categoria** (substitui "Maiores avanços"): Fabricante | Regional | Categoria | Share anterior | Share atual | Var. share | Crescimento (%), com todas as combinações que têm venda
+    em um dos dois períodos. Filtros por concorrente (`nvf`), categoria (`nvc`) e regional (`nvr`; começa na regional do filtro do topo, "todas" em Brasil), botão ganhos/perdas de share (`nvg`),
+    ordenação pelo título da coluna (`nvo`, `nvd`; começa pelo share atual) e clique na linha para abrir os SKUs.
+  - **Share acumulado e mensal**: mesma estrutura (YTD de 3 anos + 13 meses), agora com o mesmo eixo nos dois gráficos (a partir de zero, mesmo teto), rótulo só nas pontas das linhas, variação em p.p. só na barra do último ano,
+    escolha de concorrentes (`nss`, até 6; padrão = os 3 maiores), botão Volume / Valor (`cnm`), variação vs. mesmo mês do ano anterior na dica e a lista das marcas de cada fabricante abaixo dos gráficos.
+  - **Matrizes** renomeadas para "Share dos concorrentes por categoria" e "Share dos concorrentes por regional": continuam abrindo categoria → regional, regional → categoria e fabricante ↔ marca; célula com share atual e variação em p.p.,
+    share anterior na dica; mesmo botão Volume / Valor. Fundo laranja = ganhou share, cinza = perdeu (não há destaque de "mais ameaçador").
+  - **Índice de preço por fabricante**: perspectiva padronizada com as outras abas — índice = preço Friboi ÷ preço do concorrente × 100 (antes: concorrente ÷ Friboi). A tabela traz o preço Friboi, e em cada célula o índice,
+    o preço do concorrente e a diferença percentual; a diferença em R$/kg fica na dica. Botão alterna para "Categoria = 100" (`nib` = `cat`: preço do fabricante ÷ preço da categoria × 100). A referência em uso fica escrita acima da tabela.
+  - **Promoção por fabricante**: gráfico mantido, com as séries identificadas pelo intervalo de meses, escolha de fabricantes (`nps`), filtro de categoria (`cpc`) e a variação em p.p. ao lado. Sem leitura de eficiência.
+  - **De onde vem a variação de valor** saiu de Concorrência e foi para a aba Marketing (`cartaoDecomposicao()` em `concorrencia.js`).

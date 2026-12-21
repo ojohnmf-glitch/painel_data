@@ -7,7 +7,7 @@ import { h, botoes, seletor, div, grafico, rec, recorteDe } from "../ui.js";
 import { linhas, destacar } from "../graficos.js";
 import { ORDEM_SEG, janela13 } from "./categorias.js";
 import { textoSobre, celKpi, cabFaixa, rotAnterior } from "./shareTopo.js";
-import { N_MANUAL, escolher, alternar, marcarCx } from "./escolha.js";
+import { N_MANUAL, escolher, alternar, marcarCx, cabOrd } from "./escolha.js";
 
 const chip = (txt, d) => h("span", { class: "chip " + fmt.classeVar(d) }, txt);
 const cab = (rots, txt = [0]) => h("thead", {}, h("tr", {}, ...rots.map((t, i) => h("th", { class: txt.includes(i) ? "txt" : null }, t))));
@@ -79,16 +79,6 @@ export function cartaoMatriz(B, c, est, setUI, setF, sel) {
     h("p", { class: "nota" }, "Clique numa célula para abrir os itens."));
 }
 
-/** Cabeçalho ordenável: clique ordena pela coluna; clique de novo inverte. */
-function cabOrd(cols, ord, dir, aoMudar) {
-  return h("thead", {}, h("tr", {}, ...cols.map(col => {
-    const ativo = ord === col.k;
-    const th = h("th", { scope: "col", class: "ord" + (col.txt ? " txt" : ""), tabindex: "0", title: col.dica ?? null, "aria-sort": ativo ? (dir === "a" ? "ascending" : "descending") : null }, col.rot, ativo ? (dir === "a" ? "\u00a0▲" : "\u00a0▼") : "");
-    const ir = () => aoMudar(col.k, ativo ? (dir === "a" ? "d" : "a") : col.txt ? "a" : "d");
-    th.addEventListener("click", ir); th.addEventListener("keydown", ev => { if (ev.key === "Enter") ir(); });
-    return th;
-  })));
-}
 
 /** Bloco "Abertura da regional": canal, formato, UF e região metropolitana da regional em análise (exports detalhados da NIQ).
  *  Agregado por marca × segmento: segue Região, Período, Categoria e marca; não segue Embalagem nem Item.

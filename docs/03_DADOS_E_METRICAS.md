@@ -61,7 +61,7 @@ Formato colunar com dicionários, para ficar pequeno (meta: < 3 MB no total) e r
 | Share volume | Σ kg recorte ÷ Σ kg da categoria (mesmo mercado, período, segmentos filtrados) | o denominador ignora filtro de marca/fabricante/item |
 | Share valor | idem com val | |
 | Δ share | share atual − share comparável, em pp | |
-| Índice de preço | preço marca ÷ preço Friboi × 100 | Friboi = 100, sempre |
+| Índice de preço | preço Friboi ÷ preço da referência × 100 | Perspectiva única do painel desde 21/12/2026: Friboi no numerador; a referência (concorrente, categoria ou mercado) = 100 e vem sempre escrita na tela |
 | DN, DP | valor do export; **nunca somar nem tirar média** | marca × segmento do distrib.json; fabricante só se houver export |
 | Decomposição Δ valor | por segmento s: efeito volume = (Σkg1 − Σkg0) × p0 total; efeito preço = Σs (p1s − p0s) × kg1s; mix = Δ valor − volume − preço | **validar contra a decomposição do deck do check** (ago/26 mercado: volume −10,6; preço +11,8; mix −0,7 R$ mi); se não bater, adotar a fórmula do check-code |
 | Peso regional | kg região ÷ Σ kg das 7 regionais | nunca ÷ T.BR |

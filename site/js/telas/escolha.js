@@ -20,3 +20,13 @@ export function marcarCx(rot, ligado, aoMudar, cor) {
   const p = cor ? h("i", { class: "ponto" }) : null; if (p) p.style.background = cor;
   return h("label", { class: "marcar" }, cb, p, rot);
 }
+/** Cabeçalho ordenável: clique ordena pela coluna; clique de novo inverte. */
+export function cabOrd(cols, ord, dir, aoMudar) {
+  return h("thead", {}, h("tr", {}, ...cols.map(col => {
+    const ativo = ord === col.k;
+    const th = h("th", { scope: "col", class: "ord" + (col.txt ? " txt" : ""), tabindex: "0", title: col.dica ?? null, "aria-sort": ativo ? (dir === "a" ? "ascending" : "descending") : null }, col.rot, ativo ? (dir === "a" ? "\u00a0▲" : "\u00a0▼") : "");
+    const ir = () => aoMudar(col.k, ativo ? (dir === "a" ? "d" : "a") : col.txt ? "a" : "d");
+    th.addEventListener("click", ir); th.addEventListener("keydown", ev => { if (ev.key === "Enter") ir(); });
+    return th;
+  })));
+}
