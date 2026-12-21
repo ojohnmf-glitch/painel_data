@@ -25,11 +25,12 @@ COLS_UPC = {  # nome no export -> nome interno
     "Vendas (KG)": "kg", "Vendas Valor": "val",
     "Vendas (KG) Qualquer Promo": "kg_promo", "Vendas Valor Qualquer Promo": "val_promo",
     "Distribuição Numerica": "dn", "Distribuição Ponderada": "dp", "Distribuição Ponderada TDP": "tdp",
+    "Taxa de Vendas (KG)": "taxa",  # giro (velocity) da NIQ: vendas por semana por ponto de DP, já ajustado ao tamanho do mercado
 }
 COLS_MARCA_SEG = {"Markets": "mercado", "Periods": "periodo_txt", "MARCA": "marca", "SEGMENTO": "seg",
                   "Vendas (KG)": "kg", "Vendas Valor": "val",
                   "Distribuição Numerica": "dn", "Distribuição Ponderada": "dp"}
-NUM = ["kg", "val", "kg_promo", "val_promo", "dn", "dp", "tdp"]
+NUM = ["kg", "val", "kg_promo", "val_promo", "dn", "dp", "tdp", "taxa"]
 
 
 def normalizar(df, mapa, avisos, nome):
@@ -136,6 +137,7 @@ def main():
     agg = {"kg": "sum", "val": "sum", "kg_promo": "sum", "val_promo": "sum", "dn": "max", "dp": "max", "tdp": "sum"}
     agg = {k: v for k, v in agg.items() if k in base.columns}
     fatos = base.groupby(["mercado", "periodo", "item"], as_index=False).agg(agg)
+    fatos = giro_item(base, fatos, "mercado", avisos, "base check")
     attrs = base.groupby("item")[attr_cols].agg(lambda s: s.mode().iat[0])
 
     # ---------- Marca × Segmento ----------
@@ -183,9 +185,9 @@ def main():
     if novo.exists():
         shutil.rmtree(novo)
     novo.mkdir(parents=True)
-    casas = {"kg": 3, "val": 2, "kg_promo": 3, "val_promo": 2, "dn": 2, "dp": 2, "tdp": 2}
+    casas = {"kg": 3, "val": 2, "kg_promo": 3, "val_promo": 2, "dn": 2, "dp": 2, "tdp": 2, "giro": 3}
 
-    dims, linhas = colunar(fatos, ["mercado", "periodo", "item"], list(agg), casas)
+    dims, linhas = colunar(fatos, ["mercado", "periodo", "item"], list(agg) + (["giro"] if "giro" in fatos.columns else []), casas)
     attrs = attrs.reindex(dims["item"])
     item_attr = {}
     for c in attr_cols:
@@ -202,6 +204,9 @@ def main():
     abertura = tratar_abertura(tabelas["DETALHE"], fatos, corte, avisos) if tabelas["DETALHE"] else None
     if abertura:
         gravar(novo / "abertura.json", abertura)
+    canal_itens = tratar_canal_itens(tabelas["DETALHE"], fatos, corte, avisos) if tabelas["DETALHE"] else None
+    if canal_itens:
+        gravar(novo / "canal_itens.json", canal_itens)
 
     meta = {
         "corte": corte, "atualizado_em": dt.date.today().isoformat(),
@@ -302,6 +307,64 @@ def tratar_abertura(dfs, fatos, corte, avisos):
     print(f"   Abertura das regionais: {len(mercados)} mercados, {len(g):,} linhas (marca × segmento × mês); "
           f"{len(fora)} mercados do export fora da lista (microáreas e recortes sobrepostos)")
     return {"dims": dims, "linhas": linhas, "mercados": mercados, "grupos": regras.GRUPOS_ABERTURA, "fora": fora}
+
+
+def giro_item(upc, itens, col_mercado, avisos, nome):
+    """Giro (velocity) por item, a partir da "Taxa de Vendas (KG)" que a NIQ entrega por UPC.
+    A taxa da NIQ é vendas ÷ (k × DP), com k igual para todos os UPCs do mesmo mercado e mês (k cresce com o tamanho do
+    mercado e com o número de semanas do mês). Por isso o item fica: giro = kg do item ÷ (k × DP do item).
+    Item com um UPC só: é exatamente a taxa da NIQ. Item com vários UPCs: usa o DP máximo (aproximado, como o DP)."""
+    if "taxa" not in upc.columns:
+        avisos.append(f"{nome}: sem a coluna Taxa de Vendas (KG); giro por item indisponível.")
+        return itens
+    u = upc[(upc.kg > 0) & (upc.dp > 0) & (upc.taxa > 0)]
+    k = (u.kg / (u.taxa * u.dp)).groupby([u[col_mercado], u.periodo]).agg(["median", "min", "max"])
+    # com DP pequeno o arredondamento do export pesa: a mediana é estável; avisa só se o miolo não for constante
+    q = (u.kg / (u.taxa * u.dp))[u.dp >= 5].groupby([u[col_mercado], u.periodo]).agg(lambda x: x.quantile(0.9) / x.quantile(0.1) - 1)
+    if len(q) and (q > 0.02).any():
+        avisos.append(f"{nome}: a Taxa de Vendas não segue vendas ÷ (k × DP) em {int((q > 0.02).sum())} mercado × mês; conferir o giro.")
+    itens = itens.merge(k["median"].rename("k_giro").reset_index(), on=[col_mercado, "periodo"], how="left")
+    ok = (itens.kg > 0) & (itens.dp > 0) & (itens.k_giro > 0)
+    itens["giro"] = (itens.kg / (itens.k_giro * itens.dp)).where(ok)
+    return itens.drop(columns="k_giro")
+
+
+def tratar_canal_itens(dfs, fatos, corte, avisos):
+    """Canal por item: mercado × mês × item nos mercados de regras.ABERTURA (canal, formato, UF, RM), para o filtro Canal da aba Itens.
+    Mesmas exclusões da base; só itens que existem na base principal. DN/DP = máximo entre os UPCs do item (aproximado)."""
+    cols = {"Markets": "nome", "Periods": "periodo_txt", "MARCA": "marca", "ITEM": "item", "UPC": "upc",
+            "Vendas (KG)": "kg", "Vendas Valor": "val", "Vendas (KG) Qualquer Promo": "kg_promo",
+            "Distribuição Numerica": "dn", "Distribuição Ponderada": "dp", "Taxa de Vendas (KG)": "taxa"}
+    d = pd.concat(dfs, ignore_index=True)
+    falta = [c for c in cols if c not in d.columns]
+    if falta:
+        avisos.append(f"Canal por item ignorado: colunas ausentes {falta}.")
+        return None
+    d = d[list(cols)].rename(columns=cols)
+    d["nome"] = d.nome.astype(str).str.strip()
+    d = d[d.nome.isin(regras.ABERTURA)].drop_duplicates(["nome", "periodo_txt", "upc"])
+    if d.empty:
+        return None
+    for c in ("kg", "val", "kg_promo", "dn", "dp", "taxa"):
+        d[c] = pd.to_numeric(d[c], errors="coerce")
+    for c in ("marca", "item"):
+        d[c] = d[c].astype(str).str.strip().str.upper()
+    d = d[[regras.motivo_exclusao(m, i, k) is None for m, i, k in zip(d.marca, d.item, d.kg)]]
+    d["periodo"] = d.periodo_txt.map({t: regras.periodo(t) for t in d.periodo_txt.unique()})
+    d = d[(d.periodo >= fatos.periodo.min()) & (d.periodo <= corte)]
+    d[["val", "kg_promo"]] = d[["val", "kg_promo"]].fillna(0)
+    fora = sorted(set(d.item) - set(fatos.item))
+    if fora:
+        avisos.append(f"Canal por item: {len(fora)} itens do export de abertura não existem na base check e ficaram de fora.")
+        d = d[~d.item.isin(fora)]
+    g = d.groupby(["nome", "periodo", "item"], as_index=False).agg({"kg": "sum", "val": "sum", "kg_promo": "sum", "dn": "max", "dp": "max"})
+    g = giro_item(d, g, "nome", avisos, "abertura por item")
+    g = g[g.kg > 0]
+    dims, linhas = colunar(g.rename(columns={"nome": "mercado"}), ["mercado", "periodo", "item"],
+                           ["kg", "val", "kg_promo", "dn", "dp"] + (["giro"] if "giro" in g.columns else []),
+                           {"kg": 1, "val": 0, "kg_promo": 1, "dn": 1, "dp": 1, "giro": 3})
+    print(f"   Canal por item: {len(dims['mercado'])} mercados, {len(g):,} linhas (item × mês)")
+    return {"dims": dims, "linhas": linhas}
 
 
 def gravar(caminho, obj):

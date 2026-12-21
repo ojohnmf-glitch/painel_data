@@ -27,7 +27,7 @@ ARQ_LOGIN = RAIZ / ".login_painel"
 MAGICO = b"PNL1"
 ITERACOES = 600_000
 TEXTO_CHECK = b"PAINEL-NIELSEN-OK"
-ARQUIVOS = ["meta", "fatos", "distrib", "sinais", "abertura"]
+ARQUIVOS = ["meta", "fatos", "distrib", "sinais", "abertura", "canal_itens"]
 MIN_SENHA = 14
 
 

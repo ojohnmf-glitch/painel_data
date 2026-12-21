@@ -102,6 +102,7 @@ referencias/        imagem do Power BI e prints do check
   tabela que rola de lado tem a primeira coluna fixa (`site/js/tabelas.js` marca `.tabela-wrap.rola`). Tabela nova: usar `.tabela-wrap` e entra sozinha.
 - Abas e filtro Canal (21/12/2026): ordem Visão geral, Regionais, Categorias, Concorrência, Itens. O filtro Canal vale em Regionais e, com uma regional escolhida, em Concorrência
   (números do export de abertura, por marca × categoria); nas outras abas é zerado.
+  Na aba Itens (21/12/2026) o Canal também vale, inclusive em Brasil: lê `canal_itens.enc` (item × submercado), baixado só quando o filtro é usado. Giro de item = Taxa de Vendas (KG) da NIQ (doc 03); não se soma.
 - Ocultar colunas (17/12/2026): o mesmo `site/js/tabelas.js` põe o link "Colunas" acima de toda tabela em `.tabela-wrap`; a escolha fica só
   neste navegador (não vai no link) e a coluna oculta sai do Exportar e do "Copiar tabela". A primeira coluna nunca é ocultável.
 - Recorte no título (17/12/2026): região e categoria aplicadas ao bloco vão no fim do título, em destaque ("Volume (t) | Mercado total | Nordeste"),

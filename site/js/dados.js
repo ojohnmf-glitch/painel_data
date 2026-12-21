@@ -6,6 +6,7 @@ const MAGICO = [80, 78, 76, 49]; // "PNL1"
 const ITERACOES = 600000;
 const TEXTO_CHECK = "PAINEL-NIELSEN-OK";
 const CHAVE_STORAGE = "painel_nielsen_chave";
+let chaveSessao = null; // chave em uso (só na memória da página): serve para abrir depois os arquivos que só carregam quando pedidos
 
 async function baixar(nome, ext) {
   const r = await fetch(`data/${nome}.${ext}`, { cache: "no-store" });
@@ -75,6 +76,7 @@ export async function carregar(pedirSenha, aoAbrir = () => {}) {
     else erro = "Login ou senha incorretos.";
   }
   aoAbrir();
+  chaveSessao = chave;
   const ler = async nome => JSON.parse(await abrir(chave, await baixar(nome, "enc")));
   const [meta, fatos, distrib, sinais, abertura] = await Promise.all([ler("meta"), ler("fatos"), ler("distrib").catch(() => null), ler("sinais").catch(() => null), ler("abertura").catch(() => null)]);
   return { B: montar(meta, fatos, distrib, sinais, abertura), cifrado: true };
@@ -85,7 +87,7 @@ export function montar(meta, fatos, distrib, sinais = null, abertura = null) {
   const B = {
     meta, sinais, dims: d, n: L.kg.length,
     mercado: L.mercado, periodo: L.periodo, item: L.item,
-    kg: L.kg, val: L.val, kgp: L.kg_promo, valp: L.val_promo, dn: L.dn, dp: L.dp,
+    kg: L.kg, val: L.val, kgp: L.kg_promo, valp: L.val_promo, dn: L.dn, dp: L.dp, giro: L.giro ?? null,
     itemFab: A.fab, itemMarca: A.marca, itemSeg: A.seg, itemEmb: A.emb, itemMulti: A.multi_upc,
     idx: {},
   };
@@ -104,6 +106,35 @@ export function montar(meta, fatos, distrib, sinais = null, abertura = null) {
   }
   B.ab = abertura; // abertura das regionais (canal, formato, UF, RM): mercado × mês × marca × segmento; opcional
   return B;
+}
+
+/** Itens por canal, formato, UF e RM (arquivo grande: só é baixado quando o filtro Canal é usado na aba Itens).
+ *  Devolve uma base com o mesmo formato de B (mesmos itens e meses), em que "mercado" é o submercado; nulo se o arquivo não existir. Fica guardada em B.porCanal. */
+export function carregarCanalItens(B) {
+  B.porCanalP ??= (async () => {
+    try {
+      const j = chaveSessao ? JSON.parse(await abrir(chaveSessao, await baixar("canal_itens", "enc"))) : await baixar("canal_itens", "json");
+      B.porCanal = montarCanal(B, j);
+    } catch { B.porCanal = null; }
+    return B.porCanal;
+  })();
+  return B.porCanalP;
+}
+function montarCanal(B, j) {
+  const d = j.dims, L = j.linhas;
+  const pIdx = d.periodo.map(p => B.idx.periodo.get(p)), iIdx = d.item.map(n => B.idx.item.get(n));
+  const C = Object.create(B); // atributos de item, dimensões e meta são os da base principal
+  const col = () => [], mercado = col(), periodo = col(), item = col(), kg = col(), val = col(), kgp = col(), dn = col(), dp = col(), giro = col();
+  for (let r = 0; r < L.kg.length; r++) {
+    const p = pIdx[L.periodo[r]], i = iIdx[L.item[r]];
+    if (p === undefined || i === undefined) continue;
+    mercado.push(L.mercado[r]); periodo.push(p); item.push(i); kg.push(L.kg[r]); val.push(L.val[r]); kgp.push(L.kg_promo[r] || 0);
+    dn.push(L.dn[r]); dp.push(L.dp[r]); giro.push(L.giro[r]);
+  }
+  Object.assign(C, { n: kg.length, mercado, periodo, item, kg, val, kgp, valp: [], dn, dp, giro,
+    dims: { ...B.dims, mercado: d.mercado }, idx: { ...B.idx, mercado: new Map(d.mercado.map((v, k) => [v, k])) }, linhaDe: new Map() });
+  for (let r = 0; r < C.n; r++) C.linhaDe.set(chaveLinha(mercado[r], periodo[r], item[r]), r);
+  return C;
 }
 
 // sem colisão até 4.096 meses e 1.048.576 itens (a base tem dezenas de meses e centenas de itens)

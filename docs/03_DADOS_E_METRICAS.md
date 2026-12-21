@@ -36,7 +36,7 @@ Formato colunar com dicionários, para ficar pequeno (meta: < 3 MB no total) e r
             "fab": [...], "marca": [...], "seg": [...], "emb": [...], "item": [...] },
   "item_attr": { "marca": [i...], "fab": [i...], "seg": [i...], "emb": [i...] },   // atributos fixos por item (índices)
   "linhas": { "mercado": [i...], "periodo": [i...], "item": [i...],
-              "kg": [...], "val": [...], "kg_promo": [...], "val_promo": [...], "dn": [...], "dp": [...] } }
+              "kg": [...], "val": [...], "kg_promo": [...], "val_promo": [...], "dn": [...], "dp": [...], "giro": [...] } }
 
 // distrib.json — grão: mercado × mês × marca × segmento (do export Marca × Segmento)
 { "dims": {...}, "linhas": { "mercado": [], "periodo": [], "marca": [], "seg": [], "kg": [], "val": [], "dn": [], "dp": [] } }
@@ -86,7 +86,8 @@ Falha = não publica.
 - **Âncora com o check**: share volume Friboi YTD, volume do mercado YTD e preço médio YTD do T.BR iguais aos do deck do
   check do mesmo mês (tolerância 0,05 pp / 0,1%). Os valores de referência ficam em `scripts/ancoras.json`, preenchidos pelo John
   a cada mês (3 números) — é o que prova que o painel e o check contam a mesma história.
-- Tamanho total de `site/data/` < 5 MB.
+- Tamanho total de `site/data/` < 5 MB, sem contar `canal_itens` (só é baixado quando o filtro Canal é usado na aba Itens), que tem limite próprio de 6 MB.
+- `canal_itens.json`: mês de corte, sem duplicata, sem negativo, DN/DP entre 0 e 100, todo item existe em `fatos.json` e o volume de cada submercado fecha com `abertura.json` (tolerância de 0,5%).
 - Reforço de 17/12/2026 (a revisão mostrou que o validador passava com dado errado): a janela de 13 meses é exigida no T.BR **e em
   cada regional**; o corte do `meta.json` tem de ser o último mês de `fatos.json`; a cobertura regional é recalculada da base (e soma
   das regionais maior que o T.BR é falha); `distrib.json` é conferido em duplicidade (mercado × mês × marca × segmento), DN/DP entre
@@ -101,3 +102,16 @@ Falha = não publica.
 - Conferências automáticas (viram aviso): os mercados repetidos da base check têm de dar o mesmo volume (tolerância 0,1%) e
   autosserviço + cash & carry tem de fechar com a regional (0,5%). Em nov/26 as duas fecharam sem aviso.
 - Share = marca ÷ categoria dentro do próprio submercado. DN/DP não são calculados nesse nível.
+
+## Giro e itens por canal (incluídos em 21/12/2026)
+- **Giro (velocity) de item** = coluna "Taxa de Vendas (KG)" do export NIQ por UPC. Conferido na base: em todo mercado × mês, Taxa = KG ÷ (k × DP),
+  com k único por mercado × mês (cresce com o tamanho do mercado e com o número de semanas do mês). Ou seja: volume por ponto de DP,
+  por semana, ajustado ao tamanho do mercado. Não foi localizado manual da NIQ com a fórmula escrita; a definição acima sai do próprio dado.
+- No item (`giro_item()` em `preparar_dados.py`): k = mediana de KG ÷ (Taxa × DP) dos UPCs do mercado × mês; giro = KG do item ÷ (k × DP do item).
+  Item de um UPC só = a Taxa da NIQ. Item com vários UPCs usa o maior DP (mesma regra do DP de item): tendência, não nível exato.
+  Aviso no tratamento se k variar mais de 2% dentro de um mercado × mês. Giro não se soma nem se tira média entre itens ou mercados,
+  e a escala muda de um mercado para outro: comparar itens dentro do mesmo mercado ou canal.
+- **`canal_itens.json`** (`tratar_canal_itens()`): item × submercado × mês a partir dos exports de detalhe (por UPC), só para os submercados de
+  `regras.ABERTURA`, com as mesmas exclusões e só itens que existem em `fatos.json`. Colunas: kg, valor, kg em promoção (soma), DN e DP (máximo), giro.
+  Cifrado como os demais (`canal_itens.enc`) e carregado sob demanda pelo navegador (`carregarCanalItens()` em `site/js/dados.js`).
+

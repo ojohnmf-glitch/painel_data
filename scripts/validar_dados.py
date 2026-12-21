@@ -127,10 +127,36 @@ def validar(pasta=RAIZ / "build"):
     sn = pasta / "sinais.json"
     if sn.exists() and json.loads(sn.read_text(encoding="utf-8")).get("corte") != corte:
         falhas.append("sinais.json é de outro corte")
-    # tamanho
-    mb = sum(f.stat().st_size for f in pasta.glob("*.json")) / 1e6
+    # canal por item (filtro Canal da aba Itens): mesmo corte, sem duplicata, sem valor impossível, e o canal fecha com a abertura por marca
+    ci = pasta / "canal_itens.json"
+    if ci.exists():
+        j = json.loads(ci.read_text(encoding="utf-8"))
+        d, L = j["dims"], j["linhas"]
+        if max(d["periodo"]) > corte:
+            falhas.append(f"canal_itens.json tem mês depois do corte ({max(d['periodo'])})")
+        if pd.DataFrame({c: L[c] for c in ("mercado", "periodo", "item")}).duplicated().any():
+            falhas.append("canal_itens.json: linhas duplicadas mercado × mês × item")
+        if any(v is not None and v < 0 for c in ("kg", "val", "kg_promo", "giro") for v in L.get(c, [])):
+            falhas.append("canal_itens.json: valor negativo")
+        for c in ("dn", "dp"):
+            if any(v is not None and not 0 <= v <= 100 for v in L.get(c, [])):
+                falhas.append(f"canal_itens.json: {c.upper()} fora de 0–100")
+        fora = set(d["item"]) - set(df.item.astype(str))
+        if fora:
+            falhas.append(f"canal_itens.json: {len(fora)} itens que não existem em fatos.json")
+        if ab.exists():
+            ja = json.loads(ab.read_text(encoding="utf-8"))
+            ta = pd.DataFrame({"m": [ja["dims"]["mercado"][i] for i in ja["linhas"]["mercado"]], "kg": ja["linhas"]["kg"]}).groupby("m").kg.sum()
+            ti = pd.DataFrame({"m": [d["mercado"][i] for i in L["mercado"]], "kg": L["kg"]}).groupby("m").kg.sum()
+            dif = ((ti.reindex(ta.index) / ta - 1).abs() > 0.005)
+            if dif.any():
+                falhas.append(f"canal_itens.json não fecha com abertura.json em {int(dif.sum())} mercados (> 0,5% de volume)")
+    # tamanho: o que o navegador abre no login (limite 5 MB) e, à parte, o canal por item, que só é baixado quando o filtro Canal é usado na aba Itens
+    mb = sum(f.stat().st_size for f in pasta.glob("*.json") if f.name != "canal_itens.json") / 1e6
     if mb > 5:
         falhas.append(f"dados com {mb:.1f} MB (> 5 MB)")
+    if ci.exists() and ci.stat().st_size / 1e6 > 6:
+        falhas.append(f"canal_itens.json com {ci.stat().st_size / 1e6:.1f} MB (> 6 MB)")
 
     # âncoras com o check
     arq = RAIZ / "scripts" / "ancoras.json"

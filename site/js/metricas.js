@@ -94,7 +94,7 @@ export const distMarca = (B, mercado, periodo, marca, seg) => B.dist.get(`${merc
 /** DN/DP de item (máximo entre UPCs, já calculado no Python). */
 export function distItem(B, mercado, periodo, i) {
   const r = B.linhaDe.get(chaveLinha(B.idx.mercado.get(mercado), B.idx.periodo.get(periodo), i));
-  return r === undefined ? null : { dn: B.dn[r], dp: B.dp[r], aprox: !!B.itemMulti[i] };
+  return r === undefined ? null : { dn: B.dn[r], dp: B.dp[r], giro: B.giro?.[r] ?? null, aprox: !!B.itemMulti[i] };
 }
 
 /** Abertura das regionais: soma por submercado da regional `pai`. filtro = {meses, segs, marcas} (Sets ou arrays de nomes; nulo = todos).
@@ -176,16 +176,6 @@ export function ponteCategorias(linhas) {
   return { perf, mix, s0: (linhas.reduce((s, l) => s + l.f0, 0) / T0) * 100, s1: (linhas.reduce((s, l) => s + l.f1, 0) / T1) * 100 };
 }
 
-/** Diagnóstico descritivo do item (não é causa): limiar de DP do check (±3 pontos), volume estável dentro de ±2%. */
-export const LIM_DP = 3;
-export function diagItem(kg1, kg0, ddp) {
-  if (!(kg0 > 0)) return "novo";
-  if (!(kg1 > 0)) return "saiu";
-  const d = (kg1 / kg0 - 1) * 100;
-  if (d >= 2) return "cresce";
-  if (d > -2) return "estavel";
-  return ddp == null ? "semdp" : Math.round(ddp) <= -LIM_DP ? "distribuicao" : "giro";
-}
 
 /** Aviso para blocos de DN/DP por marca: a distribuição vem do export marca × segmento, que inclui os itens excluídos das vendas pela regra do check. */
 export function notaExcluidos(B, marcas, seg) {
