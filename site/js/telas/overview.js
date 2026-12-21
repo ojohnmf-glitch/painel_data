@@ -23,7 +23,7 @@ export function renderOverview(raiz, B, est, setUI, setF) {
   const copiar = h("button", { type: "button", class: "btn-sec" }, "Copiar tabela");
 
   const topo = blocoShare(B, c, est, setUI);
-  const merc = blocoVisaoMercado(B, c, est, ORDEM_SEG);
+  const merc = blocoVisaoMercado(B, c, est, ORDEM_SEG, setUI);
   raiz.replaceChildren(caixasShare(B, c, ORDEM_SEG, est.f.modo, setF), ...merc.els, ...topo.els,
 cartaoMatriz(B, c, est, setUI, setF, M.REGIOES.includes(est.f.mercado) ? est.f.mercado : null) ?? "",
     h("section", { class: "cartao bloco" },

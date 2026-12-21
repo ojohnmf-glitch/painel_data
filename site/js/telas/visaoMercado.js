@@ -3,7 +3,7 @@
 // por categoria × marca. Só descreve; não explica causa.
 import * as M from "../metricas.js";
 import * as fmt from "../formato.js";
-import { h, grafico, div, rec, recorteDe } from "../ui.js";
+import { h, grafico, div, botoes, rec, recorteDe } from "../ui.js";
 import { COR, COR_SEG, corMarca } from "../cores.js";
 
 const lim = x => (Number.isFinite(x) ? x : 0);
@@ -11,7 +11,7 @@ const lim = x => (Number.isFinite(x) ? x : 0);
 const sobre = cor => { const n = parseInt(cor.slice(1), 16); return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) > 150 ? "#1D2433" : "#fff"; };
 const N_MARCAS = 7;
 
-export function blocoVisaoMercado(B, c, est, ordemSeg) {
+export function blocoVisaoMercado(B, c, est, ordemSeg, setUI = null) {
   const nomeSeg = s => B.meta.segmentos?.[s] ?? s;
   const rot = ms => (est.f.modo === "YTD" ? `YTD ${ms.at(-1).slice(2, 4)}` : fmt.periodo(ms));
   const onde = fmt.regiao(c.mercado), per = fmt.rotPeriodo(est.f.modo, c.meses), contra = c.temLY ? ` vs. ${rot(c.mesesLY)}` : "";
@@ -51,6 +51,32 @@ export function blocoVisaoMercado(B, c, est, ordemSeg) {
     : cartaoPilha("kg", "Volume (t) | Mercado total", 1000, v => fmt.num(v, fmt.casasT(v)), " t");
   const cVal = pico("val") < 1e5 ? cartaoPilha("val", "Valor (R$ mil) | Mercado total", 1e3, v => fmt.num(v, v < 10 ? 1 : 0), " mil")
     : cartaoPilha("val", "Valor (R$ mi) | Mercado total", 1e6, v => fmt.num(v, 1), " mi");
+
+  // ---------- representatividade das categorias (%): período vs. ano anterior, empilhado em 100%, volume ou valor (21/12/2026) ----------
+  const cartaoMix = () => {
+    const campo = est.ui.vmx === "val" ? "val" : "kg", g = div("graf", "height:320px");
+    const soma = mapa => segs.reduce((a, s) => a + (mapa.get(s)?.[campo] ?? 0), 0);
+    const cols = [...(c.temLY ? [{ rot: rot(c.mesesLY), m: d.cat0 }] : []), { rot: rot(c.meses), m: d.cat1 }].map(x => ({ ...x, t: soma(x.m) })).filter(x => x.t > 0);
+    const pct = (x, s) => M.razao(x.m.get(s)?.[campo] ?? 0, x.t) ?? 0;
+    const el = h("section", { class: "cartao bloco visao-mercado" },
+      h("header", {}, h("h2", {}, "Representatividade das categorias (%)", tag()), setUI ? botoes({ kg: "Volume", val: "Valor" }, campo, v => setUI({ vmx: v })) : null),
+      h("div", { class: "vm-var" }, h("span", { class: "sub" }, `${onde} · ${per}${contra} · % do ${campo === "val" ? "valor" : "volume"} do mercado`)),
+      cols.length ? g : h("p", { class: "vazio" }, "Sem venda no recorte."));
+    if (cols.length) desenhos.push(() => g.isConnected && grafico(g, {
+      _exp: { fmt: v => fmt.pct(v), eixo: "Período", livre: true },
+      grid: { left: 8, right: 8, top: (g.clientWidth || 500) < 470 ? 64 : 42, bottom: 26 }, // legenda em duas linhas no cartão estreito
+      legend: { top: 0, data: segs.map(nomeSeg), itemWidth: 10, itemHeight: 10, itemGap: 12, textStyle: { fontSize: 12.5 } },
+      tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, valueFormatter: v => (v == null ? "—" : fmt.pct(v)) },
+      xAxis: { type: "category", data: cols.map(x => x.rot), axisTick: { show: false }, axisLabel: { interval: 0, fontSize: 13, fontWeight: 700, color: "#1D2433" } },
+      yAxis: { type: "value", show: false, max: 100 },
+      series: [...segs].reverse().map(s => ({ name: nomeSeg(s), type: "bar", stack: "t", barWidth: "58%",
+        itemStyle: { color: COR_SEG[s] ?? COR.neutro, borderRadius: 0, borderColor: "#fff", borderWidth: 1 },
+        data: cols.map(x => +pct(x, s).toFixed(2)),
+        label: { show: true, fontSize: 14, fontWeight: 600, color: sobre(COR_SEG[s] ?? COR.neutro), formatter: p => (p.value < 4.5 ? "" : fmt.pct(p.value)) } })),
+    }));
+    return el;
+  };
+  const cMix = cartaoMix();
 
   // ---------- crescimento (%) por categoria: mercado × foco, em volume e em valor (21/12/2026) ----------
   // a primeira linha é o mercado total do recorte (soma das categorias); sem base no ano anterior, a barra fica em branco
@@ -112,5 +138,5 @@ export function blocoVisaoMercado(B, c, est, ordemSeg) {
       : h("p", { class: "vazio" }, "Sem venda no recorte."));
 
   // els = Visão geral (crescimento em volume e em valor + preço); pilhas = volume e valor do mercado empilhados por categoria, que ficam na aba Marketing
-  return { els: [h("div", { class: "grade2 par-cresc" }, cCrVol, cCrVal), cPreco], pilhas: h("div", { class: "grade2 par-cresc" }, cVol, cVal), desenhar() { desenhos.forEach(f => f()); } };
+  return { els: [h("div", { class: "grade3 par-cresc" }, cMix, cCrVol, cCrVal), cPreco], pilhas: h("div", { class: "grade2 par-cresc" }, cVol, cVal), desenhar() { desenhos.forEach(f => f()); } };
 }
