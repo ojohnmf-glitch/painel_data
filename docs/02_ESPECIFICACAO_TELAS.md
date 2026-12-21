@@ -899,3 +899,5 @@ folga de cada bloco); aumentado só onde não gera sobreposição, quebra de lin
 - **Categorias, caixa de preço** (17/12/2026, a pedido do John): a caixa passa a mostrar o preço ponderado do foco (Friboi ou a marca do filtro), com a variação sobre o ano anterior, e embaixo o preço ponderado da categoria e o índice (categoria = 100).
 - **Itens, bloco Distribuição** (18/12/2026, a pedido do John): a coluna "kg / ponto DP" sai e entra **DN** (valor do mês de corte e variação em pontos sobre o mesmo mês do ano anterior), como no comparador de SKUs.
   Item com mais de um código de barras leva "≈" também no DN (tendência, não nível exato). A leitura automática continua usando só o DP.
+- **Regionais, share acumulado em barra empilhada** (21/12/2026, a pedido do John): no cartão de share, o acumulado YTD vem primeiro (à esquerda; no celular, em cima) e o mês a mês depois.
+  O acumulado vira barra empilhada, uma por ano, com cada pedaço na cor do fabricante ou da marca e "Outros" fechando 100%; rótulo só em pedaço de 3% ou mais. Título: "Share acumulado YTD e mensal (%)".

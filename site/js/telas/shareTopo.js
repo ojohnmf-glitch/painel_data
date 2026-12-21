@@ -8,7 +8,7 @@ import { h, div, grafico, botoes, rec, recorteDe } from "../ui.js";
 import { janela13 } from "./categorias.js";
 
 const OUTROS = "OUTROS";
-const textoSobre = hex => { // texto escuro em cor clara (ex.: amarelo da Bordon)
+export const textoSobre = hex => { // texto escuro em cor clara (ex.: amarelo da Bordon)
   const n = parseInt(hex.slice(1), 16), l = 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255);
   return l > 165 ? "#1D2433" : "#fff";
 };

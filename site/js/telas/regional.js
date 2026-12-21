@@ -3,9 +3,10 @@
 import * as M from "../metricas.js";
 import * as fmt from "../formato.js";
 import { COR, corFab, corMarca } from "../cores.js";
-import { h, cartao, botoes, seletor, div, rec, recorteDe } from "../ui.js";
-import { linhas, destacar, agrupadas } from "../graficos.js";
+import { h, cartao, botoes, seletor, div, grafico, rec, recorteDe } from "../ui.js";
+import { linhas, destacar } from "../graficos.js";
 import { ORDEM_SEG, janela13 } from "./categorias.js";
+import { textoSobre } from "./shareTopo.js";
 
 const chip = (txt, d) => h("span", { class: "chip " + fmt.classeVar(d) }, txt);
 const cab = (rots, txt = [0]) => h("thead", {}, h("tr", {}, ...rots.map((t, i) => h("th", { class: txt.includes(i) ? "txt" : null }, t))));
@@ -246,11 +247,11 @@ export function renderRegional(raiz, B, est, setUI, setF) {
   // ao lado do mês a mês, o acumulado do ano (jan até o corte) contra o mesmo intervalo do ano anterior (17/12/2026)
   const gShare = div("grafico g-reg"), gShareYtd = div("grafico g-reg");
   const nMesYtd = +c.corte.slice(5), rotYtd = `${nMesYtd > 1 ? "jan–" : ""}${fmt.mes(c.corte).slice(0, 3)}`;
-  const cShare = h("section", { class: "cartao bloco" }, h("header", {}, h("h2", {}, "Share mensal e acumulado YTD (%)", tag()), bt(FM, shG, "rsg"), bt(VV, shM, "rsm")),
+  const cShare = h("section", { class: "cartao bloco" }, h("header", {}, h("h2", {}, "Share acumulado YTD e mensal (%)", tag()), bt(FM, shG, "rsg"), bt(VV, shM, "rsm")),
     h("div", { class: "sub solta" }, `share ${shM === "val" ? "valor" : "volume"} sobre a categoria ${emCanal ? "no recorte" : "na região"}`),
-    h("div", { class: "par-graf" },
-      h("div", {}, h("div", { class: "sub solta" }, `Mês a mês · ${meses.length} meses`), gShare),
-      h("div", {}, h("div", { class: "sub solta" }, `Acumulado YTD · ${rotYtd} de cada ano`), gShareYtd)));
+    h("div", { class: "par-graf inv" },
+      h("div", {}, h("div", { class: "sub solta" }, `Acumulado YTD · ${rotYtd} de cada ano`), gShareYtd),
+      h("div", {}, h("div", { class: "sub solta" }, `Mês a mês · ${meses.length} meses`), gShare)));
 
   // 3) preço ponderado: fabricante ou marca
   const prG = ui.rpg === "marca" ? "marca" : "fab";
@@ -331,10 +332,22 @@ export function renderRegional(raiz, B, est, setUI, setF) {
     const anos = [ano - 1, ano].map(a => { const Ga = { ...Gc, meses: mesesAno(a) }; return { a, completo: emCanal || M.temTodos(B, mesesAno(a)), n: agr(Ga, kk), t: tot(Ga) }; }).filter(x => x.completo && x.t[shM] > 0);
     const sy = (x, k) => M.razao(x.n.get(k)?.[shM] ?? 0, x.t[shM]);
     const temOutros = outros.some(x => x > 0.05), cats2 = [...nomes, ...(temOutros ? ["OUTROS"] : [])];
-    const estreito = gShareYtd.clientWidth < 360 || cats2.length > 6;
-    agrupadas(gShareYtd, cats2, anos.map((x, i) => ({ nome: `YTD ${String(x.a).slice(2)}`, cor: i === anos.length - 1 ? COR.anoAtual : COR.anoAnt,
-      dados: cats2.map(k => (k === "OUTROS" ? Math.max(0, 100 - nomes.reduce((s, n) => s + (sy(x, n) ?? 0), 0)) : sy(x, k))) })),
-      x => fmt.num(x, 1), { un: "%", semEixo: true, vertical: estreito, rotacao: estreito || cats2.length > 5 ? 30 : 0, _exp: { titulo: "Acumulado YTD" } });
+    // barras empilhadas (21/12/2026): uma barra por ano, cada pedaço na cor do fabricante ou da marca; o que não está na lista vira "Outros" e a barra fecha em 100%
+    const vy = (x, k) => (k === "OUTROS" ? Math.max(0, 100 - nomes.reduce((s, n) => s + (sy(x, n) ?? 0), 0)) : sy(x, k) ?? 0);
+    const corY = k => (k === "OUTROS" ? COR.neutro : cor(k));
+    if (!anos.length) gShareYtd.replaceChildren(h("p", { class: "vazio" }, "Sem venda no acumulado do ano neste recorte."));
+    else grafico(gShareYtd, {
+      _exp: { titulo: "Acumulado YTD" },
+      grid: { left: 4, right: 4, top: 8, bottom: 24 },
+      tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, valueFormatter: x => fmt.pct(x) },
+      xAxis: { type: "category", data: anos.map(x => `YTD ${String(x.a).slice(2)}`), axisTick: { show: false }, axisLabel: { fontSize: 13.5, fontWeight: 600, interval: 0 } },
+      yAxis: { type: "value", show: false, max: 100 },
+      series: cats2.map(k => ({
+        name: k, type: "bar", stack: "s", barWidth: "70%", itemStyle: { color: corY(k), borderRadius: 0 },
+        data: anos.map(x => { const v = vy(x, k); return { value: v, label: { fontSize: v < 6 ? 11 : 13.5 } }; }),
+        label: { show: true, fontWeight: 600, color: textoSobre(corY(k)), formatter: p => (p.value >= 3 ? fmt.pct(p.value) : "") },
+      })),
+    });
   }
   {
     const nomes = nomesDe(prG), mm = mesE(prG === "fab" ? K.fab : K.marca), cor = corDe(prG);

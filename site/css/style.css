@@ -409,6 +409,7 @@ table.compacta th { white-space: normal; line-height: 1.2; vertical-align: botto
 .par-graf { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 18px; }
 .par-graf > div + div { border-left: 1px solid var(--borda); padding-left: 18px; }
 @media (max-width: 1000px) { .par-graf { grid-template-columns: 1fr; } .par-graf > div + div { border-left: 0; padding-left: 0; } }
+@media (min-width: 1001px) { .par-graf.inv { grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr); } } /* acumulado estreito à esquerda, mês a mês à direita (Regionais) */
 .dica-abre { margin: 0 0 8px; font-size: 12.5px; color: var(--suave); }
 table.matriz th .ponto { margin-right: 5px; }
 .abre-linha { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px 4px 4px; margin-left: -4px; border: 0; border-radius: 8px; background: transparent; font: inherit; font-weight: 600; color: var(--marinho); cursor: pointer; text-align: left; }
