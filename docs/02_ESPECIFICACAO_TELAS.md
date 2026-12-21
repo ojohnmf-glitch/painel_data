@@ -1021,3 +1021,18 @@ folga de cada bloco); aumentado só onde não gera sobreposição, quebra de lin
     o preço do concorrente e a diferença percentual; a diferença em R$/kg fica na dica. Botão alterna para "Categoria = 100" (`nib` = `cat`: preço do fabricante ÷ preço da categoria × 100). A referência em uso fica escrita acima da tabela.
   - **Promoção por fabricante**: gráfico mantido, com as séries identificadas pelo intervalo de meses, escolha de fabricantes (`nps`), filtro de categoria (`cpc`) e a variação em p.p. ao lado. Sem leitura de eficiência.
   - **De onde vem a variação de valor** saiu de Concorrência e foi para a aba Marketing (`cartaoDecomposicao()` em `concorrencia.js`).
+
+- **Itens — revisão (21/12/2026, a pedido do John)**. Visão comercial: saíram giro e variação de giro, variação de volume em toneladas e o ranking de contribuição.
+  - **Tabela principal**: Produto (com a categoria e a gramatura abaixo do nome) | Share na categoria | Var. share (p.p.) | Cresc. volume (%) | Preço (R$/kg) | Var. preço (%) | Índice de preço (categoria do item = 100) |
+    DN | Var. DN | DP | Var. DP. Colunas complementares, ocultas de início e abertas pelo link "Colunas": volume em promoção (%), variação da participação promocional (p.p.), preço equivalente por embalagem e volume monitorado (t).
+    Continuam: Itens Friboi / Itens da concorrência, busca e os filtros do topo (categoria, marca, embalagem). Ordenação inicial pelo share; a legenda acima da tabela diz qual categoria é o denominador.
+  - **Ordenação**: botões Maior participação, Maior crescimento percentual, Maior retração percentual e Maior distribuição ponderada; o título de cada coluna também ordena (`ito` = coluna, `itd` = sentido). Vazio vai sempre para o fim.
+    Crescimento percentual não é calculado com base anterior zero: o item recebe o selo "novo" (e a contagem de novos aparece ao lado da busca). Base anterior menor que 1 t é marcada com * e explicada na dica.
+  - **Distribuição estimada**: o símbolo ≈ continua, agora com a dica no próprio valor e a legenda visível acima da tabela: "Indicador estimado a partir do principal código de barras do item. Pode não representar integralmente
+    a distribuição do SKU consolidado." Não é apresentado como valor consolidado da NIQ.
+  - **Comparar SKUs do mercado**: até 3 SKUs. Colunas: Produto, share na categoria, var. share, crescimento em volume, preço (R$/kg), preço por embalagem, índice de preço, volume em promoção, DN e DP.
+    Com dois produtos, aparece a diferença de preço entre eles em R$/kg, em % e em R$ por embalagem (só quando a gramatura é a mesma). Aviso quando os produtos diferem em categoria, gramatura, formato ou composição
+    (formato e composição são lidos do nome do item: a base não tem esses campos). Sugestão inicial: o maior SKU de Friboi e o maior concorrente da mesma categoria (de preferência, mesma gramatura). Sem recomendação de preço nem diagnóstico.
+  - **Comparação mensal**: share na categoria (inicial), preço (R$/kg), preço por embalagem, DN, DP, volume em promoção e crescimento % vs. mesmo mês do ano anterior (`cmm`). Séries ocultáveis pela legenda; valores em "ver em tabela". Giro saiu.
+  - **Preço por embalagem** = R$/kg × gramatura do item (dimensão Embalagem). É um equivalente calculado, não preço de etiqueta; a tela diz isso.
+  - **SKUs que mais contribuíram para a variação de volume** saiu de Itens e foi para a aba Marketing (`rankingSkus()` em `itens.js`, opção `mro`).

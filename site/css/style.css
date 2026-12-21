@@ -785,3 +785,17 @@ table.desemp td.ir { color: var(--acento); white-space: nowrap; font-size: 12.5p
 p.ref-idx { display: inline-block; margin: 0 0 10px; padding: 5px 12px; border-radius: 999px; background: #EEF1F6; color: var(--marinho); font-size: 13px; font-weight: 600; }
 table.idx-preco td.base b { font-size: 14.5px; font-weight: 600; }
 p.marcas-fab .ponto { margin: 0 5px 0 2px; } p.marcas-fab { line-height: 1.7; }
+
+/* ---------- Itens (revisão): produto com categoria e gramatura, selo de item novo, estimativa de distribuição, diferença de preço no comparador ---------- */
+table.itens td.prod small { display: block; margin-left: 17px; font-size: 11.5px; color: var(--suave); font-weight: 400; }
+table.itens:not(.cmp) td.prod { white-space: normal; line-height: 1.3; min-width: 200px; max-width: 250px; }
+.selo-novo { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: #E8EEFB; color: #1F3FA8; font-size: 11px; font-weight: 700; font-style: normal; vertical-align: 1px; }
+sup.base-peq { color: var(--suave); font-weight: 700; margin-left: 1px; }
+.aprox { cursor: help; text-decoration: underline dotted #9AA3B5; text-underline-offset: 3px; }
+p.leg-itens { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 8px; font-size: 12.5px; color: var(--suave); } p.leg-itens b { color: var(--texto); } p.leg-itens .selo-novo { margin-left: 0; }
+table.itens th.ord { white-space: normal; line-height: 1.25; vertical-align: bottom; }
+.dif-preco { margin: 12px 0 4px; padding: 12px 14px; border: 1px solid var(--borda); border-radius: 12px; background: var(--painel); }
+.dif-tit { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; margin-bottom: 8px; font-size: 13.5px; } .dif-tit span { color: var(--suave); font-size: 12.5px; }
+.dif-cxs { display: flex; flex-wrap: wrap; gap: 10px; } .dif-cx { flex: 1 1 150px; padding: 8px 12px; border-radius: 10px; background: var(--cartao); border: 1px solid var(--borda); }
+.dif-cx span { display: block; font-size: 12.5px; color: var(--suave); } .dif-cx b { font-size: 19px; color: var(--marinho); }
+table.itens.cmp thead tr:nth-child(2) th { white-space: normal; line-height: 1.25; vertical-align: bottom; } table.itens.cmp td.prod { white-space: normal; min-width: 210px; }
