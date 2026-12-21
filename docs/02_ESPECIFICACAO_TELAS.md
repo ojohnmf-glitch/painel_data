@@ -977,3 +977,10 @@ folga de cada bloco); aumentado só onde não gera sobreposição, quebra de lin
   - **Representatividade das categorias** voltou a ser barra empilhada (uma barra por período, fechando em 100%), com a lista de categorias e a variação em p.p. ao lado (verde/vermelho). Volume | Valor e Mercado | foco continuam.
     Cor de categoria (`COR_SEG`) passou a uma família de verdes com tons alternados (escuro, médio, claro, verde-azulado, verde-limão) para vizinhos na pilha não se confundirem; vale também nas pilhas da aba Marketing.
   - **Share por Fabricante / por Marca**, linha mensal: rótulo em todas as linhas desenhadas e em todos os meses (antes só a maior série tinha todos os meses e valores abaixo de 1% ficavam sem rótulo). Séries próximas podem se sobrepor.
+- **Visão geral, títulos e limpeza de textos (23/12/2026, a pedido do John)** — só tela.
+  - Cards: título com a medida e de quem é o número — "Share Volume Friboi", "Share Valor Friboi", "Variação Volume Friboi", "Preço Ponderado Friboi", "Índice de Preço Friboi" (o nome muda com o filtro de marca);
+    o que é do mercado leva "Mercado Total" (rótulos da representatividade, do crescimento e do índice). Regionais usa os mesmos títulos, com a marca escolhida na página.
+  - Textos de apoio retirados ou encurtados: "região · participação na categoria" nos blocos de share, "13 meses" e "linha mensal: N maiores" (este virou dica do título), "variação em p.p. vs. …" no share por categoria,
+    a região repetida nos subtítulos de representatividade e crescimento, "ao lado, variação em p.p." (virou dica), a nota longa da matriz e a nota da tabela de preço.
+  - **Preço ponderado Categoria × Marca**: os botões Variação e Índice saíram; no lugar, "YTD" e "Último mês" (`pcm` = `ytd` | `mes`). O cartão não segue o filtro de Período: YTD = jan até o mês de corte; último mês = o mês de corte.
+    Cada célula traz o preço e a variação vs. o mesmo período do ano anterior (no último mês, também vs. o mês anterior). O índice continua na dica da célula.

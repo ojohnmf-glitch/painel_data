@@ -75,7 +75,7 @@ export function cartaoMatriz(B, c, est, setUI, setF, sel) {
     h("header", {}, h("h2", {}, titulo, rec(recorteDe(B, est.f).seg)), h("span", { class: "sub" }, `${per} vs. ${perLY}`), // todas as regiões: só a categoria
       botoes({ share: LEITURAS.share, preco: "Δ preço (%)" }, leitura, v => setUI({ mx: v }))),
     legenda, h("div", { class: "tabela-wrap alta" }, matriz),
-    h("p", { class: "nota" }, "Clique numa célula para abrir os itens da região e categoria. Peso = tamanho da regional na soma das 7 regionais; o Brasil inclui o Norte, que não é lido por região."));
+    h("p", { class: "nota" }, "Clique numa célula para abrir os itens."));
 }
 
 const N_MANUAL = 8; // seleção manual: até 8 séries por gráfico
@@ -243,7 +243,7 @@ export function renderRegional(raiz, B, est, setUI, setF) {
   const b1BR = temBR ? M.total(agrBR(Gs)) : null, k1BR = temBR ? M.total(agrBR(Gc)) : null;
   const cxShare = (rot, campo) => {
     const v1 = sh(s1, k1, campo), v0 = sh(s0, k0, campo), d = dif(v1, v0), br = temBR ? sh(b1BR, k1BR, campo) : null;
-    return celKpi({ rot, num: fmt.pct(v1), delta: d == null ? SEM : fmt.pp(d), cls: fmt.classeVar(d), antes: v0 == null ? null : `${ant} ${fmt.pct(v0)}`,
+    return celKpi({ rot: `${rot} ${nomeSel}`, num: fmt.pct(v1), delta: d == null ? SEM : fmt.pp(d), cls: fmt.classeVar(d), antes: v0 == null ? null : `${ant} ${fmt.pct(v0)}`,
       extra: br == null ? null : linha(`${rotBR}: `, h("b", {}, fmt.pct(br))),
       title: `${rot} de ${nomeSel} em ${nSel}: participação na categoria (todas as marcas) no mesmo recorte.${br == null ? "" : ` ${rotBR} = o mesmo recorte de filtros no Brasil, só como referência.`}` });
   };
@@ -251,20 +251,20 @@ export function renderRegional(raiz, B, est, setUI, setF) {
   // peso da regional: categoria (todas as marcas) na regional ÷ soma das 7 regionais — nunca sobre o Brasil, que inclui o Norte
   const totReg = celula(sel, cats).c1, somaReg = regioes.reduce((t, r) => t + celula(r, cats).c1, 0);
   const peso = emCanal ? M.razao(k1[c.campo], totReg) : M.razao(totReg, somaReg);
-  const cxCresc = celKpi({ rot: "Variação de volume", num: dVol == null ? "—" : fmt.varPct(dVol), antes: `Mercado regional ${dMerc == null ? "—" : fmt.varPct(dMerc)}`,
+  const cxCresc = celKpi({ rot: `Variação Volume ${nomeSel}`, num: dVol == null ? "—" : fmt.varPct(dVol), antes: `Mercado regional ${dMerc == null ? "—" : fmt.varPct(dMerc)}`,
     extra: peso == null ? null : linha(emCanal ? `Recorte = ${fmt.pct(peso)} do mercado da regional` : `Regional = ${fmt.pct(peso)} das 7 regionais`),
     title: `Volume de ${nomeSel} em ${per} contra ${perLY}. Mercado regional = todas as marcas em ${nSel}. Peso = tamanho da categoria (todas as marcas) ${emCanal ? "no recorte sobre a regional inteira" : "na regional sobre a soma das 7 regionais lidas (o Norte não é lido por região)"}.` });
   const p1 = M.precoKg(s1), p0 = M.precoKg(s0), dp = M.varP(p1, p0);
   // preço: variação em cor neutra — alta de preço, por si só, não é melhora de desempenho
-  const cxPreco = celKpi({ rot: "Preço ponderado", num: p1 == null ? "—" : "R$ " + fmt.num(p1, 2), un: p1 == null ? "menos de 1 t" : "/kg", delta: dp == null ? null : fmt.varPct(dp), cls: "neutro",
+  const cxPreco = celKpi({ rot: `Preço Ponderado ${nomeSel}`, num: p1 == null ? "—" : "R$ " + fmt.num(p1, 2), un: p1 == null ? "menos de 1 t" : "/kg", delta: dp == null ? null : fmt.varPct(dp), cls: "neutro",
     antes: p0 == null ? null : `${ant} R$ ${fmt.num(p0, 2)}`, title: `Preço ponderado de ${nomeSel} = valor ÷ volume (R$/kg) no recorte. Em branco com menos de 1 t.` });
   const i1 = M.indice(p1, M.precoKg(k1)), i0 = M.indice(p0, M.precoKg(k0)), di = dif(i1, i0);
-  const cxIndice = celKpi({ rot: "Índice de preço", num: i1 == null ? "—" : fmt.num(i1, 0), un: "Mercado regional = 100", delta: di == null ? null : `${fmt.sinal(di, 0)} ${Math.abs(Math.round(di)) === 1 ? "pt" : "pts"}`, cls: "neutro",
+  const cxIndice = celKpi({ rot: `Índice de Preço ${nomeSel}`, num: i1 == null ? "—" : fmt.num(i1, 0), un: "Mercado regional = 100", delta: di == null ? null : `${fmt.sinal(di, 0)} ${Math.abs(Math.round(di)) === 1 ? "pt" : "pts"}`, cls: "neutro",
     antes: i0 == null ? null : `${ant} ${fmt.num(i0, 0)}`,
     title: `Preço de ${nomeSel} ÷ preço de todas as marcas em ${nSel} × 100. Acima de 100 = mais caro por kg que a média do mercado regional. Com várias categorias somadas, o índice também reflete o mix de categorias.` });
   const irItens = h("button", { type: "button", class: "ir-skus", title: `Abrir a aba Itens filtrada em ${nReg}` }, h("b", {}, "Visão por SKUs"), h("span", {}, nReg), h("i", {}, "→"));
   irItens.addEventListener("click", () => setF({ aba: "itens", de: "regional", mercado: sel }));
-  const tiles = h("div", { class: "tiles tiles5 kpis-vg com-ir" }, cxShare("Share em volume", "kg"), cxShare("Share em valor", "val"), cxCresc, cxPreco, cxIndice, irItens);
+  const tiles = h("div", { class: "tiles tiles5 kpis-vg com-ir" }, cxShare("Share Volume", "kg"), cxShare("Share Valor", "val"), cxCresc, cxPreco, cxIndice, irItens);
 
   // ---------- séries: quem aparece nos gráficos ----------
   // concorrente = marca de outro fabricante (com filtro numa marca Friboi, as outras marcas Friboi não viram "concorrentes");

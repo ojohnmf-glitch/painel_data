@@ -23,7 +23,7 @@ const ABAS = [
 ];
 const MODOS = ["Mês", "YTD", "Últimos 3 meses", "12 meses móveis"];
 const PADRAO_F = { mercado: "T.BR", corte: "", modo: "YTD", seg: [], marca: [], emb: [], item: "", canal: [] };
-const PADRAO_UI = { det: "fab", detord: "val", detdir: "desc", cat: "FIAMBRE", evm: "nivel", rmarca: "", ito: "impacto", mx: "share", avo: "share", mvf: "m", shf: "kg", shm: "kg", rev: "kg", rsg: "fab", rsm: "kg", rpg: "fab", rdc: "", rds: "", rab: "", rao: "peso", rad: "d", rsv: "", rss: "", rsb: "", rem: "v", rel: "", rcs: "", rpv: "", rps: "", rpc: "", rpe: "", rpi: "rs", csm: "kg", crv: "", evb: "", cng: "fab", cxc: "", cxr: "", cpc: "", mcv: "kg", mrv: "kg", mpa: "1", itv: "", cmp: "", cmm: "kg", mkc: "", mkd: "marca", mkm: "", mkv: "kg", vmx: "kg", vmu: "m", pcm: "rs", shfv: "", shfs: "", shmv: "", shms: "", de: "" };
+const PADRAO_UI = { det: "fab", detord: "val", detdir: "desc", cat: "FIAMBRE", evm: "nivel", rmarca: "", ito: "impacto", mx: "share", avo: "share", mvf: "m", shf: "kg", shm: "kg", rev: "kg", rsg: "fab", rsm: "kg", rpg: "fab", rdc: "", rds: "", rab: "", rao: "peso", rad: "d", rsv: "", rss: "", rsb: "", rem: "v", rel: "", rcs: "", rpv: "", rps: "", rpc: "", rpe: "", rpi: "rs", csm: "kg", crv: "", evb: "", cng: "fab", cxc: "", cxr: "", cpc: "", mcv: "kg", mrv: "kg", mpa: "1", itv: "", cmp: "", cmm: "kg", mkc: "", mkd: "marca", mkm: "", mkv: "kg", vmx: "kg", vmu: "m", pcm: "ytd", shfv: "", shfs: "", shmv: "", shms: "", de: "" };
 const LISTAS = new Set(["seg", "marca", "emb", "canal"]);
 
 let B = null;

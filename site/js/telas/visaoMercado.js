@@ -71,9 +71,9 @@ export function blocoVisaoMercado(B, c, est, ordemSeg, setUI = null) {
         return h("tr", { title: `${l.nome}: ${fmt.pct(l.p1)} em ${rot(c.meses)}${l.p0 == null ? "" : ` · ${fmt.pct(l.p0)} em ${rot(c.mesesLY)}`}` },
           h("td", { class: "txt" }, p, l.nome), h("td", { class: fmt.classeVar(l.dpp) }, l.dpp == null ? "—" : fmt.pp(l.dpp))); })));
     const el = h("section", { class: "cartao bloco visao-mercado" },
-      h("header", {}, h("h2", {}, `Representatividade das categorias (%) | ${univ === "f" ? `Portfólio ${c.focoNome}` : "Composição do mercado"}`, tag()),
-        setUI ? h("div", { class: "controles" }, botoes({ kg: "Volume", val: "Valor" }, campo, v => setUI({ vmx: v })), botoes({ m: "Mercado", f: c.focoNome }, univ, v => setUI({ vmu: v }))) : null),
-      h("div", { class: "vm-var" }, h("span", { class: "sub" }, `${onde} · ${per}${contra} · % do ${campo === "val" ? "valor" : "volume"} ${deQuem} · ao lado, variação em p.p.`)),
+      h("header", {}, h("h2", {}, `Representatividade das categorias (%) | ${univ === "f" ? c.focoNome : "Mercado Total"}`, tag()),
+        setUI ? h("div", { class: "controles" }, botoes({ kg: "Volume", val: "Valor" }, campo, v => setUI({ vmx: v })), botoes({ m: "Mercado Total", f: c.focoNome }, univ, v => setUI({ vmu: v }))) : null),
+      h("div", { class: "vm-var" }, h("span", { class: "sub", title: `% do ${campo === "val" ? "valor" : "volume"} ${deQuem}; ao lado, variação em p.p.` }, `${per}${contra}`)),
       cols.length ? h("div", { class: "mix-par" }, h("div", { class: "mix-g" }, g), lista) : h("p", { class: "vazio" }, "Sem venda no recorte."));
     if (cols.length) desenhos.push(() => g.isConnected && grafico(g, {
       _exp: { fmt: v => fmt.pct(v), eixo: "Período", livre: true },
@@ -100,7 +100,7 @@ export function blocoVisaoMercado(B, c, est, ordemSeg, setUI = null) {
       ...(segs.length > 1 ? [linha("Todas as categorias", somaDe(d.cat1, campo), somaDe(d.cat0, campo), somaDe(d.foco1, campo), somaDe(d.foco0, campo))] : []),
       ...segs.map(s => linha(nomeSeg(s), d.cat1.get(s)?.[campo] ?? 0, d.cat0.get(s)?.[campo] ?? 0, d.foco1.get(s)?.[campo] ?? 0, d.foco0.get(s)?.[campo] ?? 0))];
     const el = h("section", { class: "cartao bloco visao-mercado" },
-      h("header", {}, h("h2", {}, `Crescimento da categoria (%) | ${rotCampo}`, tag()), h("span", { class: "sub" }, `${onde} · ${per}${contra}`)),
+      h("header", {}, h("h2", {}, `Crescimento da categoria (%) | ${rotCampo}`, tag()), h("span", { class: "sub" }, `${per}${contra}`)),
       c.temLY ? g : h("p", { class: "vazio" }, "Sem base do ano anterior."));
     if (c.temLY) desenhos.push(() => {
       if (!g.isConnected) return; // a aba Marketing usa só as pilhas: o que não foi posto na tela não é desenhado
@@ -113,7 +113,7 @@ export function blocoVisaoMercado(B, c, est, ordemSeg, setUI = null) {
       const serie = (nome, cor, k) => ({ name: nome, type: "bar", barMaxWidth: 14, barGap: "15%", itemStyle: { color: cor },
         data: linhas.map(l => (l[k] == null ? { value: null } : { value: +l[k].toFixed(1), itemStyle: { borderRadius: l[k] < 0 ? [4, 0, 0, 4] : [0, 4, 4, 0] }, label: { position: l[k] < 0 ? "left" : "right" } })),
         label: { show: true, fontSize: 13.5, fontWeight: 600, color: "#3A4254", formatter: p => (p.value == null ? "" : fmt.varPct(p.value)) } });
-      const series = [serie("Mercado", COR.mercado, "dm"), serie(c.focoNome, c.corFoco, "df")];
+      const series = [serie("Mercado Total", COR.mercado, "dm"), serie(c.focoNome, c.corFoco, "df")];
       series[0].markLine = { silent: true, symbol: "none", label: { show: false }, lineStyle: { color: "#9AA3B2", type: "solid", width: 1 }, data: [{ xAxis: 0 }] };
       grafico(g, {
         _exp: { fmt: v => fmt.varPct(v), eixo: "Categoria" },
@@ -121,7 +121,7 @@ export function blocoVisaoMercado(B, c, est, ordemSeg, setUI = null) {
         legend: { top: 0, itemWidth: 10, itemHeight: 10, textStyle: { fontSize: 12.5 } },
         tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, formatter: ps => { const l = linhas[ps[0].dataIndex];
           const li = (nome, cor, v, a1, a0) => `<i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${cor};margin-right:6px"></i>${nome}: <b>${v == null ? "sem base" : fmt.varPct(v)}</b> · ${med(a1)} (era ${med(a0)})`;
-          return `<b>${l.nome}</b> · ${rot(c.meses)} vs. ${rot(c.mesesLY)}<br>${li("Mercado", COR.mercado, l.dm, l.k1, l.k0)}<br>${li(c.focoNome, c.corFoco, l.df, l.f1, l.f0)}`; } },
+          return `<b>${l.nome}</b> · ${rot(c.meses)} vs. ${rot(c.mesesLY)}<br>${li("Mercado Total", COR.mercado, l.dm, l.k1, l.k0)}<br>${li(c.focoNome, c.corFoco, l.df, l.f1, l.f0)}`; } },
         xAxis: { type: "value", show: false, min: x => Math.min(0, lim(x.min)) - folga(x, -1), max: x => Math.max(0, lim(x.max)) + folga(x, 1) },
         yAxis: { type: "category", inverse: true, data: linhas.map(l => l.nome), axisTick: { show: false }, axisLine: { show: false }, splitLine: { show: true, lineStyle: { color: "#EEF1F5" } },
           axisLabel: { interval: 0, fontSize: 13, fontWeight: 600, color: "#1D2433" } },
@@ -132,11 +132,12 @@ export function blocoVisaoMercado(B, c, est, ordemSeg, setUI = null) {
   };
   const cCrVol = cartaoCresc("kg", "Volume"), cCrVal = cartaoCresc("val", "Valor");
 
-  // ---------- preço ponderado por categoria × marca (22/12/2026): período escolhido, três leituras ----------
-  // Preço = valor ÷ volume do período (em branco com menos de 1 t). Variação contra o mesmo período do ano anterior e, com o período "Só o mês", contra o mês anterior.
-  // Índice = preço da marca ÷ preço da categoria (todas as marcas) × 100. O histórico completo fica na dica de cada célula.
-  const MODOS_P = { rs: "Preço (R$/kg)", var: "Variação (%)", idx: "Índice (categoria = 100)" }, modoP = Object.hasOwn(MODOS_P, est.ui.pcm) ? est.ui.pcm : "rs";
-  const mensal = c.meses.length === 1, mesAnt = M.deslocar(c.corte, -1), temAnt = mensal && B.idx.periodo.has(mesAnt);
+  // ---------- preço ponderado por categoria × marca (23/12/2026): YTD ou último mês, escolhidos no próprio cartão ----------
+  // Preço = valor ÷ volume do período (em branco com menos de 1 t). Variação contra o mesmo período do ano anterior e, no último mês, também contra o mês anterior.
+  // O cartão não segue o filtro de Período: YTD = jan até o mês de corte; último mês = o mês de corte.
+  const MODOS_P = { ytd: "YTD", mes: "Último mês" }, modoP = est.ui.pcm === "mes" ? "mes" : "ytd";
+  const mesesP = M.mesesDoModo(c.corte, modoP === "mes" ? "Mês" : "YTD"), mesesP0 = mesesP.map(M.anoAnt), temLYp = mesesP0.every(p => B.idx.periodo.has(p));
+  const mesAnt = M.deslocar(c.corte, -1), temAnt = modoP === "mes" && B.idx.periodo.has(mesAnt);
   const Gp = { ...c.cat, marcas: null, itens: null }, chSM = (r, i) => `${B.dims.seg[B.itemSeg[i]]}|${B.dims.marca[B.itemMarca[i]]}`;
   const tabP = meses => {
     const cel = M.agregar(B, { ...Gp, meses }, chSM), tot = new Map();
@@ -145,14 +146,13 @@ export function blocoVisaoMercado(B, c, est, ordemSeg, setUI = null) {
     // seg nulo = todas as categorias; marca nula = todas as marcas (preço da categoria)
     return { p: (sg, m) => M.precoKg(sg && m ? cel.get(`${sg}|${m}`) : tot.get(`${sg ?? ""}|${m ?? ""}`)), kg: (sg, m) => (sg && m ? cel.get(`${sg}|${m}`) : tot.get(`${sg ?? ""}|${m ?? ""}`))?.kg ?? 0 };
   };
-  const T1 = tabP(c.meses), T0 = c.temLY ? tabP(c.mesesLY) : null, TA = temAnt ? tabP([mesAnt]) : null;
+  const T1 = tabP(mesesP), T0 = temLYp ? tabP(mesesP0) : null, TA = temAnt ? tabP([mesAnt]) : null;
   // colunas: as maiores marcas em volume no recorte (as do foco primeiro), nunca lista fixa; marca filtrada sempre entra
-  const vol = [...M.agregar(B, c.cat, (r, i) => B.dims.marca[B.itemMarca[i]])].filter(([, a]) => a.kg > 0).sort((x, y) => y[1].kg - x[1].kg).map(x => x[0]);
+  const vol = [...M.agregar(B, { ...c.cat, meses: mesesP }, (r, i) => B.dims.marca[B.itemMarca[i]])].filter(([, a]) => a.kg > 0).sort((x, y) => y[1].kg - x[1].kg).map(x => x[0]);
   const escolhidas = [...new Set([...(c.marcas ? vol.filter(m => c.marcas.has(m)) : []), ...vol])].slice(0, N_MARCAS);
   const ehFriboi = m => B.marcaFab.get(m) === "FRIBOI";
   const mFri = escolhidas.filter(ehFriboi), mConc = escolhidas.filter(m => !ehFriboi(m)), marcas = [...mFri, ...mConc];
-  const real = v => "R$ " + fmt.num(v, 2), perP = fmt.periodo(c.meses), perP0 = fmt.periodo(c.mesesLY);
-  const corIdx = ix => { if (ix == null) return ""; const a = Math.min(Math.abs(ix - 100) / 40, 1) * 0.3; return a < 0.02 ? "" : ix > 100 ? `rgba(47,111,237,${a})` : `rgba(230,126,34,${a})`; };
+  const real = v => "R$ " + fmt.num(v, 2), perP = modoP === "mes" ? fmt.mes(c.corte) : `YTD ${fmt.periodo(mesesP)}`, perP0 = fmt.periodo(mesesP0);
   const celula = (seg, m, k) => {
     const borda = k === mFri.length && mFri.length && mConc.length ? " div" : "";
     const p1 = T1.p(seg, m), p0 = T0?.p(seg, m) ?? null, pa = TA?.p(seg, m) ?? null, pc = T1.p(seg, null);
@@ -164,25 +164,19 @@ export function blocoVisaoMercado(B, c, est, ordemSeg, setUI = null) {
     const dica = [`${m} · ${seg ? nomeSeg(seg) : "todas as categorias"}`, `${perP}: ${real(p1)}/kg`, T0 ? `${perP0}: ${p0 == null ? "sem leitura" : real(p0) + "/kg"}${v0 == null ? "" : ` (${fmt.varPct(v0)})`}` : null,
       TA ? `${fmt.mes(mesAnt)}: ${pa == null ? "sem leitura" : real(pa) + "/kg"}${va == null ? "" : ` (${fmt.varPct(va)})`}` : null, pc == null ? null : `Categoria (todas as marcas): ${real(pc)}/kg · índice ${fmt.num(ix, 0)}`].filter(Boolean).join("\n");
     const sm = (...ts) => ts.filter(Boolean).map(t => h("small", {}, t));
-    const td = modoP === "var" ? h("td", { class: borda.trim() || null, title: dica }, h("b", {}, v0 == null ? "—" : fmt.varPct(v0)), ...sm(va == null ? null : `${fmt.varPct(va)} vs. ${fmt.mes(mesAnt)}`, real(p1)))
-      : modoP === "idx" ? h("td", { class: borda.trim() || null, title: dica }, h("b", {}, ix == null ? "—" : fmt.num(ix, 0)), ...sm(real(p1)))
-      : h("td", { class: borda.trim() || null, title: dica }, h("b", {}, real(p1)), ...sm(v0 == null ? (T0 ? "sem base" : null) : `${fmt.varPct(v0)} vs. AA`, va == null ? null : `${fmt.varPct(va)} vs. ${fmt.mes(mesAnt)}`));
-    if (modoP === "idx") td.style.background = corIdx(ix);
-    return td;
+    return h("td", { class: borda.trim() || null, title: dica }, h("b", {}, real(p1)), ...sm(v0 == null ? (T0 ? "sem base" : null) : `${fmt.varPct(v0)} vs. AA`, va == null ? null : `${fmt.varPct(va)} vs. ${fmt.mes(mesAnt)}`));
   };
   const todasCats = segs.length === ordemSeg.filter(s => B.dims.seg.includes(s)).length;
   const grupos = mFri.length && mConc.length ? h("tr", { class: "grupos" }, h("th", {}), h("th", { colspan: mFri.length }, "Marcas Friboi"), h("th", { colspan: mConc.length, class: "div" }, "Concorrentes")) : null;
-  const subP = `${onde} · ${per}${c.temLY ? ` vs. ${perP0}` : " · sem base do ano anterior"}${temAnt ? ` e vs. ${fmt.mes(mesAnt)}` : ""}`;
   const cPreco = h("section", { class: "cartao bloco visao-mercado" },
-    h("header", {}, h("h2", {}, "Preço ponderado (R$/kg) | Categoria × Marca", tag()), h("span", { class: "sub" }, subP),
+    h("header", {}, h("h2", {}, "Preço ponderado (R$/kg) | Categoria × Marca", tag()), h("span", { class: "sub" }, `${perP}${temLYp ? ` vs. ${perP0}` : ""}`),
       setUI ? botoes(MODOS_P, modoP, v => setUI({ pcm: v })) : null),
     marcas.length ? h("div", { class: "tabela-wrap alta" }, h("table", { class: "cat-reg preco-cm" },
       h("thead", {}, grupos, h("tr", {}, h("th", {}, "Categoria \\ Marca"), ...marcas.map((m, k) => h("th", { class: k === mFri.length && mFri.length && mConc.length ? "div" : null }, h("span", { class: "ponto", style: `background:${corMarca(m)}` }), m)))),
       h("tbody", {}, ...segs.map(s => h("tr", {}, h("th", { scope: "row" }, nomeSeg(s)), ...marcas.map((m, k) => celula(s, m, k)))),
         segs.length > 1 ? h("tr", { class: "brasil" }, h("th", { scope: "row" }, todasCats ? "Total ALP" : "Total das categorias"), ...marcas.map((m, k) => celula(null, m, k))) : null)))
       : h("p", { class: "vazio" }, "Sem venda no recorte."),
-    h("p", { class: "nota" }, modoP === "idx" ? "Índice = preço da marca ÷ preço da categoria (todas as marcas) × 100. Azul = acima da categoria; laranja = abaixo. Passe o mouse para ver os preços dos períodos."
-      : `Preço = valor ÷ volume no período. AA = mesmo período do ano anterior. "< 1 t" = volume insuficiente para ler preço; "—" = sem venda. Passe o mouse para ver os preços dos períodos.`));
+    h("p", { class: "nota" }, "AA = mesmo período do ano anterior · “< 1 t” = volume insuficiente para ler preço · “—” = sem venda."));
 
   // els = Visão geral (crescimento em volume e em valor + preço); pilhas = volume e valor do mercado empilhados por categoria, que ficam na aba Marketing
   return { els: [h("div", { class: "grade3 par-cresc" }, cMix, cCrVol, cCrVal)], preco: cPreco, pilhas: h("div", { class: "grade2 par-cresc" }, cVol, cVal), desenhar() { desenhos.forEach(f => f()); } };
