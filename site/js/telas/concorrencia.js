@@ -59,8 +59,9 @@ export function renderConcorrencia(raiz, B, est, setUI, setF) {
       d == null ? h("span", { class: "chip" }, "sem base do ano anterior") : h("span", { class: "chip " + fmt.classeVar(d) }, `${fmt.pp(d)} vs ano passado`));
   };
   const menos = (t, a) => (t && a ? { kg: t.kg - a.kg, val: t.val - a.val } : null);
-  const tiles = h("div", { class: "tiles" }, ...rivais.slice(0, 3).map(f => tile(f[0] + f.slice(1).toLowerCase(), f1.get(f), f0.get(f))),
-    tile("de todos os concorrentes", menos(t1, f1.get("FRIBOI") ?? { kg: 0, val: 0 }), menos(t0, f0.get("FRIBOI") ?? { kg: 0, val: 0 })));
+  // faixa de indicadores (23/12/2026): o total dos concorrentes vem primeiro, na célula em destaque; depois os três maiores
+  const tiles = h("div", { class: "tiles" }, tile("de todos os concorrentes", menos(t1, f1.get("FRIBOI") ?? { kg: 0, val: 0 }), menos(t0, f0.get("FRIBOI") ?? { kg: 0, val: 0 })),
+    ...rivais.slice(0, 3).map(f => tile(f[0] + f.slice(1).toLowerCase(), f1.get(f), f0.get(f))));
 
   // ---------- share mensal dos concorrentes ----------
   const meses = janela13(B, c.corte), gMes = div("grafico g-alta"), gYtd = div("grafico g-alta");

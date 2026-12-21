@@ -708,3 +708,44 @@ button.link-limpar { border: 0; background: none; padding: 4px 0; font: inherit;
 @media (max-width: 700px) { .g-reg.alto { height: 300px; } .controles.quem { gap: 8px 10px; } }
 table.cats-reg th { white-space: normal; line-height: 1.25; vertical-align: bottom; } table.cats-reg th, table.cats-reg td { padding-left: 7px; padding-right: 7px; }
 table.cats-reg td.txt { white-space: nowrap; }
+
+/* ---------- Indicadores em faixa (23/12/2026, layout enviado pelo John): um cartão só, células separadas por linha fina, a primeira em destaque ---------- */
+.faixa-tit { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 18px; flex-wrap: wrap; margin: 2px 4px 12px; }
+.faixa-tit h2 { margin: 0; font-size: 20px; font-weight: 700; color: var(--texto); } .faixa-tit .sub { font-size: 14px; color: var(--suave); }
+.tiles { gap: 0; background: var(--cartao); border-radius: var(--raio); box-shadow: var(--sombra); overflow: hidden; }
+.cartao .tiles { box-shadow: none; border: 1px solid var(--borda); }
+.tiles > .tile { position: relative; background: none; box-shadow: none; border-radius: 0; padding: 18px 24px 16px; display: block; }
+/* divisórias: a da esquerda e a de cima de cada célula; as que caem na borda do cartão ficam cortadas (overflow), em qualquer número de colunas */
+.tiles > .tile::before { content: ""; position: absolute; left: -1px; top: 24px; bottom: 24px; width: 1px; background: var(--borda); }
+.tiles > .tile::after { content: ""; position: absolute; top: -1px; left: 22px; right: 22px; height: 1px; background: var(--borda); }
+.tiles .tile-rot, .tiles5 .tile-rot { font-size: 15px; font-weight: 700; color: var(--texto); }
+.tiles .tile-num, .tiles5 .tile-num, .kpis-vg .tile-num { font-size: 32px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; margin: 4px 0 6px; color: var(--texto); }
+.tiles .tile-num.sobe { color: var(--sobe); } .tiles .tile-num.desce { color: var(--desce); }
+.tiles .tile-num .un { margin-left: 12px; font-size: 14px; font-weight: 400; letter-spacing: 0; color: var(--suave); white-space: nowrap; }
+.tile-pe { display: flex; align-items: baseline; gap: 4px 16px; flex-wrap: wrap; font-size: 14px; color: var(--suave); }
+.tiles .var { font-weight: 700; font-size: 14.5px; color: var(--suave); white-space: nowrap; }
+.tiles .var.sobe { color: var(--sobe); } .tiles .var.desce { color: var(--desce); } .tiles .var.neutro { color: #1F3FA8; }
+.tiles .chip, .tiles5 .chip, .kpis-vg .chip { background: none; padding: 0; border-radius: 0; font-size: 14px; font-weight: 700; white-space: normal; display: inline; }
+.tiles .chip::before { content: none; } .tiles .chip:not(.sobe):not(.desce) { font-weight: 500; } .tiles .chip.neutro-var { color: #1F3FA8; font-weight: 700; }
+.tiles .tile-dica, .tiles5 .tile-dica, .kpis-vg .tile-dica { font-size: 13px; margin-top: 4px; color: var(--suave); }
+.tiles:not(.sem-destaque) > .tile:first-child { background: #1B4679; border-radius: var(--raio); }
+.tiles:not(.sem-destaque) > .tile:first-child::before, .tiles:not(.sem-destaque) > .tile:first-child::after, .tiles:not(.sem-destaque) > .tile:first-child + .tile::before { content: none; }
+.tiles:not(.sem-destaque) > .tile:first-child :is(.tile-rot, .tile-num, .var, .chip, .tile-pe, .tile-dica, .antes, .lin, b, small) { color: #fff; }
+.tiles:not(.sem-destaque) > .tile:first-child :is(.antes, .tile-dica, .un) { opacity: .85; }
+.tiles5.com-ir .ir-skus { margin: 10px; }
+.faixa-cats { padding: 0; overflow: hidden; margin-bottom: 14px; }
+.faixa-cats > header { display: flex; align-items: baseline; gap: 12px; padding: 16px 26px 12px; margin: 0; border-bottom: 1px solid var(--borda); }
+.faixa-cats > header h2 { margin: 0; font-size: 18px; } .faixa-cats > header .sub { font-size: 12.5px; color: var(--suave); }
+.faixa-cats .tiles { border: 0; border-radius: 0; margin: 0; }
+.cats-vg > .tile { padding: 12px 24px 16px; } .cats-vg > .tile::before { top: 14px; bottom: 14px; }
+.cats-vg .tile-rot { font-size: 15px; } .cats-vg .tile-rot .ir { font-size: 18px; font-weight: 400; }
+.tile-lin { display: flex; align-items: baseline; gap: 4px 22px; flex-wrap: wrap; } .cats-vg .tile-lin .tile-num { font-size: 28px; margin: 4px 0 0; }
+.cats-vg .tile-lin .var { font-weight: 500; }
+@media (max-width: 1100px) { .tiles > .tile { padding: 16px 18px 14px; } .tiles .tile-num, .tiles5 .tile-num, .kpis-vg .tile-num { font-size: 28px; } }
+@media (max-width: 700px) {
+  .kpis-vg, .cats-vg { gap: 0; }
+  .tiles > .tile { padding: 14px 14px 12px; } .tiles > .tile::before { top: 16px; bottom: 16px; } .tiles > .tile::after { left: 12px; right: 12px; }
+  .tiles .tile-num, .tiles5 .tile-num, .kpis-vg .tile-num { font-size: 24px; } .cats-vg .tile-lin .tile-num { font-size: 22px; }
+  .tiles .tile-num .un { display: block; margin: 2px 0 0; font-size: 12.5px; } .tile-pe, .tiles .var, .tiles .chip { font-size: 13px; }
+  .faixa-tit h2 { font-size: 17px; } .faixa-tit .sub { font-size: 12.5px; } .faixa-cats > header { padding: 12px 14px 10px; flex-wrap: wrap; }
+}

@@ -120,41 +120,50 @@ export function blocoShare(B, c, est, setUI) {
   return { els: blocos.map(b => b.el), desenhar: () => blocos.forEach(b => b.desenhar()) };
 }
 
-/** Topo da Visão geral (22/12/2026): linha 1 = cinco indicadores do foco (share volume, share valor, crescimento em volume com mercado e
- *  concorrência, preço ponderado e índice de preço com o mercado = 100); linha 2 = share de volume do foco em cada categoria (clique abre Categorias). */
+/** Célula de indicador da faixa (layout de 23/12/2026): rótulo, número grande com a unidade ao lado e, embaixo, a variação e o valor do ano anterior. */
+export const celKpi = ({ rot, num, un, delta, cls, antes, extra, title }) => h("div", { class: "tile", title: title ?? null },
+  h("div", { class: "tile-rot" }, rot),
+  h("div", { class: "tile-num" }, num, un ? h("small", { class: "un" }, un) : null),
+  delta != null || antes ? h("div", { class: "tile-pe" }, delta != null ? h("b", { class: "var " + (cls ?? "") }, delta) : null, antes ? h("span", { class: "antes" }, antes) : null) : null,
+  extra ? h("div", { class: "tile-dica" }, extra) : null);
+/** Linha de título acima da faixa de indicadores: de quem são os números (à esquerda) e o período e a fonte (à direita). */
+export const cabFaixa = (titulo, recEl, direita) => h("div", { class: "faixa-tit" }, h("h2", {}, titulo, recEl), h("span", { class: "sub" }, direita));
+/** Como o ano anterior aparece nas células: o ano no acumulado ("2025"), o intervalo nos outros períodos. */
+export const rotAnterior = (modo, mesesLY) => (modo === "YTD" ? mesesLY.at(-1).slice(0, 4) : fmt.periodo(mesesLY));
+
+/** Topo da Visão geral (layout de 23/12/2026): faixa única com cinco indicadores do foco (share volume em destaque, share valor, variação de volume com
+ *  mercado e concorrência, preço ponderado e índice de preço com o mercado = 100) e, abaixo, o share de volume do foco em cada categoria (clique abre Categorias). */
 export function caixasShare(B, c, ordemSeg, modo, setF) {
   const nomeSeg = s => B.meta.segmentos?.[s] ?? s;
   const tot = G => M.total(M.agregar(B, G));
-  const per = fmt.rotPeriodo(modo, c.meses), perLY = fmt.periodo(c.mesesLY);
+  const per = fmt.rotPeriodo(modo, c.meses), perLY = fmt.periodo(c.mesesLY), ant = rotAnterior(modo, c.mesesLY);
   const f1 = tot(c.foco), k1 = tot(c.cat);
   const f0 = c.temLY ? tot({ ...c.foco, meses: c.mesesLY }) : null, k0 = c.temLY ? tot({ ...c.cat, meses: c.mesesLY }) : null;
   const sh = (a, b, campo) => (a && b ? M.razao(a[campo], b[campo]) : null);
   const dif = (x, y) => (x != null && y != null ? x - y : null);
-  const chip = (d, txt) => (d == null ? h("span", { class: "chip" }, "sem base do ano anterior") : h("span", { class: "chip " + fmt.classeVar(d) }, txt));
-  const caixa = (rot, num, cls, chipEl, dica, title) => h("div", { class: "tile", title: title ?? null },
-    h("div", { class: "tile-rot" }, rot, h("small", {}, per)), h("div", { class: "tile-num " + (cls ?? "") }, num), chipEl, dica ? h("div", { class: "tile-dica" }, dica) : null);
+  const SEM = "sem base do ano anterior";
 
   const share = (rot, campo) => {
     const s1 = sh(f1, k1, campo), s0 = sh(f0, k0, campo), d = dif(s1, s0);
-    return caixa(`${rot} ${c.focoNome}`, fmt.pct(s1), "", chip(d, fmt.ppt(d)), s0 == null ? null : `era ${fmt.pct(s0)} em ${perLY}`);
+    return celKpi({ rot, num: fmt.pct(s1), delta: d == null ? SEM : fmt.ppt(d), cls: fmt.classeVar(d), antes: s0 == null ? null : `${ant} ${fmt.pct(s0)}`,
+      title: `${rot} de ${c.focoNome}: participação na categoria (todas as marcas) no recorte. ${per}${s0 == null ? "" : ` · era ${fmt.pct(s0)} em ${perLY}`}.` });
   };
-  // crescimento em volume contra o mesmo período do ano anterior: foco em destaque; mercado (categorias do recorte) e concorrência (mercado menos o foco) ao lado
+  // variação de volume contra o mesmo período do ano anterior: foco no número grande; mercado (categorias do recorte) e concorrência (mercado menos o foco) embaixo
   const menos = (x, y) => (x && y ? { kg: x.kg - y.kg, val: x.val - y.val } : null);
   const cr = (x1, x0) => (x0 ? M.varP(x1.kg, x0.kg) : null);
   const vF = cr(f1, f0), vK = cr(k1, k0), vC = cr(menos(k1, f1), menos(k0, f0));
-  const par = (rot, v) => h("span", { class: "par" }, `${rot} `, h("b", { class: fmt.classeVar(v) }, v == null ? "—" : fmt.varPct(v)));
-  const cresc = caixa(`Crescimento volume ${c.focoNome}`, vF == null ? "—" : fmt.varPct(vF), fmt.classeVar(vF),
-    c.temLY ? h("span", { class: "chip" }, `vs. ${perLY}`) : chip(null), c.temLY ? [par("Mercado", vK), par("Concorrência", vC)] : null,
-    `Volume de ${per} contra ${perLY}. Mercado = todas as marcas no recorte; Concorrência = mercado menos ${c.focoNome}.`);
+  const v = x => (x == null ? "—" : fmt.varPct(x));
+  const cresc = celKpi({ rot: "Variação de volume", num: v(vF), antes: c.temLY ? `Mercado ${v(vK)} · Concorrência ${v(vC)}` : SEM,
+    title: `Volume de ${c.focoNome} em ${per} contra ${perLY}. Mercado = todas as marcas no recorte; Concorrência = mercado menos ${c.focoNome}.` });
   // preço = valor ÷ volume do agregado (em branco com menos de 1 t); índice = preço do foco ÷ preço do mercado (todas as marcas do recorte) × 100
   const p1 = M.precoKg(f1), p0 = f0 ? M.precoKg(f0) : null, dp = p1 != null && p0 != null ? M.varP(p1, p0) : null;
-  const preco = caixa(`Preço ponderado ${c.focoNome}`, p1 == null ? "—" : `R$ ${fmt.num(p1, 2)}`, "",
-    !c.temLY ? chip(null) : dp == null ? h("span", { class: "chip" }, "sem leitura") : h("span", { class: "chip neutro" }, `${fmt.varPct(dp)} vs. ano anterior`),
-    p0 == null ? null : `R$/kg · era R$ ${fmt.num(p0, 2)} em ${perLY}`, "Preço ponderado = valor ÷ volume (R$/kg) no recorte. Em branco com menos de 1 t.");
+  const preco = celKpi({ rot: "Preço ponderado", num: p1 == null ? "—" : `R$ ${fmt.num(p1, 2)}`, un: p1 == null ? "menos de 1 t" : "/kg",
+    delta: !c.temLY ? SEM : dp == null ? null : fmt.varPct(dp), cls: "neutro", antes: p0 == null ? null : `${ant} R$ ${fmt.num(p0, 2)}`,
+    title: `Preço ponderado de ${c.focoNome} = valor ÷ volume (R$/kg) no recorte. Em branco com menos de 1 t. Variação em cor neutra: alta de preço, por si só, não é melhora de desempenho.` });
   const i1 = M.indice(p1, M.precoKg(k1)), i0 = p0 != null && k0 ? M.indice(p0, M.precoKg(k0)) : null, di = dif(i1, i0);
-  const indice = caixa(`Índice de preço ${c.focoNome}`, i1 == null ? "—" : fmt.num(i1, 0), "",
-    h("span", { class: "chip" }, "Mercado = 100"), i0 == null ? null : `era ${fmt.num(i0, 0)} em ${perLY} (${fmt.sinal(di, 0)} pts)`,
-    `Preço de ${c.focoNome} ÷ preço do mercado (todas as marcas do recorte) × 100. Acima de 100 = mais caro por kg que a média do mercado. Com várias categorias somadas, o índice também reflete o mix de categorias.`);
+  const pts = d => `${fmt.sinal(d, 0)} ${Math.abs(Math.round(d)) === 1 ? "pt" : "pts"}`;
+  const indice = celKpi({ rot: "Índice de preço", num: i1 == null ? "—" : fmt.num(i1, 0), un: "Mercado = 100", delta: di == null ? null : pts(di), cls: "neutro", antes: i0 == null ? null : `${ant} ${fmt.num(i0, 0)}`,
+    title: `Preço de ${c.focoNome} ÷ preço do mercado (todas as marcas do recorte) × 100. Acima de 100 = mais caro por kg que a média do mercado. Com várias categorias somadas, o índice também reflete o mix de categorias.` });
 
   // share dentro de cada categoria
   const porSeg = (r, i) => B.dims.seg[B.itemSeg[i]];
@@ -166,13 +175,15 @@ export function caixasShare(B, c, ordemSeg, modo, setF) {
     const vol0 = c.temLY && a.k0.get(s) ? sh(a.f0.get(s) ?? z, a.k0.get(s), "kg") : null, dvol = dif(vol, vol0);
     const cx = h("div", { class: "tile cat" + (setF ? " clicavel" : ""), ...(setF ? { role: "link", tabindex: "0" } : {}),
       title: `${nomeSeg(s)} · share volume de ${c.focoNome}: ${fmt.pct(vol)} em ${fmt.periodo(c.meses)}${vol0 == null ? "" : ` · era ${fmt.pct(vol0)} em ${perLY} (${fmt.ppt(dvol)})`}. Variação da participação dentro da categoria; não é a contribuição para o share total.${setF ? " Clique para abrir a categoria." : ""}` },
-      h("div", { class: "tile-rot" }, nomeSeg(s), setF ? h("i", { class: "ir", "aria-hidden": "true" }, "→") : null), h("div", { class: "tile-num" }, fmt.pct(vol)),
-      dvol == null ? h("span", { class: "chip" }, "sem base") : h("span", { class: "chip " + fmt.classeVar(dvol) }, fmt.ppt(dvol)));
+      h("div", { class: "tile-rot" }, nomeSeg(s), setF ? h("i", { class: "ir", "aria-hidden": "true" }, "→") : null),
+      h("div", { class: "tile-lin" }, h("span", { class: "tile-num" }, fmt.pct(vol)), h("b", { class: "var " + fmt.classeVar(dvol) }, dvol == null ? "sem base" : fmt.ppt(dvol))));
     if (setF) { const ir = () => setF({ aba: "categorias", ui: { cat: s } }); cx.addEventListener("click", ir); cx.addEventListener("keydown", e => { if (e.key === "Enter") ir(); }); }
     return cx;
   });
+  const R = recorteDe(B, { mercado: c.mercado, seg: [...(c.segs ?? [])] });
   return h("div", { class: "topo-vg" },
-    h("div", { class: "tiles tiles5 kpis-vg" }, share("Share volume", "kg"), share("Share valor", "val"), cresc, preco, indice),
-    h("div", { class: "rot-faixa" }, `Share volume de ${c.focoNome} em cada categoria`, h("small", {}, `${per}${c.temLY ? ` · variação em p.p. vs. ${perLY}` : ""}`)),
-    h("div", { class: "tiles tiles5 cats-vg" }, ...cats));
+    cabFaixa(`${c.focoNome} / Alimentos preparados`, rec(R.reg, R.seg), `${per}${c.temLY ? ` vs. ${perLY}` : ""} · NielsenIQ`),
+    h("div", { class: "tiles tiles5 kpis-vg" }, share("Share em volume", "kg"), share("Share em valor", "val"), cresc, preco, indice),
+    h("section", { class: "cartao faixa-cats" }, h("header", {}, h("h2", {}, "Share em volume por categoria"), h("span", { class: "sub" }, c.temLY ? `variação em p.p. vs. ${perLY}` : "")),
+      h("div", { class: "tiles tiles5 cats-vg sem-destaque" }, ...cats)));
 }

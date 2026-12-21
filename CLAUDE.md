@@ -93,6 +93,8 @@ referencias/        imagem do Power BI e prints do check
 - Cabeçalho (atualizado em 15/12/2026, 2ª rodada, a pedido do John): faixa do título em azul-marinho chapado (121A56) com o título em
   branco; faixa das abas em degradê azul mais claro (4A86F2 → 2F6FED → 1F3FA8); faixa de regionais e filtros em cinza-claro (E6E9F0)
   com os campos em branco. Aba "Sobre os dados" retirada.
+- Indicadores em faixa (23/12/2026, layout enviado pelo John): os cards do topo de cada aba são um cartão só, com células separadas por linha fina e a primeira em destaque (1B4679, texto branco);
+  variação e valor do ano anterior na linha de baixo. Card novo: `celKpi()` de `site/js/telas/shareTopo.js` dentro de `.tiles` (doc 02).
 - Escala de fontes única em todas as abas (bloco "padronização de fontes" no fim de `site/css/style.css`): título de cartão 16/700,
   título de seção 18/700, rótulo de caixa 14,5/700 escuro, número de caixa 30, corpo e tabela 13,5, apoio 12,5.
   Exceção (17/12/2026, doc 02 §0a-43): onde há espaço, número maior — tabela larga com a classe `maior` (14,5) e rótulo de gráfico com
