@@ -717,3 +717,21 @@ table.idx-preco td.base small, table.idx-preco td.vazia { color: var(--suave); }
 .leg-idx i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin: 0 5px 0 0; vertical-align: -1px; }
 .leg-idx i.q { background: rgba(230, 145, 56, .45); }
 .leg-idx i.f { background: rgba(61, 133, 198, .45); margin-left: 12px; }
+
+/* Visão geral (22/12/2026): linha de destaques com a caixa de crescimento; categorias em caixas menores */
+@media (min-width: 1101px) { .caixas-share.com-cresc { grid-template-columns: minmax(0, 2.5fr) minmax(0, 3.7fr) minmax(0, 2.6fr); } }
+.caixas-share.com-cresc .cats-grade { grid-template-columns: repeat(auto-fit, minmax(78px, 1fr)); gap: 8px; }
+.caixas-share.com-cresc .tile.menor { padding: 8px 9px; }
+.caixas-share.com-cresc .tile.menor .tile-rot { font-size: 12.5px; }
+.caixas-share.com-cresc .tile.menor .tile-num { font-size: 18px; margin: 0 0 3px; }
+.caixas-share.com-cresc .tile.menor .chip { font-size: 11.5px; padding: 2px 6px; }
+.caixas-share.com-cresc .cresc .tile.menor .tile-num { font-size: 22px; }
+.caixas-share.com-cresc .cresc .cats-grade { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.caixas-share.com-cresc .cresc .tile-dica { margin-top: 2px; font-size: 12px; }
+.caixas-share .cats-rot small { display: block; font-size: 12.5px; font-weight: 400; color: var(--suave); }
+@media (max-width: 700px) {
+  .caixas-share.com-cresc .cats-grade { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; } /* categorias: 3 + 2, como antes */
+  .caixas-share.com-cresc .cresc .cats-grade { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .caixas-share.com-cresc .cresc .cats-grade > .tile { grid-column: auto; }
+  .caixas-share.com-cresc .cresc .tile.menor .tile-num { font-size: 19px; }
+}

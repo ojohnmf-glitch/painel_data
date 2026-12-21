@@ -85,7 +85,7 @@ export function blocoVisaoMercado(B, c, est, ordemSeg, setUI = null) {
     const g = div("graf");
     const linha = (nome, k1, k0, f1, f0) => ({ nome, dm: M.varP(k1, k0), df: M.varP(f1, f0) });
     const linhas = [
-      ...(segs.length > 1 ? [linha("Mercado total", somaDe(d.cat1, campo), somaDe(d.cat0, campo), somaDe(d.foco1, campo), somaDe(d.foco0, campo))] : []),
+      ...(segs.length > 1 ? [linha("Todas as categorias", somaDe(d.cat1, campo), somaDe(d.cat0, campo), somaDe(d.foco1, campo), somaDe(d.foco0, campo))] : []),
       ...segs.map(s => linha(nomeSeg(s), d.cat1.get(s)?.[campo] ?? 0, d.cat0.get(s)?.[campo] ?? 0, d.foco1.get(s)?.[campo] ?? 0, d.foco0.get(s)?.[campo] ?? 0))];
     const el = h("section", { class: "cartao bloco visao-mercado" },
       h("header", {}, h("h2", {}, `Crescimento da categoria (%) | ${rotCampo}`, tag()), h("span", { class: "sub" }, `${onde} · ${per}${contra}`)),

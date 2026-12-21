@@ -110,8 +110,7 @@ export function caixasShare(B, c, ordemSeg, modo, setF) {
   const grande = (rot, campo) => {
     const s1 = sh(f1, k1, campo), d = dif(s1, sh(f0, k0, campo));
     return h("div", { class: "tile" }, h("div", { class: "tile-rot" }, `${rot} ${c.focoNome}`, h("small", {}, per)),
-      h("div", { class: "tile-linha" }, h("div", { class: "tile-num" }, fmt.pct(s1)), chip(d)),
-      h("div", { class: "tile-dica" }, d == null ? "participação na categoria" : `era ${fmt.pct(sh(f0, k0, campo))} em ${perLY}`));
+      h("div", { class: "tile-linha" }, h("div", { class: "tile-num" }, fmt.pct(s1)), chip(d)));
   };
   // share dentro de cada categoria
   const porSeg = (r, i) => B.dims.seg[B.itemSeg[i]];
@@ -127,8 +126,18 @@ export function caixasShare(B, c, ordemSeg, modo, setF) {
     if (setF) { const ir = () => setF({ aba: "categorias", ui: { cat: s } }); cx.addEventListener("click", ir); cx.addEventListener("keydown", e => { if (e.key === "Enter") ir(); }); }
     return cx;
   });
-  return h("div", { class: "caixas-share" },
+  // crescimento em volume contra o mesmo período do ano anterior: mercado (categorias do recorte), foco e concorrência (mercado menos o foco)
+  const cresc = (rot, x1, x0) => {
+    const v = x0 ? M.varP(x1.kg, x0.kg) : null, vv = x0 ? M.varP(x1.val, x0.val) : null;
+    return h("div", { class: "tile menor", title: `Volume de ${per} contra ${perLY}. Embaixo, a mesma variação em valor (R$).` }, h("div", { class: "tile-rot" }, rot),
+      h("div", { class: "tile-num " + fmt.classeVar(v) }, v == null ? "—" : fmt.varPct(v)),
+      h("div", { class: "tile-dica" }, vv == null ? "sem base" : h("span", {}, `valor ${fmt.varPct(vv)}`)));
+  };
+  const menos = (x, y) => (x && y ? { kg: x.kg - y.kg, val: x.val - y.val } : null);
+  return h("div", { class: "caixas-share com-cresc" },
     h("div", { class: "pilha" }, grande("Share volume", "kg"), grande("Share valor", "val")),
     h("div", { class: "cats" }, h("div", { class: "cats-rot" }, `Share volume de ${c.focoNome} em cada categoria`),
-      h("div", { class: "cats-grade" }, ...cats)));
+      h("div", { class: "cats-grade" }, ...cats)),
+    h("div", { class: "cats cresc" }, h("div", { class: "cats-rot" }, "Crescimento em volume (%)", h("small", {}, c.temLY ? `${per} vs. ${perLY}` : "sem base do ano anterior")),
+      h("div", { class: "cats-grade" }, cresc("Mercado total", k1, k0), cresc(c.focoNome, f1, f0), cresc("Concorrência", menos(k1, f1), menos(k0, f0)))));
 }
