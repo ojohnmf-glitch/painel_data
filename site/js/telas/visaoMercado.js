@@ -1,5 +1,5 @@
 // Visão geral — mercado total do recorte, no desenho do Check Nielsen (doc 02 §0a-39): volume e valor do período contra o
-// ano anterior (barras empilhadas por categoria), mercado × foco em toneladas com a variação de share, e preço médio do mês
+// ano anterior (barras empilhadas por categoria; na aba Marketing desde 21/12/2026), crescimento % mercado × foco em volume e em valor, e preço médio do mês
 // por categoria × marca. Só descreve; não explica causa.
 import * as M from "../metricas.js";
 import * as fmt from "../formato.js";
@@ -29,7 +29,7 @@ export function blocoVisaoMercado(B, c, est, ordemSeg) {
     const el = h("section", { class: "cartao bloco visao-mercado" },
       h("header", {}, h("h2", {}, titulo, tag()), h("span", { class: "sub" }, `${onde} · ${per}`)),
       h("div", { class: "vm-var" }, dv == null ? h("span", { class: "chip" }, "sem base do ano anterior") : h("span", { class: "chip " + fmt.classeVar(dv) }, `${fmt.varPct(dv)}${contra}`)), g);
-    desenhos.push(() => grafico(g, {
+    desenhos.push(() => g.isConnected && grafico(g, {
       _exp: { fmt: fmtV, eixo: "Período", livre: true },
       grid: { left: 8, right: 8, top: 46, bottom: 44 },
       legend: { top: 0, data: segs.map(nomeSeg), itemWidth: 10, itemHeight: 10, itemGap: 12, textStyle: { fontSize: 12.5 } },
@@ -52,36 +52,41 @@ export function blocoVisaoMercado(B, c, est, ordemSeg) {
   const cVal = pico("val") < 1e5 ? cartaoPilha("val", "Valor (R$ mil) | Mercado total", 1e3, v => fmt.num(v, v < 10 ? 1 : 0), " mil")
     : cartaoPilha("val", "Valor (R$ mi) | Mercado total", 1e6, v => fmt.num(v, 1), " mi");
 
-  // ---------- mercado × foco: variação em toneladas por categoria, com a variação do share do foco ----------
-  const gMF = div("graf");
-  const linhas = segs.map(s => {
-    const k1 = d.cat1.get(s)?.kg ?? 0, k0 = d.cat0.get(s)?.kg ?? 0, f1 = d.foco1.get(s)?.kg ?? 0, f0 = d.foco0.get(s)?.kg ?? 0, s1 = M.razao(f1, k1), s0 = M.razao(f0, k0);
-    return { nome: nomeSeg(s), dm: (k1 - k0) / 1000, df: (f1 - f0) / 1000, dsh: s1 != null && s0 != null ? s1 - s0 : null };
-  });
-  const fmtT = v => fmt.sinal(v, fmt.casasT(v)) + " t";
-  const cMF = h("section", { class: "cartao bloco visao-mercado" },
-    h("header", {}, h("h2", {}, `Variação volume | Mercado x ${c.focoNome}`, tag()), h("span", { class: "sub" }, `${onde} · ${per}${contra}`)),
-    h("div", { class: "vm-var" }, h("span", { class: "sub" }, "Δ volume em toneladas")),
-    c.temLY ? gMF : h("p", { class: "vazio" }, "Sem base do ano anterior."));
-  if (c.temLY) desenhos.push(() => {
-    gMF.style.height = Math.max(300, linhas.length * 54 + 40) + "px";
-    const estreito = (gMF.clientWidth || 400) < 360, folga = x => Math.max((Math.max(0, lim(x.max)) - Math.min(0, lim(x.min))) * (estreito ? 0.5 : 0.3), 1);
-    const serie = (nome, cor, k) => ({ name: nome, type: "bar", barMaxWidth: 14, barGap: "15%", itemStyle: { color: cor },
-      data: linhas.map(l => ({ value: +l[k].toFixed(2), itemStyle: { borderRadius: l[k] < 0 ? [4, 0, 0, 4] : [0, 4, 4, 0] }, label: { position: l[k] < 0 ? "left" : "right" } })),
-      label: { show: true, fontSize: 13.5, fontWeight: 600, color: "#3A4254", formatter: p => fmt.sinal(p.value, fmt.casasT(p.value)) } });
-    const series = [serie("Mercado", COR.mercado, "dm"), serie(c.focoNome, c.corFoco, "df")];
-    series[0].markLine = { silent: true, symbol: "none", label: { show: false }, lineStyle: { color: "#9AA3B2", type: "solid", width: 1 }, data: [{ xAxis: 0 }] };
-    grafico(gMF, {
-      _exp: { fmt: fmtT, eixo: "Categoria" },
-      grid: { left: 6, right: 6, top: 28, bottom: 4, containLabel: true },
-      legend: { top: 0, itemWidth: 10, itemHeight: 10, textStyle: { fontSize: 12.5 } },
-      tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, valueFormatter: v => (v == null ? "—" : fmtT(v)) },
-      xAxis: { type: "value", show: false, min: x => Math.min(0, lim(x.min)) - folga(x), max: x => Math.max(0, lim(x.max)) + folga(x) },
-      yAxis: { type: "category", inverse: true, data: linhas.map(l => l.nome), axisTick: { show: false }, axisLine: { show: false }, splitLine: { show: true, lineStyle: { color: "#EEF1F5" } },
-        axisLabel: { interval: 0, fontSize: 13, fontWeight: 600, color: "#1D2433" } },
-      series,
+  // ---------- crescimento (%) por categoria: mercado × foco, em volume e em valor (21/12/2026) ----------
+  // a primeira linha é o mercado total do recorte (soma das categorias); sem base no ano anterior, a barra fica em branco
+  const somaDe = (mapa, campo) => segs.reduce((a, s) => a + (mapa.get(s)?.[campo] ?? 0), 0);
+  const cartaoCresc = (campo, rotCampo) => {
+    const g = div("graf");
+    const linha = (nome, k1, k0, f1, f0) => ({ nome, dm: M.varP(k1, k0), df: M.varP(f1, f0) });
+    const linhas = [
+      ...(segs.length > 1 ? [linha("Mercado total", somaDe(d.cat1, campo), somaDe(d.cat0, campo), somaDe(d.foco1, campo), somaDe(d.foco0, campo))] : []),
+      ...segs.map(s => linha(nomeSeg(s), d.cat1.get(s)?.[campo] ?? 0, d.cat0.get(s)?.[campo] ?? 0, d.foco1.get(s)?.[campo] ?? 0, d.foco0.get(s)?.[campo] ?? 0))];
+    const el = h("section", { class: "cartao bloco visao-mercado" },
+      h("header", {}, h("h2", {}, `Crescimento da categoria (%) | ${rotCampo}`, tag()), h("span", { class: "sub" }, `${onde} · ${per}${contra}`)),
+      c.temLY ? g : h("p", { class: "vazio" }, "Sem base do ano anterior."));
+    if (c.temLY) desenhos.push(() => {
+      if (!g.isConnected) return; // a aba Marketing usa só as pilhas: o que não foi posto na tela não é desenhado
+      g.style.height = Math.max(300, linhas.length * 54 + 40) + "px";
+      const estreito = (g.clientWidth || 400) < 360, folga = x => Math.max((Math.max(0, lim(x.max)) - Math.min(0, lim(x.min))) * (estreito ? 0.5 : 0.3), 1);
+      const serie = (nome, cor, k) => ({ name: nome, type: "bar", barMaxWidth: 14, barGap: "15%", itemStyle: { color: cor },
+        data: linhas.map(l => (l[k] == null ? { value: null } : { value: +l[k].toFixed(1), itemStyle: { borderRadius: l[k] < 0 ? [4, 0, 0, 4] : [0, 4, 4, 0] }, label: { position: l[k] < 0 ? "left" : "right" } })),
+        label: { show: true, fontSize: 13.5, fontWeight: 600, color: "#3A4254", formatter: p => (p.value == null ? "" : fmt.varPct(p.value)) } });
+      const series = [serie("Mercado", COR.mercado, "dm"), serie(c.focoNome, c.corFoco, "df")];
+      series[0].markLine = { silent: true, symbol: "none", label: { show: false }, lineStyle: { color: "#9AA3B2", type: "solid", width: 1 }, data: [{ xAxis: 0 }] };
+      grafico(g, {
+        _exp: { fmt: v => fmt.varPct(v), eixo: "Categoria" },
+        grid: { left: 6, right: 6, top: 28, bottom: 4, containLabel: true },
+        legend: { top: 0, itemWidth: 10, itemHeight: 10, textStyle: { fontSize: 12.5 } },
+        tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, valueFormatter: v => (v == null ? "sem base" : fmt.varPct(v)) },
+        xAxis: { type: "value", show: false, min: x => Math.min(0, lim(x.min)) - folga(x), max: x => Math.max(0, lim(x.max)) + folga(x) },
+        yAxis: { type: "category", inverse: true, data: linhas.map(l => l.nome), axisTick: { show: false }, axisLine: { show: false }, splitLine: { show: true, lineStyle: { color: "#EEF1F5" } },
+          axisLabel: { interval: 0, fontSize: 13, fontWeight: 600, color: "#1D2433" } },
+        series,
+      });
     });
-  });
+    return el;
+  };
+  const cCrVol = cartaoCresc("kg", "Volume"), cCrVal = cartaoCresc("val", "Valor");
 
   // ---------- preço médio do mês por categoria × marca ----------
   const mes1 = c.corte, mesAnt = M.deslocar(mes1, -1), mesLY = M.anoAnt(mes1), temAnt = B.idx.periodo.has(mesAnt), temMesLY = B.idx.periodo.has(mesLY);
@@ -106,5 +111,6 @@ export function blocoVisaoMercado(B, c, est, ordemSeg) {
         segs.length > 1 ? h("tr", { class: "brasil" }, h("th", { scope: "row" }, todasCats ? "Total ALP" : "Total das categorias"), ...marcas.map(m => celula(null, m))) : null)))
       : h("p", { class: "vazio" }, "Sem venda no recorte."));
 
-  return { els: [h("div", { class: "grade3" }, cVol, cVal, cMF), cPreco], desenhar() { desenhos.forEach(f => f()); } };
+  // els = Visão geral (crescimento em volume e em valor + preço); pilhas = volume e valor do mercado empilhados por categoria, que ficam na aba Marketing
+  return { els: [h("div", { class: "grade2 par-cresc" }, cCrVol, cCrVal), cPreco], pilhas: h("div", { class: "grade2 par-cresc" }, cVol, cVal), desenhar() { desenhos.forEach(f => f()); } };
 }

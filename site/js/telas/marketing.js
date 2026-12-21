@@ -9,6 +9,7 @@ import { h, botoes, seletor, cartao, div, grafico, rec, recorteDe } from "../ui.
 import { linhas, destacar } from "../graficos.js";
 import { ORDEM_SEG, janela13 } from "./categorias.js";
 import { blocoMercado } from "./mercadoTotal.js";
+import { blocoVisaoMercado } from "./visaoMercado.js";
 
 const VV = { kg: "Volume", val: "Valor" };
 const cab = rots => h("thead", {}, h("tr", {}, ...rots.map((t, i) => h("th", { class: i ? null : "txt", title: Array.isArray(t) ? t[1] : null }, Array.isArray(t) ? t[0] : t))));
@@ -172,16 +173,19 @@ export function renderMarketing(raiz, B, est, setUI) {
     h("p", { class: "nota" }, "Gap positivo = marca mais cara por kg. Todas as gramaturas somadas: o gap mistura preço e mix de embalagem. Em branco com menos de 1 t no recorte."));
 
   // variação do mercado total por categoria e por região (veio da Visão geral em 17/12/2026): vale para todas as categorias do filtro, não só a do botão acima
+  // volume e valor do mercado empilhados por categoria: vieram da Visão geral em 21/12/2026
+  const pilhas = blocoVisaoMercado(B, M.contexto(B, { ...est.f, item: "" }), est, ORDEM_SEG);
   const merc = blocoMercado(B, M.contexto(B, { ...est.f, item: "" }), est, setUI, ORDEM_SEG);
   raiz.replaceChildren(topo, h("div", { class: "grade2" }, cSD,
     cartao(["Qualidade da distribuição (DP ÷ DN)", tag()], `${onde} · ${meses.length} meses`, gQual),
     cartao(["Venda por ponto de DP (kg)", tag()], `${onde} · volume do mês ÷ DP do mês · ${meses.length} meses`, gGiro),
     cDist, cContrib, cInfl, cOut, cGap),
-    h("div", { class: "titulo-secao" }, h("h2", {}, "Mercado total — variação por categoria e por região")), ...merc.els,
+    h("div", { class: "titulo-secao" }, h("h2", {}, "Mercado total — variação por categoria e por região")), pilhas.pilhas, ...merc.els,
     h("p", { class: "nota legenda" }, "Preço, promoção e distribuição são sinais associados ao volume; o dado não prova causa. Qualquer causa = [hipótese a validar com comercial/supply]."));
 
   // ---------- gráficos ----------
   merc.desenhar();
+  pilhas.desenhar();
   const serie = fn => destacar(marcas.slice(0, 6).map(m => ({ nome: m, cor: corMarca(m), largura: ehFoco(m) ? 3 : 2, tracejado: !ehFoco(m),
     dados: meses.map(p => fn(m, p, M.distMarca(B, c.mercado, p, m, cat))) })).filter(s => s.dados.some(v => v != null)), ehFoco);
   linhas(gQual, xs, serie((m, p, d) => M.qualidadeDist(d)), v => fmt.num(v, 1), { un: "" });
