@@ -2,6 +2,7 @@
 // Leituras complementares do glossário de métricas NIQ que a base atual permite: share × distribuição, qualidade da
 // distribuição (DP ÷ DN), venda por ponto de DP, contribuição ao crescimento e inflação, desempenho regional vs. Brasil e gap de preço.
 // Uma categoria por vez (DN e DP nunca se somam entre categorias). Só descreve; não explica causa.
+import { blocoEvolutivo } from "./evolutivos.js";
 import * as M from "../metricas.js";
 import * as fmt from "../formato.js";
 import { corMarca, COR } from "../cores.js";
@@ -177,16 +178,23 @@ export function renderMarketing(raiz, B, est, setUI) {
   // volume e valor do mercado empilhados por categoria: vieram da Visão geral em 21/12/2026
   const pilhas = blocoVisaoMercado(B, M.contexto(B, { ...est.f, item: "" }), est, ORDEM_SEG);
   const merc = blocoMercado(B, M.contexto(B, { ...est.f, item: "" }), est, setUI, ORDEM_SEG);
+  // série longa: Friboi (total) ou uma marca com venda na categoria e na região
+  const marcasEvo = [...m1].filter(([, a]) => a.kg > 0).sort((a, b) => b[1].kg - a[1].kg).map(x => x[0]);
+  const evb = marcasEvo.includes(est.ui.evb) ? est.ui.evb : "";
+  const evo = blocoEvolutivo(B, { ...est.f, seg: [cat], marca: evb ? [evb] : est.f.marca, item: "" }, est.ui, setUI, nome(cat),
+    { "": est.f.marca.length ? `${c.focoNome} (filtro)` : "Friboi (total)", ...Object.fromEntries(marcasEvo.map(m => [m, m])) }, evb);
   raiz.replaceChildren(topo, h("div", { class: "grade2" }, cSD,
     cartao(["Qualidade da distribuição (DP ÷ DN)", tag()], `${onde} · ${meses.length} meses`, gQual),
     cartao(["Venda por ponto de DP (kg)", tag()], `${onde} · volume do mês ÷ DP do mês · ${meses.length} meses`, gGiro),
     cDist, cContrib, cInfl, cOut, cGap),
     h("div", { class: "titulo-secao" }, h("h2", {}, "Mercado total — variação por categoria e por região")), pilhas.pilhas, ...merc.els,
     cartaoDetalhado(B, M.contexto(B, { ...est.f, item: "" }), est, setUI), // veio da Visão geral em 22/12/2026
+    h("div", { class: "titulo-secao" }, h("h2", {}, "Evolução", tag())), evo.secao, // série longa: veio da aba Categorias em 21/12/2026
     h("p", { class: "nota legenda" }, "Preço, promoção e distribuição são sinais associados ao volume; o dado não prova causa. Qualquer causa = [hipótese a validar com comercial/supply]."));
 
   // ---------- gráficos ----------
   merc.desenhar();
+  evo.desenhar();
   pilhas.desenhar();
   const serie = fn => destacar(marcas.slice(0, 6).map(m => ({ nome: m, cor: corMarca(m), largura: ehFoco(m) ? 3 : 2, tracejado: !ehFoco(m),
     dados: meses.map(p => fn(m, p, M.distMarca(B, c.mercado, p, m, cat))) })).filter(s => s.dados.some(v => v != null)), ehFoco);

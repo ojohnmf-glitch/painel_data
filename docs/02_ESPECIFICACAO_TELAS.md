@@ -984,3 +984,25 @@ folga de cada bloco); aumentado só onde não gera sobreposição, quebra de lin
     a região repetida nos subtítulos de representatividade e crescimento, "ao lado, variação em p.p." (virou dica), a nota longa da matriz e a nota da tabela de preço.
   - **Preço ponderado Categoria × Marca**: os botões Variação e Índice saíram; no lugar, "YTD" e "Último mês" (`pcm` = `ytd` | `mes`). O cartão não segue o filtro de Período: YTD = jan até o mês de corte; último mês = o mês de corte.
     Cada célula traz o preço e a variação vs. o mesmo período do ano anterior (no último mês, também vs. o mês anterior). O índice continua na dica da célula.
+
+- **Categorias — revisão dos blocos (21/12/2026, a pedido do John)**:
+  - **Indicadores**: faixa de seis células (`.tiles.tiles6`): Variação Volume Mercado Total (em destaque, com o peso da categoria no mercado de enlatados do mesmo recorte como linha de apoio), Variação Volume do foco
+    (com a concorrência embaixo), Share Volume, Share Valor, Preço Ponderado e Índice de Preço vs. o principal concorrente (o maior de outro fabricante no recorte, ou o escolhido em "Concorrente de referência").
+    Ganho e perda em toneladas saíram das caixas.
+  - **Share por marca em 3 anos**: continua em barras empilhadas de 100%, com fatias separadas por fio branco, rótulo a partir de 3% (menor que isso fica na legenda, na dica e na tabela) e a nota "Outros = …" com as marcas agrupadas.
+    "Ver em tabela" abre Marca | Share anterior | Share atual | Var. share (p.p.), com o total do foco em linha destacada (`_exp.tabela` em `exportar.js`: tabela própria do gráfico). Sem leitura de migração entre marcas.
+  - **Share em 13 meses**: Principais | Só marcas Friboi | Só concorrentes (`csv`), escolha manual (`css`), caixa para ocultar o total Friboi (`cst`), marca em destaque (`csd`), rótulo só no primeiro e no último mês
+    e dica com a variação vs. o mês anterior e vs. o mesmo mês do ano anterior.
+  - **Preço por marca em 13 meses**: escolha manual (`cps`; padrão = as 4 maiores em volume), R$/kg ou índice com categoria = 100 (`cpi`), total Friboi opcional (`cpt`), filtro de gramatura (`cge`) e nota listando os meses
+    com menos de 1 t (sem preço). A gramatura escolhida vale para os três blocos de preço da aba (evolução, cards e régua, e preço por região).
+  - **Promoção por marca**: barras agrupadas dos dois períodos, identificados pelo intervalo de meses; escolha de marcas (`cms`); ao lado, a variação da participação promocional em p.p. (cor neutra). Sem leitura de eficiência ou retorno.
+  - **DN e DP**: mesmo desenho de Regionais — tabela-resumo (mês de corte vs. mesmo mês do ano anterior, variação em p.p.) antes dos dois gráficos, com as perguntas de leitura. Comparação entre marcas na região do filtro (`cds`)
+    ou entre regionais para uma marca (`cdv` = `r`, `cdb`). Sempre o valor do mês: nada de soma nem de média para períodos acumulados.
+  - **Preço e concorrente de referência**: os quatro cards continuam (preço do foco, preço da categoria, índice vs. categoria, índice vs. concorrente escolhido), agora com a diferença absoluta (R$/kg) e a percentual.
+    Índice = preço do foco ÷ preço da referência × 100; diferença percentual = (preço do foco ÷ preço da referência − 1) × 100; diferença absoluta = preço do foco − preço da referência.
+  - **Régua de preço**: gráfico de pontos (dot plot), marcas da mais cara para a mais barata, linha tracejada no preço ponderado da categoria, rótulo "R$ x (índice)", share volume na dica, cor da marca. No PowerPoint sai como barras a partir de zero.
+  - **Preço por região**: Regional, preço do foco, variação do preço do foco, preço da categoria, índice (categoria = 100), preço do concorrente e índice (concorrente = 100); concorrente escolhido no próprio cartão (`crv`).
+    Célula sem preço diz o motivo ("< 1 t" ou "sem venda"); índice com fundo neutro leve (alaranjado = mais caro por kg, azulado = mais barato).
+  - **Série longa** saiu de Categorias e foi para a aba Marketing (seção "Evolução", mesma categoria do botão da aba).
+  - **Brasil e regiões**: além das três maiores marcas de cada regional, traz o peso da regional (sobre a soma das 7), o crescimento do mercado regional da categoria, o share total do foco e a variação desse share em p.p.
+  - Os componentes de escolha de marcas (`escolher`, `alternar`, `marcarCx`) passaram para `site/js/telas/escolha.js`, usados por Regionais e Categorias.

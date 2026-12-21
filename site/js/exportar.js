@@ -42,7 +42,7 @@ export function extrair(el) {
   const esc = m.escala ?? 1;
   const val = d => { const v = d != null && typeof d === "object" ? d.value : d; return v == null || Number.isNaN(+v) ? null : +v * esc; };
   const cor = s => [s.itemStyle?.color, s.lineStyle?.color].find(c => typeof c === "string") ?? "#7F7F7F";
-  const series = o.series.map(s => ({ nome: s.name ?? m.serie ?? "Valor", linha: s.type === "line", empilha: !!s.stack, cor: cor(s),
+  const series = o.series.map(s => ({ nome: s.name ?? m.serie ?? "Valor", linha: s.type === "line" && !m.barras /* gráfico de pontos sai como barras no PowerPoint */, empilha: !!s.stack, cor: cor(s),
     dados: cats.map((_, k) => val(s.data[k])), cores: cats.map((_, k) => s.data[k]?.itemStyle?.color ?? null) }));
   const vf = m.fmt ?? o.tooltip?.valueFormatter ?? (v => fmt.num(v, 1));
   return { cats, series, horizontal, inverso: !!eixo.inverse, livre: !!m.livre, /* pilha em valor absoluto (não soma 100) */ fmtV: v => (v == null ? "—" : vf(v)), eixo: m.eixo ?? (/^[a-zç]{3}\/\d\d$/i.test(cats[0]) ? "Mês" : "") };
@@ -64,6 +64,20 @@ function abrirTabela(el) {
   const d = extrair(el);
   if (!d) return;
   const { titulo, sub } = titulos(el);
+  // tabela própria do gráfico (_exp.tabela = { cab: [rótulos], linhas: [{ cels: [textos], destaque }] }): substitui a leitura padrão categorias × séries
+  const propria = el.__opc?._exp?.tabela;
+  if (propria) {
+    const tp = h("table", { class: "det simples dados-graf" },
+      h("thead", {}, h("tr", {}, ...propria.cab.map((t, i) => h("th", { class: i ? null : "txt" }, t)))),
+      h("tbody", {}, ...propria.linhas.map(l => h("tr", { class: l.destaque ? "total" : null }, ...l.cels.map((v, i) => h("td", { class: i ? null : "txt" }, v))))));
+    const cp = h("button", { type: "button", class: "btn-sec" }, "Copiar para o Excel");
+    cp.addEventListener("click", async () => {
+      const txt = [propria.cab, ...propria.linhas.map(l => l.cels.map(v => String(v).replace(/ ?(p\.p\.|%)$/, "").replace("−", "-").replace("+", "")))].map(l => l.join("\t")).join("\n");
+      try { await navigator.clipboard.writeText(txt); cp.textContent = "Copiado ✓"; } catch { cp.textContent = "Não foi possível copiar"; }
+    });
+    abrirCaixa(titulo, sub, h("div", { class: "tabela-wrap corpo-caixa" }, tp), [cp]);
+    return;
+  }
   const tabela = h("table", { class: "det simples dados-graf" },
     h("thead", {}, h("tr", {}, h("th", { class: "txt" }, d.eixo), ...d.series.map(s => h("th", {}, h("i", { style: `background:${s.cor}` }), s.nome)))),
     h("tbody", {}, ...d.cats.map((c, k) => h("tr", {}, h("td", { class: "txt" }, c), ...d.series.map(s => h("td", {}, d.fmtV(s.dados[k])))))));

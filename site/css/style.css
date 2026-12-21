@@ -756,3 +756,24 @@ table.mix-var { flex: 0 0 auto; border-collapse: collapse; font-size: 13.5px; }
 table.mix-var th { font-size: 12px; font-weight: 600; color: var(--suave); text-align: right; padding: 0 0 6px 10px; white-space: nowrap; } table.mix-var th:first-child { text-align: left; padding-left: 0; }
 table.mix-var td { padding: 7px 0 7px 10px; text-align: right; white-space: nowrap; border-top: 1px solid var(--linha); font-weight: 600; } table.mix-var td.txt { text-align: left; padding-left: 0; }
 table.mix-var td.sobe { color: var(--sobe); } table.mix-var td.desce { color: var(--desce); } table.mix-var .ponto { width: 11px; height: 11px; border-radius: 3px; }
+
+/* ---------- Categorias (revisão dos blocos): faixa de seis indicadores, células sem leitura, índice com fundo e tabela Brasil e regiões ---------- */
+.tiles6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.tiles6 > .tile { padding: 16px 16px 14px; }
+.tiles6 .tile-rot { font-size: 14px; line-height: 1.3; min-height: 2.6em; }
+.tiles.tiles6 .tile-num { font-size: 27px; }
+.tiles6 .tile-num .un { display: block; margin: 0; font-size: 12.5px; line-height: 1.5; white-space: normal; }
+.tiles6 .tile-pe .antes { display: block; }
+@media (max-width: 1100px) { .tiles6 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .tiles6 .tile-rot { min-height: 0; } }
+@media (max-width: 700px) { .tiles6 { grid-template-columns: 1fr 1fr; } .tiles.tiles6 .tile-num { font-size: 23px; } }
+.kpis-preco .tile-num .un { display: block; margin: 0; white-space: normal; }
+td.sem-leitura { color: var(--suave); font-style: italic; font-size: 12.5px; }
+table.preco-reg td.idx small { color: var(--suave); font-weight: 500; }
+table.preco-reg tr.brasil td { font-weight: 600; }
+table.cat-reg.com-foco th, table.cat-reg.com-foco td { padding: 10px 7px; }
+table.cat-reg.com-foco thead th { white-space: normal; line-height: 1.25; }
+table.cat-reg.com-foco td.foco { font-weight: 800; color: var(--marinho); background: #EEF3FB; }
+table.cat-reg.com-foco tr.brasil td.foco { background: #E1E9F7; }
+.mix-par table.mix-var td.neutro-var { color: #1F3FA8; }
+.controles.quem select { height: 32px; font-size: 13px; padding: 0 8px; border: 1px solid var(--borda-forte); border-radius: 8px; background: var(--cartao); }
+@media (max-width: 700px) { .mix-par.empilha { flex-direction: column; align-items: stretch; } .mix-par.empilha > .mix-g { flex: none; width: 100%; } .mix-par.empilha table.mix-var { width: 100%; } }

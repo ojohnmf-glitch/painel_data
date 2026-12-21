@@ -7,6 +7,7 @@ import { h, botoes, seletor, div, grafico, rec, recorteDe } from "../ui.js";
 import { linhas, destacar } from "../graficos.js";
 import { ORDEM_SEG, janela13 } from "./categorias.js";
 import { textoSobre, celKpi, cabFaixa, rotAnterior } from "./shareTopo.js";
+import { N_MANUAL, escolher, alternar, marcarCx } from "./escolha.js";
 
 const chip = (txt, d) => h("span", { class: "chip " + fmt.classeVar(d) }, txt);
 const cab = (rots, txt = [0]) => h("thead", {}, h("tr", {}, ...rots.map((t, i) => h("th", { class: txt.includes(i) ? "txt" : null }, t))));
@@ -78,25 +79,6 @@ export function cartaoMatriz(B, c, est, setUI, setF, sel) {
     h("p", { class: "nota" }, "Clique numa célula para abrir os itens."));
 }
 
-const N_MANUAL = 8; // seleção manual: até 8 séries por gráfico
-const aberto = {}; // lista "Escolher…" aberta: continua aberta depois de marcar uma opção (a tela é redesenhada a cada escolha)
-/** Lista suspensa para escolher séries à mão (mesmo componente dos blocos de share da Visão geral). grupos = [[título ou nulo, [nomes]]]. */
-function escolher(id, rotVazio, grupos, manual, cor, marcar, max = N_MANUAL) {
-  const op = k => { const cb = h("input", { type: "checkbox" }); cb.checked = manual.includes(k); cb.disabled = !cb.checked && manual.length >= max; cb.addEventListener("change", () => marcar(k));
-    const b = h("i", { class: "ponto" }); b.style.background = cor(k); return h("label", { class: "op" }, cb, b, k); };
-  const d = h("details", { class: "cols escolher" }, h("summary", {}, manual.length ? `${manual.length} ${manual.length === 1 ? "escolhido" : "escolhidos"}` : rotVazio),
-    h("div", { class: "painel" }, ...grupos.flatMap(([tit, ks]) => (ks.length ? [tit ? h("div", { class: "op rotulo" }, tit) : null, ...ks.map(op)] : [])), h("div", { class: "op rotulo" }, `até ${max} por vez`)));
-  d.open = !!aberto[id];
-  d.addEventListener("toggle", () => { aberto[id] = d.open; });
-  return d;
-}
-const alternar = (lista, k, max = N_MANUAL) => (lista.includes(k) ? lista.filter(x => x !== k) : [...lista, k].slice(0, max)).join(",");
-/** Caixa de marcar solta (liga e desliga uma série ou uma referência do gráfico). */
-function marcarCx(rot, ligado, aoMudar, cor) {
-  const cb = h("input", { type: "checkbox" }); cb.checked = ligado; cb.addEventListener("change", () => aoMudar(cb.checked));
-  const p = cor ? h("i", { class: "ponto" }) : null; if (p) p.style.background = cor;
-  return h("label", { class: "marcar" }, cb, p, rot);
-}
 /** Cabeçalho ordenável: clique ordena pela coluna; clique de novo inverte. */
 function cabOrd(cols, ord, dir, aoMudar) {
   return h("thead", {}, h("tr", {}, ...cols.map(col => {
