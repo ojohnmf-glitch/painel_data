@@ -4,7 +4,7 @@
   --acento: #2F6FED; --acento-suave: #EAF1FE;
   --faixa: #E6E9F0; --marinho: #121A56; --vermelho: #E30613; --borda-forte: #C9CFDB;
   --fundo: #F1F3F7; --cartao: #FFFFFF; --painel: #F6F8FB;
-  --texto: #1D2433; --suave: #5C667A; --borda: #E4E8EF; --linha: #EEF1F5;
+  --texto: #1D2433; --suave: #525C6F; --borda: #E4E8EF; --linha: #EEF1F5;
   --sobe: #0E9F6E; --sobe-fundo: #E7F7F0; --desce: #E0483D; --desce-fundo: #FDECEA;
   --raio: 16px; --sombra: 0 1px 2px rgba(16, 24, 40, .04), 0 1px 3px rgba(16, 24, 40, .04);
 }
@@ -664,12 +664,12 @@ details.cols.escolher .painel { left: 0; right: auto; max-height: 340px; } detai
 /* matriz: coluna de peso, linha Brasil e célula sem leitura */
 table.matriz td.peso, table.matriz th.peso { color: var(--suave); font-weight: 600; font-size: 13px; border-right: 2px solid var(--borda); border-radius: 0; padding-right: 10px; }
 table.matriz tr.brasil th[scope=row] { font-weight: 800; color: var(--marinho); } table.matriz tr.brasil td { box-shadow: inset 0 2px 0 var(--marinho); border-radius: 0 0 10px 10px; } table.matriz tr.brasil td b { font-weight: 800; }
-table.matriz td.sem { color: #9AA3B2; font-size: 12px; background: repeating-linear-gradient(135deg, #F4F6FA 0 6px, #ECEFF5 6px 12px); }
+table.matriz td.sem { color: #667085; font-size: 12px; background: repeating-linear-gradient(135deg, #F4F6FA 0 6px, #ECEFF5 6px 12px); }
 .mx-leg .mx-sem { display: inline-flex; align-items: center; gap: 6px; margin-left: 14px; } .mx-leg .mx-sem em { width: 18px; height: 10px; border-radius: 3px; background: repeating-linear-gradient(135deg, #F4F6FA 0 4px, #DDE2EC 4px 8px); }
 /* preço categoria × marca: grupos Friboi / concorrentes e ausência de dado */
 table.preco-cm thead tr.grupos th { background: var(--marinho); border-color: var(--marinho); font-size: 12.5px; letter-spacing: .05em; text-transform: uppercase; padding: 6px 10px; }
 table.preco-cm th.div, table.preco-cm td.div { border-left: 3px solid var(--marinho); }
-table.preco-cm td.sem { color: #9AA3B2; font-size: 12.5px; background: #FAFBFD; }
+table.preco-cm td.sem { color: #667085; font-size: 12.5px; background: #FAFBFD; }
 
 /* ---------- Regionais (23/12/2026): nova ordem da página, controles de série, tabelas ordenáveis ---------- */
 .kpis-vg .tile-dica .lin { display: block; } .kpis-vg .tile-dica .lin b { font-weight: 700; color: var(--texto); }
@@ -837,9 +837,9 @@ html { scroll-padding-top: 70px; }
 .filtros button.exportar:hover { background: #184CB0; }
 /* notebook (1366): aperta as folgas para a linha caber inteira também nas abas com o filtro Canal */
 @media (min-width: 701px) and (max-width: 1440px) {
-  .filtros { gap: 6px; } .filtros > label, .filtros .campo { gap: 6px; padding-left: 11px; }
-  .filtros select, .filtros details.multi summary { padding-right: 28px; background-position: right 8px center; } .filtros details.multi summary::after { right: 8px; }
-  .filtros button.mais { padding: 0 13px; } .filtros button.exportar { padding: 0 20px; }
+  .filtros { gap: 5px; } .filtros > label, .filtros .campo { gap: 5px; padding-left: 10px; font-size: 13.5px; }
+  .filtros select, .filtros details.multi summary { padding-right: 25px; background-position: right 6px center; font-size: 13.5px; } .filtros details.multi summary::after { right: 6px; }
+  .filtros button.mais { padding: 0 11px; font-size: 13.5px; } .filtros button.limpar { padding: 0 6px; font-size: 13.5px; } .filtros button.exportar { padding: 0 16px; }
 }
 @media (max-width: 700px) {
   .filtros { padding: 10px 12px 2px; }
@@ -884,3 +884,48 @@ html { scroll-padding-top: 70px; }
 .cat-lin .var.sobe { color: var(--sobe); } .cat-lin .var.desce { color: var(--desce); }
 @media (max-width: 1100px) { .cats-linha { grid-template-columns: 1fr; gap: 8px; } .cats-linha h2 { margin-top: 0; } .cats-linha h2 small { display: inline; margin-left: 6px; } }
 @media (max-width: 700px) { .cats-vg { grid-template-columns: 1fr 1fr; gap: 8px; } .cat-cx { padding: 10px 12px 12px; } .cat-num { font-size: 21px; } .cat-cx:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+
+/* ---------- Filtros: presos no topo em versão compacta, ativos em destaque (21/12/2026) ---------- */
+:root { --topo-preso: 62px; }
+@media (max-width: 860px) { :root { --topo-preso: 42px; } }
+html { scroll-padding-top: calc(var(--topo-preso) + 64px); }
+.filtros { position: sticky; top: var(--topo-preso); z-index: 30; transition: box-shadow .15s; }
+.filtros.preso { padding-top: 6px; padding-bottom: 6px; background: var(--fundo, #F1F3F7); box-shadow: 0 1px 0 var(--borda-forte), 0 6px 14px rgba(16, 24, 40, .07); }
+@media (min-width: 701px) {
+  .filtros.preso > label, .filtros.preso .campo, .filtros.preso button.mais, .filtros.preso button.limpar, .filtros.preso > button.exportar { height: 34px; border-radius: 8px; font-size: 13px; }
+  .filtros.preso select, .filtros.preso input, .filtros.preso details.multi summary { height: 32px; line-height: 32px; font-size: 13px; }
+  .filtros.preso select { line-height: normal; } .filtros.preso details.multi summary::after { top: 9px; }
+  .filtros.preso .campo.inativo { display: none; }
+}
+@media (max-width: 700px) {
+  .filtros:not(.fechado) { position: relative; top: auto; } /* aberto, com todos os campos: rola com a página */
+  .filtros.fechado.preso { padding-top: 6px; padding-bottom: 6px; }
+}
+.filtros > label.ativo, .filtros > .campo.ativo { border-color: var(--azul); background: #EEF4FF; }
+.filtros > .ativo > .rot { color: var(--azul); font-weight: 600; }
+.filtros button.limpar { text-decoration: underline; text-decoration-color: var(--borda-forte); text-underline-offset: 4px; }
+.filtros button.limpar.ativo { color: var(--azul); font-weight: 600; text-decoration-color: var(--azul); }
+.filtros select optgroup { font-weight: 400; color: var(--suave); } .filtros select option { font-weight: 400; color: var(--texto); }
+
+/* selo de período (bloco com período diferente do filtro global) e legenda em HTML clicável */
+.selo-per { display: inline-block; margin-left: .55em; padding: 1px 9px; border: 1px solid var(--borda-forte); border-radius: 999px; background: var(--painel); font-size: 11.5px; font-weight: 500; letter-spacing: 0; line-height: 1.5; color: var(--suave); white-space: nowrap; vertical-align: 2px; text-transform: none; }
+[data-serie] { cursor: pointer; user-select: none; } [data-serie].off { opacity: .4; text-decoration: line-through; } [data-serie]:hover { color: var(--texto); }
+
+/* tabelas: cabeçalho preso na rolagem interna, ordenação pelo título e "Expandir tabela" (21/12/2026) */
+.tabela-wrap thead { position: sticky; top: 0; z-index: 2; }
+:where(.tabela-wrap) thead th { background-color: var(--cartao); }
+.tabela-wrap.expandida { max-height: none; }
+th.ord { cursor: pointer; user-select: none; } th.ord:hover { color: var(--marinho); } th.ord[aria-sort] { color: var(--marinho); font-weight: 700; }
+button.tab-expandir { display: block; margin: 6px auto 0; padding: 5px 12px; border: 0; background: none; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--azul); cursor: pointer; }
+button.tab-expandir:hover { text-decoration: underline; text-underline-offset: 3px; }
+body.escolhendo button.tab-expandir { visibility: hidden; } @media print { button.tab-expandir { display: none !important; } }
+
+/* ---------- Celular: ajustes da revisão geral (21/12/2026) ---------- */
+/* caixa de seleção do painel de opções: nunca estica nem herda a altura dos campos (no celular ela ocupava a linha e o nome ia para a direita) */
+.filtros .painel input[type=checkbox] { flex: none; width: 16px; height: 16px; min-width: 0; padding: 0; margin: 0; }
+.filtros .painel .op { justify-content: flex-start; text-align: left; }
+@media (pointer: coarse), (max-width: 700px) {
+  button.tab-expandir { min-height: 42px; padding-top: 10px; padding-bottom: 10px; }
+  [data-serie] { padding-top: 6px; padding-bottom: 6px; }
+  .filtros .painel .op { padding-top: 9px; padding-bottom: 9px; }
+}

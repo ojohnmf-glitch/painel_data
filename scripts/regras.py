@@ -27,7 +27,7 @@ GRUPOS_ABERTURA = {"canal": "Canal", "formato": "Formato de loja (autosserviço)
 
 
 def _canal_formato(sufixo, pai, hiper=True):
-    d = {f"AS {sufixo}": (pai, "canal", "Autosserviço"), f"C&C {sufixo}": (pai, "canal", "Cash & carry"),
+    d = {f"AS {sufixo}": (pai, "canal", "Autosserviço"), f"C&C {sufixo}": (pai, "canal", "Atacarejo (C&C)"),
          f"AS Super Gde {sufixo}": (pai, "formato", "Supermercado grande"), f"AS Super Peq {sufixo}": (pai, "formato", "Supermercado pequeno")}
     if hiper:
         d[f"AS Hiper {sufixo}"] = (pai, "formato", "Hipermercado")
@@ -35,7 +35,7 @@ def _canal_formato(sufixo, pai, hiper=True):
 
 
 ABERTURA = {
-    "T.BR AS": ("T.BR", "canal", "Autosserviço"), "T.BR C&C": ("T.BR", "canal", "Cash & carry"),
+    "T.BR AS": ("T.BR", "canal", "Autosserviço"), "T.BR C&C": ("T.BR", "canal", "Atacarejo (C&C)"),
     "T.BR AS Hiper": ("T.BR", "formato", "Hipermercado"), "T.BR AS Super Gde": ("T.BR", "formato", "Supermercado grande"),
     "T.BR AS Super Peq": ("T.BR", "formato", "Supermercado pequeno"),
     **_canal_formato("NE", "NE"), **_canal_formato("CO", "CO"), **_canal_formato("Sul", "Sul"),
@@ -67,7 +67,7 @@ def mercado_base(nome: str) -> bool:
 
 
 SEGMENTOS = {"FIAMBRE": "Fiambre", "SALSICHA": "Salsicha", "FEIJOADA": "Feijoada",
-             "CARNE": "Carne", "ALMONDEGAS": "Almôndegas"}
+             "CARNE": "Carne em conserva", "ALMONDEGAS": "Almôndegas"}
 
 
 def fabricante(fab_export: str, marca: str) -> str:

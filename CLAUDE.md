@@ -108,6 +108,11 @@ referencias/        imagem do Power BI e prints do check
 - Desktop primeiro (1366×768 sem rolagem horizontal), legível no celular.
 - Navegação (16/12/2026): faixa de abas fixa no topo ao rolar; no celular os filtros ficam atrás do botão "Filtros" (mostra o recorte em uso);
   tabela que rola de lado tem a primeira coluna fixa (`site/js/tabelas.js` marca `.tabela-wrap.rola`). Tabela nova: usar `.tabela-wrap` e entra sozinha.
+- Revisão geral (21/12/2026, a pedido do John; doc 02 §0a-44): trocar de aba **mantém a regional** (não volta mais para Brasil); regional padrão é escolha explícita no campo Regional
+  (`painel.regiaoPadrao`, só no navegador); filtros presos abaixo do cabeçalho ao rolar, ativos em destaque e "Limpar filtros" sempre visível; cada troca de aba entra no histórico do navegador.
+  Bloco com período diferente do filtro leva selo no título por `seloPer()` de `site/js/ui.js`. Linhas mensais quase retas (sem curva suave). Toda tabela simples em `.tabela-wrap` ordena pelo
+  título e, se alta, ganha "Expandir tabela". Nomes: "Mercado total", "vs. ano anterior", "Var. …" (nunca "Δ" nem "AA"), "Volume em promoção (%)", "Share na categoria (%)", "Volume vendido (t)",
+  "Carne em conserva", "Atacarejo (C&C)" — nome de categoria e de canal só em `scripts/regras.py`. Gráfico recebe o valor cheio; arredondar só no rótulo.
 - Abas e filtro Canal (21/12/2026): ordem Visão geral, Regionais, Categorias, Concorrência, Itens. O filtro Canal vale em Regionais e, com uma regional escolhida, em Concorrência
   (números do export de abertura, por marca × categoria); nas outras abas é zerado.
   Na aba Itens (21/12/2026) o Canal também vale, inclusive em Brasil: lê `canal_itens.enc` (item × submercado), baixado só quando o filtro é usado. Giro de item = Taxa de Vendas (KG) da NIQ (doc 03); não se soma. Desde 21/12/2026 o giro não aparece mais na aba Itens (visão comercial); o dado continua na base.

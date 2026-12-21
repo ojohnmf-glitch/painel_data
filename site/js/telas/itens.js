@@ -5,7 +5,7 @@ import { carregarCanalItens } from "../dados.js";
 import * as M from "../metricas.js";
 import * as fmt from "../formato.js";
 import { corMarca } from "../cores.js";
-import { h, div, grafico, botoes, rec, recorteDe } from "../ui.js";
+import { h, div, grafico, botoes, rec, recorteDe, seloPer } from "../ui.js";
 import { linhas } from "../graficos.js";
 import { janela13 } from "./categorias.js";
 import { cabOrd } from "./escolha.js";
@@ -98,7 +98,7 @@ export function renderItens(raiz, B, est, setUI, setF) {
     v => ((v === "c" ? filtroC : filtroF).length || !est.f.marca.length ? setUI({ itv: v }) : setF({ marca: [], ui: { itv: v } }))));
   if (!c.temLY) { raiz.replaceChildren(avisoCanal ?? "", btVisao, h("div", { class: "cartao vazio" }, "Sem base do ano anterior para o período escolhido.")); return; }
   const itens = listaItens(Bx, c, c.foco, F.mercs);
-  if (!itens) { raiz.replaceChildren(avisoCanal ?? "", btVisao, h("div", { class: "cartao vazio" }, "Sem venda no recorte. Ajuste ou limpe os filtros.")); return; }
+  if (!itens) { raiz.replaceChildren(avisoCanal ?? "", btVisao, h("div", { class: "cartao vazio" }, `Sem venda ${visao === "c" && !doFiltro.length ? "da concorrência" : "de " + c.focoNome} no recorte. Ajuste ou limpe os filtros${visao === "c" ? "" : " ou veja os itens da concorrência no botão acima"}.`)); return; }
 
   // ordenação: começa pelo share na categoria; vazio vai sempre para o fim
   const ord = COLS_ORD.includes(est.ui.ito) ? est.ui.ito : "sh1", dir = est.ui.itd === "a" ? "a" : "d", sg = dir === "a" ? 1 : -1;
@@ -202,7 +202,7 @@ export function rankingSkus(B, est, setUI) {
   const tit = ordem === "queda" ? "maiores quedas" : ordem === "alta" ? "maiores altas" : "maiores altas e maiores quedas";
   const el = h("section", { class: "cartao bloco larga" },
     h("header", {}, h("h2", {}, `SKUs da ${c.focoNome} que mais contribuíram para a variação de volume no varejo monitorado`, rec(R.reg, R.seg)),
-      h("span", { class: "sub" }, `${fmt.regiao(c.mercado)} · ${perA} vs. ${perL} · ${tit}, em toneladas (Δ% ao lado)`)),
+      h("span", { class: "sub" }, `${fmt.regiao(c.mercado)} · ${perA} vs. ${perL} · ${tit}, em toneladas (var. % ao lado)`)),
     h("div", { class: "barra-topo" }, botoes(OPC, ordem, v => setUI({ mro: v }))),
     !c.temLY ? h("p", { class: "vazio" }, "Sem base do ano anterior.") : rank.length ? gRank : h("p", { class: "nota" }, "Nenhum item com variação de volume nesse critério."),
     resumo ? h("p", { class: "nota" }, resumo + ".") : null);
@@ -210,10 +210,10 @@ export function rankingSkus(B, est, setUI) {
     if (!rank.length) return;
     const lim = Math.max(...rank.map(x => Math.abs(x.d)), 1), temNeg = rank.some(x => x.d < 0), temPos = rank.some(x => x.d > 0);
     grafico(gRank, {
-      _exp: { serie: "Δ volume (t)", escala: 0.001, fmt: v => fmt.deltaMedida("kg", v * 1000), eixo: "SKU" },
+      _exp: { serie: "Var. volume (t)", escala: 0.001, fmt: v => fmt.deltaMedida("kg", v * 1000), eixo: "SKU" },
       grid: { left: 6, right: 16, top: 6, bottom: 4, containLabel: true },
       tooltip: { trigger: "item", formatter: p => { const x = rank[p.dataIndex];
-        return `<b>${esc(x.nome)}</b><br>${esc(nomeSeg(x.seg))}<br>Vendas ${perA}: ${fmt.t(x.kg1)}<br>Vendas ${perL}: ${fmt.t(x.kg0)}<br>Δ volume: ${fmt.deltaMedida("kg", x.d)} (${dPct(x)})`; } },
+        return `<b>${esc(x.nome)}</b><br>${esc(nomeSeg(x.seg))}<br>Vendas ${perA}: ${fmt.t(x.kg1)}<br>Vendas ${perL}: ${fmt.t(x.kg0)}<br>Var. volume: ${fmt.deltaMedida("kg", x.d)} (${dPct(x)})`; } },
       xAxis: { type: "value", min: temNeg ? (temPos ? -lim : undefined) : 0, max: temPos ? (temNeg ? lim : undefined) : 0, splitNumber: estreito ? 2 : 4, axisLabel: { fontSize: 12.5, formatter: v => (v === 0 ? "0" : fmt.t(v)) } },
       yAxis: [
         { type: "category", inverse: true, data: rank.map(x => (estreito ? x.nome.replace(/ LATA/, "") : x.nome)), axisTick: { show: false }, axisLine: { show: false },
@@ -351,7 +351,7 @@ function comparador(B0, est, setUI, nomeSeg, F) {
     sel.length ? h("div", { class: "tabela-wrap alta" }, tabela) : null,
     sel.length ? h("p", { class: "nota" }, h("b", { class: "aprox" }, "≈"), " " + TXT_APROX + " Preço por embalagem = R$/kg × gramatura (equivalente, não é preço de etiqueta).") : null,
     difEl,
-    sel.length ? h("div", { class: "controles solta cmp-met" }, h("span", { class: "rot" }, `Mês a mês · ${janela13(B, c.corte).length} meses`), botoes(MET_CMP, met, x => setUI({ cmm: x }))) : null,
+    sel.length ? h("div", { class: "controles solta cmp-met" }, h("span", { class: "rot" }, `Mês a mês · ${janela13(B, c.corte).length} meses`), seloPer("13m"), botoes(MET_CMP, met, x => setUI({ cmm: x }))) : null,
     sel.length ? g : null,
     sel.length ? h("p", { class: "nota" }, "Clique no nome de um produto na legenda para ocultar ou mostrar a linha; \"ver em tabela\" traz os valores exatos.") : null);
   const desenhar = () => {

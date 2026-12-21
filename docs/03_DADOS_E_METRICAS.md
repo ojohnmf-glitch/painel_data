@@ -122,3 +122,14 @@ Falha = não publica.
   kg em promoção + kg sem promoção = kg; DN e DP entre 0 e 100; taxa de vendas em valor ÷ taxa de vendas em kg = preço; variação de preço da NIQ = preço do mês ÷
   preço de 12 meses antes − 1. Não havia manual/glossário NIQ disponível no projeto: as definições de DN ("% das lojas que têm o item") e DP ("% das vendas da
   categoria feitas pelas lojas que têm o item") são as usuais da NIQ e ficam como [a confirmar com o manual da NIQ].
+
+- **Correções de cálculo da revisão de 21/12/2026** (o tratamento em Python não mudou; os números-âncora seguem iguais):
+  - *Arredondamento só na apresentação*: alguns gráficos recebiam o valor já arredondado e o rótulo arredondava de novo, o que em casos de borda dava 0,1 de diferença
+    entre o rótulo do gráfico e a tabela do mesmo bloco (representatividade das categorias e share por marca em 3 anos). Agora o gráfico recebe o valor cheio e só o rótulo arredonda.
+  - *Peso do recorte de canal na aba Regionais*: com Canal + Embalagem juntos, o numerador vinha do export de abertura (sem embalagem) e o denominador da regional já filtrada
+    por embalagem — universos diferentes, podendo passar de 100%. O denominador com Canal ativo passa a ser a regional inteira, sem os filtros de embalagem e item.
+  - *"pt/pts"* segue o número já arredondado que aparece na tela.
+- **Filtro Embalagem e denominador do share**: com Embalagem escolhida, o mercado do share é o conjunto das mesmas embalagens (share dentro daquelas gramaturas), e a tela avisa
+  isso no quadro "Como os filtros valem aqui". Filtro de marca ou fabricante **não** altera o denominador: o mercado continua sendo todas as marcas do recorte.
+- **Ausência de dado, quatro casos distintos na tela**: sem venda ("sem venda"), base insuficiente para preço ("< 1 t"), sem base do ano anterior ("sem base do ano anterior")
+  e zero de fato (0,0). Travessão isolado em célula de tabela leva explicação na dica.

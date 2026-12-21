@@ -40,7 +40,7 @@ export function blocoVisaoMercado(B, c, est, ordemSeg, setUI = null) {
       // a pilha sobe na ordem das séries: a última categoria da ordem padrão fica embaixo e a primeira em cima, como na legenda
       series: [...segs].reverse().map(s => ({ name: nomeSeg(s), type: "bar", stack: "t", barWidth: "52%",
         itemStyle: { color: COR_SEG[s] ?? COR.neutro, borderRadius: 0, borderColor: "#fff", borderWidth: 1 },
-        data: cols.map(x => +(((x.m.get(s)?.[campo] ?? 0) / esc).toFixed(3))),
+        data: cols.map(x => (x.m.get(s)?.[campo] ?? 0) / esc),
         label: { show: true, fontSize: 14, fontWeight: 600, color: sobre(COR_SEG[s] ?? COR.neutro), formatter: p => (teto > 0 && p.value / teto < 0.045 ? "" : fmtV(p.value)) } })),
     }));
     return el;
@@ -71,10 +71,10 @@ export function blocoVisaoMercado(B, c, est, ordemSeg, setUI = null) {
         return h("tr", { title: `${l.nome}: ${fmt.pct(l.p1)} em ${rot(c.meses)}${l.p0 == null ? "" : ` · ${fmt.pct(l.p0)} em ${rot(c.mesesLY)}`}` },
           h("td", { class: "txt" }, p, l.nome), h("td", { class: fmt.classeVar(l.dpp) }, l.dpp == null ? "—" : fmt.pp(l.dpp))); })));
     const el = h("section", { class: "cartao bloco visao-mercado" },
-      h("header", {}, h("h2", {}, `Representatividade das categorias (%) | ${univ === "f" ? c.focoNome : "Mercado Total"}`, tag()),
-        setUI ? h("div", { class: "controles" }, botoes({ kg: "Volume", val: "Valor" }, campo, v => setUI({ vmx: v })), botoes({ m: "Mercado Total", f: c.focoNome }, univ, v => setUI({ vmu: v }))) : null),
+      h("header", {}, h("h2", {}, `Representatividade das categorias (%) | ${univ === "f" ? c.focoNome : "Mercado total"}`, tag()),
+        setUI ? h("div", { class: "controles" }, botoes({ kg: "Volume", val: "Valor" }, campo, v => setUI({ vmx: v })), botoes({ m: "Mercado total", f: c.focoNome }, univ, v => setUI({ vmu: v }))) : null),
       h("div", { class: "vm-var" }, h("span", { class: "sub", title: `% do ${campo === "val" ? "valor" : "volume"} ${deQuem}; ao lado, variação em p.p.` }, `${per}${contra}`)),
-      cols.length ? h("div", { class: "mix-par" }, h("div", { class: "mix-g" }, g), lista) : h("p", { class: "vazio" }, "Sem venda no recorte."));
+      cols.length ? h("div", { class: "mix-par empilha" }, h("div", { class: "mix-g" }, g), lista) : h("p", { class: "vazio" }, "Sem venda no recorte."));
     if (cols.length) desenhos.push(() => g.isConnected && grafico(g, {
       _exp: { fmt: v => fmt.pct(v), eixo: "Período", livre: true },
       grid: { left: 4, right: 4, top: 8, bottom: 26 },
@@ -83,7 +83,7 @@ export function blocoVisaoMercado(B, c, est, ordemSeg, setUI = null) {
       yAxis: { type: "value", show: false, max: 100 },
       series: [...linhas].reverse().map(l => ({ name: l.nome, type: "bar", stack: "t", barWidth: "66%",
         itemStyle: { color: COR_SEG[l.s] ?? COR.neutro, borderRadius: 0, borderColor: "#fff", borderWidth: 1.5 },
-        data: cols.map(x => +pct(x, l.s).toFixed(2)),
+        data: cols.map(x => pct(x, l.s)), // valor cheio: o arredondamento é só do rótulo (antes arredondava duas vezes)
         label: { show: true, fontSize: 13.5, fontWeight: 600, color: sobre(COR_SEG[l.s] ?? COR.neutro), formatter: p => (p.value < 4.5 ? "" : fmt.pct(p.value)) } })),
     }));
     return el;
@@ -111,9 +111,9 @@ export function blocoVisaoMercado(B, c, est, ordemSeg, setUI = null) {
       const folga = (x, lado) => { const tem = lado < 0 ? lim(x.min) < 0 : lim(x.max) > 0, nLados = (lim(x.min) < 0 ? 1 : 0) + (lim(x.max) > 0 ? 1 : 0) || 1; return tem ? amp(x) * fr / (1 - nLados * fr) : amp(x) * 0.04; };
       const med = v => fmt.medida(campo, v);
       const serie = (nome, cor, k) => ({ name: nome, type: "bar", barMaxWidth: 14, barGap: "15%", itemStyle: { color: cor },
-        data: linhas.map(l => (l[k] == null ? { value: null } : { value: +l[k].toFixed(1), itemStyle: { borderRadius: l[k] < 0 ? [4, 0, 0, 4] : [0, 4, 4, 0] }, label: { position: l[k] < 0 ? "left" : "right" } })),
+        data: linhas.map(l => (l[k] == null ? { value: null } : { value: l[k], itemStyle: { borderRadius: l[k] < 0 ? [4, 0, 0, 4] : [0, 4, 4, 0] }, label: { position: l[k] < 0 ? "left" : "right" } })),
         label: { show: true, fontSize: 13.5, fontWeight: 600, color: "#3A4254", formatter: p => (p.value == null ? "" : fmt.varPct(p.value)) } });
-      const series = [serie("Mercado Total", COR.mercado, "dm"), serie(c.focoNome, c.corFoco, "df")];
+      const series = [serie("Mercado total", COR.mercado, "dm"), serie(c.focoNome, c.corFoco, "df")];
       series[0].markLine = { silent: true, symbol: "none", label: { show: false }, lineStyle: { color: "#9AA3B2", type: "solid", width: 1 }, data: [{ xAxis: 0 }] };
       grafico(g, {
         _exp: { fmt: v => fmt.varPct(v), eixo: "Categoria" },
@@ -121,7 +121,7 @@ export function blocoVisaoMercado(B, c, est, ordemSeg, setUI = null) {
         legend: { top: 0, itemWidth: 10, itemHeight: 10, textStyle: { fontSize: 12.5 } },
         tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, formatter: ps => { const l = linhas[ps[0].dataIndex];
           const li = (nome, cor, v, a1, a0) => `<i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${cor};margin-right:6px"></i>${nome}: <b>${v == null ? "sem base" : fmt.varPct(v)}</b> · ${med(a1)} (era ${med(a0)})`;
-          return `<b>${l.nome}</b> · ${rot(c.meses)} vs. ${rot(c.mesesLY)}<br>${li("Mercado Total", COR.mercado, l.dm, l.k1, l.k0)}<br>${li(c.focoNome, c.corFoco, l.df, l.f1, l.f0)}`; } },
+          return `<b>${l.nome}</b> · ${rot(c.meses)} vs. ${rot(c.mesesLY)}<br>${li("Mercado total", COR.mercado, l.dm, l.k1, l.k0)}<br>${li(c.focoNome, c.corFoco, l.df, l.f1, l.f0)}`; } },
         xAxis: { type: "value", show: false, min: x => Math.min(0, lim(x.min)) - folga(x, -1), max: x => Math.max(0, lim(x.max)) + folga(x, 1) },
         yAxis: { type: "category", inverse: true, data: linhas.map(l => l.nome), axisTick: { show: false }, axisLine: { show: false }, splitLine: { show: true, lineStyle: { color: "#EEF1F5" } },
           axisLabel: { interval: 0, fontSize: 13, fontWeight: 600, color: "#1D2433" } },
@@ -164,7 +164,7 @@ export function blocoVisaoMercado(B, c, est, ordemSeg, setUI = null) {
     const dica = [`${m} · ${seg ? nomeSeg(seg) : "todas as categorias"}`, `${perP}: ${real(p1)}/kg`, T0 ? `${perP0}: ${p0 == null ? "sem leitura" : real(p0) + "/kg"}${v0 == null ? "" : ` (${fmt.varPct(v0)})`}` : null,
       TA ? `${fmt.mes(mesAnt)}: ${pa == null ? "sem leitura" : real(pa) + "/kg"}${va == null ? "" : ` (${fmt.varPct(va)})`}` : null, pc == null ? null : `Categoria (todas as marcas): ${real(pc)}/kg · índice ${fmt.num(ix, 0)}`].filter(Boolean).join("\n");
     const sm = (...ts) => ts.filter(Boolean).map(t => h("small", {}, t));
-    return h("td", { class: borda.trim() || null, title: dica }, h("b", {}, real(p1)), ...sm(v0 == null ? (T0 ? "sem base" : null) : `${fmt.varPct(v0)} vs. AA`, va == null ? null : `${fmt.varPct(va)} vs. ${fmt.mes(mesAnt)}`));
+    return h("td", { class: borda.trim() || null, title: dica }, h("b", {}, real(p1)), ...sm(v0 == null ? (T0 ? "sem base" : null) : `${fmt.varPct(v0)} vs. ano anterior`, va == null ? null : `${fmt.varPct(va)} vs. ${fmt.mes(mesAnt)}`));
   };
   const todasCats = segs.length === ordemSeg.filter(s => B.dims.seg.includes(s)).length;
   const grupos = mFri.length && mConc.length ? h("tr", { class: "grupos" }, h("th", {}), h("th", { colspan: mFri.length }, "Marcas Friboi"), h("th", { colspan: mConc.length, class: "div" }, "Concorrentes")) : null;

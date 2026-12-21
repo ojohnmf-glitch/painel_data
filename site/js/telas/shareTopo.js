@@ -4,7 +4,7 @@
 import * as M from "../metricas.js";
 import * as fmt from "../formato.js";
 import { corFab, corMarca, COR } from "../cores.js";
-import { h, div, grafico, botoes, rec, recorteDe } from "../ui.js";
+import { h, div, grafico, botoes, rec, recorteDe, seloPer, legendaHtml } from "../ui.js";
 import { janela13 } from "./categorias.js";
 
 const OUTROS = "OUTROS";
@@ -61,7 +61,7 @@ export function blocoShare(B, c, est, setUI) {
     lista.addEventListener("toggle", () => { aberto[uiK] = lista.open; });
     const selFora = (est.f.marca ?? []).filter(m => rotulo === "Marca" && !nomes.includes(m));
     const lados = [{ campo: medida, rot: medida === "val" ? "valor" : "volume", gBar: div("grafico g-share"), gLin: div("grafico g-share") }];
-    const legenda = h("div", { class: "leg" }, ...series.map(k => { const b = h("i"); b.style.background = cor(k); return h("span", {}, b, k); }),
+    const legenda = h("div", { class: "leg" }, ...series.map(k => { const b = h("i"); b.style.background = cor(k); return h("span", { "data-serie": k }, b, k); }),
       visao ? h("small", {}, `mostrando ${visao === "m" ? "a seleção" : visao === "f" ? `só ${rotulo === "Marca" ? "marcas " : ""}Friboi` : `só ${rotulo === "Marca" ? "marcas concorrentes" : "concorrentes"}`} · share sobre a categoria inteira (as barras não somam 100%)`) : null,
       txtFora ? h("small", { title: `Outros = ${fora.join(", ")}` }, txtFora) : null,
       sel.size ? h("small", {}, `em destaque: ${[...sel].join(", ")} · share sempre sobre a categoria inteira`) : null,
@@ -70,10 +70,10 @@ export function blocoShare(B, c, est, setUI) {
       h("div", { class: "cab" }, h("h2", {}, `Share por ${rotulo} (%)`, rec(R.reg, R.seg)),
         h("div", { class: "medida" }, botoes(MEDIDAS, medida, v => setUI({ [uiK]: v }))),
         h("div", { class: "quem" }, btVisao, lista)),
-      legenda,
+      legendaHtml(legenda, lados.flatMap(l => [l.gBar, l.gLin])),
       ...lados.flatMap(l => [
         h("div", { class: "bloco" }, h("header", {}, h("h2", {}, `Share ${l.rot} · ${rotPer}`)), l.gBar),
-        h("div", { class: "bloco" }, h("header", {}, h("h2", { title: linhas.length < series.length ? `Linha mensal: ${linhas.filter(k => k !== OUTROS).length} maiores${linhas.includes(OUTROS) ? " e Outros" : ""}` : null }, `Share ${l.rot} mensal (%)`)), l.gLin)]));
+        h("div", { class: "bloco" }, h("header", {}, h("h2", { title: linhas.length < series.length ? `Linha mensal: ${linhas.filter(k => k !== OUTROS).length} maiores${linhas.includes(OUTROS) ? " e Outros" : ""}` : null }, `Share ${l.rot} mensal (%)`, seloPer("13m"))), l.gLin)]));
     const desenhar = () => {
       for (const { campo, gBar, gLin } of lados) {
         grafico(gBar, {
@@ -149,16 +149,17 @@ export function caixasShare(B, c, ordemSeg, modo, setF) {
   const cr = (x1, x0) => (x0 ? M.varP(x1.kg, x0.kg) : null);
   const vF = cr(f1, f0), vK = cr(k1, k0), vC = cr(menos(k1, f1), menos(k0, f0));
   const v = x => (x == null ? "—" : fmt.varPct(x));
-  const cresc = celKpi({ rot: "Variação de volume", num: v(vF), antes: c.temLY ? `Mercado ${v(vK)} · Concorrência ${v(vC)}` : SEM,
-    title: `Volume de ${c.focoNome} em ${per} contra ${perLY}. Mercado = todas as marcas no recorte; Concorrência = mercado menos ${c.focoNome}.` });
+  // "Concorrência" só quando o foco é o fabricante Friboi inteiro: com marca ou item filtrado, o resto do mercado inclui outras marcas de Friboi
+  const focoParcial = !!c.marcas || !!c.itens, resto = focoParcial ? "Demais marcas" : "Concorrência";
+  const cresc = celKpi({ rot: "Variação de volume", num: v(vF), antes: c.temLY ? `Mercado ${v(vK)} · ${resto} ${v(vC)}` : SEM,
+    title: `Volume de ${c.focoNome} em ${per} contra ${perLY}. Mercado = todas as marcas no recorte; ${resto} = mercado menos ${c.focoNome}${focoParcial ? " (inclui as outras marcas de Friboi)" : ""}.` });
   // preço = valor ÷ volume do agregado (em branco com menos de 1 t); índice = preço do foco ÷ preço do mercado (todas as marcas do recorte) × 100
   const p1 = M.precoKg(f1), p0 = f0 ? M.precoKg(f0) : null, dp = p1 != null && p0 != null ? M.varP(p1, p0) : null;
   const preco = celKpi({ rot: "Preço ponderado", num: p1 == null ? "—" : `R$ ${fmt.num(p1, 2)}`, un: p1 == null ? "menos de 1 t" : "/kg",
     delta: !c.temLY ? SEM : dp == null ? null : fmt.varPct(dp), cls: "neutro", antes: p0 == null ? null : `R$ ${fmt.num(p0, 2)} em ${ant}`,
     title: `Preço ponderado de ${c.focoNome} = valor ÷ volume (R$/kg) no recorte. Em branco com menos de 1 t. Variação em cor neutra: alta de preço, por si só, não é melhora de desempenho.` });
   const i1 = M.indice(p1, M.precoKg(k1)), i0 = p0 != null && k0 ? M.indice(p0, M.precoKg(k0)) : null, di = dif(i1, i0);
-  const pts = d => `${fmt.sinal(d, 0)} ${Math.abs(Math.round(d)) === 1 ? "pt" : "pts"}`;
-  const indice = celKpi({ rot: "Índice de preço", num: i1 == null ? "—" : fmt.num(i1, 0), un: "Mercado = 100", delta: di == null ? null : pts(di), cls: "neutro", antes: i0 == null ? null : `${fmt.num(i0, 0)} em ${ant}`,
+  const indice = celKpi({ rot: "Índice de preço", num: i1 == null ? "—" : fmt.num(i1, 0), un: "Mercado = 100", delta: di == null ? null : fmt.pts(di), cls: "neutro", antes: i0 == null ? null : `${fmt.num(i0, 0)} em ${ant}`,
     title: `Preço de ${c.focoNome} ÷ preço do mercado (todas as marcas do recorte) × 100. Acima de 100 = mais caro por kg que a média do mercado. Com várias categorias somadas, o índice também reflete o mix de categorias.` });
 
   // share dentro de cada categoria

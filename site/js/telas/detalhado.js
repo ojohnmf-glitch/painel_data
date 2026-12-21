@@ -14,7 +14,7 @@ export function cartaoDetalhado(B, c, est, setUI) {
   const copiar = h("button", { type: "button", class: "btn-sec" }, "Copiar tabela");
   const det = detalhado(B, c, ui);
   montarTabela(tabela, det, ui, setUI);
-  detNota.textContent = "Δ = contra o mesmo período do ano passado" + (det.colunas.some(x => x.k === "dp") ? ` · DN e DP = ${fmt.mes(c.corte)} · ≈ = item com vários códigos de barras (maior DP)` : "")
+  detNota.textContent = "Var. = contra o mesmo período do ano passado" + (det.colunas.some(x => x.k === "dp") ? ` · DN e DP = ${fmt.mes(c.corte)} · ≈ = item com vários códigos de barras (maior DP)` : "")
     + (ui.det === "reg" ? " · o Brasil inclui o Norte, que não é lido por região: a soma das 7 regionais é menor que o Brasil" : "") + ".";
   if (!det.linhas.length) tabela.replaceChildren(h("tbody", {}, h("tr", {}, h("td", { class: "txt" }, "Sem venda no recorte. Ajuste ou limpe os filtros."))));
   copiar.addEventListener("click", async () => {
@@ -80,8 +80,8 @@ function detalhado(B, c, ui) {
     { k: "preco", rot: "Preço (R$/kg)", txt: l => (l.preco == null ? "" : fmt.num(l.preco, 2)), barra: true },
     { k: "dn", rot: `DN (${fmt.mes(c.corte)})`, txt: l => dnTxt(l, "dn"), barra: true },
     { k: "dp", rot: `DP (${fmt.mes(c.corte)})`, txt: l => dnTxt(l, "dp"), barra: true },
-    { k: "dvol", rot: "Δ volume (%)", txt: l => fmt.varPct(l.dvol), cls: l => fmt.classeVar(l.dvol) },
-    { k: "dsh", rot: "Δ share vol. (p.p.)", txt: l => fmt.pp(l.dsh), cls: l => fmt.classeVar(l.dsh) },
+    { k: "dvol", rot: "Var. volume (%)", txt: l => fmt.varPct(l.dvol), cls: l => fmt.classeVar(l.dvol) },
+    { k: "dsh", rot: "Var. share vol. (p.p.)", txt: l => fmt.pp(l.dsh), cls: l => fmt.classeVar(l.dsh) },
   ].filter(x => !["dn", "dp"].includes(x.k) || linhas.some(l => l[x.k] != null)); // DN/DP só aparecem quando há dado nesse nível
   const col = colunas.find(x => x.k === ui.detord) ?? colunas[1];
   const dir = ui.detdir === "asc" ? 1 : -1;

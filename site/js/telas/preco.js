@@ -56,7 +56,7 @@ export function blocoPreco(B, f, cat, ui = {}, setUI = null) {
   const iCat = M.indice(pf, pc), iCat0 = M.indice(pf0, pc0), iRiv = M.indice(pf, pr), iRiv0 = M.indice(pf0, pr0);
   const dif = (x, y) => (x != null && y != null ? x - y : null);
   const reais = p => (p == null ? "—" : "R$ " + fmt.num(p, 2));
-  const pts = d => (d == null ? null : `${fmt.sinal(d, 0)} ${Math.abs(Math.round(d)) === 1 ? "pt" : "pts"}`);
+  const pts = d => (d == null ? null : fmt.pts(d));
   // diferença absoluta (R$/kg) = preço do foco − preço da referência; diferença percentual = (preço do foco ÷ preço da referência − 1) × 100
   const difs = (a, b) => (a == null || b == null ? null : [h("b", {}, `${fmt.sinal(a - b, 2).replace(/^([+−±])/, "$1R$ ")}/kg`), " · ", h("b", {}, fmt.varPct((a / b - 1) * 100))]);
   const SEM = "sem base do ano anterior";
@@ -121,7 +121,7 @@ export function blocoPreco(B, f, cat, ui = {}, setUI = null) {
       xAxis: { type: "value", scale: true, axisLabel: { fontSize: 12.5, formatter: v => fmt.num(v, 0) }, splitLine: { show: false } },
       yAxis: { type: "category", inverse: true, data: marcas.map(x => x.m), axisLabel: { fontSize: 12.5 }, axisTick: { show: false }, splitLine: { show: true, lineStyle: { color: "#E3E7EF", type: "dotted" } } },
       series: [{ name: "Preço (R$/kg)", type: "line", lineStyle: { width: 0, opacity: 0 }, symbol: "circle", symbolSize: 15, showSymbol: true, emphasis: { scale: 1.3 },
-        data: marcas.map(x => ({ value: +x.p.toFixed(4), itemStyle: { color: x.cor, borderColor: "#fff", borderWidth: 1.5 } })),
+        data: marcas.map(x => ({ value: x.p, itemStyle: { color: x.cor, borderColor: "#fff", borderWidth: 1.5 } })),
         label: { show: true, position: "right", distance: 8, fontSize: 13.5, fontWeight: 600, color: "#1D2433", formatter: p => "R$ " + fmt.num(p.value, 2) + ix(p.value) },
         markLine: pc ? { silent: true, symbol: "none", lineStyle: { color: COR.mercado, type: "dashed", width: 1.5 }, label: { formatter: `Categoria R$ ${fmt.num(pc, 2)}`, position: "start", fontSize: 12.5, color: "#566074" }, data: [{ xAxis: pc }] } : undefined }],
     });

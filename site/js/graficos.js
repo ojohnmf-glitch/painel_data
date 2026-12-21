@@ -6,7 +6,7 @@ const eixoCat = (dados, extra = {}) => ({ type: "category", data: dados, axisTic
 const eixoVal = (fmtV, extra = {}) => ({ type: "value", axisLabel: { fontSize: 12.5, formatter: v => fmtV(v) }, splitLine: { lineStyle: { color: "#eee" } }, ...extra });
 // eixo com unidade: "%" sem casas sobrando (60% e não 60,0%)
 const comUn = (fmtV, un) => (un === "%" ? v => String(+v.toFixed(1)).replace(".", ",") + "%" : v => fmtV(v) + (un ?? ""));
-const semDado = el => { desanotar(el); echarts.getInstanceByDom(el)?.dispose(); el.replaceChildren(h("p", { class: "vazio" }, "Sem dado no recorte.")); };
+const semDado = el => { desanotar(el); echarts.getInstanceByDom(el)?.dispose(); el.replaceChildren(h("p", { class: "vazio", title: "Nenhuma série com leitura neste recorte: sem venda ou volume abaixo do mínimo de leitura (1 t para preço)." }, "Sem leitura no recorte (sem venda ou base insuficiente).")); };
 
 /** Gráfico de linhas. Regra de rótulos (16/12/2026), igual para todas as linhas do gráfico:
  *  - linhas afastadas e largura suficiente: rótulo em todos os meses de todas as linhas;

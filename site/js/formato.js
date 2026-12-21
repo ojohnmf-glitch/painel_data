@@ -42,3 +42,5 @@ export const deltaMedida = (campo, d) =>
 /** Nome do mercado na tela: o código NIQ "T.BR" aparece como "Brasil". */
 const NOME_REG = { "T.BR": "Brasil", NE: "Nordeste", CO: "Centro-Oeste", "Gde RJ": "Grande RJ", "Gde SP": "Grande SP", "Int SP": "Interior SP", "MG+ES+Int RJ": "MG + ES + Int. RJ", Sul: "Sul" };
 export const regiao = m => NOME_REG[m] ?? m;
+/** Variação de índice em pontos, sem casas: "+1 pt", "−2 pts". O plural segue o número já arredondado (o mesmo que aparece). */
+export const pts = d => (ok(d) ? `${sinal(d, 0)} ${Math.abs(+d.toFixed(0)) === 1 ? "pt" : "pts"}` : "—");

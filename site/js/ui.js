@@ -41,7 +41,8 @@ echarts.registerTheme("painel", {
   legend: { icon: "circle", itemWidth: 8, itemHeight: 8, textStyle: { color: "#5B6478" } },
   tooltip: { backgroundColor: "#fff", borderColor: "#E4E8EF", borderWidth: 1, textStyle: { color: "#1D2433", fontSize: 12 }, extraCssText: "border-radius:10px;box-shadow:0 8px 24px rgba(16,24,40,.12);" },
   bar: { itemStyle: { borderRadius: [5, 5, 0, 0] } },
-  line: { smooth: 0.35, symbol: "circle" },
+  // linha mensal quase reta entre os pontos (21/12/2026): curva leve e sem passar do valor real (smoothMonotone)
+  line: { smooth: 0.12, smoothMonotone: "x", symbol: "circle" },
 });
 export const grafico = (el, opcao) => {
   const ch = echarts.getInstanceByDom(el) || echarts.init(el, "painel", { renderer: "canvas" });
@@ -50,6 +51,7 @@ export const grafico = (el, opcao) => {
   // gráfico sem nenhum ponto (ex.: preço com menos de 1 t em todos os meses do canal): diz isso em vez de ficar em branco
   const temPonto = [opc.series ?? []].flat().some(s => (s.data ?? []).some(d => (d && typeof d === "object" && !Array.isArray(d) ? d.value : d) != null));
   if (!temPonto) opc.graphic = { type: "text", left: "center", top: "middle", silent: true, style: { text: "Sem dado para mostrar neste recorte", fill: "#5B6478", fontSize: 13.5 } };
+  if (!opc.legend) opc.legend = { show: false }; // sem legenda nativa: a legenda em HTML do bloco liga e desliga as séries (legendaHtml)
   ch.setOption({ animation: false, textStyle: { fontFamily: "Inter, Segoe UI, system-ui, sans-serif" }, ...opc }, true);
   anotar(el, opcao);
   return ch;
@@ -59,3 +61,28 @@ export const cartao = (titulo, sub, ...corpo) =>
 /** Área em degradê sob uma linha. */
 export const degrade = (cor, a = 0.22) => ({ color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: cor + Math.round(a * 255).toString(16).padStart(2, "0") }, { offset: 1, color: cor + "00" }]) });
 export const div = (cls, estilo) => { const d = h("div", { class: cls }); if (estilo) d.style.cssText = estilo; return d; };
+
+/** Selo discreto no cabeçalho do bloco quando o período dele não é o do filtro global. tipo: "13m" (janela fixa de 13 meses), "ytd" (sempre acumulado do ano)
+ *  ou "mes" (distribuição: só o último mês do período). Devolve nulo quando o filtro global já é esse período. */
+export const seloPer = (tipo, modo) => {
+  const [txt, dica] = tipo === "13m" ? ["Período fixo · 13 meses", "Este bloco mostra sempre 13 meses até o mês escolhido, qualquer que seja o filtro Período."]
+    : tipo === "ytd" ? (modo === "YTD" ? [] : ["Acumulado anual · YTD", "Este bloco é sempre o acumulado do ano até o mês escolhido, mesmo com outro Período no filtro."])
+    : tipo === "mes" ? (modo === "Mês" ? [] : ["Distribuição · último mês selecionado", "DN e DP são leituras do mês: não se somam nem se acumulam. O bloco mostra o último mês do período escolhido."]) : [tipo];
+  return txt ? h("span", { class: "selo-per", title: dica ?? null }, txt) : null;
+};
+/** Legenda em HTML clicável: cada filho com data-serie liga e desliga a série de mesmo nome nos gráficos dados (como a legenda nativa do gráfico). */
+export function legendaHtml(leg, graficos) {
+  for (const it of leg.querySelectorAll("[data-serie]")) {
+    it.setAttribute("role", "button"); it.setAttribute("tabindex", "0"); it.title = "Clique para ocultar ou mostrar esta série";
+    const alternar = () => { it.classList.toggle("off"); for (const g of graficos) echarts.getInstanceByDom(g)?.dispatchAction({ type: "legendToggleSelect", name: it.dataset.serie }); };
+    it.addEventListener("click", alternar);
+    it.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); alternar(); } });
+  }
+  return leg;
+}
+/** A legenda de um gráfico também liga e desliga as séries de mesmo nome de outro (par barras + linha com a mesma legenda). Chamar depois de desenhar os dois. */
+export function espelharLegenda(de, para) {
+  const a = echarts.getInstanceByDom(de);
+  a?.off("legendselectchanged");
+  a?.on("legendselectchanged", ev => echarts.getInstanceByDom(para)?.dispatchAction({ type: ev.selected[ev.name] ? "legendSelect" : "legendUnSelect", name: ev.name }));
+}

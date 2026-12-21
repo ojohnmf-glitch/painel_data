@@ -658,7 +658,7 @@ Limites conhecidos: no PowerPoint as linhas tracejadas saem contínuas e só gr�
 - Cor: azul para alta e laranja para queda, saturando em ±20% — preço não é bom nem ruim por si, então verde/vermelho ficam só
   para share e volume. Mesma função (`cartaoMatriz` em `site/js/telas/regional.js`) para a Visão geral.
 
-## 0a-32. Toda aba abre em Brasil (16/12/2026)
+## 0a-32. Toda aba abre em Brasil (16/12/2026) — substituído em 21/12/2026 por §0a-44: a regional segue entre abas
 
 - Ao trocar de aba pela faixa de abas, o filtro Regional volta para **Brasil**. Exceção: Regionais, que não tem leitura de Brasil
   e abre na última regional usada. Os demais filtros (mês, período, categoria, marca) continuam valendo entre abas.
@@ -1046,3 +1046,38 @@ folga de cada bloco); aumentado só onde não gera sobreposição, quebra de lin
   - **Indicadores**: o mesmo cartão único de células, agora sem a primeira célula escura: rótulo leve, número forte (o primeiro em azul), variação colorida e o ano anterior como "· valor em 2025".
   - **Visão geral**: título "Desempenho <foco>" à esquerda e, à direita, regional / período · fonte. Rótulos curtos nas células (Share em volume, Share em valor, Variação de volume, Preço ponderado, Índice de preço).
     "Share em volume por categoria" virou uma linha de caixas azul-claras ao lado do título; o clique continua abrindo a categoria.
+
+
+## 0a-44. Revisão geral aplicada a todas as abas (21/12/2026)
+
+Pedido do John em dez frentes (cálculo, nomes, filtros, períodos, cores, gráficos e tabelas, consistência numérica, testes funcionais, regressão e celular).
+Os valores de referência do teste de regressão não ficam neste documento nem no código: o registro diz só o que foi conferido.
+
+- **Nomes padronizados** em telas, tabelas, dicas e exportação: "Mercado total"; "vs. ano anterior" (no lugar de "vs. AA"); "Var. share (p.p.)", "Var. volume (%)",
+  "Var. preço (%)" (no lugar de "Δ"); "Volume em promoção (%)"; "Share na categoria (%)"; "Volume vendido (t)". Categoria "Carne" passa a "Carne em conserva" e o canal
+  "Cash & carry" passa a "Atacarejo (C&C)" — os dois nomes saem de `scripts/regras.py` (a tela só mostra o que vem do tratamento). "Preço ponderado" só onde o número é valor ÷ volume.
+  Formatos: % com 1 casa, variação de share em p.p., preço com 2 casas, índice sem casas, vírgula decimal, "+" na variação positiva, travessão com explicação na dica quando não há leitura.
+- **Regional entre abas** (substitui §0a-32): trocar de aba **não volta mais para Brasil**; a regional escolhida segue junto com mês, período, categoria, marca e, onde vale, canal.
+  Regionais continua sem leitura de Brasil: com o filtro em Brasil ela mostra a última regional vista e o quadro "Como os filtros valem aqui" diz isso (o filtro segue em Brasil nas outras abas).
+- **Regional padrão** (substitui a lembrança automática): no campo Regional há "Salvar <regional> como minha regional padrão" e "Tirar a regional padrão". Fica só neste navegador
+  (`localStorage`, chave `painel.regiaoPadrao`); o painel abre nela quando o link vem sem recorte e a opção salva leva "★". Link com recorte é respeitado.
+- **Voltar do navegador**: cada troca de aba entra no histórico; "voltar" retorna aba por aba com o recorte que estava na tela.
+- **Filtros presos**: a faixa de filtros fica presa abaixo do cabeçalho ao rolar, em versão compacta. No celular fica preso só o botão "Filtros" (com o recorte em uso) e o Exportar;
+  abrir os filtros com a página rolada leva até os campos. Filtro fora do padrão fica com contorno e rótulo em azul. "Limpar filtros" está sempre visível (apagado quando não há o que limpar).
+- **Período de cada bloco**: bloco que não segue o filtro Período leva um selo discreto no título ("Período fixo · 13 meses", "Acumulado anual · YTD", "Distribuição · último mês selecionado"),
+  por `seloPer()` de `site/js/ui.js`. O selo some quando o filtro já é igual ao período do bloco.
+- **Legenda clicável**: clicar no nome de uma série oculta ou mostra a linha, também nas legendas feitas em HTML (`legendaHtml()` de `ui.js`; pares de gráficos com a mesma legenda ficam espelhados).
+- **Tabelas**: clique no título de coluna ordena (seta ▲▼) em toda tabela simples — linhas de total e Brasil ficam no lugar; tabela alta ganha "Expandir tabela · N linhas" / "Recolher tabela";
+  cabeçalho preso na rolagem interna e primeira coluna presa na rolagem lateral. Ficam sem ordenação, de propósito: matrizes (região × categoria, concorrente × categoria/regional),
+  "Marcas da regional" (tem grupos) e o comparador de SKUs (ordem de escolha). Tudo em `site/js/tabelas.js`: tabela nova em `.tabela-wrap` entra sozinha.
+- **Linhas mensais** quase retas (suavização mínima), para não sugerir valor entre os meses. Barras continuam com eixo em zero.
+- **Cores**: texto secundário mais escuro (contraste); variação de preço e de promoção em cor neutra (alta de preço ou de promoção não é, por si, melhora); laranja só para avanço de concorrente;
+  variação nula na tabela de concorrentes fica sem cor (antes saía como "recuo").
+- **"Demais marcas"** no lugar de "Concorrência" no indicador de variação de volume quando o foco é uma marca ou item filtrado (o resto do mercado inclui outras marcas da Friboi).
+- **Avisos de vazio** dizem o motivo: "Sem venda de <foco> no recorte", "Sem venda de <categoria> · só <embalagem>", "Sem leitura no recorte (sem venda ou base insuficiente)".
+- **Celular**: caixas de seleção do filtro de marcas alinhadas; barra de representatividade das categorias empilhada (gráfico em cima, lista embaixo) para o rótulo caber;
+  botões "Expandir tabela" e itens de legenda com área de toque maior.
+- **Conferido**: fórmulas de share, crescimento, preço ponderado, índice, DN/DP, representatividade e participação promocional recalculadas a partir do export por dois caminhos
+  independentes; soma de participações, marca × fabricante, Brasil × 7 regionais, abertura e itens por canal × fatos; os 15 indicadores de referência do corte de nov/26 (na base e na tela);
+  varredura de todos os filtros nas cinco abas (regionais, categorias, marcas próprias e concorrentes, canais, gramaturas, quatro períodos e combinações); navegação, voltar, exportação
+  e recortes sem dado; 1366, 1024, 768 e 390 px; entrada com o acesso extra (mesmas abas e mesmos dados do acesso principal — não há perfil com visão reduzida).

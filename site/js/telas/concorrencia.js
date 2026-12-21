@@ -3,7 +3,7 @@
 import * as M from "../metricas.js";
 import * as fmt from "../formato.js";
 import { corFab, corMarca, COR } from "../cores.js";
-import { h, cartao, div, grafico, botoes, seletor, rec, recorteDe } from "../ui.js";
+import { h, cartao, div, grafico, botoes, seletor, rec, recorteDe, seloPer } from "../ui.js";
 import { agrupadas, linhas } from "../graficos.js";
 import { ORDEM_SEG, janela13 } from "./categorias.js";
 import { celKpi, rotAnterior } from "./shareTopo.js";
@@ -93,7 +93,7 @@ export function renderConcorrencia(raiz, B, est, setUI, setF) {
   const menos = (t, a) => (t && a ? { kg: t.kg - a.kg, val: t.val - a.val } : null);
   const cx = (rot, a1, a0, quem) => {
     const s1 = sh(a1, t1, "kg"), s0 = t0 ? sh(a0, t0, "kg") : null, d = dif(s1, s0), cr = a0?.kg > 0 ? M.varP(a1?.kg ?? 0, a0.kg) : null;
-    return celKpi({ rot: `Share Volume ${rot}`, num: fmt.pct(s1), delta: !c.temLY ? "sem base do ano anterior" : d == null ? null : fmt.pp(d), cls: d > 0.05 ? "avanco" : "recuo",
+    return celKpi({ rot: `Share Volume ${rot}`, num: fmt.pct(s1), delta: !c.temLY ? "sem base do ano anterior" : d == null ? null : fmt.pp(d), cls: d >= 0.05 ? "avanco" : d <= -0.05 ? "recuo" : "",
       antes: s0 == null ? null : `${fmt.pct(s0)} em ${ant}`, extra: c.temLY ? ["Volume ", h("b", {}, cr == null ? "—" : fmt.varPct(cr))] : null,
       title: `Share volume de ${quem} no recorte (${per}). Laranja = ganhou participação contra ${perLY}. Volume = variação percentual das toneladas no mesmo intervalo.` });
   };
@@ -252,8 +252,8 @@ export function renderConcorrencia(raiz, B, est, setUI, setF) {
     larga(comBotao(cartao([`Share ${rotMed} dos concorrentes (%)`, tag()], `${onde} · % da categoria`,
       ctl(escolher("nss", "Escolher concorrentes", [[null, fabsTodos]], manS, corFab, f => setUI({ nss: alternar(manS, f, 6) }), 6), manS.length ? voltar("nss") : h("span", { class: "rot" }, "padrão: os 3 maiores em volume")),
       h("div", { class: "par-graf inv2" },
-        h("div", {}, h("h3", { class: "tit-graf" }, "Visão YTD", h("span", {}, `${anoMes} · no último ano, variação em p.p. vs. ano anterior`)), gYtd),
-        h("div", {}, h("h3", { class: "tit-graf" }, "Visão Mensal", h("span", {}, meses.length ? `${fmt.mes(meses[0])} a ${fmt.mes(meses.at(-1))} · na dica, variação vs. mesmo mês do ano anterior` : "")), gMes)),
+        h("div", {}, h("h3", { class: "tit-graf" }, "Visão YTD", h("span", {}, `${anoMes} · no último ano, variação em p.p. vs. ano anterior`), seloPer("ytd", est.f.modo)), gYtd),
+        h("div", {}, h("h3", { class: "tit-graf" }, "Visão Mensal", h("span", {}, meses.length ? `${fmt.mes(meses[0])} a ${fmt.mes(meses.at(-1))} · na dica, variação vs. mesmo mês do ano anterior` : ""), seloPer("13m")), gMes)),
       legMarcas), btMed())),
     comBotao(cartao(["Share dos concorrentes por categoria", tag()], `${per} · share ${rotMed} (%) e var. em p.p.`, emCanal ? null : h("p", { class: "dica-abre" }, "Clique na seta da categoria para abrir por regional."), h("div", { class: "tabela-wrap alta" }, matCat), h("p", { class: "nota" }, leitura)), btMed(), btNivel()),
     emCanal ? null : comBotao(cartao(["Share dos concorrentes por regional", rec(R.seg)], `${fmt.rotPeriodo(est.f.modo, c.meses)} · share ${rotMed} (%) e var. em p.p.`, cats.length > 1 ? h("p", { class: "dica-abre" }, "Clique na seta da regional para abrir por categoria.") : null, h("div", { class: "tabela-wrap alta" }, matReg), h("p", { class: "nota" }, leitura + ` · "${FORA}" = Brasil menos a soma das regionais`)), btMed(), btNivel()),

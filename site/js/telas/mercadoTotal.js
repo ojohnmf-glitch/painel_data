@@ -2,7 +2,7 @@
 // nos dois pares de anos (o mais recente primeiro), com Friboi opcional ao lado do mercado em cada período.
 import * as M from "../metricas.js";
 import * as fmt from "../formato.js";
-import { h, botoes, grafico, div, rec, recorteDe } from "../ui.js";
+import { h, botoes, grafico, div, rec, recorteDe, legendaHtml } from "../ui.js";
 import { COR } from "../cores.js";
 
 // par mais antigo em tom claro, par atual em tom cheio
@@ -25,10 +25,10 @@ export function blocoMercado(B, c, est, setUI, ordemSeg) {
   const btPares = todosPares.length > 1 ? () => botoes({ 1: `Só ${todosPares[0].curto}`, 2: `Incluir ${todosPares[1].curto}` }, dois ? "2" : "1", x => setUI({ mpa: x })) : () => null;
   const comp = est.ui.mvf === "f";
   const tom = k => (k === 0 ? 1 : 0);
-  const item = (cor, txt) => h("span", { class: "leg" }, h("i", { style: `background:${cor}` }), txt);
+  const item = (cor, txt) => h("span", { class: "leg", "data-serie": txt }, h("i", { style: `background:${cor}` }), txt);
   // ordem das barras e da legenda: mercado e Friboi do mesmo período ficam juntos
   const ordem = pares.flatMap((p, k) => [{ k, lado: "mercado", nome: `Mercado · ${p.nome}` }, ...(comp ? [{ k, lado: "foco", nome: `${c.focoNome} · ${p.nome}` }] : [])]);
-  const v = (a, b) => (b > 0 ? +((a / b - 1) * 100).toFixed(1) : null);
+  const v = (a, b) => (b > 0 ? (a / b - 1) * 100 : null);
 
   /** linhas = [{ rot, forte, val(lado, meses, campo) }] */
   let maxLinhas = 0; // os dois cartões ficam com a mesma altura: vale o que tem mais linhas
@@ -38,14 +38,14 @@ export function blocoMercado(B, c, est, setUI, ordemSeg) {
     const el = h("section", { class: "cartao bloco mercado-total" },
       h("header", {}, h("h2", {}, titulo, tags), h("span", { class: "sub" }, sub)),
       h("div", { class: "controles solta" }, botoes(MEDIDAS, campo, x => setUI({ [uiK]: x })), botoes(MODOS, comp ? "f" : "m", x => setUI({ mvf: x })), btPares()),
-      pares.length ? h("div", { class: "legenda" }, ...ordem.map(o => item(TONS[o.lado][tom(o.k)], o.nome))) : null,
+      pares.length ? legendaHtml(h("div", { class: "legenda" }, ...ordem.map(o => item(TONS[o.lado][tom(o.k)], o.nome))), [g]) : null,
       pares.length ? g : h("p", { class: "vazio" }, "Sem base do ano anterior."));
     const desenhar = () => {
       if (!pares.length) return;
       g.style.height = Math.max(220, maxLinhas * ordem.length * 18 + maxLinhas * 14 + 20) + "px";
       const series = ordem.map(o => ({ name: o.nome, type: "bar", barMaxWidth: 20, barGap: "12%", barCategoryGap: "22%", itemStyle: { color: TONS[o.lado][tom(o.k)] },
         data: linhas.map(l => { const x = v(l.val(o.lado, pares[o.k].ms, campo), l.val(o.lado, pares[o.k].ant, campo));
-          return { value: x, itemStyle: { borderRadius: x < 0 ? [4, 0, 0, 4] : [0, 4, 4, 0] }, label: { position: x < 0 ? "left" : "right", color: x > 0 ? "#0E9F6E" : x < 0 ? "#E0483D" : "#5C667A" } }; }),
+          return { value: x, itemStyle: { borderRadius: x < 0 ? [4, 0, 0, 4] : [0, 4, 4, 0] }, label: { position: x < 0 ? "left" : "right", color: x >= 0.05 ? "#0E9F6E" : x <= -0.05 ? "#E0483D" : "#525C6F" } }; }),
         label: { show: true, fontSize: 14, fontWeight: 600, formatter: p => (p.value == null ? "" : fmt.sinal(p.value) + "%") } }));
       series[0].markLine = { silent: true, symbol: "none", label: { show: false }, lineStyle: { color: "#9AA3B2", type: "solid", width: 1 }, data: [{ xAxis: 0 }] };
       const lim = x => (Number.isFinite(x) ? x : 0); // sem nenhum valor o ECharts devolve ±Infinity
@@ -82,14 +82,14 @@ export function blocoMercado(B, c, est, setUI, ordemSeg) {
   const somaSeg = (lado, ms, campo) => segs.reduce((a, s) => a + (mSeg(lado, ms).get(s)?.[campo] ?? 0), 0);
   const linhasCat = [...(segs.length > 1 ? [{ rot: "Mercado total", forte: true, val: somaSeg }] : []),
     ...segs.map(s => ({ rot: nomeSeg(s), val: (lado, ms, campo) => mSeg(lado, ms).get(s)?.[campo] ?? 0 }))];
-  const cCat = cartaoVar("Mercado Total | Variação x Categoria", `${fmt.regiao(c.mercado)} · ${per} · % vs ano anterior`, linhasCat, "mcv", rec(R.reg, R.seg));
+  const cCat = cartaoVar("Mercado total | Variação x Categoria", `${fmt.regiao(c.mercado)} · ${per} · % vs ano anterior`, linhasCat, "mcv", rec(R.reg, R.seg));
 
   // por região: Brasil e as 7 regionais, sempre todas (qualquer que seja o filtro de Regional)
   const regs = ["T.BR", ...M.REGIOES.filter(r => B.idx.mercado.has(r))];
   const porReg = r => B.dims.mercado[B.mercado[r]];
   const mReg = (lado, ms) => mapa(lado, ms, "reg", porReg, regs);
   const linhasReg = regs.map(r => ({ rot: fmt.regiao(r), forte: r === "T.BR" || r === c.mercado, val: (lado, ms, campo) => mReg(lado, ms).get(r)?.[campo] ?? 0 }));
-  const cReg = cartaoVar("Mercado Total | Variação x Região", `Brasil e 7 regionais · ${per} · % vs ano anterior`, linhasReg, "mrv", rec(R.seg)); // todas as regiões: só a categoria
+  const cReg = cartaoVar("Mercado total | Variação x Região", `Brasil e 7 regionais · ${per} · % vs ano anterior`, linhasReg, "mrv", rec(R.seg)); // todas as regiões: só a categoria
 
   maxLinhas = Math.max(linhasCat.length, linhasReg.length);
   return { els: [h("div", { class: "grade2 par-mercado" }, cCat.el, cReg.el)], desenhar() { cCat.desenhar(); cReg.desenhar(); } };

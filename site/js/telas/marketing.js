@@ -65,8 +65,8 @@ export function renderMarketing(raiz, B, est, setUI) {
     : (() => { const a1 = mesMarca(c.mercado, mes1), a0 = mesMarca(c.mercado, mes0), k1 = somaM(a1), k0 = somaM(a0); return marcas.map(m => ({ rot: m, marca: m, ...linhaSD(c.mercado, m, a1, a0, k1, k0) })); })();
   const n1 = (v, casas = 1) => (v == null ? "—" : fmt.num(v, casas));
   const tabSD = h("table", { class: "det simples resumo" },
-    cab([visao === "reg" ? "Regional" : "Marca", ["Share valor", `Share valor em ${fmt.mes(mes1)}, sobre a categoria`], "Δ share (p.p.)", ["DP", `Distribuição ponderada em ${fmt.mes(mes1)}`], "Δ DP (pts)",
-      ["Share ÷ DP", "Share valor ÷ DP × 100. Não é o fato NIQ \"Share nas lojas vendedoras\": pode passar de 100"], "Δ",
+    cab([visao === "reg" ? "Regional" : "Marca", ["Share valor", `Share valor em ${fmt.mes(mes1)}, sobre a categoria`], "Var. share (p.p.)", ["DP", `Distribuição ponderada em ${fmt.mes(mes1)}`], "Var. DP (pts)",
+      ["Share ÷ DP", "Share valor ÷ DP × 100. Não é o fato NIQ \"Share nas lojas vendedoras\": pode passar de 100"], "Var.",
       ["Efeito DP (p.p.)", "Parte da variação do share que acompanha a variação da DP"], ["Efeito share ÷ DP (p.p.)", "Parte da variação do share que acompanha a variação da relação share ÷ DP"]]),
     h("tbody", {}, ...linhasSD.filter(l => l.s1 != null && (l.s1 > 0 || l.s0 > 0)).map(l => {
       const ds = dif(l.s1, l.s0), ddp = dif(l.dp1, l.dp0), e = l.ef;
@@ -91,8 +91,8 @@ export function renderMarketing(raiz, B, est, setUI) {
   const gQual = div("grafico g-reg"), gGiro = div("grafico g-reg");
   const a1m = mesMarca(c.mercado, mes1), a0m = mesMarca(c.mercado, mes0);
   const tabDist = h("table", { class: "det simples resumo maior" },
-    cab(["Marca", ["DN", `Distribuição numérica em ${fmt.mes(mes1)}`], ["DP", `Distribuição ponderada em ${fmt.mes(mes1)}`], ["DP ÷ DN", "Acima de 1: as lojas onde a marca vende pesam mais na categoria do que em número"], "Δ",
-      ["Vendas no mês", `Volume em ${fmt.mes(mes1)}`], ["kg por ponto de DP", `Volume de ${fmt.mes(mes1)} ÷ DP de ${fmt.mes(mes1)}`], "Δ %"]),
+    cab(["Marca", ["DN", `Distribuição numérica em ${fmt.mes(mes1)}`], ["DP", `Distribuição ponderada em ${fmt.mes(mes1)}`], ["DP ÷ DN", "Acima de 1: as lojas onde a marca vende pesam mais na categoria do que em número"], "Var.",
+      ["Vendas no mês", `Volume em ${fmt.mes(mes1)}`], ["kg por ponto de DP", `Volume de ${fmt.mes(mes1)} ÷ DP de ${fmt.mes(mes1)}`], "Var. %"]),
     h("tbody", {}, ...marcas.map(m => {
       const d1 = M.distMarca(B, c.mercado, mes1, m, cat), d0 = M.distMarca(B, c.mercado, mes0, m, cat);
       const q1 = M.qualidadeDist(d1), q0 = M.qualidadeDist(d0), g1 = M.vendaPorDP(a1m.get(m)?.kg, d1), g0 = M.vendaPorDP(a0m.get(m)?.kg, d0), dg = M.varP(g1, g0);
@@ -118,7 +118,7 @@ export function renderMarketing(raiz, B, est, setUI) {
     cel(dKg == null ? "—" : fmt.varPct(dKg), dKg), cel(dVal == null ? "—" : fmt.varPct(dVal), dVal), h("td", {}, infl(dVal, dKg) == null ? "—" : semUn(fmt.pp(infl(dVal, dKg)))),
     cel(cKg == null ? "—" : semUn(fmt.pp(cKg)), cKg), cel(cVal == null ? "—" : semUn(fmt.pp(cVal)), cVal));
   const tabInfl = h("table", { class: "det simples resumo" },
-    cab(["Marca", "Δ vol.", "Δ valor", ["Inflação", "% de variação do valor menos % de variação do volume: quanto da variação em R$ veio de preço e mix"],
+    cab(["Marca", "Var. volume", "Var. valor", ["Inflação", "% de variação do valor menos % de variação do volume: quanto da variação em R$ veio de preço e mix"],
       ["Contrib. vol.", "Variação absoluta da marca ÷ volume da categoria no ano anterior × 100"], ["Contrib. valor", "Variação absoluta da marca ÷ valor da categoria no ano anterior × 100"]]),
     h("tbody", {}, ...linhasC.map(l => linhaInfl(l.m, l.dKg, l.dVal, l.cKg, l.cVal, null, l.m)),
       c.temLY ? linhaInfl("Outras marcas", null, null, catKg - somaC("cKg"), catVal - somaC("cVal")) : null,
@@ -130,7 +130,7 @@ export function renderMarketing(raiz, B, est, setUI) {
   const cInfl = h("section", { class: "cartao bloco" },
     h("header", {}, h("h2", {}, "Crescimento, inflação e contribuição por marca", tag()), h("span", { class: "sub" }, `${onde} · ${per} vs. ${perLY}`)),
     c.temLY ? h("div", { class: "tabela-wrap alta" }, tabInfl) : h("p", { class: "vazio" }, "Sem base do ano anterior."),
-    h("p", { class: "nota" }, "Inflação e contribuição em p.p. Inflação = Δ valor menos Δ volume; inclui efeito de mix de embalagem e de canal, não só reajuste de preço."));
+    h("p", { class: "nota" }, "Inflação e contribuição em p.p. Inflação = var. valor menos var. volume; inclui efeito de mix de embalagem e de canal, não só reajuste de preço."));
 
   // ---------- 5) desempenho regional vs. Brasil ----------
   const gOut = div("grafico");
@@ -145,7 +145,7 @@ export function renderMarketing(raiz, B, est, setUI) {
   const thG = (t, n) => h("th", { colspan: String(n), class: "grp-mk" }, t), thS = (t, dica) => h("th", { title: dica }, t);
   const tabOut = h("table", { class: "det simples resumo" },
     h("thead", {}, h("tr", {}, h("th", { class: "txt" }, ""), thG("Mercado", 3), thG(c.focoNome, 3)),
-      h("tr", {}, h("th", { class: "txt" }, "Regional"), ...[0, 1].flatMap(() => [thS("Δ %", `Variação de ${rotMd} contra o ano anterior`), thS("vs. Brasil", "Crescimento na regional menos o crescimento no Brasil"),
+      h("tr", {}, h("th", { class: "txt" }, "Regional"), ...[0, 1].flatMap(() => [thS("Var. %", `Variação de ${rotMd} contra o ano anterior`), thS("vs. Brasil", "Crescimento na regional menos o crescimento no Brasil"),
         thS("Diferença", "Venda do ano anterior × diferença de crescimento contra o Brasil")]))),
     h("tbody", {}, ...linhasOut.map(l => h("tr", { class: l.reg === c.mercado ? "sel" : null }, h("td", { class: "txt" }, fmt.regiao(l.reg)),
       cel(l.dk == null ? "—" : fmt.varPct(l.dk), l.dk), cel(l.ok == null ? "—" : semUn(fmt.pp(l.ok)), l.ok), cel(l.opK == null ? "—" : fmt.deltaMedida(md, l.opK), l.opK),
@@ -167,7 +167,7 @@ export function renderMarketing(raiz, B, est, setUI) {
       h("td", {}, a1 === t1 ? "—" : reais(dif(p, pc), true)), h("td", {}, ix == null ? "—" : fmt.num(ix, 0)), h("td", {}, m === rival ? "—" : reais(dif(p, pr), true)), h("td", {}, m === rival ? "—" : n1(M.indice(p, pr), 0)));
   };
   const tabGap = h("table", { class: "det simples resumo maior" },
-    cab(["Marca", "Preço (R$/kg)", "Δ vs. ano anterior", ["Gap vs. categoria (R$/kg)", "Preço da marca menos o preço ponderado da categoria"], "Índice (categoria = 100)",
+    cab(["Marca", "Preço (R$/kg)", "Var. vs. ano anterior", ["Gap vs. categoria (R$/kg)", "Preço da marca menos o preço ponderado da categoria"], "Índice (categoria = 100)",
       rival ? [`Gap vs. ${rival} (R$/kg)`, "Preço da marca menos o preço do maior concorrente no recorte"] : "Gap vs. concorrente", rival ? `Índice (${rival} = 100)` : "Índice"]),
     h("tbody", {}, c.focoMarcas.size > 1 ? linhaGap(`${c.focoNome} (total)`, f1, f0, "total") : null,
       ...marcas.map(m => linhaGap(m, m1.get(m), m0.get(m), null, m)), linhaGap(`${nome(cat)} (categoria)`, t1, t0, "total")));
@@ -222,7 +222,7 @@ export function renderMarketing(raiz, B, est, setUI) {
       xAxis: { type: "value", show: false, min: v => Math.min(0, v.min) - folga(v), max: v => Math.max(0, v.max) + folga(v) },
       yAxis: { type: "category", inverse: true, data: linhasOut.map(l => fmt.regiao(l.reg)), axisTick: { show: false }, axisLine: { show: false }, axisLabel: { fontSize: 12.5 } },
       series: fortes.map(s => ({ name: s.nome, type: "bar", barMaxWidth: 14, itemStyle: { color: s.cor },
-        data: linhasOut.map(l => ({ value: l[s.k] == null ? null : +l[s.k].toFixed(1), itemStyle: { borderRadius: l[s.k] < 0 ? [4, 0, 0, 4] : [0, 4, 4, 0] }, label: { position: l[s.k] < 0 ? "left" : "right" } })),
+        data: linhasOut.map(l => ({ value: l[s.k] ?? null, itemStyle: { borderRadius: l[s.k] < 0 ? [4, 0, 0, 4] : [0, 4, 4, 0] }, label: { position: l[s.k] < 0 ? "left" : "right" } })),
         label: { show: true, fontSize: 13.5, formatter: p => (p.value == null ? "" : fmt.sinal(p.value)) } })),
     });
   }
@@ -240,7 +240,7 @@ function barraH(el, barras, serie) {
     xAxis: { type: "value", show: false, min: v => Math.min(0, lim(v.min)) - folga(v), max: v => Math.max(0, lim(v.max)) + folga(v) },
     yAxis: { type: "category", inverse: true, data: barras.map(b => b.rot), axisTick: { show: false }, axisLine: { show: false }, axisLabel: { fontSize: 12.5 } },
     series: [{ type: "bar", barMaxWidth: 16,
-      data: barras.map(b => ({ value: +b.v.toFixed(2), itemStyle: { color: b.cor, borderRadius: b.v < 0 ? [4, 0, 0, 4] : [0, 4, 4, 0] }, label: { position: b.v < 0 ? "left" : "right" } })),
+      data: barras.map(b => ({ value: b.v, itemStyle: { color: b.cor, borderRadius: b.v < 0 ? [4, 0, 0, 4] : [0, 4, 4, 0] }, label: { position: b.v < 0 ? "left" : "right" } })),
       label: { show: true, fontSize: 14, fontWeight: 600, formatter: p => fmt.sinal(p.value) },
       markLine: { silent: true, symbol: "none", label: { show: false }, lineStyle: { color: "#9AA3B2", type: "solid", width: 1 }, data: [{ xAxis: 0 }] } }],
   });
