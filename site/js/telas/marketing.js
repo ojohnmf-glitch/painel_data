@@ -10,6 +10,7 @@ import { linhas, destacar } from "../graficos.js";
 import { ORDEM_SEG, janela13 } from "./categorias.js";
 import { blocoMercado } from "./mercadoTotal.js";
 import { blocoVisaoMercado } from "./visaoMercado.js";
+import { cartaoDetalhado } from "./detalhado.js";
 
 const VV = { kg: "Volume", val: "Valor" };
 const cab = rots => h("thead", {}, h("tr", {}, ...rots.map((t, i) => h("th", { class: i ? null : "txt", title: Array.isArray(t) ? t[1] : null }, Array.isArray(t) ? t[0] : t))));
@@ -181,6 +182,7 @@ export function renderMarketing(raiz, B, est, setUI) {
     cartao(["Venda por ponto de DP (kg)", tag()], `${onde} · volume do mês ÷ DP do mês · ${meses.length} meses`, gGiro),
     cDist, cContrib, cInfl, cOut, cGap),
     h("div", { class: "titulo-secao" }, h("h2", {}, "Mercado total — variação por categoria e por região")), pilhas.pilhas, ...merc.els,
+    cartaoDetalhado(B, M.contexto(B, { ...est.f, item: "" }), est, setUI), // veio da Visão geral em 22/12/2026
     h("p", { class: "nota legenda" }, "Preço, promoção e distribuição são sinais associados ao volume; o dado não prova causa. Qualquer causa = [hipótese a validar com comercial/supply]."));
 
   // ---------- gráficos ----------

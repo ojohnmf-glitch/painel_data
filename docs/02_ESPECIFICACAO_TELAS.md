@@ -927,3 +927,19 @@ folga de cada bloco); aumentado só onde não gera sobreposição, quebra de lin
   - Celular: a barra do Exportar cabe em duas linhas (instrução "Toque nos gráficos e tabelas que quer levar" + contagem; botões Todos, Limpar, PowerPoint, PDF lado a lado;
     Cancelar vira ✕ no canto); botões de alternância e o "×" do comparador com área de toque maior; notas pequenas com no mínimo 12 px.
   - Limpeza: regras de CSS de 20 classes que nenhuma tela usa mais, importações e funções sem uso, a chave `cpg` do endereço e o download de `sinais` (nenhuma tela usava).
+- **Visão geral (22/12/2026, 2ª rodada, a pedido do John)** — ordem da aba: 5 indicadores, 5 categorias, representatividade + crescimento (volume e valor), share por fabricante, share por marca, matriz e preço.
+  - **Linha 1, cinco cards do foco**: Share volume e Share valor (variação em p.p. e "era … em <período anterior>"); Crescimento volume (com Mercado e Concorrência na mesma caixa);
+    Preço ponderado (variação vs. ano anterior e preço anterior); Índice de preço (preço do foco ÷ preço do mercado × 100; "Mercado = 100"; com várias categorias somadas o índice também reflete o mix). Sem cards de oportunidade, ameaça ou recomendação.
+  - **Linha 2, share por categoria**: cinco cards com share atual, chip ▲▼ em p.p., resultado anterior na dica (tooltip) e clique que abre Categorias na categoria. Nome da categoria = o da base.
+  - **Representatividade das categorias**: barras horizontais ano anterior × período atual (cores de ano), variação em p.p. à direita, ordem da maior para a menor participação atual.
+    Seletores Métrica (Volume | Valor, `vmx`) e Universo (Mercado | foco, `vmu`); o título diz "Composição do mercado" ou "Portfólio <foco>".
+  - **Crescimento da categoria (volume e valor)**: mesmas barras divergentes, lado a lado e com a mesma estrutura; a folga do eixo passa a ser calculada pela largura do rótulo
+    (queda grande não encosta mais no nome da categoria); dica com a variação e os valores dos dois períodos de mercado e foco. Sem classificação automática de desempenho.
+  - **Share por fabricante e por marca**: botões Todos | Só Friboi | Só concorrentes (`shfv`, `shmv`) e lista "Escolher fabricantes/marcas" (`shfs`, `shms`, até 8; qualquer um que vende no recorte,
+    inclusive quem está em Outros). O share continua sobre a categoria inteira: fora de "Todos" as barras não somam 100% e a escala se ajusta ao que ficou. Na linha mensal só a maior série
+    (ou as destacadas, ou todas quando há até 2) leva rótulo em todos os meses; as demais, só no primeiro e no último. "Outros = …" segue listado.
+  - **Matriz Região × Categoria**: linha Brasil no fim, coluna Peso (regional ÷ soma das 7 regionais), share + p.p. na célula, célula sem leitura hachurada (e na legenda),
+    dica com share atual, anterior e variação, clique abre Itens. Saiu a leitura "Δ volume em toneladas"; ficam Share e Δ preço.
+  - **Preço ponderado Categoria × Marca**: preço do período escolhido (não só o mês de corte) e três leituras (`pcm`): Preço (R$/kg), Variação (%) e Índice (categoria = 100, fundo azul/laranja moderado).
+    Variação vs. mesmo período do ano anterior e, com "Só o mês", vs. mês anterior. Histórico na dica. Faixa "Marcas Friboi" | "Concorrentes" com divisória; "< 1 t" = volume insuficiente, "—" = sem venda.
+  - **Detalhado** saiu da Visão geral e foi para o fim da aba Marketing (`site/js/telas/detalhado.js`).

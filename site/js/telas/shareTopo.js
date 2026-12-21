@@ -14,6 +14,8 @@ export const textoSobre = hex => { // texto escuro em cor clara (ex.: amarelo da
 };
 
 const MEDIDAS = { kg: "Volume", val: "Valor" };
+const N_MANUAL = 8; // seleção manual: até 8 séries por gráfico
+const aberto = {}; // lista "Escolher…" aberta: continua aberta depois de marcar uma opção (a tela é redesenhada a cada escolha)
 
 export function blocoShare(B, c, est, setUI) {
   const G = { ...c.cat }; // categoria: sem filtro de marca e de item (embalagem filtrada vale para o mercado também)
@@ -26,21 +28,41 @@ export function blocoShare(B, c, est, setUI) {
   const R = recorteDe(B, est.f);
 
   // um cartão = barras de 3 anos + linha mensal, na medida escolhida no botão Volume / Valor (uma escolha por cartão, guardada na URL)
-  const montar = (rotulo, chave, nomes, cor, nLinhas, uiK) => {
-    const medida = est.ui[uiK] === "val" ? "val" : "kg";
+  const montar = (rotulo, chave, nomesTop, cor, nLinhas, uiK) => {
+    const medida = est.ui[uiK] === "val" ? "val" : "kg", plural = rotulo === "Marca" ? "marcas" : "fabricantes";
+    // quem aparece (22/12/2026): todos (os maiores + Outros), só Friboi, só concorrentes ou seleção manual. O share é sempre sobre a categoria inteira;
+    // a escolha só muda as séries mostradas (fora de "Todos" as barras não somam 100% e a escala se ajusta ao que ficou).
+    const bruto = M.agregar(B, G, chave), todos = [...bruto].filter(([k, a]) => a.kg > 0 && k !== OUTROS).sort((x, y) => y[1][medida] - x[1][medida]).map(x => x[0]);
+    const ehFriboi = k => (rotulo === "Marca" ? B.marcaFab.get(k) : k) === "FRIBOI";
+    const manual = String(est.ui[uiK + "s"] ?? "").split(",").filter(k => todos.includes(k)).slice(0, N_MANUAL);
+    const visao = manual.length ? "m" : ["f", "c"].includes(est.ui[uiK + "v"]) ? est.ui[uiK + "v"] : "";
+    const nomes = visao === "m" ? todos.filter(k => manual.includes(k)) : visao === "f" ? todos.filter(ehFriboi).slice(0, N_MANUAL) : visao === "c" ? todos.filter(k => !ehFriboi(k)).slice(0, rotulo === "Marca" ? 7 : 5) : nomesTop;
     const grupo = k => (nomes.includes(k) ? k : OUTROS);
     const ano = anos.map(ms => ({ ms, m: M.agregar(B, { ...G, meses: ms }, (r, i) => grupo(chave(r, i))), t: M.total(M.agregar(B, { ...G, meses: ms })) }));
     const mes = M.agregar(B, { ...G, meses }, (r, i) => `${porMes(r)}|${grupo(chave(r, i))}`);
-    const series = [...nomes, OUTROS].filter(k => ano.some(x => x.m.get(k)?.kg > 0));
+    const series = [...nomes, ...(visao ? [] : [OUTROS])].filter(k => ano.some(x => x.m.get(k)?.kg > 0));
     const totMesDe = new Map(meses.map(p => [p, M.total(totMes, p)]));
     const sel = new Set((est.f.marca ?? []).map(m => grupo(rotulo === "Marca" ? m : B.marcaFab.get(m))).filter(k => k !== OUTROS)); // seleção do usuário: só destaca, o denominador é a categoria inteira
-    const linhas = series.filter(k => k === OUTROS || nomes.indexOf(k) < nLinhas || sel.has(k));
+    const linhas = visao ? series : series.filter(k => k === OUTROS || nomes.indexOf(k) < nLinhas || sel.has(k));
     // quem compõe "Outros" no período atual, do maior para o menor
-    const bruto = M.agregar(B, G, chave), fora = [...bruto].filter(([k, a]) => !nomes.includes(k) && a.kg > 0).sort((x, y) => y[1].kg - x[1].kg).map(x => x[0]);
+    const fora = visao ? [] : todos.filter(k => !nomes.includes(k));
     const txtFora = fora.length ? `Outros = ${fora.slice(0, 6).join(", ")}${fora.length > 6 ? ` e mais ${fora.length - 6}` : ""}` : null;
+    // controles: três visões prontas + lista para escolher à mão (qualquer um que vende no recorte, inclusive quem está dentro de Outros)
+    const VISOES = { "": "Todos", f: rotulo === "Marca" ? "Só marcas Friboi" : "Só Friboi", c: rotulo === "Marca" ? "Só marcas concorrentes" : "Só concorrentes" };
+    const btVisao = botoes(VISOES, visao === "m" ? "__" : visao, v => setUI({ [uiK + "v"]: v, [uiK + "s"]: "" }));
+    const marcar = k => { const nova = manual.includes(k) ? manual.filter(x => x !== k) : [...manual, k].slice(0, N_MANUAL); setUI({ [uiK + "s"]: nova.join(","), [uiK + "v"]: "" }); };
+    const op = k => { const cb = h("input", { type: "checkbox" }); cb.checked = manual.includes(k); cb.disabled = !cb.checked && manual.length >= N_MANUAL; cb.addEventListener("change", () => marcar(k));
+      const b = h("i", { class: "ponto" }); b.style.background = cor(k); return h("label", { class: "op" }, cb, b, k); };
+    const grp = (tit, ks) => (ks.length ? [h("div", { class: "op rotulo" }, tit), ...ks.map(op)] : []);
+    const lista = h("details", { class: "cols escolher" }, h("summary", {}, manual.length ? `${manual.length} ${manual.length === 1 ? "escolhido" : "escolhidos"}` : `Escolher ${plural}`),
+      h("div", { class: "painel" }, ...(rotulo === "Marca" ? [...grp("Marcas Friboi", todos.filter(ehFriboi)), ...grp("Concorrentes", todos.filter(k => !ehFriboi(k)))] : todos.map(op)),
+        h("div", { class: "op rotulo" }, `até ${N_MANUAL} por vez`)));
+    lista.open = !!aberto[uiK];
+    lista.addEventListener("toggle", () => { aberto[uiK] = lista.open; });
     const selFora = (est.f.marca ?? []).filter(m => rotulo === "Marca" && !nomes.includes(m));
     const lados = [{ campo: medida, rot: medida === "val" ? "valor" : "volume", gBar: div("grafico g-share"), gLin: div("grafico g-share") }];
     const legenda = h("div", { class: "leg" }, ...series.map(k => { const b = h("i"); b.style.background = cor(k); return h("span", {}, b, k); }),
+      visao ? h("small", {}, `mostrando ${visao === "m" ? "a seleção" : visao === "f" ? `só ${rotulo === "Marca" ? "marcas " : ""}Friboi` : `só ${rotulo === "Marca" ? "marcas concorrentes" : "concorrentes"}`} · share sobre a categoria inteira (as barras não somam 100%)`) : null,
       linhas.length < series.length ? h("small", {}, `linha mensal: ${linhas.filter(k => k !== OUTROS).length} maiores${linhas.includes(OUTROS) ? " e Outros" : ""}`) : null,
       txtFora ? h("small", { title: `Outros = ${fora.join(", ")}` }, txtFora) : null,
       sel.size ? h("small", {}, `em destaque: ${[...sel].join(", ")} · share sempre sobre a categoria inteira`) : null,
@@ -48,7 +70,8 @@ export function blocoShare(B, c, est, setUI) {
     const el = h("section", { class: "cartao share-topo" },
       h("div", { class: "cab" }, h("h2", {}, `Share por ${rotulo} (%)`, rec(R.reg, R.seg)),
         h("div", { class: "medida" }, botoes(MEDIDAS, medida, v => setUI({ [uiK]: v }))),
-        h("span", { class: "sub" }, `${fmt.regiao(c.mercado)} · participação na categoria`)),
+        h("span", { class: "sub" }, `${fmt.regiao(c.mercado)} · participação na categoria`),
+        h("div", { class: "quem" }, btVisao, lista)),
       legenda,
       ...lados.flatMap(l => [
         h("div", { class: "bloco" }, h("header", {}, h("h2", {}, `Share ${l.rot} · ${rotPer}`)), l.gBar),
@@ -59,15 +82,17 @@ export function blocoShare(B, c, est, setUI) {
           grid: { left: 4, right: 4, top: 8, bottom: 24 },
           tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, valueFormatter: v => fmt.pct(v) },
           xAxis: { type: "category", data: ano.map(x => rotAno(x.ms)), axisLabel: { fontSize: 12.5, fontWeight: 600, interval: 0 } },
-          yAxis: { type: "value", show: false, max: 100 },
+          yAxis: { type: "value", show: false, max: visao ? null : 100 },
           series: series.map(k => ({
             name: k, type: "bar", stack: "s", barWidth: "78%", itemStyle: { color: cor(k), borderRadius: 0 },
             data: ano.map(x => { const v = M.razao(x.m.get(k)?.[campo] ?? 0, x.t[campo]); return { value: v, label: { fontSize: v < 6 ? 10.5 : 12.5 } }; }),
             label: { show: true, fontSize: 12.5, fontWeight: 600, color: textoSobre(cor(k)), formatter: p => (p.value >= 3 ? fmt.pct(p.value) : "") },
           })),
         });
+        // séries menores ficam próximas umas das outras: só a maior série (ou as destacadas, ou todas quando há até 2) leva rótulo em todos os meses
+        const todosPontos = k => linhas.length <= 2 || sel.has(k) || (!sel.size && k === linhas[0]);
         grafico(gLin, {
-          grid: { left: 18, right: 20, top: 12, bottom: 24 },
+          grid: { left: 22, right: 24, top: 14, bottom: 24 },
           tooltip: { trigger: "axis", valueFormatter: v => (v == null ? "—" : fmt.pct(v)) },
           xAxis: { type: "category", data: meses.map(fmt.mes), boundaryGap: false, axisLabel: { fontSize: 12.5 } },
           yAxis: { type: "value", show: false, scale: true },
@@ -75,7 +100,7 @@ export function blocoShare(B, c, est, setUI) {
             name: k, type: "line", smooth: false, symbolSize: 4, z: sel.has(k) ? 5 : 2, lineStyle: { width: sel.has(k) ? 4.5 : 2.5, color: cor(k), opacity: sel.size && !sel.has(k) ? 0.3 : 1 }, itemStyle: { color: cor(k), opacity: sel.size && !sel.has(k) ? 0.35 : 1 },
             // mês em que a categoria vendeu e o grupo não: share 0 (linha contínua); mês sem venda da categoria: sem ponto
             data: meses.map(p => { const t = totMesDe.get(p)[campo]; return t > 0 ? M.razao(mes.get(`${p}|${k}`)?.[campo] ?? 0, t) : null; }),
-            label: { show: true, position: "inside", fontSize: rotulo === "Fabricante" ? 13.5 : 12.5, fontWeight: 600, color: textoSobre(cor(k)), backgroundColor: cor(k), padding: [2, 3], borderRadius: 3, formatter: p => ((sel.size && !sel.has(k)) || p.value < 1 ? "" : fmt.num(p.value, 1)) },
+            label: { show: true, position: "inside", fontSize: rotulo === "Fabricante" ? 13.5 : 12.5, fontWeight: 600, color: textoSobre(cor(k)), backgroundColor: cor(k), padding: [2, 3], borderRadius: 3, formatter: p => ((sel.size && !sel.has(k)) || p.value < 1 || !(todosPontos(k) || p.dataIndex === 0 || p.dataIndex === meses.length - 1) ? "" : fmt.num(p.value, 1)) },
             labelLayout: { hideOverlap: true },
           })),
         });
@@ -95,7 +120,8 @@ export function blocoShare(B, c, est, setUI) {
   return { els: blocos.map(b => b.el), desenhar: () => blocos.forEach(b => b.desenhar()) };
 }
 
-/** Caixas no topo da Visão geral: share volume e share valor do foco (nível e variação em p.p.) e share dentro de cada categoria. */
+/** Topo da Visão geral (22/12/2026): linha 1 = cinco indicadores do foco (share volume, share valor, crescimento em volume com mercado e
+ *  concorrência, preço ponderado e índice de preço com o mercado = 100); linha 2 = share de volume do foco em cada categoria (clique abre Categorias). */
 export function caixasShare(B, c, ordemSeg, modo, setF) {
   const nomeSeg = s => B.meta.segmentos?.[s] ?? s;
   const tot = G => M.total(M.agregar(B, G));
@@ -104,14 +130,32 @@ export function caixasShare(B, c, ordemSeg, modo, setF) {
   const f0 = c.temLY ? tot({ ...c.foco, meses: c.mesesLY }) : null, k0 = c.temLY ? tot({ ...c.cat, meses: c.mesesLY }) : null;
   const sh = (a, b, campo) => (a && b ? M.razao(a[campo], b[campo]) : null);
   const dif = (x, y) => (x != null && y != null ? x - y : null);
-  const chip = d => (d == null ? h("span", { class: "chip" }, "sem base do ano anterior")
-    : h("span", { class: "chip " + fmt.classeVar(d) }, fmt.ppt(d)));
+  const chip = (d, txt) => (d == null ? h("span", { class: "chip" }, "sem base do ano anterior") : h("span", { class: "chip " + fmt.classeVar(d) }, txt));
+  const caixa = (rot, num, cls, chipEl, dica, title) => h("div", { class: "tile", title: title ?? null },
+    h("div", { class: "tile-rot" }, rot, h("small", {}, per)), h("div", { class: "tile-num " + (cls ?? "") }, num), chipEl, dica ? h("div", { class: "tile-dica" }, dica) : null);
 
-  const grande = (rot, campo) => {
-    const s1 = sh(f1, k1, campo), d = dif(s1, sh(f0, k0, campo));
-    return h("div", { class: "tile" }, h("div", { class: "tile-rot" }, `${rot} ${c.focoNome}`, h("small", {}, per)),
-      h("div", { class: "tile-linha" }, h("div", { class: "tile-num" }, fmt.pct(s1)), chip(d)));
+  const share = (rot, campo) => {
+    const s1 = sh(f1, k1, campo), s0 = sh(f0, k0, campo), d = dif(s1, s0);
+    return caixa(`${rot} ${c.focoNome}`, fmt.pct(s1), "", chip(d, fmt.ppt(d)), s0 == null ? null : `era ${fmt.pct(s0)} em ${perLY}`);
   };
+  // crescimento em volume contra o mesmo período do ano anterior: foco em destaque; mercado (categorias do recorte) e concorrência (mercado menos o foco) ao lado
+  const menos = (x, y) => (x && y ? { kg: x.kg - y.kg, val: x.val - y.val } : null);
+  const cr = (x1, x0) => (x0 ? M.varP(x1.kg, x0.kg) : null);
+  const vF = cr(f1, f0), vK = cr(k1, k0), vC = cr(menos(k1, f1), menos(k0, f0));
+  const par = (rot, v) => h("span", { class: "par" }, `${rot} `, h("b", { class: fmt.classeVar(v) }, v == null ? "—" : fmt.varPct(v)));
+  const cresc = caixa(`Crescimento volume ${c.focoNome}`, vF == null ? "—" : fmt.varPct(vF), fmt.classeVar(vF),
+    c.temLY ? h("span", { class: "chip" }, `vs. ${perLY}`) : chip(null), c.temLY ? [par("Mercado", vK), par("Concorrência", vC)] : null,
+    `Volume de ${per} contra ${perLY}. Mercado = todas as marcas no recorte; Concorrência = mercado menos ${c.focoNome}.`);
+  // preço = valor ÷ volume do agregado (em branco com menos de 1 t); índice = preço do foco ÷ preço do mercado (todas as marcas do recorte) × 100
+  const p1 = M.precoKg(f1), p0 = f0 ? M.precoKg(f0) : null, dp = p1 != null && p0 != null ? M.varP(p1, p0) : null;
+  const preco = caixa(`Preço ponderado ${c.focoNome}`, p1 == null ? "—" : `R$ ${fmt.num(p1, 2)}`, "",
+    !c.temLY ? chip(null) : dp == null ? h("span", { class: "chip" }, "sem leitura") : h("span", { class: "chip neutro" }, `${fmt.varPct(dp)} vs. ano anterior`),
+    p0 == null ? null : `R$/kg · era R$ ${fmt.num(p0, 2)} em ${perLY}`, "Preço ponderado = valor ÷ volume (R$/kg) no recorte. Em branco com menos de 1 t.");
+  const i1 = M.indice(p1, M.precoKg(k1)), i0 = p0 != null && k0 ? M.indice(p0, M.precoKg(k0)) : null, di = dif(i1, i0);
+  const indice = caixa(`Índice de preço ${c.focoNome}`, i1 == null ? "—" : fmt.num(i1, 0), "",
+    h("span", { class: "chip" }, "Mercado = 100"), i0 == null ? null : `era ${fmt.num(i0, 0)} em ${perLY} (${fmt.sinal(di, 0)} pts)`,
+    `Preço de ${c.focoNome} ÷ preço do mercado (todas as marcas do recorte) × 100. Acima de 100 = mais caro por kg que a média do mercado. Com várias categorias somadas, o índice também reflete o mix de categorias.`);
+
   // share dentro de cada categoria
   const porSeg = (r, i) => B.dims.seg[B.itemSeg[i]];
   const a = { f1: M.agregar(B, c.foco, porSeg), k1: M.agregar(B, c.cat, porSeg),
@@ -119,25 +163,16 @@ export function caixasShare(B, c, ordemSeg, modo, setF) {
   const z = { kg: 0, val: 0 };
   const cats = ordemSeg.filter(s => (a.k1.get(s)?.kg ?? 0) > 0).map(s => {
     const vol = sh(a.f1.get(s) ?? z, a.k1.get(s), "kg");
-    const dvol = c.temLY && a.k0.get(s) ? dif(vol, sh(a.f0.get(s) ?? z, a.k0.get(s), "kg")) : null;
-    const cx = h("div", { class: "tile menor" + (setF ? " clicavel" : ""), ...(setF ? { role: "link", tabindex: "0" } : {}), title: `Variação do share dentro da categoria: mudança da participação de ${c.focoNome} em ${nomeSeg(s)}, em p.p. Não é a contribuição para o share total.${setF ? " Clique para abrir a categoria." : ""}` },
-      h("div", { class: "tile-rot" }, nomeSeg(s)), h("div", { class: "tile-num" }, fmt.pct(vol)),
+    const vol0 = c.temLY && a.k0.get(s) ? sh(a.f0.get(s) ?? z, a.k0.get(s), "kg") : null, dvol = dif(vol, vol0);
+    const cx = h("div", { class: "tile cat" + (setF ? " clicavel" : ""), ...(setF ? { role: "link", tabindex: "0" } : {}),
+      title: `${nomeSeg(s)} · share volume de ${c.focoNome}: ${fmt.pct(vol)} em ${fmt.periodo(c.meses)}${vol0 == null ? "" : ` · era ${fmt.pct(vol0)} em ${perLY} (${fmt.ppt(dvol)})`}. Variação da participação dentro da categoria; não é a contribuição para o share total.${setF ? " Clique para abrir a categoria." : ""}` },
+      h("div", { class: "tile-rot" }, nomeSeg(s), setF ? h("i", { class: "ir", "aria-hidden": "true" }, "→") : null), h("div", { class: "tile-num" }, fmt.pct(vol)),
       dvol == null ? h("span", { class: "chip" }, "sem base") : h("span", { class: "chip " + fmt.classeVar(dvol) }, fmt.ppt(dvol)));
     if (setF) { const ir = () => setF({ aba: "categorias", ui: { cat: s } }); cx.addEventListener("click", ir); cx.addEventListener("keydown", e => { if (e.key === "Enter") ir(); }); }
     return cx;
   });
-  // crescimento em volume contra o mesmo período do ano anterior: mercado (categorias do recorte), foco e concorrência (mercado menos o foco)
-  const cresc = (rot, x1, x0) => {
-    const v = x0 ? M.varP(x1.kg, x0.kg) : null, vv = x0 ? M.varP(x1.val, x0.val) : null;
-    return h("div", { class: "tile menor", title: `Volume de ${per} contra ${perLY}. Embaixo, a mesma variação em valor (R$).` }, h("div", { class: "tile-rot" }, rot),
-      h("div", { class: "tile-num " + fmt.classeVar(v) }, v == null ? "—" : fmt.varPct(v)),
-      h("div", { class: "tile-dica" }, vv == null ? "sem base" : h("span", {}, `valor ${fmt.varPct(vv)}`)));
-  };
-  const menos = (x, y) => (x && y ? { kg: x.kg - y.kg, val: x.val - y.val } : null);
-  return h("div", { class: "caixas-share com-cresc" },
-    h("div", { class: "pilha" }, grande("Share volume", "kg"), grande("Share valor", "val")),
-    h("div", { class: "cats" }, h("div", { class: "cats-rot" }, `Share volume de ${c.focoNome} em cada categoria`),
-      h("div", { class: "cats-grade" }, ...cats)),
-    h("div", { class: "cats cresc" }, h("div", { class: "cats-rot" }, "Crescimento em volume (%)", h("small", {}, c.temLY ? `${per} vs. ${perLY}` : "sem base do ano anterior")),
-      h("div", { class: "cats-grade" }, cresc("Mercado total", k1, k0), cresc(c.focoNome, f1, f0), cresc("Concorrência", menos(k1, f1), menos(k0, f0)))));
+  return h("div", { class: "topo-vg" },
+    h("div", { class: "tiles tiles5 kpis-vg" }, share("Share volume", "kg"), share("Share valor", "val"), cresc, preco, indice),
+    h("div", { class: "rot-faixa" }, `Share volume de ${c.focoNome} em cada categoria`, h("small", {}, `${per}${c.temLY ? ` · variação em p.p. vs. ${perLY}` : ""}`)),
+    h("div", { class: "tiles tiles5 cats-vg" }, ...cats));
 }
