@@ -29,6 +29,9 @@ Leia antes de qualquer tarefa:
 - **Login e senha ativados em 15/12/2026 (a pedido do John).** Login único do time em `.login_painel` ou `PAINEL_LOGIN` (fora do Git, como a senha);
   a chave é derivada de "login\nsenha". O site abre na tela "Acesso restrito" e só `site/data/*.enc` são publicados;
   os `.json` em claro saíram de `site/data/`.
+- Vários acessos (22/12/2026, a pedido do John): além do login principal, acessos extras ficam em `.acessos_painel` (fora do Git, uma linha `login:senha`) ou em
+  `PAINEL_ACESSOS`. Os dados são cifrados com uma chave sorteada a cada publicação e `site/data/chaves.enc` guarda essa chave embrulhada uma vez por acesso.
+  Tirar a linha e publicar de novo revoga o acesso. Todos os acessos veem os mesmos dados; a senha mais fraca define a proteção de todos.
 - Histórico reescrito em 17/12/2026 (a pedido do John): os `site/data/*.json` antigos, o `scripts/ancoras.json` e os números em `docs/` saíram de todos os commits dos ramos. O que foi copiado antes disso não volta, e o GitHub ainda pode responder pelos commits antigos por endereço direto (hash) até a limpeza interna dele.
 - Instalável no celular (17/12/2026): `site/manifest.json` + ícones `site/img/app-*.png` (marinho com o logotipo enviado pelo John). Sem service worker,
   de propósito: nada fica guardado para uso sem rede. Passo a passo de instalação no doc 01.

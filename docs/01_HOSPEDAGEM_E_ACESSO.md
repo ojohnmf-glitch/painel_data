@@ -102,3 +102,13 @@ O que é: o mesmo site, aberto em tela cheia, com ícone próprio (`site/manifes
 logotipo enviado pelo John, sem redesenho). O que não muda: pede login e senha como no navegador; os dados continuam cifrados; a cada
 publicação o app instalado já abre a versão nova. Não há service worker: o painel não funciona sem rede e nada fica guardado para uso
 sem conexão, de propósito (dado confidencial e sempre atualizado). Sem barra de endereço, o link do recorte não fica à vista para copiar.
+
+## Vários acessos (22/12/2026)
+- Cada acesso é um par login + senha. O principal continua em `.login_painel` / `.senha_painel`; os extras ficam em `.acessos_painel` (fora do Git), uma linha
+  `login:senha` por acesso, ou na variável `PAINEL_ACESSOS` (separados por `;`).
+- Como funciona: `scripts/cifrar.py` sorteia uma chave para os dados a cada publicação e grava em `site/data/chaves.enc` essa chave embrulhada uma vez por acesso
+  (AES-256-GCM, chave do acesso derivada de "login\nsenha" por PBKDF2-SHA256, 600.000 iterações). O navegador tenta abrir com o que a pessoa digitou.
+- Criar ou revogar: editar `.acessos_painel` e rodar `python scripts/cifrar.py`. Como a chave dos dados muda a cada publicação, quem foi revogado perde o acesso
+  às publicações seguintes (o que já baixou, já viu) e todos os outros entram de novo uma vez.
+- Limites: todos os acessos veem os mesmos dados (não há perfil por aba) e não há registro de quem entrou. Os arquivos são públicos, então a senha mais curta
+  é a que define a proteção de todos os dados: o script avisa quando um acesso tem menos de 14 caracteres.

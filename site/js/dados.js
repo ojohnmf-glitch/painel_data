@@ -31,6 +31,18 @@ async function abrir(chave, blob) {
   const fluxo = new Blob([gz]).stream().pipeThrough(new DecompressionStream("gzip"));
   return new TextDecoder().decode(await new Response(fluxo).arrayBuffer());
 }
+/** chaves.enc: "PNK1" | salt (16) | por acesso: iv (12) + chave dos dados embrulhada (48). Devolve a chave dos dados se o texto "login\nsenha" abrir algum. */
+async function desembrulhar(texto, arq, check) {
+  const kek = await derivar(texto, arq.slice(4, 20));
+  for (let i = 20; i + 60 <= arq.length; i += 60) {
+    try {
+      const raw = await crypto.subtle.decrypt({ name: "AES-GCM", iv: arq.slice(i, i + 12) }, kek, arq.slice(i + 12, i + 60));
+      const k = await crypto.subtle.importKey("raw", raw, "AES-GCM", true, ["decrypt"]);
+      if (await confere(k, check)) return k;
+    } catch { /* não é deste acesso */ }
+  }
+  return null;
+}
 async function confere(chave, check) {
   try { return (await abrir(chave, check)) === TEXTO_CHECK; } catch { return false; }
 }
@@ -66,13 +78,17 @@ export async function carregar(pedirSenha, aoAbrir = () => {}) {
       baixar("distrib", "json").catch(() => null), baixar("abertura", "json").catch(() => null)]);
     return { B: montar(meta, fatos, distrib, abertura), cifrado: false };
   }
+  // vários acessos (22/12/2026): cada login + senha abre a mesma chave dos dados; sem chaves.enc vale o formato antigo (chave direto da senha)
+  const chaves = await baixar("chaves", "enc").catch(() => null);
   let chave = await chaveGuardada(check);
   let erro = "";
   while (!chave) {
     const { login, senha, lembrar } = await pedirSenha(erro);
     const usuario = (login ?? "").trim().toLowerCase();
-    const k = await derivar(usuario ? `${usuario}\n${senha}` : senha, partes(check).salt);
-    if (await confere(k, check)) { chave = k; await guardar(k, check, lembrar); }
+    const texto = usuario ? `${usuario}\n${senha}` : senha;
+    let k = chaves ? await desembrulhar(texto, chaves, check) : await derivar(texto, partes(check).salt);
+    if (k && !chaves && !(await confere(k, check))) k = null;
+    if (k) { chave = k; await guardar(k, check, lembrar); }
     else erro = "Login ou senha incorretos.";
   }
   aoAbrir();
