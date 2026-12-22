@@ -28,10 +28,45 @@
 
   <section class="filtros" id="filtros" aria-label="Filtros globais"></section>
 
-  <main id="conteudo" class="conteudo"></main>
+  <main id="conteudo" class="conteudo"><div class="cartao vazio" id="abrindo">Carregando…</div></main>
 
   <footer class="rodape" id="rodape"></footer>
 
+  <script>
+    // Rede de segurança (22/12/2026): se o painel não abrir (erro no código, arquivo que não chega, navegador sem suporte ou rede que não responde),
+    // a tela diz isso e mostra o detalhe técnico, em vez de ficar em branco. Escrito sem recursos novos da linguagem, para rodar em navegador antigo.
+    (function () {
+      var mostrou = false;
+      // "aberto" = já há o que ver: a tela de login, ou o painel com conteúdo. Fora disso (tela vazia ou só "Carregando…"), um erro vira aviso.
+      function parado() { var c = document.getElementById("conteudo"), t = (c.textContent || "").replace(/\s+/g, " ").trim(); return !c.firstElementChild || t === "Carregando…" || t === "Abrindo dados…"; }
+      function aberto() { return !!document.querySelector("#conteudo input") || (!document.body.classList.contains("fora") && !parado()); }
+      window.__falha = function (motivo) {
+        if (mostrou || aberto()) return;
+        mostrou = true;
+        var c = document.getElementById("conteudo"), d = document.createElement("div"), p1 = document.createElement("b"), p2 = document.createElement("p"),
+          p3 = document.createElement("small"), bt = document.createElement("button");
+        d.className = "cartao vazio";
+        p1.textContent = "O painel não abriu neste navegador.";
+        p2.textContent = "Recarregue a página (no computador, Ctrl + F5; no celular, feche e abra de novo). Se o painel acabou de ser atualizado, aguarde alguns minutos. "
+          + "Se continuar, envie o texto abaixo a quem cuida do painel.";
+        p3.textContent = "Detalhe: " + motivo + " · " + location.protocol + "//" + location.host + " · " + navigator.userAgent;
+        p3.style.cssText = "display:block;margin-top:10px;word-break:break-word;user-select:all";
+        bt.type = "button"; bt.textContent = "Recarregar"; bt.style.cssText = "margin-top:14px;padding:8px 18px;border-radius:8px;border:1px solid #121A56;background:#fff;color:#121A56;font-weight:700;cursor:pointer";
+        bt.onclick = function () { location.reload(); };
+        d.appendChild(p1); d.appendChild(p2); d.appendChild(p3); d.appendChild(document.createElement("br")); d.appendChild(bt);
+        while (c.firstChild) c.removeChild(c.firstChild);
+        c.appendChild(d);
+      };
+      window.addEventListener("error", function (e) {
+        var t = e.target;
+        if (t && t !== window && (t.tagName === "SCRIPT" || t.tagName === "LINK")) window.__falha("arquivo não carregou: " + (t.src || t.href));
+        else if (t === window && e.message && !/ResizeObserver/.test(e.message)) window.__falha(e.message + (e.filename ? " (" + e.filename.split("/").pop() + ":" + e.lineno + ")" : ""));
+      }, true);
+      window.addEventListener("unhandledrejection", function (e) { window.__falha(String((e.reason && e.reason.message) || e.reason)); });
+      setTimeout(function () { if ((document.getElementById("conteudo").textContent || "").trim() === "Carregando…") window.__falha("sem resposta em 25 segundos (o código ou os dados não chegaram)"); }, 25000);
+    })();
+  </script>
+  <script nomodule>window.__falha("navegador sem suporte a módulos JavaScript (versão muito antiga)");</script>
   <script src="vendor/echarts.min.js"></script>
   <script type="module">
     // O GitHub Pages deixa o navegador guardar cada arquivo por 10 minutos. Para uma publicação nova aparecer sem Ctrl+F5,
@@ -43,34 +78,34 @@
       const txt = await (await fetch(url, { cache: "no-cache" })).text();
       await Promise.all([...txt.matchAll(/from\s+"(\.[^"]+)"/g)].map(m => revalidar(new URL(m[1], url).href)));
     }
+    const limite = ms => new Promise(ok => setTimeout(ok, ms)); // rede lenta ou que não responde: não segura a abertura (antes a tela ficava vazia esperando)
     try {
-      await Promise.all([revalidar(new URL("js/app.js", location.href).href),
+      await Promise.race([limite(8000), Promise.all([revalidar(new URL("js/app.js", location.href).href),
         fetch("css/style.css", { cache: "no-cache" }).then(() => {
           const antigo = document.querySelector('link[rel="stylesheet"]'), novo = antigo.cloneNode();
           novo.addEventListener("load", () => antigo.remove());
           antigo.after(novo);
-        })]);
+        })])]);
     } catch { /* sem rede: segue com o que estiver guardado */ }
     // Logo depois de uma publicação, o navegador (ou a rede do GitHub) pode entregar arquivos de duas versões misturados: o código não abre e a tela
     // ficava só com o título, sem login e sem aviso. Aqui: busca tudo de novo sem usar o que está guardado e recarrega uma vez; se ainda falhar, explica.
     const MARCA = "painel.recarga";
     const guardado = (fn, padrao = null) => { try { return fn(); } catch { return padrao; } };
+    // a marca fica também no nome da janela: sem armazenamento no navegador, a recarga não pode virar um vai e volta sem fim
+    const jaRecarregou = () => window.name === MARCA || !!guardado(() => sessionStorage.getItem(MARCA));
+    const desmarcar = () => { if (window.name === MARCA) window.name = ""; guardado(() => sessionStorage.removeItem(MARCA)); };
     try {
       await import("./js/app.js");
-      guardado(() => sessionStorage.removeItem(MARCA));
+      desmarcar();
     } catch (e) {
       console.error(e);
-      if (!guardado(() => sessionStorage.getItem(MARCA))) {
-        guardado(() => sessionStorage.setItem(MARCA, "1"));
-        await Promise.allSettled([...vistos].map(u => fetch(u, { cache: "reload" })));
+      if (!jaRecarregou()) {
+        window.name = MARCA; guardado(() => sessionStorage.setItem(MARCA, "1"));
+        await Promise.race([limite(8000), Promise.allSettled([...vistos].map(u => fetch(u, { cache: "reload" })))]);
         location.reload();
       } else {
-        guardado(() => sessionStorage.removeItem(MARCA));
-        const aviso = document.createElement("div");
-        aviso.className = "cartao vazio";
-        aviso.textContent = "O painel acabou de ser atualizado e este navegador recebeu arquivos de duas versões. Aguarde alguns minutos e recarregue a página "
-          + "(no computador, Ctrl + F5; no celular, feche e abra de novo).";
-        document.getElementById("conteudo").replaceChildren(aviso);
+        desmarcar();
+        window.__falha("o código não carregou: " + (e?.message ?? e));
       }
     }
   </script>

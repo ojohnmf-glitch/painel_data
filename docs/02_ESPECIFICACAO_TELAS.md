@@ -1087,3 +1087,7 @@ Os valores de referência do teste de regressão não ficam neste documento nem 
 - **Abertura depois de uma publicação (21/12/2026)**: se o navegador receber arquivos de duas versões misturados (logo após publicar), o código não abre. Antes a tela ficava
   só com o título, sem login e sem aviso. Agora `site/index.html` busca tudo de novo sem usar o que está guardado e recarrega uma vez; se ainda falhar, mostra um aviso
   pedindo para aguardar alguns minutos e recarregar.
+- **Painel que não abre nunca fica em branco (22/12/2026)**: `site/index.html` mostra "Carregando…" desde o primeiro instante e, se o código não iniciar (erro, arquivo que não chega,
+  navegador sem suporte ou rede sem resposta em 25 s), troca por um aviso com o detalhe técnico (mensagem do erro, endereço e navegador) e o botão "Recarregar".
+  A verificação de versão antes de abrir espera no máximo 8 s (rede lenta não segura mais a tela vazia) e a recarga automática acontece uma vez só, mesmo sem armazenamento no navegador.
+  Conferido em 22/12/2026: os 45 arquivos publicados são iguais aos do repositório.
