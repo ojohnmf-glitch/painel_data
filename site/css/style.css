@@ -1058,3 +1058,7 @@ body.escolhendo button.tab-expandir { visibility: hidden; } @media print { butto
    títulos e células de texto (.txt, nome de marca, links) seguem em DM Sans. Tabela nova: marcar a célula de texto com a classe txt, como nas demais. */
 :root { --fonte-num: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif; }
 table td:not(.txt):not(.marca):not(.ir):not([colspan]) { font-family: var(--fonte-num); font-variant-numeric: tabular-nums; }
+/* ---------- Visão geral: representatividade e crescimento em duas colunas iguais (22/12/2026, a pedido do John) ----------
+   Os botões ficam numa linha própria, abaixo do título, nos dois cartões: assim título, botões, período e gráfico começam na mesma altura dos dois lados em qualquer largura. */
+.par-cresc .visao-mercado > header { flex-wrap: wrap; row-gap: 10px; }
+.par-cresc .visao-mercado > header .controles { flex-basis: 100%; margin-left: 0; }

@@ -1,5 +1,5 @@
 // Visão geral — mercado total do recorte, no desenho do Check Nielsen (doc 02 §0a-39): volume e valor do período contra o
-// ano anterior (barras empilhadas por categoria; na aba Marketing desde 21/12/2026), crescimento % mercado × foco em volume e em valor, e preço médio do mês
+// ano anterior (barras empilhadas por categoria; na aba Marketing desde 21/12/2026), crescimento % mercado × foco (volume ou valor, no botão do cartão), e preço médio do mês
 // por categoria × marca. Só descreve; não explica causa.
 import * as M from "../metricas.js";
 import * as fmt from "../formato.js";
@@ -56,7 +56,8 @@ export function blocoVisaoMercado(B, c, est, ordemSeg, setUI = null) {
   // Universo: composição do mercado (todas as marcas) ou do portfólio do foco. Ordem: da maior para a menor participação atual.
   const cartaoMix = () => {
     // barras empilhadas (23/12/2026): uma barra por período, fechando em 100%; ao lado, a participação atual e a variação em p.p. de cada categoria
-    const campo = est.ui.vmx === "val" ? "val" : "kg", univ = est.ui.vmu === "f" ? "f" : "m", g = div("graf", "height:330px");
+    // mesma altura do gráfico de crescimento ao lado (uma faixa de 54 px por linha): os dois cartões fecham iguais
+    const campo = est.ui.vmx === "val" ? "val" : "kg", univ = est.ui.vmu === "f" ? "f" : "m", g = div("graf", `height:${Math.max(330, (segs.length + (segs.length > 1 ? 1 : 0)) * 54 + 40)}px`);
     const m1 = univ === "f" ? d.foco1 : d.cat1, m0 = univ === "f" ? d.foco0 : d.cat0;
     const soma = mapa => segs.reduce((a, s) => a + (mapa.get(s)?.[campo] ?? 0), 0), t1 = soma(m1), t0 = c.temLY ? soma(m0) : 0;
     const cols = [...(t0 > 0 ? [{ rot: rot(c.mesesLY), m: m0, t: t0 }] : []), ...(t1 > 0 ? [{ rot: rot(c.meses), m: m1, t: t1 }] : [])];
@@ -81,7 +82,7 @@ export function blocoVisaoMercado(B, c, est, ordemSeg, setUI = null) {
       tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, valueFormatter: v => (v == null ? "—" : fmt.pct(v)) },
       xAxis: { type: "category", data: cols.map(x => x.rot), axisTick: { show: false }, axisLabel: { interval: 0, fontSize: 13, fontWeight: 700, color: "#1D2433" } },
       yAxis: { type: "value", show: false, max: 100 },
-      series: [...linhas].reverse().map(l => ({ name: l.nome, type: "bar", stack: "t", barWidth: "66%",
+      series: [...linhas].reverse().map(l => ({ name: l.nome, type: "bar", stack: "t", barWidth: "66%", barMaxWidth: 170,
         itemStyle: { color: COR_SEG[l.s] ?? COR.neutro, borderRadius: 0, borderColor: "#fff", borderWidth: 1.5 },
         data: cols.map(x => pct(x, l.s)), // valor cheio: o arredondamento é só do rótulo (antes arredondava duas vezes)
         label: { show: true, fontSize: 13.5, fontWeight: 600, color: sobre(COR_SEG[l.s] ?? COR.neutro), formatter: p => (p.value < 4.5 ? "" : fmt.pct(p.value)) } })),
@@ -90,17 +91,20 @@ export function blocoVisaoMercado(B, c, est, ordemSeg, setUI = null) {
   };
   const cMix = cartaoMix();
 
-  // ---------- crescimento (%) por categoria: mercado × foco, em volume e em valor (21/12/2026) ----------
+  // ---------- crescimento (%) por categoria: mercado × foco; um cartão só, com o botão Volume | Valor (22/12/2026; antes eram dois cartões) ----------
   // a primeira linha é o mercado total do recorte (soma das categorias); sem base no ano anterior, a barra fica em branco
   const somaDe = (mapa, campo) => segs.reduce((a, s) => a + (mapa.get(s)?.[campo] ?? 0), 0);
-  const cartaoCresc = (campo, rotCampo) => {
+  const cartaoCresc = () => {
+    const campo = est.ui.crx === "val" ? "val" : "kg", rotCampo = campo === "val" ? "Valor" : "Volume";
     const g = div("graf");
     const linha = (nome, k1, k0, f1, f0) => ({ nome, dm: M.varP(k1, k0), df: M.varP(f1, f0), k1, k0, f1, f0 });
     const linhas = [
       ...(segs.length > 1 ? [linha("Todas as categorias", somaDe(d.cat1, campo), somaDe(d.cat0, campo), somaDe(d.foco1, campo), somaDe(d.foco0, campo))] : []),
       ...segs.map(s => linha(nomeSeg(s), d.cat1.get(s)?.[campo] ?? 0, d.cat0.get(s)?.[campo] ?? 0, d.foco1.get(s)?.[campo] ?? 0, d.foco0.get(s)?.[campo] ?? 0))];
     const el = h("section", { class: "cartao bloco visao-mercado" },
-      h("header", {}, h("h2", {}, `Crescimento da categoria (%) | ${rotCampo}`, tag()), h("span", { class: "sub" }, `${per}${contra}`)),
+      h("header", {}, h("h2", {}, `Crescimento da categoria (%) | ${rotCampo}`, tag()),
+        setUI ? h("div", { class: "controles" }, botoes({ kg: "Volume", val: "Valor" }, campo, v => setUI({ crx: v }))) : null),
+      h("div", { class: "vm-var" }, h("span", { class: "sub", title: `Variação do ${campo === "val" ? "valor" : "volume"} de cada categoria: mercado total e ${c.focoNome}` }, `${per}${contra}`)),
       c.temLY ? g : h("p", { class: "vazio" }, "Sem base do ano anterior."));
     if (c.temLY) desenhos.push(() => {
       if (!g.isConnected) return; // a aba Marketing usa só as pilhas: o que não foi posto na tela não é desenhado
@@ -130,7 +134,7 @@ export function blocoVisaoMercado(B, c, est, ordemSeg, setUI = null) {
     });
     return el;
   };
-  const cCrVol = cartaoCresc("kg", "Volume"), cCrVal = cartaoCresc("val", "Valor");
+  const cCresc = cartaoCresc();
 
   // ---------- preço ponderado por categoria × marca (23/12/2026): YTD ou último mês, escolhidos no próprio cartão ----------
   // Preço = valor ÷ volume do período (em branco com menos de 1 t). Variação contra o mesmo período do ano anterior e, no último mês, também contra o mês anterior.
@@ -178,6 +182,6 @@ export function blocoVisaoMercado(B, c, est, ordemSeg, setUI = null) {
       : h("p", { class: "vazio" }, "Sem venda no recorte."),
     h("p", { class: "nota" }, "AA = mesmo período do ano anterior · “< 1 t” = volume insuficiente para ler preço · “—” = sem venda."));
 
-  // els = Visão geral (crescimento em volume e em valor + preço); pilhas = volume e valor do mercado empilhados por categoria, que ficam na aba Marketing
-  return { els: [h("div", { class: "grade3 par-cresc" }, cMix, cCrVol, cCrVal)], preco: cPreco, pilhas: h("div", { class: "grade2 par-cresc" }, cVol, cVal), desenhar() { desenhos.forEach(f => f()); } };
+  // els = Visão geral (representatividade e crescimento, em duas colunas iguais no desktop); pilhas = volume e valor do mercado empilhados por categoria, que ficam na aba Marketing
+  return { els: [h("div", { class: "grade2 par-cresc" }, cMix, cCresc)], preco: cPreco, pilhas: h("div", { class: "grade2 par-cresc" }, cVol, cVal), desenhar() { desenhos.forEach(f => f()); } };
 }

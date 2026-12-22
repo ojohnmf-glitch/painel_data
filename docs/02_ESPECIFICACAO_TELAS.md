@@ -1139,3 +1139,7 @@ Os valores de referência do teste de regressão não ficam neste documento nem 
   Filtro fora do padrão: contorno azul e fundo um tom acima. No celular, os campos atrás do botão "Filtros" usam as mesmas pílulas.
   Três degraus de folga para a linha caber inteira: até 1440 px (notebook 1366), até 1760 px (inclui 1920 com zoom de 125%) e acima disso; os mesmos degraus valem na medição dos campos em `site/js/app.js`.
   Medido em 1366, 1536, 1601 e 1920: uma linha só em todas as abas, inclusive com o filtro Canal; em 1366, com nomes longos em vários campos ao mesmo tempo, o Exportar desce para a linha de baixo.
+- **Visão geral: crescimento num cartão só e duas colunas iguais (22/12/2026, a pedido do John)**: os dois gráficos "Crescimento da categoria (%)" (Volume e Valor) viraram um cartão com o botão
+  Volume | Valor (escolha guardada no link, `crx`; padrão Volume). No desktop, "Representatividade das categorias (%)" e "Crescimento da categoria (%)" dividem a linha em duas colunas iguais
+  (antes eram três), com a mesma altura de gráfico; nos dois cartões os botões ficam numa linha própria abaixo do título, para título, botões, período e gráfico começarem na mesma altura.
+  Abaixo de 900 px os cartões empilham. Cálculo e rótulos não mudam.
