@@ -1076,3 +1076,10 @@ table td:not(.txt):not(.marca):not(.ir):not([colspan]) { font-family: var(--font
   .share-topo details.cols.escolher .painel { left: auto; right: 0; }
   .share-topo > .leg { padding: 8px 0 10px; gap: 4px 18px; }
 }
+/* ---------- Mapa regional (Visão geral): colunas de categoria com a mesma largura (22/12/2026, a pedido do John) ----------
+   Antes a largura seguia o nome, e "Carne em conserva" ficava bem mais larga que as outras. Região e Peso têm largura fixa; o resto divide o espaço por igual,
+   e o nome comprido quebra em duas linhas. A largura mínima mantém a tabela legível no celular (rola de lado, com a região fixa). */
+table.matriz.iguais { table-layout: fixed; min-width: 760px; }
+table.matriz.iguais th:first-child { width: 168px; } table.matriz.iguais th.peso { width: 78px; }
+table.matriz.iguais thead th { white-space: normal; line-height: 1.25; vertical-align: bottom; }
+@media (max-width: 700px) { table.matriz.iguais th:first-child { width: 128px; } table.matriz.iguais th.peso { width: 64px; } }

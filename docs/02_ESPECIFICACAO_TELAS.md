@@ -1147,3 +1147,7 @@ Os valores de referência do teste de regressão não ficam neste documento nem 
   no canto esquerdo. A partir de 1200 px: título à esquerda; à direita, quem aparece (Todos | Só Friboi | Só concorrentes + "Escolher") e, depois de um fio, Volume | Valor, todos na mesma altura
   (o Volume | Valor ficou do tamanho dos outros botões); embaixo, a legenda à esquerda e as notas ("Outros = …") à direita. A lista "Escolher" abre alinhada pela direita.
   Abaixo de 1200 px o cabeçalho continua em linhas. Só estilo (`site/css/style.css`, último bloco); nenhum cálculo mudou.
+- **Visão geral, mapa regional (22/12/2026, a pedido do John)**: a tabela Região × Categoria passa a se chamar "Mapa regional: onde a <foco> perde ou ganha share | Share Vol. <foco> e Variação do Share"
+  ("Share Valor" quando o filtro está em valor; antes "Share volume <foco> e variação em p.p. | Região × Categoria"). Na leitura de preço: "Mapa regional: onde o preço da <foco> sobe ou cai | Variação do preço <foco> (R$/kg)".
+  As colunas de categoria e o Total têm a mesma largura (classe `iguais` em `table.matriz`): Região e Peso com largura fixa, o resto divide o espaço por igual e o nome comprido quebra em duas linhas.
+  No celular a tabela mantém largura mínima e rola de lado, com a região fixa. Números e clique não mudam.

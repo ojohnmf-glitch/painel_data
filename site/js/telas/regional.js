@@ -48,7 +48,7 @@ export function cartaoMatriz(B, c, est, setUI, setF, sel) {
   // preço não é bom nem ruim por si: azul para alta e laranja para queda (verde/vermelho ficam para o share)
   const corDe = d => { if (d == null || d === 0) return "transparent"; const a = Math.min(Math.abs(d) / teto, 1) * 0.6 + 0.06; if (leitura === "preco") return d > 0 ? `rgba(47,111,237,${a})` : `rgba(230,126,34,${a})`; return d > 0 ? `rgba(46,139,87,${a})` : `rgba(192,57,43,${a})`; };
   const per = fmt.rotPeriodo(est.f.modo, c.meses), perLY = fmt.periodo(c.mesesLY);
-  const matriz = h("table", { class: "matriz clicavel maior com-peso" },
+  const matriz = h("table", { class: "matriz clicavel maior com-peso iguais" }, // iguais = colunas de categoria com a mesma largura (22/12/2026)
     h("thead", {}, h("tr", {}, h("th", {}, "Região"), h("th", { class: "peso", title: "Tamanho da regional: volume da categoria (todas as marcas) na regional ÷ soma das 7 regionais. O Brasil inclui o Norte, que não é lido por região." }, "Peso"), ...colunas.map(k => h("th", {}, k.rot)))),
     h("tbody", {}, ...linhas.map(l => h("tr", { class: [l.reg === sel ? "sel" : null, l.brasil ? "brasil" : null].filter(Boolean).join(" ") || null }, h("th", { scope: "row" }, l.rot),
       h("td", { class: "peso" }, l.brasil ? "—" : fmt.pct(M.razao(tam(l.reg), somaReg))),
@@ -71,7 +71,10 @@ export function cartaoMatriz(B, c, est, setUI, setF, sel) {
   const legenda = h("div", { class: "mx-leg" }, h("span", { class: "mx-leg-txt" }, leitura === "preco" ? `cor = variação do preço de ${c.focoNome} (R$/kg) · em branco com menos de 1 t` : "cor = variação do share em p.p."), h("span", {}, `−${fmtTeto} ou menos`), h("i", {}), h("span", { class: "zero" }, "0"), h("i", { class: "pos" }), h("span", {}, `+${fmtTeto} ou mais`),
     h("span", { class: "mx-sem" }, h("em", {}), "sem leitura"));
   if (leitura === "preco") { const [neg, pos] = legenda.querySelectorAll("i"); neg.style.background = "linear-gradient(90deg, rgba(230,126,34,.66), rgba(230,126,34,.06))"; pos.style.background = "linear-gradient(90deg, rgba(47,111,237,.06), rgba(47,111,237,.66))"; }
-  const titulo = leitura === "preco" ? `Variação do preço ${c.focoNome} (R$/kg) | Região × Categoria` : `Share ${rotMed} ${c.focoNome} e variação em p.p. | Região × Categoria`;
+  // título pedido pelo John em 22/12/2026: primeiro a pergunta que o mapa responde, depois o que cada célula mostra
+  const quem = c.focoNome === "Seleção" ? "seleção" : c.focoNome;
+  const titulo = leitura === "preco" ? `Mapa regional: onde o preço da ${quem} sobe ou cai | Variação do preço ${quem} (R$/kg)`
+    : `Mapa regional: onde a ${quem} perde ou ganha share | Share ${val ? "Valor" : "Vol."} ${quem} e Variação do Share`;
   return h("section", { class: "cartao bloco" },
     h("header", {}, h("h2", {}, titulo, rec(recorteDe(B, est.f).seg)), h("span", { class: "sub" }, `${per} vs. ${perLY}`), // todas as regiões: só a categoria
       botoes({ share: LEITURAS.share, preco: "Var. preço (%)" }, leitura, v => setUI({ mx: v }))),
