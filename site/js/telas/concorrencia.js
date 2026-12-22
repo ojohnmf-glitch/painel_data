@@ -93,13 +93,13 @@ export function renderConcorrencia(raiz, B, est, setUI, setF) {
   const menos = (t, a) => (t && a ? { kg: t.kg - a.kg, val: t.val - a.val } : null);
   const cx = (rot, a1, a0, quem) => {
     const s1 = sh(a1, t1, "kg"), s0 = t0 ? sh(a0, t0, "kg") : null, d = dif(s1, s0), cr = a0?.kg > 0 ? M.varP(a1?.kg ?? 0, a0.kg) : null;
-    return celKpi({ rot: `Share Volume ${rot}`, num: fmt.pct(s1), delta: !c.temLY ? "sem base do ano anterior" : d == null ? null : fmt.pp(d), cls: d >= 0.05 ? "avanco" : d <= -0.05 ? "recuo" : "",
+    return celKpi({ rot: `Share em volume ${rot}`, num: fmt.pct(s1), delta: !c.temLY ? "sem base do ano anterior" : d == null ? null : fmt.pp(d), cls: d >= 0.05 ? "avanco" : d <= -0.05 ? "recuo" : "",
       antes: s0 == null ? null : `${fmt.pct(s0)} em ${ant}`, extra: c.temLY ? ["Volume ", h("b", {}, cr == null ? "—" : fmt.varPct(cr))] : null,
       title: `Share volume de ${quem} no recorte (${per}). Laranja = ganhou participação contra ${perLY}. Volume = variação percentual das toneladas no mesmo intervalo.` });
   };
   const z = { kg: 0, val: 0 };
   const tiles = h("div", { class: "tiles kpis-conc" }, cx("da concorrência", menos(t1, f1.get("FRIBOI") ?? z), menos(t0, f0.get("FRIBOI") ?? z), "todos os concorrentes somados (mercado menos Friboi)"),
-    ...rivais.map(f => cx(cap(f), f1.get(f), f0.get(f), f)));
+    ...rivais.map(f => cx(`da ${cap(f)}`, f1.get(f), f0.get(f), f)));
 
   // ---------- 2) desempenho dos concorrentes por regional e categoria ----------
   const naRegiao = regioes.includes(c.mercado);

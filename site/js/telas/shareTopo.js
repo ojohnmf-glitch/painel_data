@@ -123,6 +123,8 @@ export const celKpi = ({ rot, num, un, delta, cls, antes, extra, title }) => h("
   delta != null || antes ? h("div", { class: "tile-pe" }, delta != null ? h("b", { class: "var " + (cls ?? "") }, delta) : null, antes ? h("span", { class: "antes" }, antes) : null) : null,
   extra ? h("div", { class: "tile-dica" }, extra) : null);
 /** Linha de título acima da faixa de indicadores: de quem são os números (à esquerda) e o período e a fonte (à direita). */
+/** "da Friboi", "da KITUT", "da seleção": o dono do número no rótulo do indicador, igual em todas as abas (22/12/2026). */
+export const deFoco = nome => (nome === "Seleção" ? "da seleção" : `da ${nome}`);
 export const cabFaixa = (titulo, recEl, direita) => h("div", { class: "faixa-tit" }, h("h2", {}, titulo, recEl), h("span", { class: "sub" }, direita));
 /** Como o ano anterior aparece nas células: o ano no acumulado ("2025"), o intervalo nos outros períodos. */
 export const rotAnterior = (modo, mesesLY) => (modo === "YTD" ? mesesLY.at(-1).slice(0, 4) : fmt.periodo(mesesLY));
@@ -138,7 +140,7 @@ export function caixasShare(B, c, ordemSeg, modo, setF) {
   const sh = (a, b, campo) => (a && b ? M.razao(a[campo], b[campo]) : null);
   const dif = (x, y) => (x != null && y != null ? x - y : null);
   const SEM = "sem base do ano anterior";
-  const deFoco = c.focoNome === "Seleção" ? "da seleção" : `da ${c.focoNome}`;
+  const de = deFoco(c.focoNome);
 
   const share = (rot, campo) => {
     const s1 = sh(f1, k1, campo), s0 = sh(f0, k0, campo), d = dif(s1, s0);
@@ -152,15 +154,15 @@ export function caixasShare(B, c, ordemSeg, modo, setF) {
   const v = x => (x == null ? "—" : fmt.varPct(x));
   // "Concorrência" só quando o foco é o fabricante Friboi inteiro: com marca ou item filtrado, o resto do mercado inclui outras marcas de Friboi
   const focoParcial = !!c.marcas || !!c.itens, resto = focoParcial ? "Demais marcas" : "Concorrência";
-  const cresc = celKpi({ rot: `Variação de volume ${deFoco}`, num: v(vF), antes: c.temLY ? `Mercado ${v(vK)} · ${resto} ${v(vC)}` : SEM,
+  const cresc = celKpi({ rot: `Variação de volume ${de}`, num: v(vF), antes: c.temLY ? `Mercado ${v(vK)} · ${resto} ${v(vC)}` : SEM,
     title: `Volume de ${c.focoNome} em ${per} contra ${perLY}. Mercado = todas as marcas no recorte; ${resto} = mercado menos ${c.focoNome}${focoParcial ? " (inclui as outras marcas de Friboi)" : ""}.` });
   // preço = valor ÷ volume do agregado (em branco com menos de 1 t); índice = preço do foco ÷ preço do mercado (todas as marcas do recorte) × 100
   const p1 = M.precoKg(f1), p0 = f0 ? M.precoKg(f0) : null, dp = p1 != null && p0 != null ? M.varP(p1, p0) : null;
-  const preco = celKpi({ rot: `Preço ponderado ${deFoco}`, num: p1 == null ? "—" : `R$ ${fmt.num(p1, 2)}`, un: p1 == null ? "menos de 1 t" : "/kg",
+  const preco = celKpi({ rot: `Preço ponderado ${de}`, num: p1 == null ? "—" : `R$ ${fmt.num(p1, 2)}`, un: p1 == null ? "menos de 1 t" : "/kg",
     delta: !c.temLY ? SEM : dp == null ? null : fmt.varPct(dp), cls: "neutro", antes: p0 == null ? null : `R$ ${fmt.num(p0, 2)} em ${ant}`,
     title: `Preço ponderado de ${c.focoNome} = valor ÷ volume (R$/kg) no recorte. Em branco com menos de 1 t. Variação em cor neutra: alta de preço, por si só, não é melhora de desempenho.` });
   const i1 = M.indice(p1, M.precoKg(k1)), i0 = p0 != null && k0 ? M.indice(p0, M.precoKg(k0)) : null, di = dif(i1, i0);
-  const indice = celKpi({ rot: `Índice de preço ${deFoco}`, num: i1 == null ? "—" : fmt.num(i1, 0), un: "Mercado = 100", delta: di == null ? null : fmt.pts(di), cls: "neutro", antes: i0 == null ? null : `${fmt.num(i0, 0)} em ${ant}`,
+  const indice = celKpi({ rot: `Índice de preço ${de}`, num: i1 == null ? "—" : fmt.num(i1, 0), un: "Mercado = 100", delta: di == null ? null : fmt.pts(di), cls: "neutro", antes: i0 == null ? null : `${fmt.num(i0, 0)} em ${ant}`,
     title: `Preço de ${c.focoNome} ÷ preço do mercado (todas as marcas do recorte) × 100. Acima de 100 = mais caro por kg que a média do mercado. Com várias categorias somadas, o índice também reflete o mix de categorias.` });
 
   // share dentro de cada categoria
@@ -181,7 +183,6 @@ export function caixasShare(B, c, ordemSeg, modo, setF) {
   });
   // layout de 22/12/2026 (enviado pelo John): sem linha de título acima da faixa. De quem são os números vai no rótulo de cada indicador;
   // a regional e a categoria estão nos filtros do cabeçalho, e o período e a fonte, à direita deles.
-  const de = deFoco;
   return h("div", { class: "topo-vg" },
     h("div", { class: "tiles tiles5 kpis-vg" }, share(`Share em volume ${de}`, "kg"), share(`Share em valor ${de}`, "val"), cresc, preco, indice),
     h("div", { class: "cats-linha" }, h("h2", {}, `Share ${de} em volume por categoria`), h("div", { class: "cats-vg" }, ...cats)));

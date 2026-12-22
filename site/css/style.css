@@ -1032,3 +1032,12 @@ body.escolhendo button.tab-expandir { visibility: hidden; } @media print { butto
 @media (max-width: 1500px) { .cats-vg { gap: 10px; } .cat-cx { gap: 7px; padding: 10px 12px; } .cat-nome { font-size: 13.5px; } .cat-num { font-size: 18px; } .cat-lin { gap: 7px; } .cat-lin .var { font-size: 12.5px; } .cat-cx > .ir { width: 7px; height: 7px; } }
 @media (max-width: 1100px) { .cats-linha h2 { margin-top: 14px; } .cats-vg { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); } }
 @media (max-width: 700px) { .cats-vg { grid-template-columns: 1fr; gap: 8px; } .cat-cx { min-height: 52px; padding: 8px 14px; } .cat-cx:last-child:nth-child(odd) { grid-column: auto; } .cat-num { font-size: 19px; } }
+
+/* rótulo com o nome do foco em todas as abas (22/12/2026): quando um rótulo quebra em duas linhas, as linhas das células se alinham entre si
+   (rótulo, número, variação e apoio na mesma altura em toda a faixa). Navegador sem subgrid mantém o desenho anterior. */
+@supports (grid-template-rows: subgrid) {
+  .tiles > .tile { display: grid; grid-template-rows: subgrid; grid-row: span 4; align-content: start; }
+  .tiles > .ir-skus { grid-row: span 4; }
+  .tiles6 .tile-rot { min-height: 0; }
+}
+@media (max-width: 700px) { .tiles > .ir-skus { grid-row: auto; } }

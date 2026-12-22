@@ -103,6 +103,8 @@ referencias/        imagem do Power BI e prints do check
   Exportar (pílula com contorno) e Sair à direita; embaixo, filtros em **pílulas translúcidas** (filtro fora do padrão = pílula branca), "Mais filtros", "Limpar filtros" e, à direita, o período em leitura e a fonte.
   Na Visão geral não há mais linha de título acima dos indicadores: o foco vai no rótulo ("Share em volume da Friboi") e o share por categoria fica em pílulas azul-claras de uma linha, com o título em cima.
   Ícones do cabeçalho são traços simples desenhados no próprio CSS (nada baixado). Estilo no último bloco de `site/css/style.css`; detalhes no doc 02.
+- Rótulo de indicador (22/12/2026): mesmo formato em todas as abas, com o dono do número no fim — "Share em volume da Friboi", "Preço ponderado da KITUT" — por `deFoco()` de `site/js/telas/shareTopo.js`.
+  Só a primeira letra maiúscula; não voltar a "Share Volume Friboi".
 - Indicadores em faixa (23/12/2026, layout enviado pelo John): os cards do topo de cada aba são um cartão só, com células separadas por linha fina e a primeira em destaque (1B4679, texto branco);
   variação e valor do ano anterior na linha de baixo. Card novo: `celKpi()` de `site/js/telas/shareTopo.js` dentro de `.tiles` (doc 02).
 - Escala de fontes única em todas as abas (bloco "padronização de fontes" no fim de `site/css/style.css`): título de cartão 16/700,

@@ -4,7 +4,7 @@ import * as M from "../metricas.js";
 import * as fmt from "../formato.js";
 import { corMarca, COR } from "../cores.js";
 import { h, cartao, div, grafico, seletor, rec, recorteDe } from "../ui.js";
-import { celKpi, rotAnterior } from "./shareTopo.js";
+import { celKpi, rotAnterior, deFoco } from "./shareTopo.js";
 
 const cap = s => s[0] + s.slice(1).toLowerCase();
 const porMarca = B => (r, i) => B.dims.marca[B.itemMarca[i]];
@@ -66,10 +66,10 @@ export function blocoPreco(B, f, cat, ui = {}, setUI = null) {
   const cxIdx = (rot, base, i, i0, a, b, semTxt) => celKpi({ rot, num: i == null ? "—" : fmt.num(i, 0), un: base, delta: pts(dif(i, i0)), cls: "neutro", antes: i0 == null ? null : `${fmt.num(i0, 0)} em ${ant}`,
     extra: i == null ? semTxt : ["Diferença: ", ...difs(a, b)], title: "Índice de preço = (preço do foco ÷ preço da referência) × 100. Diferença absoluta = preço do foco − preço da referência; diferença percentual = (preço do foco ÷ preço da referência − 1) × 100." });
   const tiles = h("div", { class: "tiles sem-destaque kpis-preco" },
-    cxPreco(`Preço Ponderado ${c.focoNome}`, pf, pf0, null),
-    cxPreco("Preço Ponderado da categoria", pc, pc0, `${nome(cat)} · todas as marcas`),
-    cxIdx(`Índice ${c.focoNome} vs. categoria`, "Categoria = 100", iCat, iCat0, pf, pc, "menos de 1 t no recorte"),
-    cxIdx(rival ? `Índice ${c.focoNome} vs. ${cap(rival)}` : "Índice vs. concorrente", rival ? `${cap(rival)} = 100` : "", iRiv, iRiv0, pf, pr,
+    cxPreco(`Preço ponderado ${deFoco(c.focoNome)}`, pf, pf0, null),
+    cxPreco("Preço ponderado da categoria", pc, pc0, `${nome(cat)} · todas as marcas`),
+    cxIdx(`Índice ${deFoco(c.focoNome)} vs. categoria`, "Categoria = 100", iCat, iCat0, pf, pc, "menos de 1 t no recorte"),
+    cxIdx(rival ? `Índice ${deFoco(c.focoNome)} vs. ${cap(rival)}` : "Índice vs. concorrente", rival ? `${cap(rival)} = 100` : "", iRiv, iRiv0, pf, pr,
       !rival ? "sem concorrente com 1 t ou mais" : `${rival}: ${reais(pr)}/kg${pf == null ? ` · ${c.focoNome} com menos de 1 t` : ""}`));
 
   // ---------- por região ----------

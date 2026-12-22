@@ -1116,3 +1116,7 @@ Os valores de referência do teste de regressão não ficam neste documento nem 
   **Visão geral**: saiu a linha de título acima dos indicadores ("Desempenho Friboi"); o nome do foco vai no rótulo de cada indicador ("Share em volume da Friboi", "… da KITUT" com marca filtrada)
   e o share por categoria ganhou o título "Share da Friboi em volume por categoria" em cima, com uma pílula azul-clara por categoria numa linha só (nome, share, variação e seta; o clique abre a categoria).
   As outras abas mantêm a linha de título própria e os rótulos pedidos em cada uma; a faixa de indicadores usa o mesmo componente (variação em peso médio).
+- **Rótulo dos indicadores igual em todas as abas (22/12/2026, confirmado pelo John)**: o nome do foco vai no rótulo no mesmo formato da Visão geral — "Share em volume da Friboi", "Share em valor da …",
+  "Variação de volume da …", "Preço ponderado da …", "Índice de preço da …" — em Regionais, Categorias ("Variação de volume do mercado total", "Índice de preço vs. <concorrente>") e Concorrência
+  ("Share em volume da concorrência", "… da Oderich"). Substitui a redação anterior em iniciais maiúsculas ("Share Volume Friboi"). O trecho "da <foco>" sai de `deFoco()` de `site/js/telas/shareTopo.js`
+  (com várias marcas escolhidas: "da seleção"). Quando um rótulo quebra em duas linhas, rótulo, número, variação e apoio ficam na mesma altura em toda a faixa.
