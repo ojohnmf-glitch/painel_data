@@ -1105,3 +1105,12 @@ table.matriz.iguais thead th { white-space: normal; line-height: 1.25; vertical-
   .grade2 > .larga.meia-tela { grid-column: auto; display: flex; }
   .grade2 > .larga.meia-tela > .cartao { flex: 1; min-width: 0; }
 }
+/* ---------- Filtro em uso: pílula em tom bem mais escuro (22/12/2026, a pedido do John) ----------
+   O campo fora do padrão fica em azul médio, com contorno e texto em azul-escuro, para saltar ao lado das pílulas claras. O texto continua escuro
+   de propósito: a lista de opções do navegador herda a cor do campo. Vale também no celular, atrás do botão "Filtros". */
+.filtros > label.ativo, .filtros > .campo.ativo { background: #A9C4F7; border-color: #1D4FC4; box-shadow: inset 0 0 0 1px #1D4FC4; }
+.filtros > label.ativo:hover, .filtros > .campo.ativo:not(.inativo):hover { background: #9BBAF5; border-color: #1D4FC4; }
+.filtros > .ativo > .rot { color: #12327F; font-weight: 600; }
+.filtros > .ativo select, .filtros > .ativo input, .filtros > .ativo details.multi summary { color: #0F2A6B; }
+/* ---------- Título de gráfico e de tabela em 17 px (22/12/2026, a pedido do John; antes 16) ---------- */
+.bloco h2, .share-topo .cab h2, .share-topo .bloco h2 { font-size: 17px; }

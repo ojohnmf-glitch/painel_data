@@ -94,7 +94,7 @@ export function renderConcorrencia(raiz, B, est, setUI, setF) {
   const cx = (rot, a1, a0, quem) => {
     const s1 = sh(a1, t1, "kg"), s0 = t0 ? sh(a0, t0, "kg") : null, d = dif(s1, s0), cr = a0?.kg > 0 ? M.varP(a1?.kg ?? 0, a0.kg) : null;
     return celKpi({ rot: `Share em volume ${rot}`, num: fmt.pct(s1), delta: !c.temLY ? "sem base do ano anterior" : d == null ? null : fmt.pp(d), cls: d >= 0.05 ? "avanco" : d <= -0.05 ? "recuo" : "",
-      antes: s0 == null ? null : `${fmt.pct(s0)} em ${ant}`, extra: c.temLY ? ["Volume ", h("b", {}, cr == null ? "—" : fmt.varPct(cr))] : null,
+ extra: c.temLY ? ["Volume ", h("b", {}, cr == null ? "—" : fmt.varPct(cr))] : null,
       title: `Share volume de ${quem} no recorte (${per}). Laranja = ganhou participação contra ${perLY}. Volume = variação percentual das toneladas no mesmo intervalo.` });
   };
   const z = { kg: 0, val: 0 };

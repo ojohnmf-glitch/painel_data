@@ -105,7 +105,7 @@ referencias/        imagem do Power BI e prints do check
   (não há mais faixa de botões de regionais), "Mais filtros", "Limpar" (só quando há filtro) e "Exportar" em azul (1F5FD6) à direita. Indicadores sem a primeira célula escura: o primeiro número vai em azul.
 - Cabeçalho e filtros (22/12/2026, três rodadas no dia, layout enviado pelo John; substitui o de 21/12/2026 acima): faixa em degradê com logotipo, título, as abas no centro dentro de um
   **grupo translúcido** (ativa em pílula branca com texto azul 1D4FC4) e Sair à direita; embaixo, **faixa branca de filtros** com cada campo em **pílula azul-clara** (EEF3FC, contorno D3DEF2;
-  rótulo cinza, valor em azul-escuro 1B3F94 e negrito), "Mais filtros" em azul, "Limpar filtros" em cinza e **Exportar em pílula azul à direita**; filtro fora do padrão = contorno azul e fundo um tom acima.
+  rótulo cinza, valor em azul-escuro 1B3F94 e negrito), "Mais filtros" em azul, "Limpar filtros" em cinza e **Exportar em pílula azul à direita**; filtro fora do padrão = pílula em azul médio (A9C4F7) com contorno e texto em azul-escuro, bem mais escura que as outras.
   O recuo do campo fica no próprio `select` (a lista do navegador repete o recuo). Degraus de folga da linha em 1440 e 1760 px, iguais no estilo e na medição dos campos (`site/js/app.js`).
   O período em leitura ("Jan–nov 2026 vs. jan–nov 2025") **não fica no cabeçalho: vai no rodapé**, antes da fonte.
   Na Visão geral não há linha de título acima dos indicadores: o foco vai no rótulo ("Share em volume da Friboi") e, embaixo, um cartão por categoria ("Share Friboi Vol." + nome à esquerda, share e variação à direita, seta que abre a categoria).
@@ -119,7 +119,7 @@ referencias/        imagem do Power BI e prints do check
   e a dica do indicador continua dizendo a fórmula. "Distribuição ponderada" (DP) é termo da NIQ e não muda.
 - Indicadores em faixa (23/12/2026, layout enviado pelo John): os cards do topo de cada aba são um cartão só, com células separadas por linha fina e a primeira em destaque (1B4679, texto branco);
   variação e valor do ano anterior na linha de baixo. Card novo: `celKpi()` de `site/js/telas/shareTopo.js` dentro de `.tiles` (doc 02).
-- Escala de fontes única em todas as abas (bloco "padronização de fontes" no fim de `site/css/style.css`): título de cartão 16/700,
+- Escala de fontes única em todas as abas (bloco "padronização de fontes" no fim de `site/css/style.css`): título de cartão 17/700 (16 até 22/12/2026),
   título de seção 18/700, rótulo de caixa 14,5/700 escuro, número de caixa 30, corpo e tabela 13,5, apoio 12,5.
   Exceção (17/12/2026, doc 02 §0a-43): onde há espaço, número maior — tabela larga com a classe `maior` (14,5) e rótulo de gráfico com
   poucos pontos em 14 (`fonte` nas opções de `linhas()`/`agrupadas()`). Não aplicar em linha de 13 meses em meia largura nem em tabela sem folga.

@@ -62,7 +62,7 @@ export function renderCategorias(raiz, B, est, setUI, setF) {
   // com marca filtrada, o resto da categoria inclui outras marcas de Friboi: não é "Concorrência"
   const restoRot = c.marcas ? "Demais marcas" : "Concorrência";
   const cxShare = (rot, k) => { const s1 = M.razao(f1[k], t1[k]), s0 = f0 ? M.razao(f0[k], t0[k]) : null, d = dif(s1, s0);
-    return celKpi({ rot: `${rot} ${deFoco(c.focoNome)}`, num: fmt.pct(s1), delta: d == null ? SEM : fmt.pp(d), cls: fmt.classeVar(d), antes: s0 == null ? null : `${fmt.pct(s0)} em ${ant}`,
+    return celKpi({ rot: `${rot} ${deFoco(c.focoNome)}`, num: fmt.pct(s1), delta: d == null ? SEM : fmt.pp(d), cls: fmt.classeVar(d),
       title: `${rot} ${deFoco(c.focoNome)} em ${nome(cat)} (todas as marcas da categoria no recorte). ${per}${s0 == null ? "" : ` · era ${fmt.pct(s0)} em ${perLY}`}.` }); };
   const p1 = M.precoKg(f1), p0 = f0 ? M.precoKg(f0) : null, dp = M.varP(p1, p0);
   // índice contra o principal concorrente: o maior de outro fabricante no recorte, ou o escolhido em "Concorrente de referência" (bloco de preço)
@@ -78,7 +78,7 @@ export function renderCategorias(raiz, B, est, setUI, setF) {
     celKpi({ rot: `Preço médio ${deFoco(c.focoNome)}`, num: p1 == null ? "—" : `R$ ${fmt.num(p1, 2)}`, un: p1 == null ? "menos de 1 t" : "/kg", delta: !c.temLY ? SEM : dp == null ? null : fmt.varPct(dp), cls: "neutro",
       antes: p0 == null ? null : `R$ ${fmt.num(p0, 2)} em ${ant}`, title: `Preço médio de ${c.focoNome} = valor ÷ volume (R$/kg) no recorte. Sem leitura com menos de 1 t. Variação em cor neutra: alta de preço, por si só, não é melhora de desempenho.` }),
     celKpi({ rot: rival ? `Índice de preço vs. ${cap(rival)}` : "Índice de preço vs. concorrente", num: i1 == null ? "—" : fmt.num(i1, 0), un: rival ? `${cap(rival)} = 100` : "sem concorrente com 1 t",
-      delta: di == null ? null : fmt.pts(di), cls: "neutro", antes: i0 == null ? null : `${fmt.num(i0, 0)} em ${ant}`,
+      delta: di == null ? null : fmt.pts(di), cls: "neutro",
       title: rival ? `Preço de ${c.focoNome} ÷ preço de ${rival} × 100. ${rival} é ${rival === rivais[0] ? "o maior concorrente em volume no recorte" : "o concorrente de referência escolhido no bloco de preço"}. Acima de 100 = ${c.focoNome} mais caro por kg.` : null }));
 
   // ---------- 2) share: três anos e 13 meses ----------

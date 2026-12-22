@@ -1179,3 +1179,7 @@ Os valores de referência do teste de regressão não ficam neste documento nem 
   em meia largura de notebook os controles do preço quebram em várias linhas e os rótulos mês a mês se sobrepõem. Conferido em 1920, 1600, 1599 e 1366.
 - **Visão geral, indicadores (22/12/2026, a pedido do John)**: os cards de share em volume, share em valor e índice de preço mostram só o número e a variação; o valor do ano anterior
   saiu do card e continua na dica. O texto complementar fica só em "Preço médio" (valor do ano anterior) e em "Variação de volume" (mercado e concorrência). As outras abas não mudaram.
+- **Três ajustes (22/12/2026, a pedido do John)**:
+  - Cards de share e de índice de preço sem o valor do ano anterior também em Regionais, Categorias e Concorrência (só número e variação). O valor do ano anterior fica só no card de preço médio.
+  - Filtro em uso: a pílula fora do padrão fica em azul médio (A9C4F7), com contorno 1D4FC4 e texto em azul-escuro — bem mais escura que as pílulas claras ao lado. O texto continua escuro porque a lista do navegador herda a cor do campo.
+  - Título de gráfico e de tabela em 17 px (antes 16) em todas as abas. Conferido: nenhum título passa de duas linhas no notebook de 1366.
