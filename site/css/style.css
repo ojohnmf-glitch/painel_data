@@ -1031,3 +1031,9 @@ body.escolhendo button.tab-expandir { visibility: hidden; } @media print { butto
   .tiles6 .tile-rot { min-height: 0; }
 }
 @media (max-width: 700px) { .tiles > .ir-skus { grid-row: auto; } }
+
+/* ---------- Números das tabelas em fonte de largura fixa (22/12/2026, escolha do John) ----------
+   A DM Sans não tem algarismos de largura fixa. Nas tabelas, a célula de número usa a fonte do sistema com algarismos tabulares, para os dígitos ficarem em coluna;
+   títulos e células de texto (.txt, nome de marca, links) seguem em DM Sans. Tabela nova: marcar a célula de texto com a classe txt, como nas demais. */
+:root { --fonte-num: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif; }
+table td:not(.txt):not(.marca):not(.ir):not([colspan]) { font-family: var(--fonte-num); font-variant-numeric: tabular-nums; }

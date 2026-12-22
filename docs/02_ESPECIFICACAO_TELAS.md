@@ -1128,5 +1128,8 @@ Os valores de referência do teste de regressão não ficam neste documento nem 
   **Período em leitura**: saiu do cabeçalho e foi para o **rodapé**, antes da fonte ("Jan–nov 2026 vs. jan–nov 2025 · Fonte: NielsenIQ RMS, AS Mod + C&C · corte … · uso interno JBS — confidencial"); muda com os filtros.
   **Visão geral**: um cartão por categoria abaixo dos indicadores, sem título em cima — à esquerda "Share <foco> Vol." e o nome da categoria, à direita o share e a variação embaixo, com a seta que abre a categoria.
   **Fonte**: DM Sans em todo o painel (texto e gráficos), com o arquivo copiado para `site/vendor/dm-sans-latin.woff2` (sem CDN; licença OFL ao lado). A página não espera pela fonte: enquanto ela chega vale a fonte do sistema,
-  e os gráficos são redesenhados uma vez quando ela chega. A DM Sans não tem algarismos de largura fixa: nas tabelas os números seguem alinhados à direita, mas os dígitos não ficam exatamente em coluna.
+  e os gráficos são redesenhados uma vez quando ela chega. A DM Sans não tem algarismos de largura fixa (ver o item seguinte, sobre os números das tabelas).
   A exportação em PowerPoint continua em Calibri (fonte presente em qualquer máquina).
+- **Números das tabelas em fonte de largura fixa (22/12/2026, escolha do John)**: como a DM Sans não tem algarismos de largura fixa, a célula de número das tabelas usa a fonte do sistema
+  (Segoe UI no Windows, a do aparelho no celular) com algarismos tabulares, para os dígitos ficarem em coluna. Títulos de coluna e células de texto (classe `txt`, nome de marca, links "ver SKUs")
+  seguem em DM Sans, assim como indicadores, cartões e gráficos. Regra única no fim de `site/css/style.css` (`--fonte-num`). Conferido em todas as abas: toda célula numérica com dígitos de mesma largura.

@@ -106,7 +106,8 @@ referencias/        imagem do Power BI e prints do check
   Na Visão geral não há linha de título acima dos indicadores: o foco vai no rótulo ("Share em volume da Friboi") e, embaixo, um cartão por categoria ("Share Friboi Vol." + nome à esquerda, share e variação à direita, seta que abre a categoria).
   Ícones do cabeçalho são traços simples desenhados no próprio CSS (nada baixado). Estilo no último bloco de `site/css/style.css`; detalhes no doc 02.
 - Fonte (22/12/2026, a pedido do John): **DM Sans** em todo o painel, arquivo em `site/vendor/dm-sans-latin.woff2` (sem CDN, licença OFL ao lado), `font-display: swap` — a página nunca espera pela fonte.
-  A DM Sans não tem algarismos de largura fixa (`tabular-nums` não faz efeito). Exportação em PowerPoint segue em Calibri.
+  A DM Sans não tem algarismos de largura fixa: nas tabelas, a **célula de número usa a fonte do sistema com algarismos tabulares** (`--fonte-num`, regra no fim de `site/css/style.css`);
+  célula de texto leva a classe `txt` e fica em DM Sans. Exportação em PowerPoint segue em Calibri.
 - Rótulo de indicador (22/12/2026): mesmo formato em todas as abas, com o dono do número no fim — "Share em volume da Friboi", "Preço ponderado da KITUT" — por `deFoco()` de `site/js/telas/shareTopo.js`.
   Só a primeira letra maiúscula; não voltar a "Share Volume Friboi".
 - Indicadores em faixa (23/12/2026, layout enviado pelo John): os cards do topo de cada aba são um cartão só, com células separadas por linha fina e a primeira em destaque (1B4679, texto branco);
