@@ -125,6 +125,8 @@ export const celKpi = ({ rot, num, un, delta, cls, antes, extra, title }) => h("
 /** Linha de título acima da faixa de indicadores: de quem são os números (à esquerda) e o período e a fonte (à direita). */
 /** "da Friboi", "da KITUT", "da seleção": o dono do número no rótulo do indicador, igual em todas as abas (22/12/2026). */
 export const deFoco = nome => (nome === "Seleção" ? "da seleção" : `da ${nome}`);
+/** Dono do número sem a preposição, para os cards de share ("Share Volume Friboi", "Share Valor KITUT") — 22/12/2026, a pedido do John. */
+export const soFoco = nome => (nome === "Seleção" ? "seleção" : nome);
 export const cabFaixa = (titulo, recEl, direita) => h("div", { class: "faixa-tit" }, h("h2", {}, titulo, recEl), h("span", { class: "sub" }, direita));
 /** Como o ano anterior aparece nas células: o ano no acumulado ("2025"), o intervalo nos outros períodos. */
 export const rotAnterior = (modo, mesesLY) => (modo === "YTD" ? mesesLY.at(-1).slice(0, 4) : fmt.periodo(mesesLY));
@@ -184,6 +186,6 @@ export function caixasShare(B, c, ordemSeg, modo, setF) {
   // layout de 22/12/2026 (enviado pelo John): sem linha de título acima da faixa. De quem são os números vai no rótulo de cada indicador;
   // a regional e a categoria estão nos filtros, e o período em leitura, no rodapé. Embaixo, um cartão por categoria (share em volume; o clique abre a categoria).
   return h("div", { class: "topo-vg" },
-    h("div", { class: "tiles tiles5 kpis-vg" }, share(`Share em volume ${de}`, "kg"), share(`Share em valor ${de}`, "val"), cresc, preco, indice),
+    h("div", { class: "tiles tiles5 kpis-vg" }, share(`Share Volume ${soFoco(c.focoNome)}`, "kg"), share(`Share Valor ${soFoco(c.focoNome)}`, "val"), cresc, preco, indice),
     h("div", { class: "cats-vg", role: "group", "aria-label": `Share ${de} em volume por categoria` }, ...cats));
 }

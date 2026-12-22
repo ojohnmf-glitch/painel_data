@@ -1183,3 +1183,6 @@ Os valores de referência do teste de regressão não ficam neste documento nem 
   - Cards de share e de índice de preço sem o valor do ano anterior também em Regionais, Categorias e Concorrência (só número e variação). O valor do ano anterior fica só no card de preço médio.
   - Filtro em uso: a pílula fora do padrão fica em azul médio (A9C4F7), com contorno 1D4FC4 e texto em azul-escuro — bem mais escura que as pílulas claras ao lado. O texto continua escuro porque a lista do navegador herda a cor do campo.
   - Título de gráfico e de tabela em 17 px (antes 16) em todas as abas. Conferido: nenhum título passa de duas linhas no notebook de 1366.
+- **Cards de share (22/12/2026, a pedido do John; substitui o rótulo "Share em volume da Friboi" da mesma data)**: em todas as abas o card de share é "Share Volume <dono>" e "Share Valor <dono>"
+  ("Share Volume Friboi", "Share Volume KITUT", "Share Volume Concorrência"), por `soFoco()` de `site/js/telas/shareTopo.js`. Os outros cards seguem com `deFoco()` ("Preço médio da Friboi").
+  Regionais: sai a linha do peso da regional do card de variação de volume (o peso continua na coluna "Peso" do mapa regional). Concorrência: sai a linha de variação de volume dos cards de share.

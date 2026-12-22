@@ -5,7 +5,7 @@ import { corMarca, COR } from "../cores.js";
 import { h, botoes, seletor, cartao, div, grafico, rec, recorteDe, seloPer } from "../ui.js";
 import { linhas, agrupadas } from "../graficos.js";
 import { blocoPreco, gramaturas, seletorGram, rivaisDe } from "./preco.js";
-import { textoSobre, celKpi, rotAnterior, deFoco } from "./shareTopo.js";
+import { textoSobre, celKpi, rotAnterior, deFoco, soFoco } from "./shareTopo.js";
 import { N_MANUAL, escolher, alternar, marcarCx } from "./escolha.js";
 
 export const ORDEM_SEG = M.ORDEM_SEG;
@@ -62,7 +62,7 @@ export function renderCategorias(raiz, B, est, setUI, setF) {
   // com marca filtrada, o resto da categoria inclui outras marcas de Friboi: não é "Concorrência"
   const restoRot = c.marcas ? "Demais marcas" : "Concorrência";
   const cxShare = (rot, k) => { const s1 = M.razao(f1[k], t1[k]), s0 = f0 ? M.razao(f0[k], t0[k]) : null, d = dif(s1, s0);
-    return celKpi({ rot: `${rot} ${deFoco(c.focoNome)}`, num: fmt.pct(s1), delta: d == null ? SEM : fmt.pp(d), cls: fmt.classeVar(d),
+    return celKpi({ rot: `${rot} ${soFoco(c.focoNome)}`, num: fmt.pct(s1), delta: d == null ? SEM : fmt.pp(d), cls: fmt.classeVar(d),
       title: `${rot} ${deFoco(c.focoNome)} em ${nome(cat)} (todas as marcas da categoria no recorte). ${per}${s0 == null ? "" : ` · era ${fmt.pct(s0)} em ${perLY}`}.` }); };
   const p1 = M.precoKg(f1), p0 = f0 ? M.precoKg(f0) : null, dp = M.varP(p1, p0);
   // índice contra o principal concorrente: o maior de outro fabricante no recorte, ou o escolhido em "Concorrente de referência" (bloco de preço)
@@ -74,7 +74,7 @@ export function renderCategorias(raiz, B, est, setUI, setF) {
       title: `Volume de ${nome(cat)} (todas as marcas) em ${per} contra ${perLY}. Peso da categoria = volume de ${nome(cat)} ÷ volume de todas as categorias de enlatados, na mesma região e período.` }),
     celKpi({ rot: `Variação de volume ${deFoco(c.focoNome)}`, num: v(vF), antes: f0 ? `${restoRot} ${v(vC)}` : SEM,
       title: `Volume de ${c.focoNome} em ${nome(cat)}, ${per} contra ${perLY}. ${restoRot} = categoria menos ${c.focoNome}${c.marcas ? " (inclui as outras marcas de Friboi)" : ""}.` }),
-    cxShare("Share em volume", "kg"), cxShare("Share em valor", "val"),
+    cxShare("Share Volume", "kg"), cxShare("Share Valor", "val"),
     celKpi({ rot: `Preço médio ${deFoco(c.focoNome)}`, num: p1 == null ? "—" : `R$ ${fmt.num(p1, 2)}`, un: p1 == null ? "menos de 1 t" : "/kg", delta: !c.temLY ? SEM : dp == null ? null : fmt.varPct(dp), cls: "neutro",
       antes: p0 == null ? null : `R$ ${fmt.num(p0, 2)} em ${ant}`, title: `Preço médio de ${c.focoNome} = valor ÷ volume (R$/kg) no recorte. Sem leitura com menos de 1 t. Variação em cor neutra: alta de preço, por si só, não é melhora de desempenho.` }),
     celKpi({ rot: rival ? `Índice de preço vs. ${cap(rival)}` : "Índice de preço vs. concorrente", num: i1 == null ? "—" : fmt.num(i1, 0), un: rival ? `${cap(rival)} = 100` : "sem concorrente com 1 t",

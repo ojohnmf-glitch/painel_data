@@ -6,7 +6,7 @@ import { COR, corFab, corMarca } from "../cores.js";
 import { h, botoes, seletor, div, grafico, rec, recorteDe, seloPer, espelharLegenda } from "../ui.js";
 import { linhas, destacar } from "../graficos.js";
 import { ORDEM_SEG, janela13 } from "./categorias.js";
-import { textoSobre, celKpi, cabFaixa, rotAnterior, deFoco } from "./shareTopo.js";
+import { textoSobre, celKpi, cabFaixa, rotAnterior, deFoco, soFoco } from "./shareTopo.js";
 import { N_MANUAL, escolher, alternar, marcarCx, cabOrd } from "./escolha.js";
 
 const chip = (txt, d) => h("span", { class: "chip " + fmt.classeVar(d) }, txt);
@@ -216,19 +216,13 @@ export function renderRegional(raiz, B, est, setUI, setF) {
   const b1BR = temBR ? M.total(agrBR(Gs)) : null, k1BR = temBR ? M.total(agrBR(Gc)) : null;
   const cxShare = (rot, campo) => {
     const v1 = sh(s1, k1, campo), v0 = sh(s0, k0, campo), d = dif(v1, v0), br = temBR ? sh(b1BR, k1BR, campo) : null;
-    return celKpi({ rot: `${rot} ${deFoco(nomeSel)}`, num: fmt.pct(v1), delta: d == null ? SEM : fmt.pp(d), cls: fmt.classeVar(d),
+    return celKpi({ rot: `${rot} ${soFoco(nomeSel)}`, num: fmt.pct(v1), delta: d == null ? SEM : fmt.pp(d), cls: fmt.classeVar(d),
       extra: br == null ? null : linha(`${rotBR}: `, h("b", {}, fmt.pct(br))),
       title: `${rot} ${deFoco(nomeSel)} em ${nSel}: participação na categoria (todas as marcas) no mesmo recorte.${br == null ? "" : ` ${rotBR} = o mesmo recorte de filtros no Brasil, só como referência.`}` });
   };
   const dVol = M.varP(s1.kg, s0.kg), dMerc = M.varP(k1.kg, k0.kg);
-  // peso da regional: categoria (todas as marcas) na regional ÷ soma das 7 regionais — nunca sobre o Brasil, que inclui o Norte
-  const totReg = celula(sel, cats).c1, somaReg = regioes.reduce((t, r) => t + celula(r, cats).c1, 0);
-  // com Canal, o numerador vem do export de abertura, que não tem embalagem nem item: o denominador (regional inteira) também fica sem esses dois filtros
-  const totRegCanal = emCanal ? M.total(M.agregar(B, { ...Gc, mercados: [sel], embs: null, itens: null }))[c.campo] : null;
-  const peso = emCanal ? M.razao(k1[c.campo], totRegCanal) : M.razao(totReg, somaReg);
   const cxCresc = celKpi({ rot: `Variação de volume ${deFoco(nomeSel)}`, num: dVol == null ? "—" : fmt.varPct(dVol), antes: `Mercado regional ${dMerc == null ? "—" : fmt.varPct(dMerc)}`,
-    extra: peso == null ? null : linha(emCanal ? `Recorte = ${fmt.pct(peso)} do mercado da regional` : `Regional = ${fmt.pct(peso)} das 7 regionais`),
-    title: `Volume de ${nomeSel} em ${per} contra ${perLY}. Mercado regional = todas as marcas em ${nSel}. Peso = tamanho da categoria (todas as marcas) ${emCanal ? "no recorte sobre a regional inteira" : "na regional sobre a soma das 7 regionais lidas (o Norte não é lido por região)"}.` });
+    title: `Volume de ${nomeSel} em ${per} contra ${perLY}. Mercado regional = todas as marcas em ${nSel}..` });
   const p1 = M.precoKg(s1), p0 = M.precoKg(s0), dp = M.varP(p1, p0);
   // preço: variação em cor neutra — alta de preço, por si só, não é melhora de desempenho
   const cxPreco = celKpi({ rot: `Preço médio ${deFoco(nomeSel)}`, num: p1 == null ? "—" : "R$ " + fmt.num(p1, 2), un: p1 == null ? "menos de 1 t" : "/kg", delta: dp == null ? null : fmt.varPct(dp), cls: "neutro",
@@ -239,7 +233,7 @@ export function renderRegional(raiz, B, est, setUI, setF) {
     title: `Preço de ${nomeSel} ÷ preço de todas as marcas em ${nSel} × 100. Acima de 100 = mais caro por kg que a média do mercado regional. Com várias categorias somadas, o índice também reflete o mix de categorias.` });
   const irItens = h("button", { type: "button", class: "ir-skus", title: `Abrir a aba Itens filtrada em ${nReg}` }, h("b", {}, "Visão por SKUs"), h("span", {}, nReg), h("i", {}, "→"));
   irItens.addEventListener("click", () => setF({ aba: "itens", de: "regional", mercado: sel }));
-  const tiles = h("div", { class: "tiles tiles5 kpis-vg com-ir" }, cxShare("Share em volume", "kg"), cxShare("Share em valor", "val"), cxCresc, cxPreco, cxIndice, irItens);
+  const tiles = h("div", { class: "tiles tiles5 kpis-vg com-ir" }, cxShare("Share Volume", "kg"), cxShare("Share Valor", "val"), cxCresc, cxPreco, cxIndice, irItens);
 
   // ---------- séries: quem aparece nos gráficos ----------
   // concorrente = marca de outro fabricante (com filtro numa marca Friboi, as outras marcas Friboi não viram "concorrentes");

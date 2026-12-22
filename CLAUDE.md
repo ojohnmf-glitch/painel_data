@@ -108,13 +108,13 @@ referencias/        imagem do Power BI e prints do check
   rótulo cinza, valor em azul-escuro 1B3F94 e negrito), "Mais filtros" em azul, "Limpar filtros" em cinza e **Exportar em pílula azul à direita**; filtro fora do padrão = pílula em azul médio (A9C4F7) com contorno e texto em azul-escuro, bem mais escura que as outras.
   O recuo do campo fica no próprio `select` (a lista do navegador repete o recuo). Degraus de folga da linha em 1440 e 1760 px, iguais no estilo e na medição dos campos (`site/js/app.js`).
   O período em leitura ("Jan–nov 2026 vs. jan–nov 2025") **não fica no cabeçalho: vai no rodapé**, antes da fonte.
-  Na Visão geral não há linha de título acima dos indicadores: o foco vai no rótulo ("Share em volume da Friboi") e, embaixo, um cartão por categoria ("Share Friboi Vol." + nome à esquerda, share e variação à direita, seta que abre a categoria).
+  Na Visão geral não há linha de título acima dos indicadores: o foco vai no rótulo ("Share Volume Friboi") e, embaixo, um cartão por categoria ("Share Friboi Vol." + nome à esquerda, share e variação à direita, seta que abre a categoria).
   Ícones do cabeçalho são traços simples desenhados no próprio CSS (nada baixado). Estilo no último bloco de `site/css/style.css`; detalhes no doc 02.
 - Fonte (22/12/2026, a pedido do John): **DM Sans** em todo o painel, arquivo em `site/vendor/dm-sans-latin.woff2` (sem CDN, licença OFL ao lado), `font-display: swap` — a página nunca espera pela fonte.
   A DM Sans não tem algarismos de largura fixa: nas tabelas, a **célula de número usa a fonte do sistema com algarismos tabulares** (`--fonte-num`, regra no fim de `site/css/style.css`);
   célula de texto leva a classe `txt` e fica em DM Sans. Exportação em PowerPoint segue em Calibri.
-- Rótulo de indicador (22/12/2026): mesmo formato em todas as abas, com o dono do número no fim — "Share em volume da Friboi", "Preço médio da KITUT" — por `deFoco()` de `site/js/telas/shareTopo.js`.
-  Só a primeira letra maiúscula; não voltar a "Share Volume Friboi".
+- Rótulo de indicador (22/12/2026): o dono do número vai no fim. Cards de share (última rodada do dia, a pedido do John): **"Share Volume Friboi"** e **"Share Valor Friboi"**, por `soFoco()`
+  de `site/js/telas/shareTopo.js`; não voltar a "Share em volume da Friboi". Os outros cards usam `deFoco()` ("Preço médio da KITUT", "Variação de volume da Friboi").
 - Nome do preço (22/12/2026, a pedido do John): na tela é **"Preço médio"**, nunca "Preço ponderado". O cálculo não muda (valor ÷ volume do recorte, nunca média de preços)
   e a dica do indicador continua dizendo a fórmula. "Distribuição ponderada" (DP) é termo da NIQ e não muda.
 - Indicadores em faixa (23/12/2026, layout enviado pelo John): os cards do topo de cada aba são um cartão só, com células separadas por linha fina e a primeira em destaque (1B4679, texto branco);
