@@ -1143,3 +1143,7 @@ Os valores de referência do teste de regressão não ficam neste documento nem 
   Volume | Valor (escolha guardada no link, `crx`; padrão Volume). No desktop, "Representatividade das categorias (%)" e "Crescimento da categoria (%)" dividem a linha em duas colunas iguais
   (antes eram três), com a mesma altura de gráfico; nos dois cartões os botões ficam numa linha própria abaixo do título, para título, botões, período e gráfico começarem na mesma altura.
   Abaixo de 900 px os cartões empilham. Cálculo e rótulos não mudam.
+- **Visão geral, "Share por Fabricante" e "Share por Marca": cabeçalho distribuído no desktop (22/12/2026, a pedido do John)**: título, Volume | Valor, as visões e a legenda ficavam empilhados
+  no canto esquerdo. A partir de 1200 px: título à esquerda; à direita, quem aparece (Todos | Só Friboi | Só concorrentes + "Escolher") e, depois de um fio, Volume | Valor, todos na mesma altura
+  (o Volume | Valor ficou do tamanho dos outros botões); embaixo, a legenda à esquerda e as notas ("Outros = …") à direita. A lista "Escolher" abre alinhada pela direita.
+  Abaixo de 1200 px o cabeçalho continua em linhas. Só estilo (`site/css/style.css`, último bloco); nenhum cálculo mudou.

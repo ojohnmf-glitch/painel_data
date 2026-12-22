@@ -1062,3 +1062,17 @@ table td:not(.txt):not(.marca):not(.ir):not([colspan]) { font-family: var(--font
    Os botões ficam numa linha própria, abaixo do título, nos dois cartões: assim título, botões, período e gráfico começam na mesma altura dos dois lados em qualquer largura. */
 .par-cresc .visao-mercado > header { flex-wrap: wrap; row-gap: 10px; }
 .par-cresc .visao-mercado > header .controles { flex-basis: 100%; margin-left: 0; }
+/* ---------- Share por fabricante / por marca: cabeçalho distribuído no desktop (22/12/2026, a pedido do John) ----------
+   Antes, título, Volume | Valor, as visões e a legenda ficavam empilhados no canto esquerdo. Agora, a partir de 1200 px: título à esquerda; à direita, quem aparece
+   (Todos | Só Friboi | Só concorrentes + Escolher) e, por último, Volume | Valor, todos na mesma altura; embaixo, a legenda à esquerda e as notas à direita.
+   Abaixo de 1200 px o cabeçalho continua em linhas (não cabe numa só). */
+@media (min-width: 1200px) {
+  .share-topo .cab { flex-wrap: nowrap; gap: 12px 14px; min-height: 36px; }
+  .share-topo .cab h2 { margin-right: auto; min-width: 0; }
+  .share-topo .cab .quem { order: 2; flex: 0 0 auto; flex-wrap: nowrap; gap: 10px; }
+  .share-topo .cab .medida { order: 3; flex: 0 0 auto; padding-left: 14px; border-left: 1px solid var(--linha); }
+  .share-topo .medida .botoes button { padding: 6px 18px; font-size: 13px; }
+  .share-topo details.cols.escolher summary { padding: 5px 12px; }
+  .share-topo details.cols.escolher .painel { left: auto; right: 0; }
+  .share-topo > .leg { padding: 8px 0 10px; gap: 4px 18px; }
+}
