@@ -129,7 +129,7 @@ export function abrirExportar() {
   const itens = itensDaAba();
   if (!itens.length) { abrirCaixa("Exportar", "", h("p", { class: "corpo-caixa" }, "Não há gráfico nem tabela nesta aba com os filtros atuais."), []); return; }
   const sel = new Set();
-  const travar = ["abas", "filtros"].map(id => document.getElementById(id)).filter(Boolean);
+  const travar = ["abas", "filtros", "topo-acoes"].map(id => document.getElementById(id)).filter(Boolean);
   const conta = h("strong", {}, ""), aviso = h("span", { class: "exp-aviso" }, "");
   // a tela pode ser redesenhada com o modo ligado (ex.: giro do celular): os alvos são sempre os elementos que estão na tela agora
   let atuais = itens;

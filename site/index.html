@@ -19,11 +19,14 @@
 <body class="fora">
   <header class="topo">
     <!-- logo oficial: arquivo em site/img/logo-friboi.png (versão branca, enviada pelo John em 15/12/2026). Se o arquivo faltar, o espaço fica oculto. -->
-    <img class="logo" src="img/logo-friboi.png" alt="Friboi" hidden
-      onload="this.hidden=false" onerror="this.remove()">
-    <h1>Painel Nielsen <span>Enlatados ALP MI</span></h1>
-    <!-- abas na mesma faixa do título (layout de 21/12/2026); a regional virou o primeiro campo dos filtros -->
+    <div class="marca">
+      <img class="logo" src="img/logo-friboi.png" alt="Friboi" hidden
+        onload="this.hidden=false" onerror="this.remove()">
+      <h1>Painel Nielsen <span>Enlatados ALP MI</span></h1>
+    </div>
+    <!-- layout de 22/12/2026: abas em pílula no centro da faixa; Exportar e Sair à direita (app.js põe os dois em #topo-acoes depois do login) -->
     <nav class="abas" id="abas" aria-label="Abas do painel"></nav>
+    <div class="topo-acoes" id="topo-acoes"></div>
   </header>
 
   <section class="filtros" id="filtros" aria-label="Filtros globais"></section>
@@ -37,7 +40,7 @@
     // que antes rodava ANTES de abrir e podia segurar a tela, agora roda DEPOIS, em segundo plano. Este bloco é a rede de segurança: mostra em que
     // passo a abertura está, e avisa com o detalhe técnico se ela parar. Escrito sem recursos novos da linguagem, para rodar em navegador antigo.
     (function () {
-      var VERSAO = "22/12-e", mostrou = false, etapas = [], erros = [], t0 = Date.now(), atual = "lendo a página", tratando = false, MARCA = "painel.recarga", MARCA_V = "painel.versao";
+      var VERSAO = "22/12-f", mostrou = false, etapas = [], erros = [], t0 = Date.now(), atual = "lendo a página", tratando = false, MARCA = "painel.recarga", MARCA_V = "painel.versao";
       function seg() { return Math.round((Date.now() - t0) / 1000); }
       // passo em que a abertura está, em letra pequena embaixo de "Carregando…" (abertura normal passa por eles em menos de 1 s).
       // Fica à vista desde o início de propósito: se o navegador travar num passo, é esse o texto que permanece na tela.

@@ -99,6 +99,10 @@ referencias/        imagem do Power BI e prints do check
 - Cabeçalho e filtros (21/12/2026, layout enviado pelo John; substitui as duas rodadas de 15/12/2026 acima): uma faixa só em degradê azul → marinho (2B68DC → 17266F) com logotipo, título e as abas
   na mesma linha (sem caixa alta, ativa com sublinhado branco) e "Sair" em texto; filtros em caixas brancas numa linha (rótulo cinza, valor em negrito), com a **Regional como primeiro campo**
   (não há mais faixa de botões de regionais), "Mais filtros", "Limpar" (só quando há filtro) e "Exportar" em azul (1F5FD6) à direita. Indicadores sem a primeira célula escura: o primeiro número vai em azul.
+- Cabeçalho e filtros (22/12/2026, layout enviado pelo John; substitui o de 21/12/2026 acima): bloco único em degradê com duas linhas — abas em **pílula no centro** (ativa branca com texto azul 1D4FC4),
+  Exportar (pílula com contorno) e Sair à direita; embaixo, filtros em **pílulas translúcidas** (filtro fora do padrão = pílula branca), "Mais filtros", "Limpar filtros" e, à direita, o período em leitura e a fonte.
+  Na Visão geral não há mais linha de título acima dos indicadores: o foco vai no rótulo ("Share em volume da Friboi") e o share por categoria fica em pílulas azul-claras de uma linha, com o título em cima.
+  Ícones do cabeçalho são traços simples desenhados no próprio CSS (nada baixado). Estilo no último bloco de `site/css/style.css`; detalhes no doc 02.
 - Indicadores em faixa (23/12/2026, layout enviado pelo John): os cards do topo de cada aba são um cartão só, com células separadas por linha fina e a primeira em destaque (1B4679, texto branco);
   variação e valor do ano anterior na linha de baixo. Card novo: `celKpi()` de `site/js/telas/shareTopo.js` dentro de `.tiles` (doc 02).
 - Escala de fontes única em todas as abas (bloco "padronização de fontes" no fim de `site/css/style.css`): título de cartão 16/700,

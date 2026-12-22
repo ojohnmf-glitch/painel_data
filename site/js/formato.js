@@ -31,6 +31,10 @@ export const mes = p => `${MES[+p.slice(5) - 1]}/${p.slice(2, 4)}`;
 /** Intervalo de meses por extenso: "nov/26", "jan–nov/26" ou "dez/25–nov/26". */
 export const periodo = ms => (!ms?.length ? "—" : ms.length === 1 ? mes(ms[0])
   : ms[0].slice(0, 4) === ms.at(-1).slice(0, 4) ? `${MES[+ms[0].slice(5) - 1]}–${mes(ms.at(-1))}` : `${mes(ms[0])}–${mes(ms.at(-1))}`);
+/** Mês e intervalo com o ano por extenso, para o cabeçalho (22/12/2026): "nov 2026", "jan–nov 2026", "dez 2025–nov 2026". */
+export const mesLongo = p => `${MES[+p.slice(5) - 1]} ${p.slice(0, 4)}`;
+export const periodoLongo = ms => (!ms?.length ? "—" : ms.length === 1 ? mesLongo(ms[0])
+  : ms[0].slice(0, 4) === ms.at(-1).slice(0, 4) ? `${MES[+ms[0].slice(5) - 1]}–${mesLongo(ms.at(-1))}` : `${mesLongo(ms[0])}–${mesLongo(ms.at(-1))}`);
 /** Rótulo do período escolhido. "YTD" só para o acumulado do ano. */
 export const rotPeriodo = (modo, ms) => (modo === "YTD" ? "YTD " : modo === "Últimos 3 meses" ? "últimos 3 meses, " : modo === "12 meses móveis" ? "últimos 12 meses, " : "") + periodo(ms);
 export const classeVar = (x, d = 1) => (!ok(x) ? "" : sinalDe(x, d) > 0 ? "sobe" : sinalDe(x, d) < 0 ? "desce" : "");

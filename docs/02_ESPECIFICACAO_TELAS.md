@@ -1106,3 +1106,13 @@ Os valores de referência do teste de regressão não ficam neste documento nem 
   Embaixo de "Carregando…" aparece, em letra pequena, o passo em que a abertura está e a versão da página: se o navegador travar num passo, é esse texto que fica na tela.
   O login é montado depois de o passo "montando o login" ser pintado. A recuperação de arquivos de duas versões misturados continua (recarga única; depois, aviso com o detalhe).
   Confirmado pelo John em 22/12/2026: com a abertura refeita o login voltou a aparecer no iPhone. Qual parte da checagem antiga travava lá não foi isolada.
+- **Cabeçalho, filtros e indicadores (22/12/2026, layout enviado pelo John; substitui o de 21/12/2026)**: um bloco só em degradê azul → marinho, com duas linhas.
+  Linha 1: logotipo e título à esquerda, **abas em pílula no centro** (a ativa em branco com o texto em azul) e, à direita, **Exportar** (pílula com contorno) e **Sair**.
+  Linha 2: **filtros em pílulas translúcidas** com o valor em branco — Regional (com ícone), Mês ("Nov 2026"), Período, Categoria ("Todas as categorias"), "Fabricante / marca · Todos",
+  Canal onde vale, "Mais filtros" e "Limpar filtros" — e, à direita, **o período em leitura e a fonte** ("Jan–nov 2026 vs. jan–nov 2025 · NielsenIQ", escrito por `textoPeriodo()` de `site/js/app.js`).
+  Filtro fora do padrão vira pílula branca com texto azul. Rótulo ao lado do valor só onde o valor sozinho não diz o que é (marca, canal, embalagem, item); no celular todos levam rótulo.
+  Ao rolar, a linha de filtros continua presa, mais baixa; no notebook mostra só o período em leitura. Onde a linha não cabe (aba com Canal em 1366), o período desce para uma segunda linha.
+  Celular: título e Sair numa linha, abas em pílula que rolam de lado, botão "Filtros" e Exportar em pílulas translúcidas e o período logo abaixo.
+  **Visão geral**: saiu a linha de título acima dos indicadores ("Desempenho Friboi"); o nome do foco vai no rótulo de cada indicador ("Share em volume da Friboi", "… da KITUT" com marca filtrada)
+  e o share por categoria ganhou o título "Share da Friboi em volume por categoria" em cima, com uma pílula azul-clara por categoria numa linha só (nome, share, variação e seta; o clique abre a categoria).
+  As outras abas mantêm a linha de título própria e os rótulos pedidos em cada uma; a faixa de indicadores usa o mesmo componente (variação em peso médio).
