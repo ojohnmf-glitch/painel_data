@@ -81,6 +81,9 @@ referencias/        imagem do Power BI e prints do check
 - Rodapé fixo em toda tela: "Fonte: NielsenIQ RMS, AS Mod + C&C · corte <mês/aa> · uso interno JBS — confidencial", precedido do período em leitura desde 22/12/2026 ("Jan–nov 2026 vs. jan–nov 2025 · Fonte: …").
   Exceção (16/12/2026, a pedido do John): a tela de login mostra só o título do painel, sem abas e sem rodapé.
 
+- Texto de apoio enxuto (22/12/2026, a pedido do John): bloco não leva fórmula por extenso, instrução de clique, lembrete do link "Colunas" nem período repetido em frase.
+  Fica só legenda de cor/símbolo, base de índice, nota que muda com o dado e aviso de limite do dado (critério no doc 02, "Limpeza dos textos explicativos").
+
 ## Visual
 - Paleta: Friboi 0070C0, Oderich ED7D31, Marfrig 00B050, Frisa 7030A0; Kitut FF0000, Bordon FFC000, Anglo 002060,
   Carioca FF66CC, Target 5B9BD5, Pampeano 00B050; ano anterior 7F7F7F, ano atual 1F3864. Cor fixa por marca em todo o painel.

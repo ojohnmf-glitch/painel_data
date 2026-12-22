@@ -1154,3 +1154,13 @@ Os valores de referência do teste de regressão não ficam neste documento nem 
 - **"Preço médio" no lugar de "Preço ponderado" (22/12/2026, a pedido do John)**: trocado em todas as abas, nos rótulos de indicador, títulos de cartão e de gráfico, cabeçalhos de tabela,
   notas e dicas (e, por consequência, no "ver em tabela" e na exportação). As menções a "Preço ponderado" nos itens acima deste documento valem como "Preço médio".
   O cálculo é o mesmo: valor ÷ volume do recorte, nunca média de preços; a dica do indicador continua mostrando a fórmula. "Distribuição ponderada" (DP), termo da NIQ, não mudou.
+- **Limpeza dos textos explicativos (22/12/2026, a pedido do John)** — Regionais, Categorias, Concorrência, Itens e Visão geral. Critério, que vale para bloco novo:
+  - **Sai**: fórmula por extenso ("Índice = preço … ÷ … × 100", "Peso = …"), instrução de uso ("clique na categoria…", "clique no título para ordenar", "passe o mouse…"),
+    lembrete do link "Colunas", período repetido em frase quando o selo de período ou o subtítulo já dizem ("Acumulado: … e o mesmo intervalo do ano anterior", "Mês a mês: … (13 meses)"),
+    "todas as marcas · vendas no varejo monitorado", "· NielsenIQ" no título da aba (a fonte está no rodapé) e "padrão: os N maiores" ao lado dos seletores.
+  - **Fica**: legenda de cor e de símbolo (laranja/cinza, alaranjado/azulado, "≈", "novo", "*", "< 1 t", linha tracejada), base do índice ("Referência: concorrente = 100"),
+    nota que muda com o dado (quem compõe "Outros", marcas sem leitura de preço, meses com menos de 1 t), aviso de limite do dado (aberturas só no autosserviço, recortes que se sobrepõem,
+    item fora das vendas na distribuição, DN/DP estimada pelo principal código de barras), o aviso de mistura de categorias no preço e a linha final de Regionais sobre causa.
+  - Regionais: os dois gráficos de "Share acumulado e mensal" ficam só com o selo de período; "Evolução do mercado" mostra só a unidade ("t por mês"); a definição de DN e de DP virou dica da pergunta
+    de cada gráfico; a nota de que canal, embalagem e item não valem na distribuição só aparece quando um desses filtros está em uso. Categorias: a nota de volume insuficiente some quando não há caso.
+  - A fórmula de cada coluna continua na dica do título da coluna, onde já existia. A aba Marketing (oculta) não entrou nesta limpeza.

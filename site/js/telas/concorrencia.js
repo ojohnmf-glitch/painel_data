@@ -146,13 +146,13 @@ export function renderConcorrencia(raiz, B, est, setUI, setF) {
       }))) : null;
   }
   const opc = (todas, ks, rot) => ({ "": todas, ...Object.fromEntries(ks.map(k => [k, rot(k)])) });
-  const cDes = cartao(["Desempenho dos concorrentes por regional e categoria", rec(emCanal ? onde : null, recorteDe(B, est.f).seg)], `${perVs} · share volume · ${nDes} ${nDes === 1 ? "linha" : "linhas"} · clique na linha para abrir os SKUs`,
+  const cDes = cartao(["Desempenho dos concorrentes por regional e categoria", rec(emCanal ? onde : null, recorteDe(B, est.f).seg)], `${perVs} · share volume · ${nDes} ${nDes === 1 ? "linha" : "linhas"}`,
     ctl(h("span", { class: "rot" }, "Concorrente"), seletor(opc("Todos", fabsTodos, f => f), fFab, v => setUI({ nvf: v }), "Concorrente"),
       cats.length > 1 ? [h("span", { class: "rot" }, "Categoria"), seletor(opc("Todas", cats, nome), fCat, v => setUI({ nvc: v }), "Categoria")] : null,
       emCanal ? null : [h("span", { class: "rot" }, "Regional"), seletor(opc("Todas", regioes, fmt.regiao), fReg, v => setUI({ nvr: v || "*" }), "Regional")],
       c.temLY ? botoes({ "": "Ganhos e perdas", g: "Só ganhos de share", p: "Só perdas de share" }, fGp, v => setUI({ nvg: v })) : null),
     tabDes ? h("div", { class: "tabela-wrap longa", "data-cols": "Concorrência desempenho" }, tabDes) : h("p", { class: "vazio" }, "Nenhuma linha com venda neste filtro."),
-    h("p", { class: "nota" }, "Tabela descritiva: todas as combinações com venda em um dos dois períodos. Clique no título da coluna para ordenar. Laranja = concorrente ganhou participação; cinza = perdeu. Qualquer causa = [hipótese a validar com comercial/supply]."));
+    h("p", { class: "nota" }, "Laranja = concorrente ganhou participação; cinza = perdeu."));
   cDes.classList.add("larga");
 
   // ---------- 3) share acumulado e mensal ----------
@@ -228,7 +228,7 @@ export function renderConcorrencia(raiz, B, est, setUI, setF) {
     h("tbody", {}, ...linhasIdx.map(l => h("tr", { class: l.s ? null : "total" }, h("td", { class: "txt" }, l.rot),
       h("td", { class: "base" }, h("b", {}, reais(refCat ? pCat(l.s) : pFab("FRIBOI", l.s)))),
       ...colsIdx.map(f => (refCat ? celIdx(pFab(f, l.s), pCat(l.s), f, "Categoria", pFab(f, l.s)) : celIdx(pFab("FRIBOI", l.s), pFab(f, l.s), "Friboi", f, pFab(f, l.s))))))));
-  const refTxt = refCat ? "Referência: categoria = 100 · índice = preço do fabricante ÷ preço da categoria × 100" : "Referência: concorrente = 100 · índice = preço Friboi ÷ preço do concorrente × 100";
+  const refTxt = refCat ? "Referência: categoria = 100" : "Referência: concorrente = 100";
 
   // ---------- 6) promoção ----------
   const gPromo = div("grafico g-reg");
@@ -243,25 +243,25 @@ export function renderConcorrencia(raiz, B, est, setUI, setF) {
 
   const larga = sec => { sec.classList.add("larga"); return sec; };
   const comBotao = (sec, ...bt) => { sec.querySelector("header").append(...bt); return sec; };
-  const leitura = "Laranja = concorrente ganhou share · cinza = perdeu (p.p. vs. ano anterior) · share anterior na dica da célula";
+  const leitura = "Laranja = concorrente ganhou share · cinza = perdeu";
   const R = recorteDe(B, est.f), tag = () => rec(emCanal ? onde : R.reg, R.seg); // bloco que abre todas as regiões leva só a categoria
   const aviso = emCanal ? h("p", { class: "aviso" }, h("b", {}, `Recorte de canal: ${rotCanal}. `), "Todos os blocos mostram só esse recorte, pelo export de abertura (marca × categoria). A leitura por região não se aplica, e o link \"ver SKUs\" abre a regional inteira.") : null;
   const anoMes = `${+c.corte.slice(5) > 1 ? "jan–" : ""}${fmt.mes(c.corte).slice(0, 3)} de cada ano`;
   raiz.replaceChildren(aviso ?? "", tiles, h("div", { class: "grade2" },
     cDes,
     larga(comBotao(cartao([`Share ${rotMed} dos concorrentes (%)`, tag()], `${onde} · % da categoria`,
-      ctl(escolher("nss", "Escolher concorrentes", [[null, fabsTodos]], manS, corFab, f => setUI({ nss: alternar(manS, f, 6) }), 6), manS.length ? voltar("nss") : h("span", { class: "rot" }, "padrão: os 3 maiores em volume")),
+      ctl(escolher("nss", "Escolher concorrentes", [[null, fabsTodos]], manS, corFab, f => setUI({ nss: alternar(manS, f, 6) }), 6), manS.length ? voltar("nss") : null),
       h("div", { class: "par-graf inv2" },
         h("div", {}, h("h3", { class: "tit-graf" }, "Visão YTD", h("span", {}, `${anoMes} · no último ano, variação em p.p. vs. ano anterior`), seloPer("ytd", est.f.modo)), gYtd),
         h("div", {}, h("h3", { class: "tit-graf" }, "Visão Mensal", h("span", {}, meses.length ? `${fmt.mes(meses[0])} a ${fmt.mes(meses.at(-1))} · na dica, variação vs. mesmo mês do ano anterior` : ""), seloPer("13m")), gMes)),
       legMarcas), btMed())),
-    comBotao(cartao(["Share dos concorrentes por categoria", tag()], `${per} · share ${rotMed} (%) e var. em p.p.`, emCanal ? null : h("p", { class: "dica-abre" }, "Clique na seta da categoria para abrir por regional."), h("div", { class: "tabela-wrap alta" }, matCat), h("p", { class: "nota" }, leitura)), btMed(), btNivel()),
-    emCanal ? null : comBotao(cartao(["Share dos concorrentes por regional", rec(R.seg)], `${fmt.rotPeriodo(est.f.modo, c.meses)} · share ${rotMed} (%) e var. em p.p.`, cats.length > 1 ? h("p", { class: "dica-abre" }, "Clique na seta da regional para abrir por categoria.") : null, h("div", { class: "tabela-wrap alta" }, matReg), h("p", { class: "nota" }, leitura + ` · "${FORA}" = Brasil menos a soma das regionais`)), btMed(), btNivel()),
+    comBotao(cartao(["Share dos concorrentes por categoria", tag()], `${per} · share ${rotMed} (%) e var. em p.p.`, h("div", { class: "tabela-wrap alta" }, matCat), h("p", { class: "nota" }, leitura)), btMed(), btNivel()),
+    emCanal ? null : comBotao(cartao(["Share dos concorrentes por regional", rec(R.seg)], `${fmt.rotPeriodo(est.f.modo, c.meses)} · share ${rotMed} (%) e var. em p.p.`, h("div", { class: "tabela-wrap alta" }, matReg), h("p", { class: "nota" }, leitura + ` · "${FORA}" = Brasil menos a soma das regionais`)), btMed(), btNivel()),
     larga(comBotao(cartao(["Índice de preço por fabricante", tag()], per,
       h("p", { class: "ref-idx" }, refTxt), h("div", { class: "tabela-wrap alta" }, tabIdx),
-      h("p", { class: "nota leg-idx" }, h("i", { class: "q" }), refCat ? "fabricante mais caro por kg que a categoria" : "Friboi mais caro por kg que o concorrente", h("i", { class: "f" }), `mais barato · em cada célula: índice, preço ${refCat ? "do fabricante" : "do concorrente"} e diferença percentual · diferença em R$/kg na dica`)),
+      h("p", { class: "nota leg-idx" }, h("i", { class: "q" }), refCat ? "fabricante mais caro por kg que a categoria" : "Friboi mais caro por kg que o concorrente", h("i", { class: "f" }), "mais barato")),
       botoes({ "": "Friboi vs. concorrente", cat: "Categoria = 100" }, refCat ? "cat" : "", v => setUI({ nib: v })))),
-    larga(cartao(["Volume em promoção por fabricante (% do volume do fabricante)", rec(emCanal ? onde : R.reg, catPromo ? nome(catPromo) : R.seg)], c.temLY ? `${perVs} · ao lado, variação da participação promocional em p.p.` : fmt.rotPeriodo(est.f.modo, c.meses),
+    larga(cartao(["Volume em promoção por fabricante (% do volume do fabricante)", rec(emCanal ? onde : R.reg, catPromo ? nome(catPromo) : R.seg)], c.temLY ? perVs : fmt.rotPeriodo(est.f.modo, c.meses),
       ctl(cats.length > 1 ? [h("span", { class: "rot" }, "Categoria"), botoes({ "": "Todas", ...Object.fromEntries(cats.map(s => [s, nome(s)])) }, catPromo, v => setUI({ cpc: v }))] : null,
         escolher("nps", "Escolher fabricantes", [[null, candP]], manP, corFab, f => setUI({ nps: alternar(manP, f) })), manP.length ? voltar("nps") : null),
       h("div", { class: "mix-par empilha" }, h("div", { class: "mix-g" }, gPromo), tabPromo)))));

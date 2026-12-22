@@ -180,7 +180,7 @@ export function blocoVisaoMercado(B, c, est, ordemSeg, setUI = null) {
       h("tbody", {}, ...segs.map(s => h("tr", {}, h("th", { scope: "row" }, nomeSeg(s)), ...marcas.map((m, k) => celula(s, m, k)))),
         segs.length > 1 ? h("tr", { class: "brasil" }, h("th", { scope: "row" }, todasCats ? "Total ALP" : "Total das categorias"), ...marcas.map((m, k) => celula(null, m, k))) : null)))
       : h("p", { class: "vazio" }, "Sem venda no recorte."),
-    h("p", { class: "nota" }, "AA = mesmo período do ano anterior · “< 1 t” = volume insuficiente para ler preço · “—” = sem venda."));
+    h("p", { class: "nota" }, "“< 1 t” = volume insuficiente para ler preço · “—” = sem venda."));
 
   // els = Visão geral (representatividade e crescimento, em duas colunas iguais no desktop); pilhas = volume e valor do mercado empilhados por categoria, que ficam na aba Marketing
   return { els: [h("div", { class: "grade2 par-cresc" }, cMix, cCresc)], preco: cPreco, pilhas: h("div", { class: "grade2 par-cresc" }, cVol, cVal), desenhar() { desenhos.forEach(f => f()); } };

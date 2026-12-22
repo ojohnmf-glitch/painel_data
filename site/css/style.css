@@ -1083,3 +1083,6 @@ table.matriz.iguais { table-layout: fixed; min-width: 760px; }
 table.matriz.iguais th:first-child { width: 168px; } table.matriz.iguais th.peso { width: 78px; }
 table.matriz.iguais thead th { white-space: normal; line-height: 1.25; vertical-align: bottom; }
 @media (max-width: 700px) { table.matriz.iguais th:first-child { width: 128px; } table.matriz.iguais th.peso { width: 64px; } }
+/* ---------- Limpeza de textos (22/12/2026): linha que ficou só com o selo de período ----------
+   Os dois gráficos lado a lado de "Share acumulado e mensal" (Regionais) mantêm a mesma altura de linha, com ou sem selo, para começarem alinhados. */
+.sub.solta.so-selo { min-height: 24px; margin: 0 0 4px; display: flex; align-items: center; }

@@ -100,11 +100,11 @@ export function blocoPreco(B, f, cat, ui = {}, setUI = null) {
   const larga = sec => { sec.classList.add("larga"); return sec; };
   const comCtl = (sec, els) => { sec.querySelector("header").append(...els); return sec; };
   const grade = h("div", { class: "grade2" },
-      larga(comCtl(cartao(["Régua de preço por marca (R$/kg)", tag()], `${fmt.regiao(c.mercado)} · ${gram ? `só ${gram}` : "todas as gramaturas somadas"} · índice entre parênteses: categoria = 100`, gRegua,
-        h("p", { class: "nota" }, "Linha tracejada = preço médio da categoria (= 100). Só marcas com 1 t ou mais no período e venda no mês de corte. Passe o mouse no ponto para ver o share da marca.")), setUI ? seletorGram(grams, gram, setUI) : [])),
+      larga(comCtl(cartao(["Régua de preço por marca (R$/kg)", tag()], `${fmt.regiao(c.mercado)}${gram ? ` · só ${gram}` : ""}`, gRegua,
+        h("p", { class: "nota" }, "Linha tracejada = preço médio da categoria (= 100).")), setUI ? seletorGram(grams, gram, setUI) : [])),
       h("section", { class: "cartao bloco larga" }, h("header", {}, h("h2", {}, "Preço por região (R$/kg)", rec(nome(cat) + (gram ? ` ${gram}` : ""))), h("span", { class: "sub" }, `${fmt.rotPeriodo(f.modo, c.meses)}${LY ? ` · variações vs. ${fmt.periodo(c.mesesLY)}` : ""}`), ...selRival()),
         h("div", { class: "tabela-wrap alta" }, tabReg),
-        h("p", { class: "nota" }, `Índice = preço ${c.focoNome} ÷ preço da referência × 100; ao lado, a variação em pontos vs. ano anterior. Fundo alaranjado = ${c.focoNome} mais caro por kg; azulado = mais barato; mais forte quanto maior a distância. "< 1 t" = volume insuficiente para calcular preço.`)));
+        h("p", { class: "nota" }, `Fundo alaranjado = ${c.focoNome} mais caro por kg; azulado = mais barato.`)));
   const desenhar = () => {
     // régua em pontos (dot plot): só marcas presentes no recorte — 1 t ou mais no período e venda no mês de corte —, da mais cara para a mais barata
     const noMes = M.agregar(B, { ...G, meses: [c.corte] }, pm);

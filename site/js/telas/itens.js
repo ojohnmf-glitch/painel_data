@@ -174,10 +174,10 @@ export function renderItens(raiz, B, est, setUI, setF) {
     h("div", { class: "grade2" },
       h("section", { class: "cartao bloco larga" }, h("header", {}, h("h2", {}, `Todos os itens ${deQuem}`, tag()), h("span", { class: "sub" }, per)),
         h("div", { class: "barra-topo" }, botoes(Object.fromEntries(Object.entries(ORDENS).map(([k, v]) => [k, v[0]])), botaoAtivo, k => setUI({ ito: ORDENS[k][1], itd: ORDENS[k][2] })), busca, contagem),
-        h("p", { class: "leg-itens" }, h("span", {}, h("b", {}, "Share"), ` = volume do item ÷ volume de ${denom}.`), h("span", {}, h("b", { class: "aprox" }, "≈"), " " + TXT_APROX),
+        h("p", { class: "leg-itens" }, h("span", {}, h("b", { class: "aprox" }, "≈"), " " + TXT_APROX),
           h("span", {}, h("span", { class: "selo-novo" }, "novo"), ` = sem venda em ${perL}.`), h("span", {}, h("b", {}, "*"), " = crescimento sobre base anterior menor que 1 t.")),
         h("div", { class: "tabela-wrap longa", "data-cols": "itens v2", "data-ocultar": OCULTAS.join("|") }, tabela), // chave fixa das colunas ocultas: o título muda com a visão e com a marca
-        h("p", { class: "nota" }, "Colunas complementares (link \"Colunas\"): volume em promoção, variação da participação promocional, preço equivalente por embalagem e volume monitorado. Índice de preço: categoria do item = 100. Preço e promoção são sinais associados ao volume; qualquer causa = [hipótese a validar com comercial/supply].")),
+        null),
       cmp.el));
   cmp.desenhar();
 }
@@ -346,14 +346,14 @@ function comparador(B0, est, setUI, nomeSeg, F) {
   const el = h("section", { class: "cartao bloco larga" },
     h("header", {}, h("h2", {}, "Comparar SKUs do mercado", rec(F.canal.length ? `${fmt.regiao(c.mercado)} · ${F.rot}` : recorteDe(B0, est.f).reg, recorteDe(B0, est.f).seg)), h("span", { class: "sub" }, `${fmt.regiao(c.mercado)}${F.canal.length ? " · " + F.rot : ""} · qualquer marca · até ${MAX_CMP} SKUs${est.f.emb.length || est.f.marca.length || est.f.item.trim() ? " · não segue os filtros de marca, embalagem e item (share sobre a categoria inteira)" : ""}`)),
     fichas,
-    sel.length < 2 ? h("p", { class: "dica-abre" }, bruto === "" && sel.length ? "Sugestão inicial. Adicione ou troque os SKUs para comparar." : "Escolha dois ou três SKUs para comparar.") : bruto === "" ? h("p", { class: "dica-abre" }, "Sugestão inicial: o maior SKU de Friboi e o maior concorrente da mesma categoria. Troque ou adicione outro.") : null,
+    sel.length < 2 ? h("p", { class: "dica-abre" }, bruto === "" && sel.length ? "Sugestão inicial. Adicione ou troque os SKUs para comparar." : "Escolha dois ou três SKUs para comparar.") : null,
     alerta,
     sel.length ? h("div", { class: "tabela-wrap alta" }, tabela) : null,
     sel.length ? h("p", { class: "nota" }, h("b", { class: "aprox" }, "≈"), " " + TXT_APROX + " Preço por embalagem = R$/kg × gramatura (equivalente, não é preço de etiqueta).") : null,
     difEl,
-    sel.length ? h("div", { class: "controles solta cmp-met" }, h("span", { class: "rot" }, `Mês a mês · ${janela13(B, c.corte).length} meses`), seloPer("13m"), botoes(MET_CMP, met, x => setUI({ cmm: x }))) : null,
+    sel.length ? h("div", { class: "controles solta cmp-met" }, seloPer("13m"), botoes(MET_CMP, met, x => setUI({ cmm: x }))) : null,
     sel.length ? g : null,
-    sel.length ? h("p", { class: "nota" }, "Clique no nome de um produto na legenda para ocultar ou mostrar a linha; \"ver em tabela\" traz os valores exatos.") : null);
+    null);
   const desenhar = () => {
     if (!sel.length) return;
     const meses = janela13(B, c.corte), ext = met === "cresc" ? [...new Set(meses.flatMap(p => [p, M.anoAnt(p)]))] : meses, G13 = { ...Gm, meses: ext };

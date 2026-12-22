@@ -78,8 +78,7 @@ export function cartaoMatriz(B, c, est, setUI, setF, sel) {
   return h("section", { class: "cartao bloco" },
     h("header", {}, h("h2", {}, titulo, rec(recorteDe(B, est.f).seg)), h("span", { class: "sub" }, `${per} vs. ${perLY}`), // todas as regiões: só a categoria
       botoes({ share: LEITURAS.share, preco: "Var. preço (%)" }, leitura, v => setUI({ mx: v }))),
-    legenda, h("div", { class: "tabela-wrap alta" }, matriz),
-    h("p", { class: "nota" }, "Clique numa célula para abrir os itens."));
+    legenda, h("div", { class: "tabela-wrap alta" }, matriz));
 }
 
 
@@ -159,10 +158,9 @@ function cartaoAbertura(B, c, est, sel, marcasSel, nomeSel, setUI) {
     h("header", {}, h("h2", {}, `Desempenho por canal e área — ${nomeSel}`, rec(fmt.regiao(sel), recorteDe(B, est.f).seg)), h("span", { class: "sub" }, `${per}${c.temLY ? ` vs. ${perLY}` : ""}`),
       botoes(Object.fromEntries(grupos.map(x => [x.g, x.g === "canal" || /autosservi/i.test(x.rotG) ? x.rotG : `${x.rotG} (autosserviço)`])), g, v => setUI({ rab: v, rao: "peso", rad: "d" }))),
     h("p", { class: "selo-as" + (soAS ? " so-as" : "") }, soAS ? h("b", {}, "Só autosserviço: ") : h("b", {}, "Mercado inteiro da regional: "),
-      soAS ? `esta abertura (${atual.rotG.replace(/\s*\(autosservi[^)]*\)/i, "").toLowerCase()}) existe apenas para o autosserviço e não inclui o atacarejo (C&C). ` : "autosserviço + atacarejo (C&C). As aberturas de formato de loja, UF ou área e região metropolitana existem só para o autosserviço. ",
-      "Clique no título de uma coluna para ordenar."),
+      soAS ? `esta abertura (${atual.rotG.replace(/\s*\(autosservi[^)]*\)/i, "").toLowerCase()}) existe apenas para o autosserviço e não inclui o atacarejo (C&C).` : "autosserviço + atacarejo (C&C). As aberturas de formato de loja, UF ou área e região metropolitana existem só para o autosserviço."),
     wrap,
-    h("p", { class: "nota" }, soAS ? notaAS() + " " : "", "Índice de preço = preço de ", nomeSel, " ÷ preço de todas as marcas no mesmo recorte × 100. Vendas e variação em toneladas ficam no link “Colunas”."));
+    soAS ? h("p", { class: "nota" }, notaAS()) : null);
 }
 
 export function renderRegional(raiz, B, est, setUI, setF) {
@@ -285,8 +283,8 @@ export function renderRegional(raiz, B, est, setUI, setF) {
       temBR ? marcarCx(`Referência: share de ${nomeSel} no ${rotBR}`, refBR, v => setUI({ rsb: v ? "1" : "" })) : null),
     qShare.visao ? h("div", { class: "sub solta" }, `Mostrando ${qShare.visao === "m" ? "a seleção" : qShare.visao === "f" ? "só Friboi" : "só concorrentes"} · share sempre sobre a categoria inteira (as barras não somam 100%)`) : null,
     h("div", { class: "par-graf inv" },
-      h("div", {}, h("div", { class: "sub solta" }, `Acumulado: ${fmt.periodo([`${ano}-01`, c.corte].slice(nMesYtd === 1 ? 1 : 0))} e o mesmo intervalo do ano anterior`, seloPer("ytd", est.f.modo)), gShareYtd, notaBR),
-      h("div", {}, h("div", { class: "sub solta" }, `Mês a mês: ${janela} (${meses.length} meses) · share ${shM === "val" ? "valor" : "volume"}`, seloPer("13m")), gShare)));
+      h("div", {}, h("div", { class: "sub solta so-selo" }, seloPer("ytd", est.f.modo)), gShareYtd, notaBR),
+      h("div", {}, h("div", { class: "sub solta so-selo" }, seloPer("13m")), gShare)));
 
   // ---------- 3) desempenho por canal e área ----------
   const abert = cartaoAbertura(B, c, est, sel, Gs.marcas, nomeSel, setUI);
@@ -316,8 +314,7 @@ export function renderRegional(raiz, B, est, setUI, setF) {
       () => setF({ aba: "categorias", de: "regional", mercado: sel, ui: { cat: s } }));
     })));
   const cCats = h("section", { class: "cartao bloco" }, h("header", {}, h("h2", {}, `Categorias da regional — ${nomeSel}`, tag()), h("span", { class: "sub" }, `${per} vs. ${perLY}`)),
-    h("div", { class: "tabela-wrap", "data-cols": "Categorias da regional", "data-ocultar": "Volume vendido (t)|Var. preço" }, tabCat),
-    h("p", { class: "nota" }, `Clique na categoria para abrir a aba Categorias em ${nReg}. Peso = volume da categoria (todas as marcas) sobre o total das categorias ${emCanal ? "no recorte" : "na regional"}. Índice = preço de ${nomeSel} ÷ preço da categoria × 100. Volume em promoção = parte do volume de ${nomeSel} vendida em promoção. Volume vendido (t) e Var. preço ficam no link “Colunas”.`));
+    h("div", { class: "tabela-wrap", "data-cols": "Categorias da regional", "data-ocultar": "Volume vendido (t)|Var. preço" }, tabCat));
 
   // marcas: próprias e concorrentes em blocos separados; clique escolhe a marca que os gráficos e as outras tabelas passam a mostrar
   const pk1 = M.precoKg(k1);
@@ -347,9 +344,8 @@ export function renderRegional(raiz, B, est, setUI, setF) {
   const grupoOp = ms => Object.fromEntries(ms.map(m => [m, m]));
   const marcasOp = { "": `${c.focoNome} (total)`, ...(proprias.length ? { "Marcas próprias (Friboi)": grupoOp(proprias) } : {}), ...(rivaisTab.length ? { "Marcas concorrentes": grupoOp(rivaisTab) } : {}) };
   const cMarcas = h("section", { class: "cartao bloco" }, h("header", {}, h("h2", {}, "Marcas da regional", tag()), h("span", { class: "sub" }, `${per} vs. ${perLY}`)),
-    h("div", { class: "controles solta" }, h("span", { class: "rot" }, "Página mostrando"), seletor(marcasOp, marca, v => setUI({ rmarca: v }), "Marca"), h("span", { class: "rot" }, "· clique na marca para os cards, gráficos e tabelas mostrarem só ela")),
-    h("div", { class: "tabela-wrap alta", "data-cols": "Marcas da regional", "data-ocultar": "Volume vendido (t)|Var. share valor" }, tabMarca),
-    h("p", { class: "nota" }, `Índice = preço da marca ÷ preço de todas as marcas ${emCanal ? "no recorte" : "na regional"} × 100${cats.length > 1 ? " (com várias categorias somadas, reflete também o mix de categorias)" : ""}. Var. preço em cor neutra: alta de preço, por si só, não é melhora de desempenho.`));
+    h("div", { class: "controles solta" }, h("span", { class: "rot" }, "Página mostrando"), seletor(marcasOp, marca, v => setUI({ rmarca: v }), "Marca")),
+    h("div", { class: "tabela-wrap alta", "data-cols": "Marcas da regional", "data-ocultar": "Volume vendido (t)|Var. share valor" }, tabMarca));
 
   // ---------- 5) evolução do mercado e das categorias ----------
   const evM = ui.rev === "val" ? "val" : "kg", evCresc = ui.rem === "c";
@@ -387,7 +383,7 @@ export function renderRegional(raiz, B, est, setUI, setF) {
       h("span", { class: "rot" }, "Categoria"), seletor({ "": catsPr.length > 1 ? "Todas as do filtro" : nome(catsPr[0] ?? ""), ...(catsPr.length > 1 ? Object.fromEntries(catsPr.map(s => [s, nome(s)])) : {}) }, prCat, v => setUI({ rpc: v, rpe: "" }), "Categoria do gráfico de preço"),
       emCanal ? h("span", { class: "rot" }, "· gramatura não se aplica ao recorte de canal") : [h("span", { class: "rot" }, "Gramatura"), seletor({ "": "Todas", ...Object.fromEntries(embs.map(e => [e, e])) }, prEmb, v => setUI({ rpe: v }), "Gramatura do gráfico de preço")]),
     mistura ? h("p", { class: "aviso alerta-mix" }, h("b", {}, "Atenção: "), mistura) : null,
-    h("div", { class: "sub solta" }, `${janela} (${meses.length} meses) · ${prIx ? "preço de cada um ÷ preço da categoria (todas as marcas) no mesmo recorte × 100" : "valor ÷ volume do recorte; linha tracejada = categoria (todas as marcas)"} · mês com menos de 1 t fica em branco`), gPreco, notaPreco);
+    gPreco, notaPreco);
 
   // ---------- 7) distribuição por marca, uma categoria por vez (DN e DP nunca se somam entre marcas nem entre categorias) ----------
   const rivais = [...todas].filter(([m, a]) => !fabsFoco.has(B.marcaFab.get(m)) && a.kg >= 1000).sort((x, y) => y[1].kg - x[1].kg).slice(0, 3).map(x => x[0]);
@@ -421,22 +417,21 @@ export function renderRegional(raiz, B, est, setUI, setF) {
     catsDist.length ? h("div", { class: "controles solta quem" }, h("span", { class: "rot" }, "Categoria"), botoes(Object.fromEntries(catsDist.map(s => [s, nome(s)])), catD, v => setUI({ rdc: v })),
       escolher("rds", "Escolher marcas", [["Marcas próprias (Friboi)", candDist.filter(m => proprias.includes(m))], ["Marcas concorrentes", candDist.filter(m => !proprias.includes(m))]], manualDist, corMarca, m => setUI({ rds: alternar(manualDist, m) })),
       manualDist.length ? (() => { const b = h("button", { type: "button", class: "link-limpar" }, "voltar ao padrão"); b.addEventListener("click", () => setUI({ rds: "" })); return b; })() : null) : null,
-    h("div", { class: "sub solta" }, `A categoria e as marcas escolhidas aqui valem para a tabela e para os dois gráficos abaixo. Distribuição é sempre a do mês (não se acumula): a tabela compara ${fmt.mes(mesD)} com ${fmt.mes(mesD0)}.`),
     catD ? h("div", { class: "tabela-wrap", "data-cols": "Distribuição resumo" }, tabDist) : h("p", { class: "vazio" }, "Sem distribuição por marca neste recorte."),
-    h("p", { class: "nota" }, `Canal: a base só traz DN e DP por marca para a regional inteira${emCanal ? ` — o recorte ${rotCanal} não se aplica a este bloco` : "; não há leitura por canal"}. Embalagem e Item também não se aplicam (DN e DP não se somam entre itens).`),
+    // só aparece quando há filtro que este bloco não segue (canal, embalagem ou item)
+    emCanal || est.f.emb.length || est.f.item.trim() ? h("p", { class: "nota" }, `DN e DP existem por marca para a regional inteira: ${[emCanal ? `o recorte ${rotCanal}` : null, est.f.emb.length ? "a embalagem" : null, est.f.item.trim() ? "o item" : null].filter(Boolean).join(", ")} do filtro não se aplica a este bloco.`) : null,
     semDist ? h("p", { class: "nota" }, semDist) : null, notaExc ? h("p", { class: "nota" }, notaExc) : null);
   const dist = [["dn", "Distribuição numérica (DN) por marca", "DN — Em quantas lojas estamos presentes?", "% das lojas que têm a marca"],
     ["dp", "Distribuição ponderada (DP) por marca", "DP — Qual é o peso das lojas em que estamos presentes nas vendas da categoria?", "% das vendas da categoria feitas pelas lojas que têm a marca"]].map(([k, tit, pergunta, def]) => {
     const g = div("grafico g-reg");
     const el = h("section", { class: "cartao bloco" }, h("header", {}, h("h2", {}, tit, rec(nReg, catD ? nome(catD) : R.seg), seloPer("13m"))),
-      h("p", { class: "pergunta" }, pergunta),
-      h("div", { class: "sub solta" }, `${def} · ${janela} (${meses.length} meses) · mês de corte: ${fmt.mes(mesD)}`), g);
+      h("p", { class: "pergunta", title: def }, pergunta), g);
     return { k, g, el };
   });
 
   // ---------- página ----------
   const aviso = emCanal ? h("p", { class: "aviso" }, h("b", {}, `Recorte de canal: ${rotCanal}. `), "Cards, share, tabelas, evolução do mercado e preço mostram só esse recorte. Distribuição (DN/DP) e a aba Itens continuam na regional inteira; Embalagem e Item não se aplicam aqui.") : null;
-  raiz.replaceChildren(aviso ?? "", cabFaixa(`${nomeSel} / ${nSel}`, rec(R.seg), `${per} vs. ${perLY} · NielsenIQ`), tiles,
+  raiz.replaceChildren(aviso ?? "", cabFaixa(`${nomeSel} / ${nSel}`, rec(R.seg), `${per} vs. ${perLY}`), tiles,
     h("div", { class: "grade2" }, h("div", { class: "larga" }, cShare), abert ? h("div", { class: "larga" }, abert) : null,
       h("div", { class: "larga" }, cCats), h("div", { class: "larga" }, cMarcas), h("div", { class: "larga" }, cEvo), h("div", { class: "larga" }, cPreco),
       h("div", { class: "larga" }, cDistRes), ...dist.map(d => d.el)),
@@ -453,7 +448,7 @@ export function renderRegional(raiz, B, est, setUI, setF) {
     const abs = new Map(brutas.map(s => [s.nome, s]));
     if (evCresc) {
       const semLY = meses.filter(p => !temP(M.anoAnt(p))).length;
-      subEvo.textContent = `${nSel} · todas as marcas · ${evM === "val" ? "valor" : "volume"} de cada mês contra o mesmo mês do ano anterior (%) · ${janela}${semLY ? ` · ${semLY} ${semLY === 1 ? "mês" : "meses"} sem base do ano anterior` : ""} · passe o mouse para ver ${evM === "val" ? "os valores em R$" : "as toneladas"}`;
+      subEvo.textContent = `${evM === "val" ? "Valor" : "Volume"} vs. mesmo mês do ano anterior (%)${semLY ? ` · ${semLY} ${semLY === 1 ? "mês" : "meses"} sem base do ano anterior` : ""}`;
       const series = brutas.map(s => ({ ...s, dados: meses.map(p => (temP(M.anoAnt(p)) ? M.varP(s.v(p), s.v0(p)) : null)) }));
       const dica = ps => `<b>${ps[0]?.axisValueLabel ?? ""}</b>` + ps.map(p => { const s = abs.get(p.seriesName), m = meses[p.dataIndex];
         return `<br>${p.marker}${p.seriesName}: <b>${p.value == null ? "—" : fmt.varPct(p.value)}</b> · ${fmt.medida(evM, s.v(m))} (era ${fmt.medida(evM, s.v0(m))})`; }).join("");
@@ -464,7 +459,7 @@ export function renderRegional(raiz, B, est, setUI, setF) {
       const [esc, un, casas] = evM === "val" ? (pico >= 2e6 ? [1e6, "R$ mi", 1] : [1e3, "R$ mil", 0]) : (pico >= 100000 ? [1000, "t", 1] : pico >= 1000 ? [1000, "t", 1] : [1, "kg", 0]);
       // casas pela grandeza de cada ponto, como no resto do painel: 1 casa abaixo de 100 t (categoria pequena não vira "0 t")
       const fEvo = v => (un === "t" ? fmt.num(v, fmt.casasT(v)) : un === "R$ mi" && v > 0 && v < 0.1 ? fmt.num(v, 2) : fmt.num(v, casas));
-      subEvo.textContent = `${nSel} · todas as marcas · vendas no varejo monitorado (NielsenIQ), ${un} por mês · ${janela}`;
+      subEvo.textContent = `${un} por mês`;
       linhas(gEvo, xs, comDestaque(brutas.map(s => ({ ...s, dados: meses.map(p => s.v(p) / esc) })), n => n === "Mercado total"), fEvo, { un: evM === "val" ? un.replace("R$", "") : " " + un, zero: true, rotulosDe: s => s.rotulos });
     }
   }
