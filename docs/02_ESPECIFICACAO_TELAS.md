@@ -1177,3 +1177,5 @@ Os valores de referência do teste de regressão não ficam neste documento nem 
 - **Regionais: evolução do mercado e do preço lado a lado só em tela larga (22/12/2026, a pedido do John)**: a partir de 1600 px de largura útil, "Evolução do mercado e das categorias" e
   "Evolução do preço médio (R$/kg)" dividem a linha em duas colunas iguais, com a mesma altura de cartão (classe `meia-tela` no bloco). Abaixo de 1600 px continuam um embaixo do outro:
   em meia largura de notebook os controles do preço quebram em várias linhas e os rótulos mês a mês se sobrepõem. Conferido em 1920, 1600, 1599 e 1366.
+- **Visão geral, indicadores (22/12/2026, a pedido do John)**: os cards de share em volume, share em valor e índice de preço mostram só o número e a variação; o valor do ano anterior
+  saiu do card e continua na dica. O texto complementar fica só em "Preço médio" (valor do ano anterior) e em "Variação de volume" (mercado e concorrência). As outras abas não mudaram.

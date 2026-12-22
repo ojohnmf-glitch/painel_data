@@ -144,7 +144,7 @@ export function caixasShare(B, c, ordemSeg, modo, setF) {
 
   const share = (rot, campo) => {
     const s1 = sh(f1, k1, campo), s0 = sh(f0, k0, campo), d = dif(s1, s0);
-    return celKpi({ rot, num: fmt.pct(s1), delta: d == null ? SEM : fmt.ppt(d), cls: fmt.classeVar(d), antes: s0 == null ? null : `${fmt.pct(s0)} em ${ant}`,
+    return celKpi({ rot, num: fmt.pct(s1), delta: d == null ? SEM : fmt.ppt(d), cls: fmt.classeVar(d), // o valor do ano anterior saiu do card em 22/12/2026 (a pedido do John); continua na dica
       title: `${rot}: participação na categoria (todas as marcas) no recorte. ${per}${s0 == null ? "" : ` · era ${fmt.pct(s0)} em ${perLY}`}.` });
   };
   // variação de volume contra o mesmo período do ano anterior: foco no número grande; mercado (categorias do recorte) e concorrência (mercado menos o foco) embaixo
@@ -162,8 +162,8 @@ export function caixasShare(B, c, ordemSeg, modo, setF) {
     delta: !c.temLY ? SEM : dp == null ? null : fmt.varPct(dp), cls: "neutro", antes: p0 == null ? null : `R$ ${fmt.num(p0, 2)} em ${ant}`,
     title: `Preço médio de ${c.focoNome} = valor ÷ volume (R$/kg) no recorte. Em branco com menos de 1 t. Variação em cor neutra: alta de preço, por si só, não é melhora de desempenho.` });
   const i1 = M.indice(p1, M.precoKg(k1)), i0 = p0 != null && k0 ? M.indice(p0, M.precoKg(k0)) : null, di = dif(i1, i0);
-  const indice = celKpi({ rot: `Índice de preço ${de}`, num: i1 == null ? "—" : fmt.num(i1, 0), un: "Mercado = 100", delta: di == null ? null : fmt.pts(di), cls: "neutro", antes: i0 == null ? null : `${fmt.num(i0, 0)} em ${ant}`,
-    title: `Preço de ${c.focoNome} ÷ preço do mercado (todas as marcas do recorte) × 100. Acima de 100 = mais caro por kg que a média do mercado. Com várias categorias somadas, o índice também reflete o mix de categorias.` });
+  const indice = celKpi({ rot: `Índice de preço ${de}`, num: i1 == null ? "—" : fmt.num(i1, 0), un: "Mercado = 100", delta: di == null ? null : fmt.pts(di), cls: "neutro",
+    title: `${i0 == null ? "" : `Era ${fmt.num(i0, 0)} em ${ant}. `}Preço de ${c.focoNome} ÷ preço do mercado (todas as marcas do recorte) × 100. Acima de 100 = mais caro por kg que a média do mercado. Com várias categorias somadas, o índice também reflete o mix de categorias.` });
 
   // share dentro de cada categoria
   const porSeg = (r, i) => B.dims.seg[B.itemSeg[i]];
