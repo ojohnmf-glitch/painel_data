@@ -42,7 +42,7 @@
     // que antes rodava ANTES de abrir e podia segurar a tela, agora roda DEPOIS, em segundo plano. Este bloco é a rede de segurança: mostra em que
     // passo a abertura está, e avisa com o detalhe técnico se ela parar. Escrito sem recursos novos da linguagem, para rodar em navegador antigo.
     (function () {
-      var VERSAO = "22/12-j", mostrou = false, etapas = [], erros = [], t0 = Date.now(), atual = "lendo a página", tratando = false, MARCA = "painel.recarga", MARCA_V = "painel.versao";
+      var VERSAO = "22/12-k", mostrou = false, etapas = [], erros = [], t0 = Date.now(), atual = "lendo a página", tratando = false, MARCA = "painel.recarga", MARCA_V = "painel.versao";
       function seg() { return Math.round((Date.now() - t0) / 1000); }
       // passo em que a abertura está, em letra pequena embaixo de "Carregando…" (abertura normal passa por eles em menos de 1 s).
       // Fica à vista desde o início de propósito: se o navegador travar num passo, é esse o texto que permanece na tela.

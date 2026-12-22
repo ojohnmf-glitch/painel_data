@@ -113,9 +113,9 @@ function select(id, rotulo, opcoes, valor, aoMudar) {
   const s = el("select", { id }, ...opcoes.map(([v, t, fora]) => el("option", { value: v, disabled: fora ? "" : null }, t)));
   s.value = valor;
   // a caixa tem a largura do valor escolhido (o navegador usaria a da opção mais longa); no celular o estilo ignora e usa a linha inteira
-  const medir = () => { const cx = (medir.c ??= document.createElement("canvas").getContext("2d")); const aperto = window.innerWidth <= 1600; cx.font = `700 ${aperto ? 13.5 : 14.5}px ${getComputedStyle(document.body).fontFamily}`;
-    // folga = recuo à esquerda (que a lista de opções do navegador repete, afastando os nomes da borda) + espaço da seta
-    s.style.setProperty("--larg", Math.ceil(cx.measureText(s.selectedOptions[0]?.textContent ?? "").width) + (aperto ? 35 : 46) + "px"); };
+  const medir = () => { const cx = (medir.c ??= document.createElement("canvas").getContext("2d")); const w = window.innerWidth, [fonte, folga] = w <= 1440 ? [13, 32] : w <= 1760 ? [13.5, 36] : [14.5, 46]; cx.font = `700 ${fonte}px ${getComputedStyle(document.body).fontFamily}`;
+    // folga = recuo à esquerda (que a lista de opções do navegador repete, afastando os nomes da borda) + espaço da seta; os três degraus seguem os do estilo (1440 e 1760 px)
+    s.style.setProperty("--larg", Math.ceil(cx.measureText(s.selectedOptions[0]?.textContent ?? "").width) + folga + "px"); };
   medir();
   s.addEventListener("medir", medir);
   s.addEventListener("change", () => { medir(); aoMudar(s.value); });

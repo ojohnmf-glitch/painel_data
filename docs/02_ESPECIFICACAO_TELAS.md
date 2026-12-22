@@ -1134,3 +1134,8 @@ Os valores de referência do teste de regressão não ficam neste documento nem 
   (Segoe UI no Windows, a do aparelho no celular) com algarismos tabulares, para os dígitos ficarem em coluna. Títulos de coluna e células de texto (classe `txt`, nome de marca, links "ver SKUs")
   seguem em DM Sans, assim como indicadores, cartões e gráficos. Regra única no fim de `site/css/style.css` (`--fonte-num`). Conferido em todas as abas: toda célula numérica com dígitos de mesma largura.
 - **Cartões de categoria da Visão geral: degradê mais suave (22/12/2026, a pedido do John)**: o fundo passa a ir entre dois tons vizinhos de bege-claro (F7F5F1 → F2EFE9), sem o salto do branco para o bege; borda um tom mais clara. Só cor: conteúdo e clique não mudam.
+- **Barra de filtros em pílulas azul-claras (22/12/2026, 3ª rodada, imagem enviada pelo John)**: cada campo da faixa branca virou uma pílula azul-clara com contorno fino
+  (rótulo cinza, valor em azul-escuro e negrito, seta azul); "Mais filtros" em azul e negrito, "Limpar filtros" em cinza e Exportar em pílula azul à direita. Substitui os campos sem caixa separados por fio.
+  Filtro fora do padrão: contorno azul e fundo um tom acima. No celular, os campos atrás do botão "Filtros" usam as mesmas pílulas.
+  Três degraus de folga para a linha caber inteira: até 1440 px (notebook 1366), até 1760 px (inclui 1920 com zoom de 125%) e acima disso; os mesmos degraus valem na medição dos campos em `site/js/app.js`.
+  Medido em 1366, 1536, 1601 e 1920: uma linha só em todas as abas, inclusive com o filtro Canal; em 1366, com nomes longos em vários campos ao mesmo tempo, o Exportar desce para a linha de baixo.

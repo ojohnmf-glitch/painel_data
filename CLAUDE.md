@@ -99,9 +99,10 @@ referencias/        imagem do Power BI e prints do check
 - Cabeçalho e filtros (21/12/2026, layout enviado pelo John; substitui as duas rodadas de 15/12/2026 acima): uma faixa só em degradê azul → marinho (2B68DC → 17266F) com logotipo, título e as abas
   na mesma linha (sem caixa alta, ativa com sublinhado branco) e "Sair" em texto; filtros em caixas brancas numa linha (rótulo cinza, valor em negrito), com a **Regional como primeiro campo**
   (não há mais faixa de botões de regionais), "Mais filtros", "Limpar" (só quando há filtro) e "Exportar" em azul (1F5FD6) à direita. Indicadores sem a primeira célula escura: o primeiro número vai em azul.
-- Cabeçalho e filtros (22/12/2026, duas rodadas no dia, layout enviado pelo John; substitui o de 21/12/2026 acima): faixa em degradê com logotipo, título, as abas no centro dentro de um
-  **grupo translúcido** (ativa em pílula branca com texto azul 1D4FC4) e Sair à direita; embaixo, **faixa branca de filtros**: campos sem caixa separados por um fio (rótulo cinza, valor em negrito),
-  "Mais filtros", "Limpar filtros" e **Exportar em pílula azul à direita**; filtro fora do padrão = fundo azul-claro. O recuo do campo fica no próprio `select` (a lista do navegador repete o recuo).
+- Cabeçalho e filtros (22/12/2026, três rodadas no dia, layout enviado pelo John; substitui o de 21/12/2026 acima): faixa em degradê com logotipo, título, as abas no centro dentro de um
+  **grupo translúcido** (ativa em pílula branca com texto azul 1D4FC4) e Sair à direita; embaixo, **faixa branca de filtros** com cada campo em **pílula azul-clara** (EEF3FC, contorno D3DEF2;
+  rótulo cinza, valor em azul-escuro 1B3F94 e negrito), "Mais filtros" em azul, "Limpar filtros" em cinza e **Exportar em pílula azul à direita**; filtro fora do padrão = contorno azul e fundo um tom acima.
+  O recuo do campo fica no próprio `select` (a lista do navegador repete o recuo). Degraus de folga da linha em 1440 e 1760 px, iguais no estilo e na medição dos campos (`site/js/app.js`).
   O período em leitura ("Jan–nov 2026 vs. jan–nov 2025") **não fica no cabeçalho: vai no rodapé**, antes da fonte.
   Na Visão geral não há linha de título acima dos indicadores: o foco vai no rótulo ("Share em volume da Friboi") e, embaixo, um cartão por categoria ("Share Friboi Vol." + nome à esquerda, share e variação à direita, seta que abre a categoria).
   Ícones do cabeçalho são traços simples desenhados no próprio CSS (nada baixado). Estilo no último bloco de `site/css/style.css`; detalhes no doc 02.
