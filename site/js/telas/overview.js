@@ -1,5 +1,5 @@
 // Aba inicial — Visão geral (doc 02 §1): cinco indicadores do foco, share por categoria, representatividade e crescimento das categorias,
-// share por fabricante e por marca, matriz região × categoria e preço ponderado por categoria × marca. O "Detalhado" foi para a aba Marketing (22/12/2026).
+// share por fabricante e por marca, matriz região × categoria e preço médio por categoria × marca. O "Detalhado" foi para a aba Marketing (22/12/2026).
 import * as M from "../metricas.js";
 import { h } from "../ui.js";
 import { blocoShare, caixasShare } from "./shareTopo.js";

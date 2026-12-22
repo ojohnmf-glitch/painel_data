@@ -167,7 +167,7 @@ export function renderMarketing(raiz, B, est, setUI) {
       h("td", {}, a1 === t1 ? "—" : reais(dif(p, pc), true)), h("td", {}, ix == null ? "—" : fmt.num(ix, 0)), h("td", {}, m === rival ? "—" : reais(dif(p, pr), true)), h("td", {}, m === rival ? "—" : n1(M.indice(p, pr), 0)));
   };
   const tabGap = h("table", { class: "det simples resumo maior" },
-    cab(["Marca", "Preço (R$/kg)", "Var. vs. ano anterior", ["Gap vs. categoria (R$/kg)", "Preço da marca menos o preço ponderado da categoria"], "Índice (categoria = 100)",
+    cab(["Marca", "Preço (R$/kg)", "Var. vs. ano anterior", ["Gap vs. categoria (R$/kg)", "Preço da marca menos o preço médio da categoria"], "Índice (categoria = 100)",
       rival ? [`Gap vs. ${rival} (R$/kg)`, "Preço da marca menos o preço do maior concorrente no recorte"] : "Gap vs. concorrente", rival ? `Índice (${rival} = 100)` : "Índice"]),
     h("tbody", {}, c.focoMarcas.size > 1 ? linhaGap(`${c.focoNome} (total)`, f1, f0, "total") : null,
       ...marcas.map(m => linhaGap(m, m1.get(m), m0.get(m), null, m)), linhaGap(`${nome(cat)} (categoria)`, t1, t0, "total")));

@@ -62,12 +62,12 @@ export function blocoPreco(B, f, cat, ui = {}, setUI = null) {
   const SEM = "sem base do ano anterior";
 
   const cxPreco = (rot, p, p0, extra) => celKpi({ rot, num: reais(p), un: p == null ? "menos de 1 t" : "/kg", delta: !LY ? SEM : p == null || p0 == null ? null : fmt.varPct(M.varP(p, p0)), cls: "neutro",
-    antes: p0 == null ? null : `${reais(p0)} em ${ant}`, extra, title: "Preço ponderado = valor ÷ volume (R$/kg) no recorte. Sem leitura com menos de 1 t." });
+    antes: p0 == null ? null : `${reais(p0)} em ${ant}`, extra, title: "Preço médio = valor ÷ volume (R$/kg) no recorte. Sem leitura com menos de 1 t." });
   const cxIdx = (rot, base, i, i0, a, b, semTxt) => celKpi({ rot, num: i == null ? "—" : fmt.num(i, 0), un: base, delta: pts(dif(i, i0)), cls: "neutro", antes: i0 == null ? null : `${fmt.num(i0, 0)} em ${ant}`,
     extra: i == null ? semTxt : ["Diferença: ", ...difs(a, b)], title: "Índice de preço = (preço do foco ÷ preço da referência) × 100. Diferença absoluta = preço do foco − preço da referência; diferença percentual = (preço do foco ÷ preço da referência − 1) × 100." });
   const tiles = h("div", { class: "tiles sem-destaque kpis-preco" },
-    cxPreco(`Preço ponderado ${deFoco(c.focoNome)}`, pf, pf0, null),
-    cxPreco("Preço ponderado da categoria", pc, pc0, `${nome(cat)} · todas as marcas`),
+    cxPreco(`Preço médio ${deFoco(c.focoNome)}`, pf, pf0, null),
+    cxPreco("Preço médio da categoria", pc, pc0, `${nome(cat)} · todas as marcas`),
     cxIdx(`Índice ${deFoco(c.focoNome)} vs. categoria`, "Categoria = 100", iCat, iCat0, pf, pc, "menos de 1 t no recorte"),
     cxIdx(rival ? `Índice ${deFoco(c.focoNome)} vs. ${cap(rival)}` : "Índice vs. concorrente", rival ? `${cap(rival)} = 100` : "", iRiv, iRiv0, pf, pr,
       !rival ? "sem concorrente com 1 t ou mais" : `${rival}: ${reais(pr)}/kg${pf == null ? ` · ${c.focoNome} com menos de 1 t` : ""}`));
@@ -101,7 +101,7 @@ export function blocoPreco(B, f, cat, ui = {}, setUI = null) {
   const comCtl = (sec, els) => { sec.querySelector("header").append(...els); return sec; };
   const grade = h("div", { class: "grade2" },
       larga(comCtl(cartao(["Régua de preço por marca (R$/kg)", tag()], `${fmt.regiao(c.mercado)} · ${gram ? `só ${gram}` : "todas as gramaturas somadas"} · índice entre parênteses: categoria = 100`, gRegua,
-        h("p", { class: "nota" }, "Linha tracejada = preço ponderado da categoria (= 100). Só marcas com 1 t ou mais no período e venda no mês de corte. Passe o mouse no ponto para ver o share da marca.")), setUI ? seletorGram(grams, gram, setUI) : [])),
+        h("p", { class: "nota" }, "Linha tracejada = preço médio da categoria (= 100). Só marcas com 1 t ou mais no período e venda no mês de corte. Passe o mouse no ponto para ver o share da marca.")), setUI ? seletorGram(grams, gram, setUI) : [])),
       h("section", { class: "cartao bloco larga" }, h("header", {}, h("h2", {}, "Preço por região (R$/kg)", rec(nome(cat) + (gram ? ` ${gram}` : ""))), h("span", { class: "sub" }, `${fmt.rotPeriodo(f.modo, c.meses)}${LY ? ` · variações vs. ${fmt.periodo(c.mesesLY)}` : ""}`), ...selRival()),
         h("div", { class: "tabela-wrap alta" }, tabReg),
         h("p", { class: "nota" }, `Índice = preço ${c.focoNome} ÷ preço da referência × 100; ao lado, a variação em pontos vs. ano anterior. Fundo alaranjado = ${c.focoNome} mais caro por kg; azulado = mais barato; mais forte quanto maior a distância. "< 1 t" = volume insuficiente para calcular preço.`)));

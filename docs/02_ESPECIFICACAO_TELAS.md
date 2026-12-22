@@ -1151,3 +1151,6 @@ Os valores de referência do teste de regressão não ficam neste documento nem 
   ("Share Valor" quando o filtro está em valor; antes "Share volume <foco> e variação em p.p. | Região × Categoria"). Na leitura de preço: "Mapa regional: onde o preço da <foco> sobe ou cai | Variação do preço <foco> (R$/kg)".
   As colunas de categoria e o Total têm a mesma largura (classe `iguais` em `table.matriz`): Região e Peso com largura fixa, o resto divide o espaço por igual e o nome comprido quebra em duas linhas.
   No celular a tabela mantém largura mínima e rola de lado, com a região fixa. Números e clique não mudam.
+- **"Preço médio" no lugar de "Preço ponderado" (22/12/2026, a pedido do John)**: trocado em todas as abas, nos rótulos de indicador, títulos de cartão e de gráfico, cabeçalhos de tabela,
+  notas e dicas (e, por consequência, no "ver em tabela" e na exportação). As menções a "Preço ponderado" nos itens acima deste documento valem como "Preço médio".
+  O cálculo é o mesmo: valor ÷ volume do recorte, nunca média de preços; a dica do indicador continua mostrando a fórmula. "Distribuição ponderada" (DP), termo da NIQ, não mudou.

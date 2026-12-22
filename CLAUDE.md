@@ -109,8 +109,10 @@ referencias/        imagem do Power BI e prints do check
 - Fonte (22/12/2026, a pedido do John): **DM Sans** em todo o painel, arquivo em `site/vendor/dm-sans-latin.woff2` (sem CDN, licença OFL ao lado), `font-display: swap` — a página nunca espera pela fonte.
   A DM Sans não tem algarismos de largura fixa: nas tabelas, a **célula de número usa a fonte do sistema com algarismos tabulares** (`--fonte-num`, regra no fim de `site/css/style.css`);
   célula de texto leva a classe `txt` e fica em DM Sans. Exportação em PowerPoint segue em Calibri.
-- Rótulo de indicador (22/12/2026): mesmo formato em todas as abas, com o dono do número no fim — "Share em volume da Friboi", "Preço ponderado da KITUT" — por `deFoco()` de `site/js/telas/shareTopo.js`.
+- Rótulo de indicador (22/12/2026): mesmo formato em todas as abas, com o dono do número no fim — "Share em volume da Friboi", "Preço médio da KITUT" — por `deFoco()` de `site/js/telas/shareTopo.js`.
   Só a primeira letra maiúscula; não voltar a "Share Volume Friboi".
+- Nome do preço (22/12/2026, a pedido do John): na tela é **"Preço médio"**, nunca "Preço ponderado". O cálculo não muda (valor ÷ volume do recorte, nunca média de preços)
+  e a dica do indicador continua dizendo a fórmula. "Distribuição ponderada" (DP) é termo da NIQ e não muda.
 - Indicadores em faixa (23/12/2026, layout enviado pelo John): os cards do topo de cada aba são um cartão só, com células separadas por linha fina e a primeira em destaque (1B4679, texto branco);
   variação e valor do ano anterior na linha de baixo. Card novo: `celKpi()` de `site/js/telas/shareTopo.js` dentro de `.tiles` (doc 02).
 - Escala de fontes única em todas as abas (bloco "padronização de fontes" no fim de `site/css/style.css`): título de cartão 16/700,

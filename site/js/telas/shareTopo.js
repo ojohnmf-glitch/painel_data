@@ -130,7 +130,7 @@ export const cabFaixa = (titulo, recEl, direita) => h("div", { class: "faixa-tit
 export const rotAnterior = (modo, mesesLY) => (modo === "YTD" ? mesesLY.at(-1).slice(0, 4) : fmt.periodo(mesesLY));
 
 /** Topo da Visão geral (layout de 23/12/2026): faixa única com cinco indicadores do foco (share volume em destaque, share valor, variação de volume com
- *  mercado e concorrência, preço ponderado e índice de preço com o mercado = 100) e, abaixo, o share de volume do foco em cada categoria (clique abre Categorias). */
+ *  mercado e concorrência, preço médio e índice de preço com o mercado = 100) e, abaixo, o share de volume do foco em cada categoria (clique abre Categorias). */
 export function caixasShare(B, c, ordemSeg, modo, setF) {
   const nomeSeg = s => B.meta.segmentos?.[s] ?? s;
   const tot = G => M.total(M.agregar(B, G));
@@ -158,9 +158,9 @@ export function caixasShare(B, c, ordemSeg, modo, setF) {
     title: `Volume de ${c.focoNome} em ${per} contra ${perLY}. Mercado = todas as marcas no recorte; ${resto} = mercado menos ${c.focoNome}${focoParcial ? " (inclui as outras marcas de Friboi)" : ""}.` });
   // preço = valor ÷ volume do agregado (em branco com menos de 1 t); índice = preço do foco ÷ preço do mercado (todas as marcas do recorte) × 100
   const p1 = M.precoKg(f1), p0 = f0 ? M.precoKg(f0) : null, dp = p1 != null && p0 != null ? M.varP(p1, p0) : null;
-  const preco = celKpi({ rot: `Preço ponderado ${de}`, num: p1 == null ? "—" : `R$ ${fmt.num(p1, 2)}`, un: p1 == null ? "menos de 1 t" : "/kg",
+  const preco = celKpi({ rot: `Preço médio ${de}`, num: p1 == null ? "—" : `R$ ${fmt.num(p1, 2)}`, un: p1 == null ? "menos de 1 t" : "/kg",
     delta: !c.temLY ? SEM : dp == null ? null : fmt.varPct(dp), cls: "neutro", antes: p0 == null ? null : `R$ ${fmt.num(p0, 2)} em ${ant}`,
-    title: `Preço ponderado de ${c.focoNome} = valor ÷ volume (R$/kg) no recorte. Em branco com menos de 1 t. Variação em cor neutra: alta de preço, por si só, não é melhora de desempenho.` });
+    title: `Preço médio de ${c.focoNome} = valor ÷ volume (R$/kg) no recorte. Em branco com menos de 1 t. Variação em cor neutra: alta de preço, por si só, não é melhora de desempenho.` });
   const i1 = M.indice(p1, M.precoKg(k1)), i0 = p0 != null && k0 ? M.indice(p0, M.precoKg(k0)) : null, di = dif(i1, i0);
   const indice = celKpi({ rot: `Índice de preço ${de}`, num: i1 == null ? "—" : fmt.num(i1, 0), un: "Mercado = 100", delta: di == null ? null : fmt.pts(di), cls: "neutro", antes: i0 == null ? null : `${fmt.num(i0, 0)} em ${ant}`,
     title: `Preço de ${c.focoNome} ÷ preço do mercado (todas as marcas do recorte) × 100. Acima de 100 = mais caro por kg que a média do mercado. Com várias categorias somadas, o índice também reflete o mix de categorias.` });

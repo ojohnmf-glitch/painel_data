@@ -75,8 +75,8 @@ export function renderCategorias(raiz, B, est, setUI, setF) {
     celKpi({ rot: `Variação de volume ${deFoco(c.focoNome)}`, num: v(vF), antes: f0 ? `${restoRot} ${v(vC)}` : SEM,
       title: `Volume de ${c.focoNome} em ${nome(cat)}, ${per} contra ${perLY}. ${restoRot} = categoria menos ${c.focoNome}${c.marcas ? " (inclui as outras marcas de Friboi)" : ""}.` }),
     cxShare("Share em volume", "kg"), cxShare("Share em valor", "val"),
-    celKpi({ rot: `Preço ponderado ${deFoco(c.focoNome)}`, num: p1 == null ? "—" : `R$ ${fmt.num(p1, 2)}`, un: p1 == null ? "menos de 1 t" : "/kg", delta: !c.temLY ? SEM : dp == null ? null : fmt.varPct(dp), cls: "neutro",
-      antes: p0 == null ? null : `R$ ${fmt.num(p0, 2)} em ${ant}`, title: `Preço ponderado de ${c.focoNome} = valor ÷ volume (R$/kg) no recorte. Sem leitura com menos de 1 t. Variação em cor neutra: alta de preço, por si só, não é melhora de desempenho.` }),
+    celKpi({ rot: `Preço médio ${deFoco(c.focoNome)}`, num: p1 == null ? "—" : `R$ ${fmt.num(p1, 2)}`, un: p1 == null ? "menos de 1 t" : "/kg", delta: !c.temLY ? SEM : dp == null ? null : fmt.varPct(dp), cls: "neutro",
+      antes: p0 == null ? null : `R$ ${fmt.num(p0, 2)} em ${ant}`, title: `Preço médio de ${c.focoNome} = valor ÷ volume (R$/kg) no recorte. Sem leitura com menos de 1 t. Variação em cor neutra: alta de preço, por si só, não é melhora de desempenho.` }),
     celKpi({ rot: rival ? `Índice de preço vs. ${cap(rival)}` : "Índice de preço vs. concorrente", num: i1 == null ? "—" : fmt.num(i1, 0), un: rival ? `${cap(rival)} = 100` : "sem concorrente com 1 t",
       delta: di == null ? null : fmt.pts(di), cls: "neutro", antes: i0 == null ? null : `${fmt.num(i0, 0)} em ${ant}`,
       title: rival ? `Preço de ${c.focoNome} ÷ preço de ${rival} × 100. ${rival} é ${rival === rivais[0] ? "o maior concorrente em volume no recorte" : "o concorrente de referência escolhido no bloco de preço"}. Acima de 100 = ${c.focoNome} mais caro por kg.` : null }));
@@ -114,7 +114,7 @@ export function renderCategorias(raiz, B, est, setUI, setF) {
   const manP = lista("cps", candP), nomesP = manP.length ? candP.filter(m => manP.includes(m)) : [...new Set([...candP.slice(0, 4), ...sel.filter(m => candP.includes(m))])];
   const idxP = ui.cpi === "ix", totalP = est.f.marca.length !== 1 && ui.cpt === "1";
   const notaVol = h("p", { class: "nota" });
-  const cPreco = larga(cartao([`Evolução do preço ponderado por marca (${idxP ? "índice, categoria = 100" : "R$/kg"})`, tag(gram ? ` ${gram}` : ""), seloPer("13m")], `${n13} meses · ${gram ? `só ${gram}` : "todas as gramaturas somadas"}`,
+  const cPreco = larga(cartao([`Evolução do preço médio por marca (${idxP ? "índice, categoria = 100" : "R$/kg"})`, tag(gram ? ` ${gram}` : ""), seloPer("13m")], `${n13} meses · ${gram ? `só ${gram}` : "todas as gramaturas somadas"}`,
     ctl(botoes({ rs: "R$/kg", ix: "Índice (categoria = 100)" }, idxP ? "ix" : "rs", x => setUI({ cpi: x })),
       escolher("cps", "Escolher marcas", grupos(candP), manP, corMarca, m => setUI({ cps: alternar(manP, m) })),
       manP.length ? voltar("cps") : h("span", { class: "rot" }, "padrão: as 4 maiores em volume"),

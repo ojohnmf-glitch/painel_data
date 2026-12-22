@@ -136,7 +136,7 @@ export function blocoVisaoMercado(B, c, est, ordemSeg, setUI = null) {
   };
   const cCresc = cartaoCresc();
 
-  // ---------- preço ponderado por categoria × marca (23/12/2026): YTD ou último mês, escolhidos no próprio cartão ----------
+  // ---------- preço médio por categoria × marca (23/12/2026): YTD ou último mês, escolhidos no próprio cartão ----------
   // Preço = valor ÷ volume do período (em branco com menos de 1 t). Variação contra o mesmo período do ano anterior e, no último mês, também contra o mês anterior.
   // O cartão não segue o filtro de Período: YTD = jan até o mês de corte; último mês = o mês de corte.
   const MODOS_P = { ytd: "YTD", mes: "Último mês" }, modoP = est.ui.pcm === "mes" ? "mes" : "ytd";
@@ -173,7 +173,7 @@ export function blocoVisaoMercado(B, c, est, ordemSeg, setUI = null) {
   const todasCats = segs.length === ordemSeg.filter(s => B.dims.seg.includes(s)).length;
   const grupos = mFri.length && mConc.length ? h("tr", { class: "grupos" }, h("th", {}), h("th", { colspan: mFri.length }, "Marcas Friboi"), h("th", { colspan: mConc.length, class: "div" }, "Concorrentes")) : null;
   const cPreco = h("section", { class: "cartao bloco visao-mercado" },
-    h("header", {}, h("h2", {}, "Preço ponderado (R$/kg) | Categoria × Marca", tag()), h("span", { class: "sub" }, `${perP}${temLYp ? ` vs. ${perP0}` : ""}`),
+    h("header", {}, h("h2", {}, "Preço médio (R$/kg) | Categoria × Marca", tag()), h("span", { class: "sub" }, `${perP}${temLYp ? ` vs. ${perP0}` : ""}`),
       setUI ? botoes(MODOS_P, modoP, v => setUI({ pcm: v })) : null),
     marcas.length ? h("div", { class: "tabela-wrap alta" }, h("table", { class: "cat-reg preco-cm" },
       h("thead", {}, grupos, h("tr", {}, h("th", {}, "Categoria \\ Marca"), ...marcas.map((m, k) => h("th", { class: k === mFri.length && mFri.length && mConc.length ? "div" : null }, h("span", { class: "ponto", style: `background:${corMarca(m)}` }), m)))),
