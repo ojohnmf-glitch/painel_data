@@ -334,14 +334,21 @@ function pedirSenha(erro) {
       resolve({ login: login.value, senha: senha.value, lembrar: lembrar.checked });
     });
     document.getElementById("conteudo").replaceChildren(form);
-    login.focus();
+    etapa("login na tela");
+    // foco automático só com teclado físico: no celular não abre o teclado e só aciona o preenchimento automático do navegador
+    if (!window.matchMedia?.("(pointer: coarse)").matches) tentar("foco no login", () => login.focus());
   });
 }
 
+// rastro da abertura (site/index.html mostra onde parou, se parar) e passo que pode falhar sem impedir o login
+const etapa = t => { try { window.__etapa?.(t); } catch { /* sem rastro: segue */ } };
+const tentar = (nome, fn) => { try { fn(); } catch (e) { console.error(e); etapa(`${nome} falhou: ${e?.message ?? e}`); } };
 async function iniciar() {
-  lerHash();
-  montarAbas();
-  montarRodape();
+  etapa("iniciar");
+  tentar("ler endereço", lerHash);
+  tentar("abas", montarAbas);
+  tentar("rodapé", montarRodape);
+  etapa("pedindo a chave");
   const raiz = document.getElementById("conteudo");
   raiz.replaceChildren(el("div", { class: "cartao vazio" }, "Carregando…"));
   let r;

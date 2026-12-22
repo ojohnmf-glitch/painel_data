@@ -73,16 +73,21 @@ export function sair() {
 
 /** pedirSenha(erro) -> Promise<{login, senha, lembrar}>; com login, a chave sai de "login\nsenha" (igual ao scripts/cifrar.py); aoAbrir() avisa que a senha foi aceita. */
 export async function carregar(pedirSenha, aoAbrir = () => {}) {
+  const etapa = t => { try { window.__etapa?.(t); } catch { /* sem rastro */ } };
   let check = null;
-  try { check = await baixar("check", "enc"); } catch { /* sem .enc: modo local em claro */ }
+  etapa("baixando check");
+  try { check = await baixar("check", "enc"); } catch (e) { etapa(`check não veio: ${e?.message ?? e}`); /* sem .enc: modo local em claro */ }
   if (!check) {
     const [meta, fatos, distrib, abertura] = await Promise.all([baixar("meta", "json"), baixar("fatos", "json"),
       baixar("distrib", "json").catch(() => null), baixar("abertura", "json").catch(() => null)]);
     return { B: montar(meta, fatos, distrib, abertura), cifrado: false };
   }
   // vários acessos (22/12/2026): cada login + senha abre a mesma chave dos dados; sem chaves.enc vale o formato antigo (chave direto da senha)
+  etapa("baixando chaves");
   const chaves = await baixar("chaves", "enc").catch(() => null);
+  etapa("conferindo chave guardada");
   let chave = await chaveGuardada(check);
+  etapa(chave ? "chave guardada vale" : "sem chave: login");
   let erro = "";
   while (!chave) {
     const { login, senha, lembrar } = await pedirSenha(erro);
