@@ -1174,3 +1174,6 @@ Os valores de referência do teste de regressão não ficam neste documento nem 
     mostra "novo" em texto simples na coluna de crescimento, com o motivo na dica; base menor que 1 t fica só na dica da célula. O aviso do "≈" (DN/DP estimada pelo principal código de barras)
     desce para baixo da tabela e sai de "Comparar SKUs", onde fica só a nota do preço por embalagem.
   - Celular, grupo de 7 botões (métricas de "Comparar SKUs"): 3 + 2 + 2, sem botão sozinho na última linha; vale para qualquer grupo de 7, na mesma regra geral de 21/12/2026.
+- **Regionais: evolução do mercado e do preço lado a lado só em tela larga (22/12/2026, a pedido do John)**: a partir de 1600 px de largura útil, "Evolução do mercado e das categorias" e
+  "Evolução do preço médio (R$/kg)" dividem a linha em duas colunas iguais, com a mesma altura de cartão (classe `meia-tela` no bloco). Abaixo de 1600 px continuam um embaixo do outro:
+  em meia largura de notebook os controles do preço quebram em várias linhas e os rótulos mês a mês se sobrepõem. Conferido em 1920, 1600, 1599 e 1366.

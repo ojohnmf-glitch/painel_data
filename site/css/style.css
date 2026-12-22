@@ -1098,3 +1098,10 @@ table.matriz.iguais thead th { white-space: normal; line-height: 1.25; vertical-
   .botoes:has(> button:nth-child(7)):not(:has(> button:nth-child(8))) > button:nth-child(n+4) { grid-column: span 3; }
   .cmp-met .botoes > button { min-height: 46px; }
 }
+/* ---------- Regionais: "Evolução do mercado e das categorias" e "Evolução do preço médio" lado a lado só em tela larga (22/12/2026, a pedido do John) ----------
+   A partir de 1600 px de largura útil cada um fica com metade da linha; abaixo disso (notebook de 1366) continuam um embaixo do outro, porque os controles do preço
+   e os rótulos mês a mês não cabem em meia largura. */
+@media (min-width: 1600px) {
+  .grade2 > .larga.meia-tela { grid-column: auto; display: flex; }
+  .grade2 > .larga.meia-tela > .cartao { flex: 1; min-width: 0; }
+}

@@ -431,7 +431,7 @@ export function renderRegional(raiz, B, est, setUI, setF) {
   const aviso = emCanal ? h("p", { class: "aviso" }, h("b", {}, `Recorte de canal: ${rotCanal}. `), "Cards, share, tabelas, evolução do mercado e preço mostram só esse recorte. Distribuição (DN/DP) e a aba Itens continuam na regional inteira; Embalagem e Item não se aplicam aqui.") : null;
   raiz.replaceChildren(aviso ?? "", cabFaixa(`${nomeSel} / ${nSel}`, rec(R.seg), `${per} vs. ${perLY}`), tiles,
     h("div", { class: "grade2" }, h("div", { class: "larga" }, cShare), abert ? h("div", { class: "larga" }, abert) : null,
-      h("div", { class: "larga" }, cCats), h("div", { class: "larga" }, cMarcas), h("div", { class: "larga" }, cEvo), h("div", { class: "larga" }, cPreco),
+      h("div", { class: "larga" }, cCats), h("div", { class: "larga" }, cMarcas), h("div", { class: "larga meia-tela" }, cEvo), h("div", { class: "larga meia-tela" }, cPreco), // lado a lado só em tela larga (estilo: .meia-tela)
       h("div", { class: "larga" }, cDistRes), ...dist.map(d => d.el)));
 
   // ---------- gráficos ----------
