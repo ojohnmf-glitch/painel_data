@@ -333,6 +333,9 @@ function pedirSenha(erro) {
       botao.disabled = true; botao.textContent = "Abrindo…"; msg.textContent = "";
       resolve({ login: login.value, senha: senha.value, lembrar: lembrar.checked });
     });
+    // o passo "montando o login" é pintado antes de o formulário entrar: se o navegador travar ao receber o formulário, é o que fica na tela
+    etapa("montando o login");
+    setTimeout(() => {
     document.getElementById("conteudo").replaceChildren(form);
     etapa("login na tela");
     setTimeout(() => tentar("conferir login", () => {
@@ -344,6 +347,7 @@ function pedirSenha(erro) {
     }), 1200);
     // foco automático só com teclado físico: no celular não abre o teclado e só aciona o preenchimento automático do navegador
     if (!window.matchMedia?.("(pointer: coarse)").matches) tentar("foco no login", () => login.focus());
+    }, erro ? 0 : 40);
   });
 }
 
@@ -357,10 +361,12 @@ async function iniciar() {
   tentar("rodapé", montarRodape);
   etapa("pedindo a chave");
   const raiz = document.getElementById("conteudo");
-  raiz.replaceChildren(el("div", { class: "cartao vazio" }, "Carregando…"));
+  // "abrindo" = cartão de espera; a página (index.html) escreve embaixo dele o passo em que a abertura está, se demorar
+  const espera = texto => el("div", { class: "cartao vazio", id: "abrindo" }, texto, el("small", { id: "passo", style: "display:block;margin-top:6px;opacity:.55;font-size:11px" }));
+  if (!document.getElementById("abrindo")) raiz.replaceChildren(espera("Carregando…"));
   let r;
   try {
-    r = await carregar(pedirSenha, () => raiz.replaceChildren(el("div", { class: "cartao vazio" }, "Abrindo dados…")));
+    r = await carregar(pedirSenha, () => raiz.replaceChildren(espera("Abrindo dados…")));
   } catch (e) {
     const local = ["localhost", "127.0.0.1"].includes(location.hostname);
     raiz.replaceChildren(el("div", { class: "cartao vazio" },

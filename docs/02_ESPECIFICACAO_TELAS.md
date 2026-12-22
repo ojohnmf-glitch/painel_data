@@ -1100,3 +1100,8 @@ Os valores de referência do teste de regressão não ficam neste documento nem 
   a situação de cada arquivo do código (respondeu, falhou, pendente) e a sondagem módulo a módulo. A verificação de versão espera no máximo 3 s; pedido de dados que não começa a responder em 15 s é
   refeito uma vez. Conferido no WebKit (motor do Safari; WebKitGTK instalado só no ambiente de teste): login, entrada e as cinco abas abrem, também com um erro de fora antes do login.
   Conferido também que nenhuma regra genérica das listas EasyList, EasyPrivacy e AdGuard bloqueia arquivo ou oculta elemento do painel.
+- **Abertura refeita (22/12/2026, 4ª rodada)**: no iPhone a tela ficava parada em "Carregando…" e a causa não foi reproduzida (Chromium e WebKit abrem). Para tirar do caminho tudo o que
+  era incomum, o código agora entra por uma etiqueta de módulo comum em `site/index.html`, sem nada antes dela. A checagem de versão, que rodava ANTES de abrir (e podia segurar a tela),
+  passou a rodar DEPOIS, em segundo plano: compara cada arquivo de código guardado no navegador com o do servidor e, se algum mudou, recarrega a página uma vez (só nos primeiros 25 s).
+  Embaixo de "Carregando…" aparece, em letra pequena, o passo em que a abertura está e a versão da página: se o navegador travar num passo, é esse texto que fica na tela.
+  O login é montado depois de o passo "montando o login" ser pintado. A recuperação de arquivos de duas versões misturados continua (recarga única; depois, aviso com o detalhe).
