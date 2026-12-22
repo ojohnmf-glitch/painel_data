@@ -1105,3 +1105,4 @@ Os valores de referência do teste de regressão não ficam neste documento nem 
   passou a rodar DEPOIS, em segundo plano: compara cada arquivo de código guardado no navegador com o do servidor e, se algum mudou, recarrega a página uma vez (só nos primeiros 25 s).
   Embaixo de "Carregando…" aparece, em letra pequena, o passo em que a abertura está e a versão da página: se o navegador travar num passo, é esse texto que fica na tela.
   O login é montado depois de o passo "montando o login" ser pintado. A recuperação de arquivos de duas versões misturados continua (recarga única; depois, aviso com o detalhe).
+  Confirmado pelo John em 22/12/2026: com a abertura refeita o login voltou a aparecer no iPhone. Qual parte da checagem antiga travava lá não foi isolada.
