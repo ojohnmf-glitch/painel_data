@@ -335,6 +335,13 @@ function pedirSenha(erro) {
     });
     document.getElementById("conteudo").replaceChildren(form);
     etapa("login na tela");
+    setTimeout(() => tentar("conferir login", () => {
+      if (!form.isConnected) return;
+      const r = form.getBoundingClientRect(), cs = getComputedStyle(form), rs = senha.getBoundingClientRect();
+      const visto = r.width > 100 && r.height > 100 && cs.display !== "none" && cs.visibility !== "hidden" && +cs.opacity > 0.5 && rs.height > 10;
+      etapa(`login ${visto ? "visível" : "ESCONDIDO"} ${Math.round(r.width)}x${Math.round(r.height)} ${cs.display} ${cs.visibility} op=${cs.opacity}`);
+      if (!visto) window.__falha?.("a tela de login foi montada, mas o navegador não a mostra (bloqueador ou extensão?)", true);
+    }), 1200);
     // foco automático só com teclado físico: no celular não abre o teclado e só aciona o preenchimento automático do navegador
     if (!window.matchMedia?.("(pointer: coarse)").matches) tentar("foco no login", () => login.focus());
   });

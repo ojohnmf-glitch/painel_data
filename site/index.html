@@ -36,17 +36,15 @@
     // Rede de segurança (22/12/2026): se o painel não abrir (erro no código, arquivo que não chega, navegador sem suporte ou rede que não responde),
     // a tela diz isso e mostra o detalhe técnico, em vez de ficar em branco. Escrito sem recursos novos da linguagem, para rodar em navegador antigo.
     (function () {
-      var mostrou = false, etapas = [], erros = [];
+      var mostrou = false, etapas = [], erros = [], VERSAO = "22/12-d";
       // rastro da abertura: cada passo anota o nome e o tempo; se a abertura parar, o aviso mostra onde parou
       window.__etapa = function (t) { etapas.push(t + " " + Math.round(performance.now()) + "ms"); };
       function parado() { var c = document.getElementById("conteudo"), t = (c.textContent || "").replace(/\s+/g, " ").trim(); return !c.firstElementChild || t === "Carregando…" || t === "Abrindo dados…"; }
       // "aberto" = já há o que ver: a tela de login, ou o painel com conteúdo
       function aberto() { return !!document.querySelector("#conteudo input") || (!document.body.classList.contains("fora") && !parado()); }
       function pilha(e) { return e && e.stack ? String(e.stack).split("\n").slice(0, 4).join(" < ").split(location.origin).join("").slice(0, 320) : ""; }
-      // erro "de fora": tem pilha e nenhuma linha dela é de arquivo deste site (script do próprio navegador ou de extensão). Não derruba a abertura.
-      function deFora(p) { return !!p && p.indexOf("/site/") < 0 && p.indexOf("/js/") < 0 && p.indexOf("index") < 0; }
-      window.__falha = function (motivo) {
-        if (mostrou || aberto()) return;
+      window.__falha = function (motivo, mesmoAberto) {
+        if (mostrou || (aberto() && !mesmoAberto)) return;
         mostrou = true;
         var c = document.getElementById("conteudo"), d = document.createElement("div"), p1 = document.createElement("b"), p2 = document.createElement("p"),
           p3 = document.createElement("small"), bt = document.createElement("button");
@@ -54,26 +52,29 @@
         p1.textContent = "O painel não abriu neste navegador.";
         p2.textContent = "Recarregue a página (no computador, Ctrl + F5; no celular, feche e abra de novo). Se o painel acabou de ser atualizado, aguarde alguns minutos. "
           + "Se continuar, envie o texto abaixo a quem cuida do painel.";
-        p3.textContent = "Detalhe: " + motivo + " | passos: " + (etapas.slice(-7).join(" > ") || "nenhum") + (erros.length ? " | erros: " + erros.slice(0, 3).join(" || ") : "")
-          + " | " + location.protocol + "//" + location.host + " | " + navigator.userAgent;
+        p3.id = "falha-detalhe";
+        p3.textContent = "Detalhe (página " + VERSAO + "): " + motivo + " | passos: " + (etapas.slice(-8).join(" > ") || "nenhum") + (erros.length ? " | erros: " + erros.slice(0, 3).join(" || ") : "")
+          + (window.__rede ? " | arquivos: " + window.__rede() : "") + " | " + location.protocol + "//" + location.host + " | " + navigator.userAgent;
         p3.style.cssText = "display:block;margin-top:10px;word-break:break-word;user-select:all;-webkit-user-select:all;text-align:left";
         bt.type = "button"; bt.textContent = "Recarregar"; bt.style.cssText = "margin-top:14px;padding:8px 18px;border-radius:8px;border:1px solid #121A56;background:#fff;color:#121A56;font-weight:700;cursor:pointer";
-        bt.onclick = function () { location.reload(); };
+        bt.onclick = function () { location.replace(location.pathname + "?r=" + Date.now() + location.hash); };
         d.appendChild(p1); d.appendChild(p2); d.appendChild(p3); d.appendChild(document.createElement("br")); d.appendChild(bt);
         while (c.firstChild) c.removeChild(c.firstChild);
         c.appendChild(d);
+        if (window.__sondar) window.__sondar();
       };
-      function anotar(msg, p) {
-        erros.push(String(msg).slice(0, 160) + (p ? " [" + p + "]" : ""));
-        if (!deFora(p)) window.__falha(String(msg));
-      }
+      window.__falhaMais = function (t) { var d = document.getElementById("falha-detalhe"); if (d) d.textContent += " | " + t; };
+      window.__carregou = function () { return etapas.join(" ").indexOf("código carregado") >= 0; };
+      // Erro solto (do painel, do próprio navegador ou de extensão) fica só anotado: quem decide se a abertura falhou é o relógio abaixo.
+      // (22/12/2026: no Safari do iPhone um erro de script do navegador, que não é do painel, fazia o aviso aparecer no lugar do login.)
+      function anotar(msg, p) { erros.push(String(msg).slice(0, 160) + (p ? " [" + p + "]" : " [sem pilha]")); }
       window.addEventListener("error", function (e) {
         var t = e.target;
         if (t && t !== window && (t.tagName === "SCRIPT" || t.tagName === "LINK")) window.__falha("arquivo não carregou: " + (t.src || t.href));
-        else if (t === window && e.message && !/ResizeObserver/.test(e.message)) anotar(e.message + (e.filename ? " (" + e.filename.split("/").pop() + ":" + e.lineno + ")" : ""), pilha(e.error) || (e.filename && e.filename.indexOf(location.host) < 0 ? "fora: " + e.filename : ""));
+        else if (t === window && e.message && !/ResizeObserver/.test(e.message)) anotar(e.message + (e.filename ? " (" + e.filename.split("/").pop() + ":" + e.lineno + ")" : ""), pilha(e.error));
       }, true);
       window.addEventListener("unhandledrejection", function (e) { anotar((e.reason && e.reason.message) || e.reason, pilha(e.reason)); });
-      setTimeout(function () { window.__falha("abertura parada há 20 segundos"); }, 20000);
+      setTimeout(function () { window.__falha("abertura parada há 12 segundos"); }, 12000);
     })();
   </script>
   <script nomodule>window.__falha("navegador sem suporte a módulos JavaScript (versão muito antiga)");</script>
@@ -81,18 +82,37 @@
   <script type="module">
     // O GitHub Pages deixa o navegador guardar cada arquivo por 10 minutos. Para uma publicação nova aparecer sem Ctrl+F5,
     // revalida o CSS e todos os módulos (pergunta ao servidor se mudaram; resposta curta quando não mudaram) antes de abrir o painel.
-    const vistos = new Set();
+    const vistos = new Set(), situacao = new Map(), curto = u => u.split("/").pop();
     async function revalidar(url) {
       if (vistos.has(url)) return;
-      vistos.add(url);
-      const txt = await (await fetch(url, { cache: "no-cache" })).text();
+      vistos.add(url); situacao.set(url, "pendente");
+      let txt;
+      try {
+        const r = await fetch(url, { cache: "no-cache" }); txt = await r.text();
+        situacao.set(url, r.ok ? "ok" : "http " + r.status);
+      } catch (e) { situacao.set(url, "falhou: " + (e?.message ?? e)); throw e; }
       await Promise.all([...txt.matchAll(/from\s+"(\.[^"]+)"/g)].map(m => revalidar(new URL(m[1], url).href)));
     }
+    // para o aviso de falha: quantos arquivos do código responderam e quais não
+    window.__rede = () => {
+      const ruins = [...situacao].filter(([, v]) => v !== "ok").map(([u, v]) => curto(u) + " " + v);
+      return situacao.size - ruins.length + " de " + situacao.size + " ok" + (ruins.length ? " (" + ruins.slice(0, 8).join("; ") + ")" : "");
+    };
+    // se o código não abriu: tenta carregar módulo por módulo e diz quais falham ou não respondem (o navegador não informa isso na falha geral)
+    let sondou = false;
+    window.__sondar = async () => {
+      if (sondou || window.__carregou()) return;
+      sondou = true;
+      const prazo = ms => new Promise(ok => setTimeout(() => ok("sem resposta"), ms));
+      const res = await Promise.all([...vistos].map(async u => [curto(u), await Promise.race([prazo(6000), import(u).then(() => "ok", e => ("erro: " + (e?.message ?? e)).slice(0, 110))])]));
+      const ruins = res.filter(([, v]) => v !== "ok");
+      window.__falhaMais("módulos: " + (res.length - ruins.length) + " de " + res.length + " abrem" + (ruins.length ? " (" + ruins.slice(0, 10).map(x => x.join(" ")).join("; ") + ")" : ""));
+    };
     window.__etapa("verificando versão");
     const limite = ms => new Promise(ok => setTimeout(ok, ms)); // rede lenta ou que não responde: não segura a abertura (antes a tela ficava vazia esperando)
     try {
       let verificou = false;
-      await Promise.race([limite(5000).then(() => { if (!verificou) window.__etapa("verificação passou de 5 s: segue"); }), Promise.all([revalidar(new URL("js/app.js", location.href).href),
+      await Promise.race([limite(3000).then(() => { if (!verificou) window.__etapa("verificação passou de 3 s: segue"); }), Promise.all([revalidar(new URL("js/app.js", location.href).href),
         fetch("css/style.css", { cache: "no-cache" }).then(() => {
           const antigo = document.querySelector('link[rel="stylesheet"]'), novo = antigo.cloneNode();
           novo.addEventListener("load", () => antigo.remove());

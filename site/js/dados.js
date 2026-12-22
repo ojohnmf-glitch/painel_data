@@ -11,7 +11,14 @@ let chaveSessao = null; // chave em uso (só na memória da página): serve para
 async function baixar(nome, ext) {
   // "?t=" muda a cada pedido: o servidor do Pages guarda cada arquivo por até 10 minutos e, logo depois de uma publicação,
   // podia entregar arquivos de publicações diferentes (a chave nova não abre o arquivo antigo)
-  const r = await fetch(`data/${nome}.${ext}?t=${Date.now()}`, { cache: "no-store" });
+  // pedido que não começa a responder em 15 s é cancelado e refeito uma vez (22/12/2026): conexão parada não segura a abertura sem aviso
+  let r;
+  for (let vez = 0; !r; vez++) {
+    const ctl = new AbortController(), relogio = setTimeout(() => ctl.abort(), 15000);
+    try { r = await fetch(`data/${nome}.${ext}?t=${Date.now()}`, { cache: "no-store", signal: ctl.signal }); }
+    catch (e) { if (vez >= 1) throw new Error(`data/${nome}.${ext} não respondeu (${e?.name === "AbortError" ? "15 s sem resposta" : e?.message ?? e})`); }
+    finally { clearTimeout(relogio); }
+  }
   if (!r.ok) throw new Error(`data/${nome}.${ext} (${r.status})`);
   return ext === "json" ? r.json() : new Uint8Array(await r.arrayBuffer());
 }

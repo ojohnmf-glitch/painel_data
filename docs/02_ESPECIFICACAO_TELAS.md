@@ -1095,3 +1095,8 @@ Os valores de referência do teste de regressão não ficam neste documento nem 
   Erro cuja pilha não passa por arquivo do site deixa de derrubar a abertura: fica anotado e só aparece se a abertura parar por 20 s. O aviso agora traz o rastro dos passos
   (verificação de versão, código, chave, login) com o tempo de cada um, e a origem do erro. A verificação de versão espera no máximo 5 s. No celular o campo Login não recebe
   mais foco automático (não abre o teclado e só aciona o preenchimento automático do navegador). Passos de montagem antes do login (endereço, abas, rodapé) não impedem mais o login se falharem.
+- **Abertura: só a parada de verdade vira aviso (22/12/2026, 3ª rodada)**: no iPhone o aviso continuou aparecendo no lugar do login. Erro solto (do navegador, de extensão ou do painel) agora só fica
+  anotado; o aviso sai em três casos: o código não carrega, a abertura fica parada 12 s, ou o login foi montado mas o navegador não o mostra. O detalhe traz a versão da página, os passos com o tempo,
+  a situação de cada arquivo do código (respondeu, falhou, pendente) e a sondagem módulo a módulo. A verificação de versão espera no máximo 3 s; pedido de dados que não começa a responder em 15 s é
+  refeito uma vez. Conferido no WebKit (motor do Safari; WebKitGTK instalado só no ambiente de teste): login, entrada e as cinco abas abrem, também com um erro de fora antes do login.
+  Conferido também que nenhuma regra genérica das listas EasyList, EasyPrivacy e AdGuard bloqueia arquivo ou oculta elemento do painel.
