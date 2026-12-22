@@ -1086,3 +1086,15 @@ table.matriz.iguais thead th { white-space: normal; line-height: 1.25; vertical-
 /* ---------- Limpeza de textos (22/12/2026): linha que ficou só com o selo de período ----------
    Os dois gráficos lado a lado de "Share acumulado e mensal" (Regionais) mantêm a mesma altura de linha, com ou sem selo, para começarem alinhados. */
 .sub.solta.so-selo { min-height: 24px; margin: 0 0 4px; display: flex; align-items: center; }
+/* ---------- Ajustes no celular (22/12/2026, a pedido do John) ----------
+   1) Visão geral: o share em volume fica sozinho na primeira linha dos indicadores; os outros quatro vêm em duas colunas.
+   2) Regionais: o botão "Visão por SKUs" ocupa a célula inteira, do tamanho do card do índice ao lado.
+   3) Grupo de 7 botões (métricas de "Comparar SKUs", na aba Itens): 3 + 2 + 2, sem botão sozinho na última linha — segue a regra geral de 21/12/2026 (5 = 3 + 2). */
+@media (max-width: 700px) {
+  .kpis-vg:not(.com-ir) > .tile:first-child { grid-column: 1 / -1; }
+  .kpis-vg:not(.com-ir) > .tile:last-child:nth-child(odd) { grid-column: auto; }
+  .tiles5.com-ir > .ir-skus { grid-row: span 4; align-self: stretch; flex-direction: column; gap: 6px; margin: 12px; padding: 14px 10px; }
+  .tiles5.com-ir > .ir-skus b { font-size: 15px; } .tiles5.com-ir > .ir-skus span { font-size: 12.5px; } .tiles5.com-ir > .ir-skus i { font-size: 22px; }
+  .botoes:has(> button:nth-child(7)):not(:has(> button:nth-child(8))) > button:nth-child(n+4) { grid-column: span 3; }
+  .cmp-met .botoes > button { min-height: 46px; }
+}

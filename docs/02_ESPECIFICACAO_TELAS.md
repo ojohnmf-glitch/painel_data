@@ -1164,3 +1164,13 @@ Os valores de referência do teste de regressão não ficam neste documento nem 
   - Regionais: os dois gráficos de "Share acumulado e mensal" ficam só com o selo de período; "Evolução do mercado" mostra só a unidade ("t por mês"); a definição de DN e de DP virou dica da pergunta
     de cada gráfico; a nota de que canal, embalagem e item não valem na distribuição só aparece quando um desses filtros está em uso. Categorias: a nota de volume insuficiente some quando não há caso.
   - A fórmula de cada coluna continua na dica do título da coluna, onde já existia. A aba Marketing (oculta) não entrou nesta limpeza.
+- **Nove ajustes (22/12/2026, a pedido do John)**:
+  - Celular, Visão geral: o indicador "Share em volume" fica sozinho na primeira linha; os outros quatro vêm em duas colunas.
+  - Celular, Regionais: o botão "Visão por SKUs" ocupa a célula inteira, do tamanho do card do índice ao lado.
+  - Regionais, "Marcas da regional": saem as linhas de grupo "Marcas próprias (Friboi)" e "Marcas concorrentes" (a ordem e o fundo das linhas continuam; a lista do seletor segue agrupada).
+    Sai também a linha final "Preço, promoção e distribuição são sinais associados ao volume…". A regra de texto não muda: nenhum bloco afirma causa.
+  - Concorrência: o subtítulo de "Desempenho dos concorrentes" perde a contagem de linhas; "Share dos concorrentes por regional" perde a linha "Fora das 7 regionais" e a explicação dela.
+  - Itens: sai a contagem "N itens · N novos" (na busca continua "n de N itens"); sai a legenda de "novo" e de "*", e as duas marcas saem da tabela — item sem venda no ano anterior
+    mostra "novo" em texto simples na coluna de crescimento, com o motivo na dica; base menor que 1 t fica só na dica da célula. O aviso do "≈" (DN/DP estimada pelo principal código de barras)
+    desce para baixo da tabela e sai de "Comparar SKUs", onde fica só a nota do preço por embalagem.
+  - Celular, grupo de 7 botões (métricas de "Comparar SKUs"): 3 + 2 + 2, sem botão sozinho na última linha; vale para qualquer grupo de 7, na mesma regra geral de 21/12/2026.

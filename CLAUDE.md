@@ -67,6 +67,7 @@ referencias/        imagem do Power BI e prints do check
 - Mês lido do texto de `Periods` ("agosto 26 - até s4 23/08/26"), não da data final (há período que termina no mês seguinte).
 - **Distribuição (DN/DP) não se soma nem se tira média entre UPCs.** DN/DP de marca × segmento vem do export Marca × Segmento.
   DN/DP de item = valor do UPC (item com vários UPCs: máximo, com aviso "tendência, não nível exato").
+  Na tela (22/12/2026, a pedido do John) esse aviso aparece uma vez, abaixo da tabela de itens ("≈ Indicador estimado a partir do principal código de barras…"); saiu de "Comparar SKUs".
   DN/DP de fabricante só se houver export nesse nível; se não houver, a tela mostra por marca.
 - Preço = Valor ÷ KG (R$/kg), sempre recalculado do agregado, nunca média de preços. Célula de preço em branco se KG < 1 t no recorte.
 - Share = KG (ou Valor) do recorte ÷ total da categoria no mesmo mercado e período. Δ de share em pp; Δ de volume/valor em %.

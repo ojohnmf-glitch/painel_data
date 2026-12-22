@@ -320,7 +320,6 @@ export function renderRegional(raiz, B, est, setUI, setF) {
   const pk1 = M.precoKg(k1);
   const proprias = [...marcasFoco, ...outrasMarcas].filter(m => B.marcaFab.get(m) === M.FOCO_PADRAO).sort((x, y) => (todas.get(y)?.kg ?? 0) - (todas.get(x)?.kg ?? 0));
   const rivaisTab = [...marcasFoco, ...outrasMarcas].filter(m => B.marcaFab.get(m) !== M.FOCO_PADRAO).sort((x, y) => (todas.get(y)?.kg ?? 0) - (todas.get(x)?.kg ?? 0));
-  const N_COLS = 10;
   const linhaMarca = (m, cls) => {
     const a1 = m ? todas.get(m) ?? z : tot(Gf), a0 = m ? todas0.get(m) ?? z : tot(LYde(Gf));
     const pa = M.precoKg(a1), ponto = m ? h("i", { class: "ponto" }) : null;
@@ -335,12 +334,11 @@ export function renderRegional(raiz, B, est, setUI, setF) {
       h("td", {}, fmt.t(a1.kg)), h("td", {}, ppCel(dif(sh(a1, k1, "val"), sh(a0, k0, "val"))))),
     () => setUI({ rmarca: m }));
   };
-  const grupoTr = (rot, cls) => h("tr", { class: "grupo " + cls }, h("td", { colspan: String(N_COLS) }, rot));
   const tabMarca = h("table", { class: "det simples resumo maior marcas-reg" },
     cab(["Marca", "Share volume", "Var. share", "Share valor", "Crescimento de volume", "Preço médio (R$/kg)", "Var. preço", "Índice de preço", "Volume vendido (t)", "Var. share valor"]),
     h("tbody", {}, linhaMarca("", "total"),
-      ...(proprias.length ? [grupoTr("Marcas próprias (Friboi)", "propria"), ...proprias.map(m => linhaMarca(m, "propria"))] : []),
-      ...(rivaisTab.length ? [grupoTr("Marcas concorrentes", "rival"), ...rivaisTab.map(m => linhaMarca(m, "rival"))] : [])));
+      ...proprias.map(m => linhaMarca(m, "propria")),
+      ...rivaisTab.map(m => linhaMarca(m, "rival"))));
   const grupoOp = ms => Object.fromEntries(ms.map(m => [m, m]));
   const marcasOp = { "": `${c.focoNome} (total)`, ...(proprias.length ? { "Marcas próprias (Friboi)": grupoOp(proprias) } : {}), ...(rivaisTab.length ? { "Marcas concorrentes": grupoOp(rivaisTab) } : {}) };
   const cMarcas = h("section", { class: "cartao bloco" }, h("header", {}, h("h2", {}, "Marcas da regional", tag()), h("span", { class: "sub" }, `${per} vs. ${perLY}`)),
@@ -434,8 +432,7 @@ export function renderRegional(raiz, B, est, setUI, setF) {
   raiz.replaceChildren(aviso ?? "", cabFaixa(`${nomeSel} / ${nSel}`, rec(R.seg), `${per} vs. ${perLY}`), tiles,
     h("div", { class: "grade2" }, h("div", { class: "larga" }, cShare), abert ? h("div", { class: "larga" }, abert) : null,
       h("div", { class: "larga" }, cCats), h("div", { class: "larga" }, cMarcas), h("div", { class: "larga" }, cEvo), h("div", { class: "larga" }, cPreco),
-      h("div", { class: "larga" }, cDistRes), ...dist.map(d => d.el)),
-    h("p", { class: "nota legenda" }, "Preço, promoção e distribuição são sinais associados ao volume; o dado não prova causa. Qualquer causa = [hipótese a validar com comercial/supply]."));
+      h("div", { class: "larga" }, cDistRes), ...dist.map(d => d.el)));
 
   // ---------- gráficos ----------
   {

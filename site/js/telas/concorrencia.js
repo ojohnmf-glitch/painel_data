@@ -146,7 +146,7 @@ export function renderConcorrencia(raiz, B, est, setUI, setF) {
       }))) : null;
   }
   const opc = (todas, ks, rot) => ({ "": todas, ...Object.fromEntries(ks.map(k => [k, rot(k)])) });
-  const cDes = cartao(["Desempenho dos concorrentes por regional e categoria", rec(emCanal ? onde : null, recorteDe(B, est.f).seg)], `${perVs} · share volume · ${nDes} ${nDes === 1 ? "linha" : "linhas"}`,
+  const cDes = cartao(["Desempenho dos concorrentes por regional e categoria", rec(emCanal ? onde : null, recorteDe(B, est.f).seg)], `${perVs} · share volume`,
     ctl(h("span", { class: "rot" }, "Concorrente"), seletor(opc("Todos", fabsTodos, f => f), fFab, v => setUI({ nvf: v }), "Concorrente"),
       cats.length > 1 ? [h("span", { class: "rot" }, "Categoria"), seletor(opc("Todas", cats, nome), fCat, v => setUI({ nvc: v }), "Categoria")] : null,
       emCanal ? null : [h("span", { class: "rot" }, "Regional"), seletor(opc("Todas", regioes, fmt.regiao), fReg, v => setUI({ nvr: v || "*" }), "Regional")],
@@ -197,14 +197,9 @@ export function renderConcorrencia(raiz, B, est, setUI, setF) {
   const catAb = cats.includes(ui.cxc) ? ui.cxc : "", regAb = regioes.includes(ui.cxr) ? ui.cxr : "";
   const matCat = matriz("Categoria", cats.map(s => ({ k: s, rot: nome(s), sub: emCanal ? null : regioes.map(r => [r, fmt.regiao(r), (f, r2) => cel3(f, r2, s)]) })),
     (f, s) => celula(cs1.get(`${f}|${s}`), cs0?.get(`${f}|${s}`), s1.get(s), s0?.get(s)), catAb, "cxc", "por regional");
-  // o que o Brasil tem a mais que a soma das 7 regionais (na prática, o Norte, que a NIQ não lê por região)
-  const Gb = { ...G, mercados: ["T.BR"] }, FORA = "Fora das 7 regionais";
-  const [b1, b0] = comLY(Gb, porCol), [bt1, bt0] = comLY(Gb, null);
-  const somaReg = (mapa, pre) => regioes.reduce((t, r) => { const a = mapa?.get(pre + r); return a ? { kg: t.kg + a.kg, val: t.val + a.val } : t; }, { kg: 0, val: 0 });
-  const resto = (br, reg) => (br ? { kg: Math.max(0, br.kg - reg.kg), val: Math.max(0, br.val - reg.val) } : null);
-  const matReg = emCanal ? null : matriz("Regional", [...regioes.map(r => ({ k: r, rot: fmt.regiao(r), sub: cats.length > 1 ? cats.map(s => [s, nome(s), (f, s2) => cel3(f, r, s2)]) : null })), { k: FORA, rot: FORA }], (f, r) => r === FORA
-    ? celula(resto(b1.get(f), somaReg(cr1, f + "|")), resto(b0?.get(f), somaReg(cr0, f + "|")), resto(M.total(bt1), somaReg(r1, "")), r0 ? resto(M.total(bt0), somaReg(r0, "")) : null)
-    : celula(cr1.get(`${f}|${r}`), cr0?.get(`${f}|${r}`), r1.get(r), r0?.get(r)), regAb, "cxr", "por categoria");
+  // a linha "Fora das 7 regionais" (Brasil menos a soma das regionais) saiu em 22/12/2026, a pedido do John
+  const matReg = emCanal ? null : matriz("Regional", regioes.map(r => ({ k: r, rot: fmt.regiao(r), sub: cats.length > 1 ? cats.map(s => [s, nome(s), (f, s2) => cel3(f, r, s2)]) : null })),
+    (f, r) => celula(cr1.get(`${f}|${r}`), cr0?.get(`${f}|${r}`), r1.get(r), r0?.get(r)), regAb, "cxr", "por categoria");
 
   // ---------- 5) índice de preço: Friboi ÷ referência × 100 (referência = cada concorrente, ou a categoria) ----------
   const fs1 = agr(G, junta(porFab, porSeg)), sk1 = s1;
@@ -256,7 +251,7 @@ export function renderConcorrencia(raiz, B, est, setUI, setF) {
         h("div", {}, h("h3", { class: "tit-graf" }, "Visão Mensal", h("span", {}, meses.length ? `${fmt.mes(meses[0])} a ${fmt.mes(meses.at(-1))} · na dica, variação vs. mesmo mês do ano anterior` : ""), seloPer("13m")), gMes)),
       legMarcas), btMed())),
     comBotao(cartao(["Share dos concorrentes por categoria", tag()], `${per} · share ${rotMed} (%) e var. em p.p.`, h("div", { class: "tabela-wrap alta" }, matCat), h("p", { class: "nota" }, leitura)), btMed(), btNivel()),
-    emCanal ? null : comBotao(cartao(["Share dos concorrentes por regional", rec(R.seg)], `${fmt.rotPeriodo(est.f.modo, c.meses)} · share ${rotMed} (%) e var. em p.p.`, h("div", { class: "tabela-wrap alta" }, matReg), h("p", { class: "nota" }, leitura + ` · "${FORA}" = Brasil menos a soma das regionais`)), btMed(), btNivel()),
+    emCanal ? null : comBotao(cartao(["Share dos concorrentes por regional", rec(R.seg)], `${fmt.rotPeriodo(est.f.modo, c.meses)} · share ${rotMed} (%) e var. em p.p.`, h("div", { class: "tabela-wrap alta" }, matReg), h("p", { class: "nota" }, leitura)), btMed(), btNivel()),
     larga(comBotao(cartao(["Índice de preço por fabricante", tag()], per,
       h("p", { class: "ref-idx" }, refTxt), h("div", { class: "tabela-wrap alta" }, tabIdx),
       h("p", { class: "nota leg-idx" }, h("i", { class: "q" }), refCat ? "fabricante mais caro por kg que a categoria" : "Friboi mais caro por kg que o concorrente", h("i", { class: "f" }), "mais barato")),

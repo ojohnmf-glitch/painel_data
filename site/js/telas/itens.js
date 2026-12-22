@@ -130,13 +130,13 @@ export function renderItens(raiz, B, est, setUI, setF) {
     h("th", { colspan: "4", class: "grp grp2" }, h("b", {}, "Distribuição"), h("span", {}, `${mesA} vs. ${mesL}`))));
   const num = (v, f, cls) => h("td", { class: (cls ?? "") + (v == null ? " sem-base" : "") }, v == null ? "—" : f(v));
   const varCel = (d, f, cls = "", casas = 1) => h("td", { class: `${cls} ${d == null ? "sem-base" : fmt.classeVar(d, casas)}` }, d == null ? "—" : f(d));
-  const crescCel = x => (x.novo ? h("td", { class: "sem-base", title: `Sem venda em ${perL}: item novo no recorte, sem base para percentual` }, h("span", { class: "selo-novo" }, "novo"))
+  const crescCel = x => (x.novo ? h("td", { class: "sem-base", title: `Sem venda em ${perL}: item novo no recorte, sem base para percentual` }, "novo")
     : x.dv == null ? h("td", { class: "sem-base" }, "—")
-    : h("td", { class: fmt.classeVar(x.dv), title: x.basePeq ? `Base anterior menor que 1 t (${fmt.t(x.kg0)} em ${perL}): percentual pouco representativo` : null }, fmt.varPct(x.dv), x.basePeq ? h("sup", { class: "base-peq" }, "*") : null));
+    : h("td", { class: fmt.classeVar(x.dv), title: x.basePeq ? `Base anterior menor que 1 t (${fmt.t(x.kg0)} em ${perL}): percentual pouco representativo` : null }, fmt.varPct(x.dv)));
   const distCel = (v, x, cls) => h("td", { class: cls + (v == null ? " sem-base" : ""), title: v == null ? (semDist ?? `Sem registro de distribuição do item em ${mesA} neste mercado`) : null }, v == null ? "—" : aprox(fmt.num(v, 0), x.aprox));
   const tabela = h("table", { class: "det simples itens" }, thead,
     h("tbody", {}, ...itens.map(x => h("tr", { "data-nome": `${x.nome} ${x.marca} ${nomeSeg(x.seg)}`.toUpperCase() },
-      h("td", { class: "txt prod", title: `${x.nome} · ${nomeSeg(x.seg)}` }, h("span", { class: "ponto", style: `background:${corMarca(x.marca)}` }), x.nome, x.novo ? h("span", { class: "selo-novo" }, "novo") : null,
+      h("td", { class: "txt prod", title: `${x.nome} · ${nomeSeg(x.seg)}` }, h("span", { class: "ponto", style: `background:${corMarca(x.marca)}` }), x.nome,
         h("small", {}, `${nomeSeg(x.seg)}${x.gram ? ` · ${fmt.num(x.gram, 0)} g` : ""}`)),
       num(x.kg1 > 0 ? x.sh1 : null, v => h("b", {}, fmt.pct(v))), varCel(x.dsh, d => fmt.sinal(d, 1)), crescCel(x),
       num(x.preco, v => fmt.num(v, 2)), h("td", { class: x.dpreco == null ? "sem-base" : "neutro-var" }, x.dpreco == null ? "—" : fmt.varPct(x.dpreco)), num(x.idx, v => fmt.num(v, 0)),
@@ -145,9 +145,7 @@ export function renderItens(raiz, B, est, setUI, setF) {
 
   // busca na tabela: filtra as linhas na hora, sem redesenhar a aba (aceita mais de uma palavra, em qualquer ordem)
   const busca = h("input", { type: "search", class: "busca", placeholder: "Buscar produto, marca ou categoria", "aria-label": "Buscar produto na tabela" });
-  const nNovos = itens.filter(x => x.novo).length;
-  const rotCont = n => `${n} itens${nNovos ? ` · ${nNovos} ${nNovos === 1 ? "novo" : "novos"}` : ""}`;
-  const contagem = h("span", { class: "sub" }, rotCont(itens.length));
+  const contagem = h("span", { class: "sub" });
   busca.addEventListener("input", () => {
     const termos = busca.value.toUpperCase().split(/\s+/).filter(Boolean);
     let n = 0;
@@ -157,7 +155,7 @@ export function renderItens(raiz, B, est, setUI, setF) {
       if (ok) n++;
     }
     tabela.dataset.filtro = busca.value.trim(); // a exportação leva só as linhas visíveis e diz isso no título
-    contagem.textContent = termos.length ? `${n} de ${itens.length} itens` : rotCont(itens.length);
+    contagem.textContent = termos.length ? `${n} de ${itens.length} itens` : "";
   });
 
   const per = `${local} · ${perA} vs. ${perL}`;
@@ -174,10 +172,8 @@ export function renderItens(raiz, B, est, setUI, setF) {
     h("div", { class: "grade2" },
       h("section", { class: "cartao bloco larga" }, h("header", {}, h("h2", {}, `Todos os itens ${deQuem}`, tag()), h("span", { class: "sub" }, per)),
         h("div", { class: "barra-topo" }, botoes(Object.fromEntries(Object.entries(ORDENS).map(([k, v]) => [k, v[0]])), botaoAtivo, k => setUI({ ito: ORDENS[k][1], itd: ORDENS[k][2] })), busca, contagem),
-        h("p", { class: "leg-itens" }, h("span", {}, h("b", { class: "aprox" }, "≈"), " " + TXT_APROX),
-          h("span", {}, h("span", { class: "selo-novo" }, "novo"), ` = sem venda em ${perL}.`), h("span", {}, h("b", {}, "*"), " = crescimento sobre base anterior menor que 1 t.")),
         h("div", { class: "tabela-wrap longa", "data-cols": "itens v2", "data-ocultar": OCULTAS.join("|") }, tabela), // chave fixa das colunas ocultas: o título muda com a visão e com a marca
-        null),
+        h("p", { class: "nota" }, h("b", { class: "aprox" }, "≈"), " " + TXT_APROX)),
       cmp.el));
   cmp.desenhar();
 }
@@ -313,8 +309,8 @@ function comparador(B0, est, setUI, nomeSeg, F) {
       return h("tr", {}, h("td", { class: "txt prod", title: `${B.dims.item[i]} · ${nomeSeg(B.dims.seg[B.itemSeg[i]])}` }, h("span", { class: "ponto", style: `background:${estilo[k].cor}` }), B.dims.item[i],
           h("small", {}, `${nomeSeg(B.dims.seg[B.itemSeg[i]])}${gramasDe(B, i) ? ` · ${fmt.num(gramasDe(B, i), 0)} g` : ""}`)),
         h("td", {}, v(x?.kg1 > 0 ? x.sh1 : null, fmt.pct)), h("td", { class: fmt.classeVar(x?.dsh) }, v(x?.dsh, d => fmt.sinal(d, 1))),
-        x?.novo ? h("td", { class: "sem-base", title: `Sem venda em ${perL}: sem base para percentual` }, h("span", { class: "selo-novo" }, "novo"))
-          : h("td", { class: fmt.classeVar(x?.dv), title: x?.basePeq ? "Base anterior menor que 1 t: percentual pouco representativo" : null }, v(x?.dv, fmt.varPct), x?.basePeq ? h("sup", { class: "base-peq" }, "*") : null),
+        x?.novo ? h("td", { class: "sem-base", title: `Sem venda em ${perL}: sem base para percentual` }, "novo")
+          : h("td", { class: fmt.classeVar(x?.dv), title: x?.basePeq ? "Base anterior menor que 1 t: percentual pouco representativo" : null }, v(x?.dv, fmt.varPct)),
         h("td", {}, v(x?.preco, p => fmt.num(p, 2))), h("td", {}, v(x?.pemb, p => fmt.num(p, 2))), h("td", {}, v(x?.idx, p => fmt.num(p, 0))), h("td", {}, v(x?.promo, fmt.pct)),
         h("td", { class: "ini dist" + (x?.dn == null ? " sem-base" : "") }, x?.dn == null ? "—" : aprox(fmt.num(x.dn, 0), x.aprox)), h("td", { class: "dist" + (x?.dp == null ? " sem-base" : "") }, x?.dp == null ? "—" : aprox(fmt.num(x.dp, 0), x.aprox)));
     })));
@@ -349,7 +345,7 @@ function comparador(B0, est, setUI, nomeSeg, F) {
     sel.length < 2 ? h("p", { class: "dica-abre" }, bruto === "" && sel.length ? "Sugestão inicial. Adicione ou troque os SKUs para comparar." : "Escolha dois ou três SKUs para comparar.") : null,
     alerta,
     sel.length ? h("div", { class: "tabela-wrap alta" }, tabela) : null,
-    sel.length ? h("p", { class: "nota" }, h("b", { class: "aprox" }, "≈"), " " + TXT_APROX + " Preço por embalagem = R$/kg × gramatura (equivalente, não é preço de etiqueta).") : null,
+    sel.length ? h("p", { class: "nota" }, "Preço por embalagem = R$/kg × gramatura (equivalente, não é preço de etiqueta).") : null,
     difEl,
     sel.length ? h("div", { class: "controles solta cmp-met" }, seloPer("13m"), botoes(MET_CMP, met, x => setUI({ cmm: x }))) : null,
     sel.length ? g : null,
