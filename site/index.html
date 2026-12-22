@@ -13,6 +13,8 @@
   <meta name="apple-mobile-web-app-title" content="Painel Nielsen">
   <link rel="apple-touch-icon" href="img/app-180.png">
   <link rel="icon" type="image/png" sizes="192x192" href="img/app-192.png">
+  <!-- fonte DM Sans (22/12/2026): arquivo copiado para vendor/, sem CDN; pré-carregada para os gráficos já nascerem com ela -->
+  <link rel="preload" href="vendor/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <!-- "fora" = ainda sem dados (tela de login, carregando ou erro): só o título aparece; app.js tira a classe ao abrir o painel -->
@@ -24,7 +26,7 @@
         onload="this.hidden=false" onerror="this.remove()">
       <h1>Painel Nielsen <span>Enlatados ALP MI</span></h1>
     </div>
-    <!-- layout de 22/12/2026: abas em pílula no centro da faixa; Exportar e Sair à direita (app.js põe os dois em #topo-acoes depois do login) -->
+    <!-- layout de 22/12/2026: abas em pílula no centro da faixa; Sair à direita (app.js põe o botão em #topo-acoes depois do login) -->
     <nav class="abas" id="abas" aria-label="Abas do painel"></nav>
     <div class="topo-acoes" id="topo-acoes"></div>
   </header>
@@ -40,7 +42,7 @@
     // que antes rodava ANTES de abrir e podia segurar a tela, agora roda DEPOIS, em segundo plano. Este bloco é a rede de segurança: mostra em que
     // passo a abertura está, e avisa com o detalhe técnico se ela parar. Escrito sem recursos novos da linguagem, para rodar em navegador antigo.
     (function () {
-      var VERSAO = "22/12-g", mostrou = false, etapas = [], erros = [], t0 = Date.now(), atual = "lendo a página", tratando = false, MARCA = "painel.recarga", MARCA_V = "painel.versao";
+      var VERSAO = "22/12-h", mostrou = false, etapas = [], erros = [], t0 = Date.now(), atual = "lendo a página", tratando = false, MARCA = "painel.recarga", MARCA_V = "painel.versao";
       function seg() { return Math.round((Date.now() - t0) / 1000); }
       // passo em que a abertura está, em letra pequena embaixo de "Carregando…" (abertura normal passa por eles em menos de 1 s).
       // Fica à vista desde o início de propósito: se o navegador travar num passo, é esse o texto que permanece na tela.

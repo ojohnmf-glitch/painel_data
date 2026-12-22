@@ -52,7 +52,7 @@ export const grafico = (el, opcao) => {
   const temPonto = [opc.series ?? []].flat().some(s => (s.data ?? []).some(d => (d && typeof d === "object" && !Array.isArray(d) ? d.value : d) != null));
   if (!temPonto) opc.graphic = { type: "text", left: "center", top: "middle", silent: true, style: { text: "Sem dado para mostrar neste recorte", fill: "#5B6478", fontSize: 13.5 } };
   if (!opc.legend) opc.legend = { show: false }; // sem legenda nativa: a legenda em HTML do bloco liga e desliga as séries (legendaHtml)
-  ch.setOption({ animation: false, textStyle: { fontFamily: "Inter, Segoe UI, system-ui, sans-serif" }, ...opc }, true);
+  ch.setOption({ animation: false, textStyle: { fontFamily: "DM Sans, Segoe UI, system-ui, sans-serif" }, ...opc }, true);
   anotar(el, opcao);
   return ch;
 };

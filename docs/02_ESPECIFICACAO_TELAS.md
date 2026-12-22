@@ -1120,3 +1120,13 @@ Os valores de referência do teste de regressão não ficam neste documento nem 
   "Variação de volume da …", "Preço ponderado da …", "Índice de preço da …" — em Regionais, Categorias ("Variação de volume do mercado total", "Índice de preço vs. <concorrente>") e Concorrência
   ("Share em volume da concorrência", "… da Oderich"). Substitui a redação anterior em iniciais maiúsculas ("Share Volume Friboi"). O trecho "da <foco>" sai de `deFoco()` de `site/js/telas/shareTopo.js`
   (com várias marcas escolhidas: "da seleção"). Quando um rótulo quebra em duas linhas, rótulo, número, variação e apoio ficam na mesma altura em toda a faixa.
+- **Cabeçalho, filtros, cartões e fonte (22/12/2026, 2ª rodada, layout enviado pelo John)**: ajusta o layout da rodada anterior do mesmo dia.
+  **Cabeçalho**: faixa em degradê com logotipo e título, as abas no centro dentro de um grupo translúcido (a ativa em pílula branca) e só o Sair à direita.
+  **Filtros**: voltam para uma faixa branca; no desktop os campos não têm caixa e são separados por um fio vertical (rótulo cinza, valor em negrito: "Regional Brasil", "Mês nov/26",
+  "Período Acumulado (YTD)", "Categoria Todas", "Fabricante / marca Todos"), depois "Mais filtros", "Limpar filtros" e o **Exportar em pílula azul à direita**. Filtro fora do padrão: fundo azul-claro e valor em azul.
+  O recuo à esquerda passou para dentro do próprio campo: a lista de opções do navegador (Regional, Mês, Período) repete esse recuo e os nomes deixam de encostar na borda.
+  **Período em leitura**: saiu do cabeçalho e foi para o **rodapé**, antes da fonte ("Jan–nov 2026 vs. jan–nov 2025 · Fonte: NielsenIQ RMS, AS Mod + C&C · corte … · uso interno JBS — confidencial"); muda com os filtros.
+  **Visão geral**: um cartão por categoria abaixo dos indicadores, sem título em cima — à esquerda "Share <foco> Vol." e o nome da categoria, à direita o share e a variação embaixo, com a seta que abre a categoria.
+  **Fonte**: DM Sans em todo o painel (texto e gráficos), com o arquivo copiado para `site/vendor/dm-sans-latin.woff2` (sem CDN; licença OFL ao lado). A página não espera pela fonte: enquanto ela chega vale a fonte do sistema,
+  e os gráficos são redesenhados uma vez quando ela chega. A DM Sans não tem algarismos de largura fixa: nas tabelas os números seguem alinhados à direita, mas os dígitos não ficam exatamente em coluna.
+  A exportação em PowerPoint continua em Calibri (fonte presente em qualquer máquina).

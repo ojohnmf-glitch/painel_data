@@ -1,7 +1,7 @@
 // Navegação, filtros globais (estado na URL) e carga dos dados.
 // Regra de negócio fica no Python; aqui só agregação do que já veio tratado.
 import { carregar, sair } from "./dados.js";
-import { mes, mesLongo, periodoLongo, regiao } from "./formato.js";
+import { mes, periodoLongo, regiao } from "./formato.js";
 import { abrirExportar } from "./exportar.js";
 import { vigiarRolagem } from "./tabelas.js";
 import { REGIOES, contexto } from "./metricas.js";
@@ -113,8 +113,9 @@ function select(id, rotulo, opcoes, valor, aoMudar) {
   const s = el("select", { id }, ...opcoes.map(([v, t, fora]) => el("option", { value: v, disabled: fora ? "" : null }, t)));
   s.value = valor;
   // a caixa tem a largura do valor escolhido (o navegador usaria a da opção mais longa); no celular o estilo ignora e usa a linha inteira
-  const medir = () => { const cx = (medir.c ??= document.createElement("canvas").getContext("2d")); const aperto = window.innerWidth <= 1440; cx.font = `600 ${aperto ? 13.5 : 14}px ${getComputedStyle(document.body).fontFamily}`;
-    s.style.setProperty("--larg", Math.ceil(cx.measureText(s.selectedOptions[0]?.textContent ?? "").width) + (aperto ? 28 : 32) + "px"); };
+  const medir = () => { const cx = (medir.c ??= document.createElement("canvas").getContext("2d")); const aperto = window.innerWidth <= 1600; cx.font = `700 ${aperto ? 13.5 : 14.5}px ${getComputedStyle(document.body).fontFamily}`;
+    // folga = recuo à esquerda (que a lista de opções do navegador repete, afastando os nomes da borda) + espaço da seta
+    s.style.setProperty("--larg", Math.ceil(cx.measureText(s.selectedOptions[0]?.textContent ?? "").width) + (aperto ? 35 : 46) + "px"); };
   medir();
   s.addEventListener("medir", medir);
   s.addEventListener("change", () => { medir(); aoMudar(s.value); });
@@ -213,7 +214,7 @@ function montarFiltros() {
       nome: f, itens: [...B.marcaFab].filter(([, fb]) => fb === f).map(([m]) => [m, m]).sort((a, b) => a[0].localeCompare(b[0])),
     })), est.f.marca, v => mudar("marca", v));
   const avancados = [
-    multi("f-emb", "Embalagem", [{ itens: [...D.emb].sort((a, b) => parseFloat(a) - parseFloat(b)).map(e => [e, e]) }], est.f.emb, v => mudar("emb", v), "Todas"),
+    multi("f-emb", "Embalagem", [{ itens: [...D.emb].sort((a, b) => parseFloat(a) - parseFloat(b)).map(e => [e, e]) }], est.f.emb, v => mudar("emb", v), "Todas", n => `${n} selecionadas`),
     el("label", { for: "f-item" }, el("span", { class: "rot" }, "Item"), item),
   ];
   const nAtivos = (est.f.emb.length ? 1 : 0) + (est.f.item ? 1 : 0);
@@ -232,27 +233,24 @@ function montarFiltros() {
   box.replaceChildren(
     el("div", { class: "filtros-topo" }, alternar, botaoExportar()),
     fReg,
-    select("f-corte", "Mês", periodos.map(p => [p, maiuscula(mesLongo(p))]), est.f.corte || periodos[0], v => mudar("corte", v)),
+    select("f-corte", "Mês", periodos.map(p => [p, mes(p)]), est.f.corte || periodos[0], v => mudar("corte", v)),
     select("f-modo", "Período", MODOS.map(m => [m, ROT_MODO[m]]), est.f.modo, v => mudar("modo", v)),
-    // sem rótulo ao lado (layout de 22/12/2026): o próprio valor diz o que é ("Todas as categorias", "2 categorias")
-    multi("f-seg", "Categoria", [{ itens: D.seg.map(s => [s, nomeSeg(s)]) }], est.f.seg, v => mudar("seg", v), "Todas as categorias", n => `${n} categorias`, "sem-rot"),
+    multi("f-seg", "Categoria", [{ itens: D.seg.map(s => [s, nomeSeg(s)]) }], est.f.seg, v => mudar("seg", v), "Todas", n => `${n} selecionadas`),
     fMarca,
     // Canal: na linha principal só onde vale (há recortes para escolher); nas outras abas fica em "Mais filtros", inativo
     ...(subs.length ? [fCanal] : []),
     ...(maisFiltros ? [...(subs.length ? [] : [fCanal]), ...avancados] : []),
-    mais, limpar,
-    // período em leitura e fonte, à direita da linha de filtros (antes ficava no título acima dos indicadores); o texto é escrito a cada render
-    el("span", { class: "per-topo", id: "f-per" }, ...textoPeriodo()),
+    mais, limpar, botaoExportar(),
   );
 }
 const maiuscula = t => t.charAt(0).toUpperCase() + t.slice(1);
-// duas partes: com a faixa presa no topo e pouco espaço (notebook), o estilo mostra só a primeira (o período em leitura)
+// período em leitura por extenso ("Jan–nov 2026 vs. jan–nov 2025"): vai no rodapé desde 22/12/2026 (antes ficava no cabeçalho)
 function textoPeriodo() {
   const c = contexto(B, est.f);
-  return [el("span", {}, maiuscula(periodoLongo(c.meses))), el("span", { class: "resto" }, `${c.temLY ? ` vs. ${periodoLongo(c.mesesLY)}` : ""} · NielsenIQ`)];
+  return `${maiuscula(periodoLongo(c.meses))}${c.temLY ? ` vs. ${periodoLongo(c.mesesLY)}` : ""}`;
 }
 
-// Exportar: no desktop fica no cabeçalho, ao lado de "Sair" (22/12/2026); no celular, ao lado do botão "Filtros" (o estilo mostra um ou outro)
+// Exportar: no desktop fica no fim da linha de filtros; no celular, ao lado do botão "Filtros" (o estilo mostra um ou outro)
 function botaoExportar() {
   const b = el("button", { type: "button", class: "exportar", title: "Baixar gráficos e tabelas desta aba em PowerPoint (editável) ou PDF" }, "Exportar");
   b.addEventListener("click", abrirExportar);
@@ -296,7 +294,8 @@ function marcarAtivos() {
 
 function montarRodape() {
   const corte = B ? mes(B.meta.corte) : "—";
-  document.getElementById("rodape").textContent = `Fonte: NielsenIQ RMS, AS Mod + C&C · corte ${corte} · uso interno JBS — confidencial`;
+  let per = ""; try { if (B) per = textoPeriodo() + " · "; } catch { /* sem base ainda: rodapé só com a fonte */ }
+  document.getElementById("rodape").textContent = `${per}Fonte: NielsenIQ RMS, AS Mod + C&C · corte ${corte} · uso interno JBS — confidencial`;
 }
 
 function render() {
@@ -310,8 +309,7 @@ function render() {
   marcarAtivos();
   const resumo = document.querySelector("#filtros .alternar span");
   if (resumo) resumo.textContent = resumoFiltros();
-  const per = document.getElementById("f-per");
-  if (per) per.replaceChildren(...textoPeriodo());
+  montarRodape(); // o período em leitura muda com os filtros
   const avisar = () => { const a = avisoFiltros(); if (a) raiz.prepend(a); };
   aba.render(raiz, B, est, mudancas => { Object.assign(est.ui, mudancas); gravarHash(); render(); },
     // setF: muda filtros; com { aba } também troca de aba, empilhando no histórico para o botão Voltar do navegador devolver o recorte anterior
@@ -390,7 +388,6 @@ async function iniciar() {
   sanear();
   if (ABERTO_SEM_LINK && regiaoPadrao()) est.f.mercado = regiaoPadrao();
   const acoes = document.getElementById("topo-acoes") ?? document.querySelector(".topo");
-  acoes.append(botaoExportar());
   if (r.cifrado) {
     const bSair = el("button", { type: "button", class: "sair", title: "Apaga a chave guardada neste navegador" }, "Sair");
     bSair.addEventListener("click", () => { sair(); location.reload(); });
@@ -400,6 +397,8 @@ async function iniciar() {
   gravarHash();
   montarRodape();
   render();
+  // os gráficos são desenhados em canvas e não se redesenham sozinhos: se a fonte do painel ainda estiver chegando, redesenha uma vez quando ela chegar
+  try { if (document.fonts && !document.fonts.check('14px "DM Sans"')) document.fonts.load('14px "DM Sans"').then(() => { montarFiltros(); render(); }, () => {}); } catch { /* sem a API de fontes: fica a fonte do sistema */ }
 }
 
 const aoNavegar = () => { lerHash(); montarFiltros(); render(); };

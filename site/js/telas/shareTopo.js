@@ -140,7 +140,7 @@ export function caixasShare(B, c, ordemSeg, modo, setF) {
   const sh = (a, b, campo) => (a && b ? M.razao(a[campo], b[campo]) : null);
   const dif = (x, y) => (x != null && y != null ? x - y : null);
   const SEM = "sem base do ano anterior";
-  const de = deFoco(c.focoNome);
+  const de = deFoco(c.focoNome), rotCat = `Share ${c.focoNome === "Seleção" ? "seleção" : c.focoNome} Vol.`;
 
   const share = (rot, campo) => {
     const s1 = sh(f1, k1, campo), s0 = sh(f0, k0, campo), d = dif(s1, s0);
@@ -175,15 +175,15 @@ export function caixasShare(B, c, ordemSeg, modo, setF) {
     const vol0 = c.temLY && a.k0.get(s) ? sh(a.f0.get(s) ?? z, a.k0.get(s), "kg") : null, dvol = dif(vol, vol0);
     const cx = h("div", { class: "cat-cx" + (setF ? " clicavel" : ""), ...(setF ? { role: "link", tabindex: "0" } : {}),
       title: `${nomeSeg(s)} · share volume de ${c.focoNome}: ${fmt.pct(vol)} em ${fmt.periodo(c.meses)}${vol0 == null ? "" : ` · era ${fmt.pct(vol0)} em ${perLY} (${fmt.ppt(dvol)})`}. Variação da participação dentro da categoria; não é a contribuição para o share total.${setF ? " Clique para abrir a categoria." : ""}` },
-      h("span", { class: "cat-nome" }, nomeSeg(s)),
+      h("span", { class: "cat-txt" }, h("small", {}, rotCat), h("b", { class: "cat-nome" }, nomeSeg(s))),
       h("span", { class: "cat-lin" }, h("span", { class: "cat-num" }, fmt.pct(vol)), h("b", { class: "var " + fmt.classeVar(dvol) }, dvol == null ? "sem base" : fmt.ppt(dvol))),
       setF ? h("i", { class: "ir", "aria-hidden": "true" }) : null);
     if (setF) { const ir = () => setF({ aba: "categorias", ui: { cat: s } }); cx.addEventListener("click", ir); cx.addEventListener("keydown", e => { if (e.key === "Enter") ir(); }); }
     return cx;
   });
   // layout de 22/12/2026 (enviado pelo John): sem linha de título acima da faixa. De quem são os números vai no rótulo de cada indicador;
-  // a regional e a categoria estão nos filtros do cabeçalho, e o período e a fonte, à direita deles.
+  // a regional e a categoria estão nos filtros, e o período em leitura, no rodapé. Embaixo, um cartão por categoria (share em volume; o clique abre a categoria).
   return h("div", { class: "topo-vg" },
     h("div", { class: "tiles tiles5 kpis-vg" }, share(`Share em volume ${de}`, "kg"), share(`Share em valor ${de}`, "val"), cresc, preco, indice),
-    h("div", { class: "cats-linha" }, h("h2", {}, `Share ${de} em volume por categoria`), h("div", { class: "cats-vg" }, ...cats)));
+    h("div", { class: "cats-vg", role: "group", "aria-label": `Share ${de} em volume por categoria` }, ...cats));
 }

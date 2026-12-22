@@ -78,7 +78,7 @@ referencias/        imagem do Power BI e prints do check
   Qualquer causa = "[hipótese a validar com comercial/supply]".
 - Léxico: share, DP, DN, YTD, p.p. (grafia na tela desde 08/12/2026); volume em toneladas; 1 casa decimal em % e p.p.; R$ mi com 1 casa; separador decimal vírgula.
 - Marcas não são intercambiáveis. "Shopper" no PDV, "consumidor" em B2C.
-- Rodapé fixo em toda tela: "Fonte: NielsenIQ RMS, AS Mod + C&C · corte <mês/aa> · uso interno JBS — confidencial".
+- Rodapé fixo em toda tela: "Fonte: NielsenIQ RMS, AS Mod + C&C · corte <mês/aa> · uso interno JBS — confidencial", precedido do período em leitura desde 22/12/2026 ("Jan–nov 2026 vs. jan–nov 2025 · Fonte: …").
   Exceção (16/12/2026, a pedido do John): a tela de login mostra só o título do painel, sem abas e sem rodapé.
 
 ## Visual
@@ -99,10 +99,14 @@ referencias/        imagem do Power BI e prints do check
 - Cabeçalho e filtros (21/12/2026, layout enviado pelo John; substitui as duas rodadas de 15/12/2026 acima): uma faixa só em degradê azul → marinho (2B68DC → 17266F) com logotipo, título e as abas
   na mesma linha (sem caixa alta, ativa com sublinhado branco) e "Sair" em texto; filtros em caixas brancas numa linha (rótulo cinza, valor em negrito), com a **Regional como primeiro campo**
   (não há mais faixa de botões de regionais), "Mais filtros", "Limpar" (só quando há filtro) e "Exportar" em azul (1F5FD6) à direita. Indicadores sem a primeira célula escura: o primeiro número vai em azul.
-- Cabeçalho e filtros (22/12/2026, layout enviado pelo John; substitui o de 21/12/2026 acima): bloco único em degradê com duas linhas — abas em **pílula no centro** (ativa branca com texto azul 1D4FC4),
-  Exportar (pílula com contorno) e Sair à direita; embaixo, filtros em **pílulas translúcidas** (filtro fora do padrão = pílula branca), "Mais filtros", "Limpar filtros" e, à direita, o período em leitura e a fonte.
-  Na Visão geral não há mais linha de título acima dos indicadores: o foco vai no rótulo ("Share em volume da Friboi") e o share por categoria fica em pílulas azul-claras de uma linha, com o título em cima.
+- Cabeçalho e filtros (22/12/2026, duas rodadas no dia, layout enviado pelo John; substitui o de 21/12/2026 acima): faixa em degradê com logotipo, título, as abas no centro dentro de um
+  **grupo translúcido** (ativa em pílula branca com texto azul 1D4FC4) e Sair à direita; embaixo, **faixa branca de filtros**: campos sem caixa separados por um fio (rótulo cinza, valor em negrito),
+  "Mais filtros", "Limpar filtros" e **Exportar em pílula azul à direita**; filtro fora do padrão = fundo azul-claro. O recuo do campo fica no próprio `select` (a lista do navegador repete o recuo).
+  O período em leitura ("Jan–nov 2026 vs. jan–nov 2025") **não fica no cabeçalho: vai no rodapé**, antes da fonte.
+  Na Visão geral não há linha de título acima dos indicadores: o foco vai no rótulo ("Share em volume da Friboi") e, embaixo, um cartão por categoria ("Share Friboi Vol." + nome à esquerda, share e variação à direita, seta que abre a categoria).
   Ícones do cabeçalho são traços simples desenhados no próprio CSS (nada baixado). Estilo no último bloco de `site/css/style.css`; detalhes no doc 02.
+- Fonte (22/12/2026, a pedido do John): **DM Sans** em todo o painel, arquivo em `site/vendor/dm-sans-latin.woff2` (sem CDN, licença OFL ao lado), `font-display: swap` — a página nunca espera pela fonte.
+  A DM Sans não tem algarismos de largura fixa (`tabular-nums` não faz efeito). Exportação em PowerPoint segue em Calibri.
 - Rótulo de indicador (22/12/2026): mesmo formato em todas as abas, com o dono do número no fim — "Share em volume da Friboi", "Preço ponderado da KITUT" — por `deFoco()` de `site/js/telas/shareTopo.js`.
   Só a primeira letra maiúscula; não voltar a "Share Volume Friboi".
 - Indicadores em faixa (23/12/2026, layout enviado pelo John): os cards do topo de cada aba são um cartão só, com células separadas por linha fina e a primeira em destaque (1B4679, texto branco);
