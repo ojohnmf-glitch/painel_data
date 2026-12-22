@@ -1133,3 +1133,4 @@ Os valores de referência do teste de regressão não ficam neste documento nem 
 - **Números das tabelas em fonte de largura fixa (22/12/2026, escolha do John)**: como a DM Sans não tem algarismos de largura fixa, a célula de número das tabelas usa a fonte do sistema
   (Segoe UI no Windows, a do aparelho no celular) com algarismos tabulares, para os dígitos ficarem em coluna. Títulos de coluna e células de texto (classe `txt`, nome de marca, links "ver SKUs")
   seguem em DM Sans, assim como indicadores, cartões e gráficos. Regra única no fim de `site/css/style.css` (`--fonte-num`). Conferido em todas as abas: toda célula numérica com dígitos de mesma largura.
+- **Cartões de categoria da Visão geral: degradê mais suave (22/12/2026, a pedido do John)**: o fundo passa a ir entre dois tons vizinhos de bege-claro (F7F5F1 → F2EFE9), sem o salto do branco para o bege; borda um tom mais clara. Só cor: conteúdo e clique não mudam.
