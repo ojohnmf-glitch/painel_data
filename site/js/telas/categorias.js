@@ -185,7 +185,7 @@ export function renderCategorias(raiz, B, est, setUI, setF) {
     ...nomesS.map(m => ({ nome: m, cor: corMarca(m), largura: emDest.includes(m) ? 4.5 : 2, opacidade: emDest.length && !emDest.includes(m) ? 0.3 : 1, em: p => sh(porMesMarca.get(`${p}|${m}`), p) })),
   ].map(s => ({ ...s, dados: meses13.map(s.em) }));
   const vsS = (a, b) => (a == null || b == null ? "—" : fmt.pp(a - b));
-  linhas(gShare, meses13.map(fmt.mes), seriesS, x => fmt.num(x, 1), { un: "%", unEixo: "%", rotulosDe: () => false,
+  linhas(gShare, meses13.map(fmt.mes), seriesS, x => fmt.num(x, 1), { un: "%", unEixo: "%", rotulosDe: s => emDest.includes(s.nome), // marca em destaque: rótulo em todos os meses (23/12/2026)
     dica: ps => { const p = meses13[ps[0].dataIndex], pa = M.deslocar(p, -1), py = M.anoAnt(p);
       return `<b>${fmt.mes(p)}</b> <span style="color:#8792A5">· vs. ${fmt.mes(pa)} · vs. ${fmt.mes(py)}</span>` + ps.map(x => { const s = seriesS[x.seriesIndex], a = s.em(p);
         return a == null ? "" : `<br>${x.marker}${s.nome}: <b>${fmt.pct(a)}</b> <span style="color:#566074">· ${vsS(a, s.em(pa))} · ${vsS(a, s.em(py))}</span>`; }).join(""); } });

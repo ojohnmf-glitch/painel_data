@@ -72,6 +72,8 @@ referencias/        imagem do Power BI e prints do check
 - Preço = Valor ÷ KG (R$/kg), sempre recalculado do agregado, nunca média de preços. Célula de preço em branco se KG < 1 t no recorte.
 - Share = KG (ou Valor) do recorte ÷ total da categoria no mesmo mercado e período. Δ de share em pp; Δ de volume/valor em %.
 - YTD = jan até o mês de corte, comparado com o mesmo intervalo do ano anterior. Janela mensal = 13 meses terminando no corte.
+  Filtro Mês com vários meses (23/12/2026, a pedido do John): dois ou mais meses marcados = soma desses meses contra os mesmos meses do ano anterior (`modo=Meses`);
+  o corte passa a ser o último mês marcado, e é ele que rege os gráficos de 13 meses, de três anos e a distribuição (doc 02).
 - A NIQ reprocessa meses anteriores: a cada atualização o histórico inteiro é substituído pelo export novo (não acumular).
 
 ## Regras de texto na tela

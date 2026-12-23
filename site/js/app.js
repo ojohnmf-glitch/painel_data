@@ -1,7 +1,7 @@
 // Navegação, filtros globais (estado na URL) e carga dos dados.
 // Regra de negócio fica no Python; aqui só agregação do que já veio tratado.
 import { carregar, sair } from "./dados.js";
-import { mes, periodoLongo, regiao } from "./formato.js";
+import { mes, periodo, periodoLongo, regiao } from "./formato.js";
 import { abrirExportar } from "./exportar.js";
 import { vigiarRolagem } from "./tabelas.js";
 import { REGIOES, contexto } from "./metricas.js";
@@ -22,16 +22,17 @@ const ABAS = [
   { id: "marketing", nome: "Marketing", render: renderMarketing, oculta: true },
 ];
 const MODOS = ["Mês", "YTD", "Últimos 3 meses", "12 meses móveis"];
-const PADRAO_F = { mercado: "T.BR", corte: "", modo: "YTD", seg: [], marca: [], emb: [], item: "", canal: [] };
+const PADRAO_F = { mercado: "T.BR", corte: "", modo: "YTD", meses: [], seg: [], marca: [], emb: [], item: "", canal: [] }; // meses = meses marcados à mão (dois ou mais); com eles o modo é "Meses"
 const PADRAO_UI = { crx: "kg", det: "fab", detord: "val", detdir: "desc", cat: "FIAMBRE", evm: "nivel", rmarca: "", ito: "sh1", itd: "d", mro: "", mx: "share", avo: "share", mvf: "m", shf: "kg", shm: "kg", rev: "kg", rsg: "fab", rsm: "kg", rpg: "fab", rdc: "", rds: "", rab: "", rao: "peso", rad: "d", rsv: "", rss: "", rsb: "", rem: "v", rel: "", rcs: "", rpv: "", rps: "", rpc: "", rpe: "", rpi: "rs", cnm: "kg", nvf: "", nvc: "", nvr: "", nvg: "", nvo: "s1", nvd: "d", nss: "", nib: "", nps: "", csm: "kg", csv: "", css: "", cst: "", csd: "", cps: "", cpi: "rs", cpt: "", cge: "", cms: "", cdv: "", cdb: "", cds: "", crv: "", evb: "", cng: "fab", cxc: "", cxr: "", cpc: "", mcv: "kg", mrv: "kg", mpa: "1", itv: "", cmp: "", cmm: "share", mkc: "", mkd: "marca", mkm: "", mkv: "kg", vmx: "kg", vmu: "m", pcm: "ytd", shfv: "", shfs: "", shmv: "", shms: "", de: "" };
-const LISTAS = new Set(["seg", "marca", "emb", "canal"]);
+const LISTAS = new Set(["meses", "seg", "marca", "emb", "canal"]);
 
 let B = null;
 let maisFiltros = false;
 let filtrosAbertos = false; // celular: os filtros ficam recolhidos atrás do botão "Filtros" (não vai para o endereço)
-const MODO_CURTO = { "Mês": "só o mês", "YTD": "YTD", "Últimos 3 meses": "3 meses", "12 meses móveis": "12 meses" };
-const ROT_MODO = { "Mês": "Só o mês", "YTD": "Acumulado (YTD)", "Últimos 3 meses": "Últimos 3 meses", "12 meses móveis": "Últimos 12 meses" };
+const MODO_CURTO = { "Mês": "só o mês", "YTD": "YTD", "Últimos 3 meses": "3 meses", "12 meses móveis": "12 meses", "Meses": "meses escolhidos" };
+const ROT_MODO = { "Mês": "Só o mês", "YTD": "Acumulado (YTD)", "Últimos 3 meses": "Últimos 3 meses", "12 meses móveis": "Últimos 12 meses", "Meses": "Meses escolhidos" };
 const est = { aba: "overview", f: { ...PADRAO_F }, ui: { ...PADRAO_UI } };
+let modoAntes = PADRAO_F.modo; // Período em uso antes de marcar vários meses: volta quando sobra um mês só
 
 // ---------- URL ----------
 function lerHash() {
@@ -55,7 +56,10 @@ function sanear() {
   if (!D.mercado.includes(f.mercado)) f.mercado = PADRAO_F.mercado;
   if (!abaComCanal()) f.canal = []; // Canal: abas Regionais e Itens e, com uma regional escolhida, aba Concorrência
   if (!D.periodo.includes(f.corte)) f.corte = "";
-  if (!MODOS.includes(f.modo)) f.modo = PADRAO_F.modo;
+  // vários meses marcados: valem só os que existem na base; com menos de dois, volta a ser mês único
+  f.meses = [...new Set(f.meses)].filter(p => D.periodo.includes(p)).sort();
+  if (f.meses.length > 1) { f.modo = "Meses"; f.corte = f.meses.at(-1); }
+  else { if (f.meses.length === 1) f.corte = f.meses[0]; f.meses = []; if (!MODOS.includes(f.modo)) f.modo = PADRAO_F.modo; }
   f.seg = f.seg.filter(s => D.seg.includes(s));
   f.marca = f.marca.filter(m => B.marcaFab.has(m));
   f.emb = f.emb.filter(e => D.emb.includes(e));
@@ -161,10 +165,25 @@ function multi(id, rotulo, grupos, selecionados, aoMudar, rotTodos = "Todos", ro
   return el("div", { class: "campo" + (classe ? " " + classe : "") }, el("span", { class: "rot" }, rotulo), det);
 }
 
+/** Filtro Mês: lista com caixas para marcar um ou vários meses. Um mês = corte (vale o campo Período); dois ou mais = soma dos meses marcados. Nunca fica vazio: sem nenhum, volta o último mês. */
+function multiMes(id, rotulo, periodos, selecionados, aoMudar) {
+  const sel = new Set(selecionados), ordem = () => [...sel].sort();
+  const sum = el("summary", { id }, periodo(ordem()));
+  const caixas = periodos.map(p => { const c = el("input", { type: "checkbox", value: p }); c.checked = sel.has(p);
+    c.addEventListener("change", () => {
+      c.checked ? sel.add(p) : sel.delete(p);
+      if (!sel.size) { sel.add(periodos[0]); caixas[0].querySelector("input").checked = true; }
+      sum.textContent = periodo(ordem()); aoMudar(ordem());
+    });
+    return el("label", { class: "op" }, c, mes(p)); });
+  const painel = el("div", { class: "painel" }, el("div", { class: "op grp rotulo" }, "Marque um ou mais meses"), ...caixas);
+  return el("div", { class: "campo" }, el("span", { class: "rot" }, rotulo), el("details", { class: "multi" }, sum, painel));
+}
+
 // Texto do botão "Filtros" do celular: mês, período e quantos filtros estão ligados. Refeito a cada render (os campos não são remontados a cada escolha).
 function resumoFiltros() {
   const f = est.f, n = [f.seg, f.marca, f.canal, f.emb, f.item].filter(v => v.length).length;
-  return `${regiao(est.aba === "regional" && est.regAba ? est.regAba : f.mercado)} · ${mes(f.corte || B.dims.periodo.at(-1))} · ${MODO_CURTO[f.modo] ?? f.modo}${n ? ` · ${n} filtro${n > 1 ? "s" : ""}` : ""}`;
+  return `${regiao(est.aba === "regional" && est.regAba ? est.regAba : f.mercado)} · ${f.modo === "Meses" ? periodo(f.meses) : `${mes(f.corte || B.dims.periodo.at(-1))} · ${MODO_CURTO[f.modo] ?? f.modo}`}${n ? ` · ${n} filtro${n > 1 ? "s" : ""}` : ""}`;
 }
 
 let tItem; // espera da digitação no campo Item
@@ -176,6 +195,15 @@ function montarFiltros() {
   const periodos = [...D.periodo].reverse();
   const fabs = [...new Set(B.marcaFab.values())].sort((a, b) => (a === "FRIBOI" ? -1 : b === "FRIBOI" ? 1 : a.localeCompare(b)));
   const mudar = (k, v) => { est.f[k] = v; est.ui.de = ""; gravarHash(); render(); };
+  // Mês: um mês marcado = corte, e o campo Período volta ao que era; dois ou mais = "Meses escolhidos" (o corte é o último). A lista fica aberta: só o campo Período é ajustado no lugar.
+  const mudarMeses = ms => {
+    const f = est.f, eraMeses = f.modo === "Meses";
+    if (ms.length > 1) { if (!eraMeses) modoAntes = f.modo; f.meses = ms; f.corte = ms.at(-1); f.modo = "Meses"; }
+    else { f.meses = []; f.corte = ms[0]; if (eraMeses) f.modo = modoAntes; }
+    const sm = document.getElementById("f-modo");
+    if (sm) { sm.querySelector('option[value="Meses"]')?.remove(); if (f.modo === "Meses") sm.append(el("option", { value: "Meses" }, ROT_MODO.Meses)); sm.value = f.modo; sm.dispatchEvent(new Event("medir")); }
+    est.ui.de = ""; gravarHash(); render();
+  };
   const RG = regionais();
   const fReg = select("f-reg", "Regional", RG.mercados.map(m => [m, regiao(m), RG.soRegionais && m === "T.BR"]), RG.ativo,
     m => {
@@ -208,7 +236,7 @@ function montarFiltros() {
   // o temporizador é do módulo: se os filtros forem remontados antes dos 300 ms (clique numa regional, Limpar filtros), ele é cancelado
   item.addEventListener("input", () => { clearTimeout(tItem); tItem = setTimeout(() => mudar("item", item.value), 300); });
   const limpar = el("button", { type: "button", class: "limpar", title: "Volta todos os filtros ao padrão, inclusive a regional (Brasil)" }, "Limpar filtros");
-  limpar.addEventListener("click", () => { est.f = { ...PADRAO_F, seg: [], marca: [], emb: [], canal: [] }; est.ui.de = ""; maisFiltros = false; /* limpar volta tudo ao padrão, inclusive a regional (Brasil) */ gravarHash(); montarFiltros(); render(); });
+  limpar.addEventListener("click", () => { est.f = { ...PADRAO_F, meses: [], seg: [], marca: [], emb: [], canal: [] }; est.ui.de = ""; maisFiltros = false; /* limpar volta tudo ao padrão, inclusive a regional (Brasil) */ gravarHash(); montarFiltros(); render(); });
   const fMarca =
     multi("f-marca", "Fabricante / marca", fabs.map(f => ({
       nome: f, itens: [...B.marcaFab].filter(([, fb]) => fb === f).map(([m]) => [m, m]).sort((a, b) => a[0].localeCompare(b[0])),
@@ -233,8 +261,9 @@ function montarFiltros() {
   box.replaceChildren(
     el("div", { class: "filtros-topo" }, alternar, botaoExportar()),
     fReg,
-    select("f-corte", "Mês", periodos.map(p => [p, mes(p)]), est.f.corte || periodos[0], v => mudar("corte", v)),
-    select("f-modo", "Período", MODOS.map(m => [m, ROT_MODO[m]]), est.f.modo, v => mudar("modo", v)),
+    multiMes("f-corte", "Mês", periodos, est.f.meses.length > 1 ? est.f.meses : [est.f.corte || periodos[0]], mudarMeses),
+    select("f-modo", "Período", [...MODOS, ...(est.f.modo === "Meses" ? ["Meses"] : [])].map(m => [m, ROT_MODO[m]]), est.f.modo,
+      v => { if (est.f.modo === "Meses") est.f.meses = []; est.f.modo = v; est.ui.de = ""; montarFiltros(); gravarHash(); render(); }),
     multi("f-seg", "Categoria", [{ itens: D.seg.map(s => [s, nomeSeg(s)]) }], est.f.seg, v => mudar("seg", v), "Todas", n => `${n} selecionadas`),
     fMarca,
     // Canal: na linha principal só onde vale (há recortes para escolher); nas outras abas fica em "Mais filtros", inativo
@@ -286,7 +315,7 @@ function avisoFiltros() {
 // Filtro fora do padrão fica em destaque (borda e fundo azul-claros) e o botão "Limpar filtros" ganha cor.
 function marcarAtivos() {
   const f = est.f, ult = B.dims.periodo.at(-1);
-  const ativo = { "f-reg": f.mercado !== "T.BR", "f-corte": !!f.corte && f.corte !== ult, "f-modo": f.modo !== PADRAO_F.modo, "f-seg": f.seg.length > 0, "f-marca": f.marca.length > 0,
+  const ativo = { "f-reg": f.mercado !== "T.BR", "f-corte": f.meses.length > 1 || (!!f.corte && f.corte !== ult), "f-modo": f.modo !== PADRAO_F.modo, "f-seg": f.seg.length > 0, "f-marca": f.marca.length > 0,
     "f-canal": f.canal.length > 0, "f-emb": f.emb.length > 0, "f-item": !!f.item.trim() };
   for (const [id, on] of Object.entries(ativo)) document.getElementById(id)?.closest("#filtros > label, #filtros > .campo")?.classList.toggle("ativo", on);
   document.querySelector("#filtros button.limpar")?.classList.toggle("ativo", Object.values(ativo).some(Boolean));

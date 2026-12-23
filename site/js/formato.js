@@ -29,12 +29,18 @@ export const varPct = x => (ok(x) ? sinal(x) + "%" : "—");
 export const preco = (val, kg) => (kg >= 1000 ? "R$ " + num(val / kg, 2) : "");
 export const mes = p => `${MES[+p.slice(5) - 1]}/${p.slice(2, 4)}`;
 /** Intervalo de meses por extenso: "nov/26", "jan–nov/26" ou "dez/25–nov/26". */
-export const periodo = ms => (!ms?.length ? "—" : ms.length === 1 ? mes(ms[0])
+const intervalo = ms => (ms.length === 1 ? mes(ms[0])
   : ms[0].slice(0, 4) === ms.at(-1).slice(0, 4) ? `${MES[+ms[0].slice(5) - 1]}–${mes(ms.at(-1))}` : `${mes(ms[0])}–${mes(ms.at(-1))}`);
+/** Meses escolhidos à mão (filtro Mês com vários meses) podem ter buracos: cada trecho seguido vira um intervalo ("jan–mar + jul/26"). */
+const trechos = ms => { const n = p => +p.slice(0, 4) * 12 + +p.slice(5), out = []; for (const p of ms) { const u = out.at(-1); if (u && n(p) - n(u.at(-1)) === 1) u.push(p); else out.push([p]); } return out; };
+const comBuracos = (ms, um, sufAno) => { const t = trechos(ms), mesmoAno = ms[0].slice(0, 4) === ms.at(-1).slice(0, 4), m = p => MES[+p.slice(5) - 1];
+  return mesmoAno ? t.map(x => (x.length === 1 ? m(x[0]) : `${m(x[0])}–${m(x.at(-1))}`)).join(" + ") + sufAno(ms[0]) : t.map(um).join(" + "); };
+export const periodo = ms => (!ms?.length ? "—" : trechos(ms).length === 1 ? intervalo(ms) : comBuracos(ms, intervalo, p => "/" + p.slice(2, 4)));
 /** Mês e intervalo com o ano por extenso, para o cabeçalho (22/12/2026): "nov 2026", "jan–nov 2026", "dez 2025–nov 2026". */
 export const mesLongo = p => `${MES[+p.slice(5) - 1]} ${p.slice(0, 4)}`;
-export const periodoLongo = ms => (!ms?.length ? "—" : ms.length === 1 ? mesLongo(ms[0])
+const intervaloLongo = ms => (ms.length === 1 ? mesLongo(ms[0])
   : ms[0].slice(0, 4) === ms.at(-1).slice(0, 4) ? `${MES[+ms[0].slice(5) - 1]}–${mesLongo(ms.at(-1))}` : `${mesLongo(ms[0])}–${mesLongo(ms.at(-1))}`);
+export const periodoLongo = ms => (!ms?.length ? "—" : trechos(ms).length === 1 ? intervaloLongo(ms) : comBuracos(ms, intervaloLongo, p => " " + p.slice(0, 4)));
 /** Rótulo do período escolhido. "YTD" só para o acumulado do ano. */
 export const rotPeriodo = (modo, ms) => (modo === "YTD" ? "YTD " : modo === "Últimos 3 meses" ? "últimos 3 meses, " : modo === "12 meses móveis" ? "últimos 12 meses, " : "") + periodo(ms);
 export const classeVar = (x, d = 1) => (!ok(x) ? "" : sinalDe(x, d) > 0 ? "sobe" : sinalDe(x, d) < 0 ? "desce" : "");

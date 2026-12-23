@@ -20,7 +20,7 @@ const aberto = {}; // lista "Escolher…" aberta: continua aberta depois de marc
 export function blocoShare(B, c, est, setUI) {
   const G = { ...c.cat }; // categoria: sem filtro de marca e de item (embalagem filtrada vale para o mercado também)
   const anos = [-24, -12, 0].map(k => c.meses.map(p => M.deslocar(p, k))).filter((ms, k) => (k === 2 ? ms.some(p => B.idx.periodo.has(p)) : M.temTodos(B, ms))); // período atual incompleto soma os meses que existem, como as caixas do topo
-  const rotAno = ms => (est.f.modo === "YTD" ? `YTD ${ms.at(-1).slice(2, 4)}` : c.meses.length > 1 ? `até ${fmt.mes(ms.at(-1))}` : fmt.mes(ms.at(-1)));
+  const rotAno = ms => (est.f.modo === "YTD" ? `YTD ${ms.at(-1).slice(2, 4)}` : est.f.modo === "Meses" ? fmt.periodo(ms) : c.meses.length > 1 ? `até ${fmt.mes(ms.at(-1))}` : fmt.mes(ms.at(-1)));
   const rotPer = est.f.modo === "YTD" ? "YTD" : fmt.rotPeriodo(est.f.modo, c.meses);
   const meses = janela13(B, c.corte);
   const porMes = r => B.dims.periodo[B.periodo[r]];

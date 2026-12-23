@@ -1186,3 +1186,12 @@ Os valores de referência do teste de regressão não ficam neste documento nem 
 - **Cards de share (22/12/2026, a pedido do John; substitui o rótulo "Share em volume da Friboi" da mesma data)**: em todas as abas o card de share é "Share Volume <dono>" e "Share Valor <dono>"
   ("Share Volume Friboi", "Share Volume KITUT", "Share Volume Concorrência"), por `soFoco()` de `site/js/telas/shareTopo.js`. Os outros cards seguem com `deFoco()` ("Preço médio da Friboi").
   Regionais: sai a linha do peso da regional do card de variação de volume (o peso continua na coluna "Peso" do mapa regional). Concorrência: sai a linha de variação de volume dos cards de share.
+- **Filtro Mês com vários meses (23/12/2026, a pedido do John)**: o campo Mês é uma lista com caixas de marcar (`multiMes()` em `site/js/app.js`).
+  - Um mês marcado = corte, como antes, e o campo Período continua valendo (acumulado, só o mês, 3 ou 12 meses).
+  - Dois ou mais meses = soma dos meses marcados, comparada com os mesmos meses do ano anterior; o campo Período mostra "Meses escolhidos" (`modo=Meses` e `meses=` no endereço).
+    Escolher outro Período desfaz a seleção e fica o último mês. A lista nunca fica vazia: sem nenhum mês, volta o último da base.
+  - Meses com buraco aparecem por trechos: "jul + out–nov/26" (`periodo()` e `periodoLongo()` de `site/js/formato.js`).
+  - O que não muda: gráficos de 13 meses, de três anos (YTD) e distribuição (DN/DP) seguem o **último mês marcado**, com o selo de período de sempre. DN/DP continua leitura do mês, nunca somada.
+  - Conferido: as seis abas em notebook e celular com meses seguidos, com buraco e atravessando o ano; endereço com mês inexistente ou com um mês só cai no mês único.
+- **Categorias, share por marca em 13 meses (23/12/2026, a pedido do John)**: a marca escolhida em "Destacar" (ou a marca do filtro) leva rótulo em todos os meses; as outras, só nas pontas.
+  No celular o gráfico é estreito e a linha em destaque também fica só com as pontas (regra de largura mínima por mês de `linhas()`).

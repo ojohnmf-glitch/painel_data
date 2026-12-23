@@ -53,7 +53,9 @@ export const razao = (a, b) => (b > 0 ? (a / b) * 100 : null);
 export function contexto(B, f) {
   const periodos = B.dims.periodo;
   const corte = periodos.includes(f.corte) ? f.corte : periodos.at(-1);
-  const meses = mesesDoModo(corte, f.modo);
+  // "Meses" = meses marcados à mão no filtro Mês (dois ou mais); o corte é o último deles e a comparação é com os mesmos meses do ano anterior
+  const escolhidos = f.modo === "Meses" ? (f.meses ?? []).filter(p => periodos.includes(p)).sort() : [];
+  const meses = escolhidos.length > 1 ? escolhidos : mesesDoModo(corte, f.modo === "Meses" ? "Mês" : f.modo);
   const mesesLY = meses.map(anoAnt);
   const segs = f.seg.length ? new Set(f.seg) : null;
   const marcas = f.marca.length ? new Set(f.marca) : null;
